@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Slim two-piece enclosure for the Hosyond 2.4" ESP32-32E display
+(Amazon B0D93LXTQB, 240x320 ILI9341, resistive touch, ESP32-WROOM-32E).
+
+    pip install cadquery
+    python3 enclosure.py            # writes STEP + STL next to this file
+
+Parts
+    tray  front shell: bezel + side walls. The board drops in face-down and
+          rests on four corner blocks that double as screw bosses.
+    lid   flat back plate with four standoff posts that clamp the PCB.
+    Four M3x10 countersunk screws go lid -> PCB mounting holes -> tray bosses.
+
+Coordinates (board frame, looking at the screen in landscape):
+    X  0 .. PCB_L   left -> right   (ESP32 antenna at X=0, USB-C at X=PCB_L)
+    Y  0 .. PCB_W   bottom -> top   (microSD/BAT/UART edge at Y=0)
+    Z  0 = PCB front face, +Z toward the viewer, PCB back face at -PCB_T
+
+Only PCB size and active area are published by the seller. Everything marked
+(est.) was scaled off the product photos -- check with calipers before printing.
+"""
+from pathlib import Path
+
+import cadquery as cq
+
+# ----------------------------------------------------------------- board ---
+PCB_L, PCB_W = 74.4, 42.9        # seller spec
+PCB_T = 1.6                      # (est.) standard FR4
+PCB_R = 4.0                      # (est.) board corner radius
+HOLE_INSET = 4.0                 # (est.) hole centre from both board edges
+                                 #        -> 66.4 x 34.9 mm pattern, dia ~3.2
+AA_L, AA_W = 48.96, 36.72        # seller spec, active area
+AA_CX, AA_CY = 35.0, PCB_W / 2   # (est.) active-area centre on the board
+LCD_X0, LCD_LEN = 7.07, 60.26    # (est.) panel outline along X (full board width in Y)
+LCD_H = 4.2                      # (est.) PCB front face -> top of touch glass, upper bound
+BACK_H = 4.2                     # (est.) tallest back part (JST headers ~3.6) + margin
+
+USB_CY = 21.2                    # (est.) USB-C centre, Y
+USB_CZ = -(PCB_T + 1.6)          # receptacle centreline sits 1.6 above the PCB back
+TF_X = (29.0, 44.4)              # (est.) microSD socket span along the Y=0 edge
+RESET_XY = (70.6, 33.3)          # (est.) tact switch centres
+BOOT_XY = (70.6, 10.0)
+JST_TOP = [(46.0, 53.8), (28.1, 38.6), (13.6, 24.0)]   # (est.) speaker, SPI, expand
+JST_BOT = [(57.1, 65.4), (46.0, 56.4)]                 # (est.) battery, UART
+
+# ------------------------------------------------------------- enclosure ---
+WALL = 1.2                       # side walls (3 perimeters @ 0.4 nozzle)
+CLR = 0.3                        # board-to-wall clearance
+BEZEL_T = 1.0                    # front face thickness
+LID_T = 1.2                      # back plate thickness
+LCD_GAP = 0.2                    # air gap so the bezel never presses the touch film
+WIN_MARGIN = 1.0                 # window opening = active area + this, per side
+WIN_CHAMFER = 0.6
+USB_W, USB_H = 13.6, 6.8         # opening for the plug overmold (spec max 12.35 x 6.5)
+TF_H = 2.6
+PILOT_D = 2.5                    # M3 self-tapping into printed boss
+SCREW_D = 3.4                    # M3 clearance through lid posts
+CSK_D = 6.4                      # M3 countersunk head
+POST_D = 6.0
+PIN_D = 2.4                      # paper-clip holes over RESET / BOOT
+
+# -------------------------------------------------------------- derived ----
+Z_BEZEL_IN = LCD_H + LCD_GAP                 # inner face of the bezel
+Z_FRONT = Z_BEZEL_IN + BEZEL_T               # outer front face
+Z_LID_IN = -(PCB_T + BACK_H)                 # inner face of the lid / top of walls
+Z_BACK = Z_LID_IN - LID_T                    # outer back face
+X0, X1 = -(CLR + WALL), PCB_L + CLR + WALL
+Y0, Y1 = -(CLR + WALL), PCB_W + CLR + WALL
+R_IN = 3.0
+R_OUT = R_IN + WALL
+HOLES = [(x, y) for x in (HOLE_INSET, PCB_L - HOLE_INSET)
+         for y in (HOLE_INSET, PCB_W - HOLE_INSET)]
+OUTER = (X1 - X0, Y1 - Y0, Z_FRONT - Z_BACK)
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
+
+
+def rbox(x0, x1, y0, y1, z0, z1, r):
+    return box(x0, x1, y0, y1, z0, z1).edges("|Z").fillet(r)
+
+
+def cyl(x, y, z0, z1, d):
+    return cq.Workplane("XY").workplane(offset=z0).center(x, y).circle(d / 2).extrude(z1 - z0)
+
+
+def usb_cutter():
+    """Rounded slot along X, shared by tray wall and lid relief."""
+    z0, z1 = USB_CZ - USB_H / 2, USB_CZ + USB_H / 2
+    return box(PCB_L - 0.8, X1 + 1, USB_CY - USB_W / 2, USB_CY + USB_W / 2, z0, z1).edges("|X").fillet(2.0)
+
+
+def make_tray(all_ports=False):
+    t = rbox(X0, X1, Y0, Y1, Z_LID_IN, Z_FRONT, R_OUT)
+    t = t.faces(">Z").edges().chamfer(0.6)
+    t = t.cut(rbox(-CLR, PCB_L + CLR, -CLR, PCB_W + CLR, Z_LID_IN - 1, Z_BEZEL_IN, R_IN))
+
+    # screen window, chamfered on the outside for finger/stylus access
+    wx0, wx1 = AA_CX - AA_L / 2 - WIN_MARGIN, AA_CX + AA_L / 2 + WIN_MARGIN
+    wy0, wy1 = AA_CY - AA_W / 2 - WIN_MARGIN, AA_CY + AA_W / 2 + WIN_MARGIN
+    t = t.cut(rbox(wx0, wx1, wy0, wy1, Z_BEZEL_IN - 1, Z_FRONT + 1, 1.0))
+    t = t.edges(cq.selectors.BoxSelector((wx0 - .1, wy0 - .1, Z_FRONT - .01),
+                                         (wx1 + .1, wy1 + .1, Z_FRONT + .01))).chamfer(WIN_CHAMFER)
+
+    # corner blocks: PCB seat (Z=0) + screw bosses, kept clear of the LCD ends
+    lcd_clear = 0.5
+    seat_y = HOLE_INSET + 3.0
+    for xa, xb in ((-CLR, LCD_X0 - lcd_clear), (LCD_X0 + LCD_LEN + lcd_clear, PCB_L + CLR)):
+        for ya, yb in ((-CLR, seat_y), (PCB_W - seat_y, PCB_W + CLR)):
+            t = t.union(box(xa, xb, ya, yb, 0, Z_BEZEL_IN))
+    for x, y in HOLES:
+        t = t.cut(cyl(x, y, -0.01, Z_BEZEL_IN + BEZEL_T - 0.6, PILOT_D))
+
+    # USB-C: notch open toward the lid
+    t = t.cut(usb_cutter())
+    # microSD: slot in the bottom long wall, just above the PCB back face
+    t = t.cut(box(TF_X[0], TF_X[1], Y0 - 1, 1.0, -PCB_T - TF_H, -PCB_T + 0.3))
+
+    if all_ports:   # optional notches for the JST 1.25 side-entry headers
+        m = 0.5
+        for xa, xb in JST_TOP:
+            t = t.cut(box(xa - m, xb + m, PCB_W - 1, Y1 + 1, Z_LID_IN - 1, -PCB_T + 0.2))
+        for xa, xb in JST_BOT:
+            t = t.cut(box(xa - m, xb + m, Y0 - 1, 1.0, Z_LID_IN - 1, -PCB_T + 0.2))
+    return t
+
+
+def make_lid():
+    l = rbox(X0, X1, Y0, Y1, Z_BACK, Z_LID_IN, R_OUT)
+    l = l.faces("<Z").edges().chamfer(0.5)
+    for x, y in HOLES:
+        l = l.union(cyl(x, y, Z_LID_IN, -PCB_T, POST_D))
+    for x, y in HOLES:
+        l = l.cut(cyl(x, y, Z_BACK - 1, 1, SCREW_D))
+        l = l.cut(cyl(x, y, Z_BACK - 1, Z_BACK + 0.2, CSK_D))
+        depth = (CSK_D - SCREW_D) / 2
+        cone = cq.Solid.makeCone(CSK_D / 2, SCREW_D / 2, depth,
+                                 cq.Vector(x, y, Z_BACK + 0.2), cq.Vector(0, 0, 1))
+        l = l.cut(cq.Workplane(obj=cone))
+    for x, y in (RESET_XY, BOOT_XY):
+        l = l.cut(cyl(x, y, Z_BACK - 1, Z_LID_IN + 1, PIN_D))
+    l = l.cut(usb_cutter())          # shallow relief so a fat plug overmold clears
+    return l
+
+
+def make_board():
+    """Keep-out model of the display module, used for the fit check/preview."""
+    pcb = rbox(0, PCB_L, 0, PCB_W, -PCB_T, 0, PCB_R)
+    for x, y in HOLES:
+        pcb = pcb.cut(cyl(x, y, -PCB_T - 1, 1, 3.2))
+    zb = -PCB_T
+    parts = {
+        "lcd": box(LCD_X0, LCD_X0 + LCD_LEN, 0.09, PCB_W - 0.09, 0, LCD_H),
+        "esp32": box(0, 25.3, 12.0, 31.0, zb - 3.25, zb),
+        "usb": box(66.4, PCB_L - 0.3, USB_CY - 4.5, USB_CY + 4.5, zb - 3.26, zb),
+        "tf": box(29.4, 44.15, 1.8, 15.8, zb - 1.9, zb),
+        "reset": box(RESET_XY[0] - 2, RESET_XY[0] + 2, RESET_XY[1] - 1.7, RESET_XY[1] + 1.7, zb - 2.5, zb),
+        "boot": box(BOOT_XY[0] - 2, BOOT_XY[0] + 2, BOOT_XY[1] - 1.7, BOOT_XY[1] + 1.7, zb - 2.5, zb),
+    }
+    for i, (xa, xb) in enumerate(JST_TOP):
+        parts[f"jst_top{i}"] = box(xa, xb, 37.3, 42.4, zb - 3.7, zb)
+    for i, (xa, xb) in enumerate(JST_BOT):
+        parts[f"jst_bot{i}"] = box(xa, xb, 0.5, 6.3, zb - 3.7, zb)
+    return pcb, parts
+
+
+def check_fit(tray, lid):
+    pcb, parts = make_board()
+    bad = []
+    for name, solid in [("pcb", pcb)] + list(parts.items()):
+        for shell_name, shell in (("tray", tray), ("lid", lid)):
+            v = shell.intersect(solid).val().Volume()
+            if v > 1e-3:
+                bad.append(f"{name} hits {shell_name}: {v:.2f} mm^3")
+    usb_skin = LID_T - max(0.0, Z_LID_IN - (USB_CZ - USB_H / 2))
+    if usb_skin < 0.39:
+        bad.append(f"lid skin over USB relief only {usb_skin:.2f} mm")
+    return bad
+
+
+def main():
+    out = Path(__file__).resolve().parent
+    tray, tray_all, lid = make_tray(), make_tray(all_ports=True), make_lid()
+    problems = check_fit(tray, lid) + check_fit(tray_all, lid)
+    print(f"outer size  {OUTER[0]:.1f} x {OUTER[1]:.1f} x {OUTER[2]:.1f} mm")
+    print(f"window      {AA_L + 2 * WIN_MARGIN:.2f} x {AA_W + 2 * WIN_MARGIN:.2f} mm")
+    print("fit check   " + ("OK" if not problems else "; ".join(problems)))
+
+    # STEP in board coordinates; STL already flipped into print orientation
+    printable = {
+        "tray": tray.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
+        "tray_all_ports": tray_all.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
+        "lid": lid.translate((0, 0, -Z_BACK)),
+    }
+    for name, part in {"tray": tray, "tray_all_ports": tray_all, "lid": lid}.items():
+        cq.exporters.export(part, str(out / f"{name}.step"))
+        cq.exporters.export(printable[name], str(out / f"{name}.stl"), tolerance=0.02, angularTolerance=0.2)
+    if problems:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
