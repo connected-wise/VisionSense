@@ -50,12 +50,13 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
 - Drop the board screen-down into the tray, place the lid, drive the screws
   from the back. The PCB is clamped between the tray's corner blocks and the
   lid posts; nothing presses on the touch panel.
-- Bracket (optional): a thin-walled (1.6 mm) hollow wedge with four corner screw
-  columns and an inward tape flange; `bracket.stl` prints taped-face down, no
-  supports. It sits on the front bezel border around the screen, 20 mm tall at the thin long edge and about 32 mm at the thick one.
-  Use 4 × M3×20 countersunk screws from the back instead of M3×12: they pass
-  through the tray bosses and thread into the wedge's corner columns. Tape the
-  tilted face (VHB) to the camera housing. `WEDGE_DEG`, `WEDGE_MIN_H` and
+- Bracket (optional): a thin-walled (1.6 mm) hollow wedge on the front bezel
+  border, 20 mm tall at the thin long edge and about 32 mm at the thick one.
+  L-shaped feet at the two short ends are screwed down from inside the bracket
+  with 4 × M3×6 pan-head screws into pilots in the bezel border (the tray has
+  them when `FRONT_MOUNT = True`); holes in the tape flange give screwdriver
+  access. The tilted flange is taped (VHB) to the camera housing. The case
+  itself still closes with 4 × M3×12 from the back. `bracket.stl` prints
+  taped-face down; the two feet need supports. `WEDGE_DEG`, `WEDGE_MIN_H` and
   `WEDGE_THIN_AT` set the angle, the camera-to-screen distance and which long
-  edge is thin. The tray's screw pilots now open through the bezel for this
-  (`FRONT_MOUNT = False` closes them again).
+  edge is thin.

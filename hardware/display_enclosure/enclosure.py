@@ -11,8 +11,8 @@ Parts
     lid   back plate with four standoff posts that clamp the PCB, an inner lip
           that plugs into the tray walls, and a tab that closes the USB notch.
     Four M3x12 countersunk screws go lid -> PCB mounting holes -> tray bosses.
-    bracket  optional hollow wedge on the front bezel border; the four screws
-          (M3x20) thread into it. Its tilted face is taped (VHB) to the camera
+    bracket  optional hollow wedge on the front bezel border, screwed from
+          inside through its L-shaped feet (4 x M3x6 pan head). Its tilted face is taped (VHB) to the camera
           housing so the camera looks at the screen.
 
 Coordinates (board frame, looking at the screen in landscape):
@@ -64,17 +64,21 @@ LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
 # Hollow wedge (hood) on the FRONT of the case: one face sits on the bezel
 # border around the screen, the tilted face is taped (VHB) to the camera
 # housing's flat face so the camera looks at the screen through the opening.
-FRONT_MOUNT = True               # tray screw pilots go through the bezel for the bracket
+FRONT_MOUNT = True               # tray gets four M3 pilots in the bezel border for the bracket
+FOOT_T = 2.0                     # bracket's inward foot flange on the bezel (the L)
+FOOT_W = 9.0                     # foot width, short ends only
+FOOT_Y = (9.8, 33.1)             # front screw rows; kept off the ESP32 antenna (Y 12-31)
+FOOT_X = (3.2, 71.2)             # front screw columns (antenna end, USB end)
+FPC_CLEAR = 0.8                  # (est.) room left over the LCD flex on the USB end
+ACCESS_D = 6.5                   # screwdriver holes through the tape flange
 WEDGE_DEG = 15.0                 # angle between camera face and display
 WEDGE_MIN_H = 20.0               # (guess) bracket height at its thin long edge = minimum
                                  # camera-face-to-bezel distance; set for your lens focus
 WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
 WEDGE_WALL = 1.6                 # shell wall thickness
-WEDGE_COL_D = 7.0                # screw columns in the four corners
 WEDGE_FLANGE_T = 1.6             # inward flange at the taped face (tape area)
 WEDGE_FLANGE_END, WEDGE_FLANGE_SIDE = 8.0, 3.5   # flange width at short ends / long sides
-WEDGE_PILOT_DEPTH = 8.0          # M3 pilot depth in the bracket's corner columns
 
 TF_H = 2.6
 PILOT_D = 2.5                    # M3 self-tapping into printed boss
@@ -144,7 +148,15 @@ def make_tray(all_ports=False):
         for ya, yb in ((-CLR, seat_y), (PCB_W - seat_y, PCB_W + CLR)):
             t = t.union(box(xa, xb, ya, yb, 0, Z_BEZEL_IN))
     for x, y in HOLES:
-        t = t.cut(cyl(x, y, -0.01, Z_FRONT + 1 if FRONT_MOUNT else Z_FRONT - 0.6, PILOT_D))
+        t = t.cut(cyl(x, y, -0.01, Z_FRONT - 0.6, PILOT_D))
+    if FRONT_MOUNT:   # extra blocks + blind pilots, screwed from the front through the bracket feet
+        xa, xb = LCD_X0 + LCD_LEN + lcd_clear, PCB_L + CLR
+        for ya, yb in ((seat_y, FOOT_Y[0] + 2.5), (FOOT_Y[1] - 2.5, PCB_W - seat_y)):
+            t = t.union(box(-CLR, LCD_X0 - lcd_clear, ya, yb, 0, Z_BEZEL_IN))
+            t = t.union(box(xa, xb, ya, yb, FPC_CLEAR, Z_BEZEL_IN))
+        for y in FOOT_Y:
+            t = t.cut(cyl(FOOT_X[0], y, 0.8, Z_FRONT + 1, PILOT_D))
+            t = t.cut(cyl(FOOT_X[1], y, FPC_CLEAR + 0.6, Z_FRONT + 1, PILOT_D))
 
     # USB-C: notch open toward the lid
     t = t.cut(usb_cutter())
@@ -197,8 +209,9 @@ def window_rect():
 
 
 def make_bracket():
-    """Hollow wedge on the front bezel border. The four case screws (M3x20 from
-    the back) pass through the tray bosses and thread into its corner columns."""
+    """Thin-walled hollow wedge on the front bezel. L-shaped feet at the two
+    short ends are screwed down from inside the bracket (4 x M3x6 pan head) into
+    pilots in the bezel border; the tilted flange is taped to the camera."""
     import math
     rise = (Y1 - Y0) * math.tan(math.radians(WEDGE_DEG))
     z0 = Z_FRONT
@@ -213,19 +226,23 @@ def make_bracket():
     solid = rbox(X0, X1, Y0, Y1, z0, top, R_OUT).intersect(below_pad(0))
     w = WEDGE_WALL
     b = solid.cut(rbox(X0 + w, X1 - w, Y0 + w, Y1 - w, z0 - 1, top + 1, R_OUT - w))
-    for x, y in HOLES:                               # full-height corner columns
-        b = b.union(cyl(x, y, z0, top, WEDGE_COL_D).intersect(solid))
     flange = solid.cut(below_pad(WEDGE_FLANGE_T)).cut(
         rbox(X0 + WEDGE_FLANGE_END, X1 - WEDGE_FLANGE_END, Y0 + WEDGE_FLANGE_SIDE, Y1 - WEDGE_FLANGE_SIDE,
              z0 - 1, top + 1, 1.5))
+    for x in FOOT_X:                                 # screwdriver access through the tape flange
+        for y in FOOT_Y:
+            flange = flange.cut(cyl(x, y, z0, top + 1, ACCESS_D))
     b = b.union(flange)
-    for x, y in HOLES:
-        b = b.cut(cyl(x, y, z0 - 0.01, z0 + WEDGE_PILOT_DEPTH, PILOT_D))
+    foot = rbox(X0, X1, Y0, Y1, z0, z0 + FOOT_T, R_OUT).cut(box(X0 + FOOT_W, X1 - FOOT_W, Y0 - 1, Y1 + 1, z0 - 1, z0 + FOOT_T + 1))
+    b = b.union(foot)
+    for x in FOOT_X:
+        for y in FOOT_Y:
+            b = b.cut(cyl(x, y, z0 - 1, z0 + FOOT_T + 1, SCREW_D))
     return b
 
 
 def bracket_print(b):
-    """Taped face flat on the bed: no supports, and the tape face comes out smooth."""
+    """Taped face flat on the bed so it comes out smooth; the two feet need supports."""
     sign = 1 if WEDGE_THIN_AT == "bottom" else -1
     y_hinge = Y0 if sign == 1 else Y1
     zc = Z_FRONT + WEDGE_MIN_H
