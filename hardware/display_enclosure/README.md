@@ -16,7 +16,7 @@ Two-piece printed case for the Hosyond 2.4" ESP32 resistive-touch display
 | `tray.stl` / `.step` | Front shell: bezel + walls, openings for USB-C and microSD |
 | `tray_all_ports.stl` / `.step` | Same, plus notches for the five JST 1.25 headers |
 | `lid.stl` / `.step` | Back plate with standoff posts, inner lip, USB tab, RESET/BOOT pinholes |
-| `bracket.stl` / `.step` | Optional hollow 15° wedge on the front bezel; its tilted face holds magnets for the camera housing so the camera looks at the screen |
+| `bracket.stl` / `.step` | Optional hollow 45° wedge on the front bezel; its small tilted face holds magnets for the camera housing so the camera looks at the screen |
 
 STLs are already in print orientation (flat face on the bed, no supports).
 STEP files are in board coordinates.
@@ -46,18 +46,21 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
 ## Print and assemble
 
 - PLA/PETG, 0.2 mm layers, 0.4 mm nozzle, 3 perimeters. Tray prints bezel-down, lid prints outside-down.
-- Hardware: 4 × M3×12 countersunk screws (self-tap into the 2.5 mm tray bosses); M3×14 when the bracket is fitted.
+- Hardware: 4 × M3×12 countersunk screws (self-tap into the 2.5 mm tray bosses).
 - Drop the board screen-down into the tray, place the lid, drive the screws
   from the back. The PCB is clamped between the tray's corner blocks and the
   lid posts; nothing presses on the touch panel.
-- Bracket (optional): a thin-walled (1.6 mm) hollow wedge on the front bezel
-  border, 9.2 mm tall at the thin long edge and about 21.5 mm at the thick one.
-  An inward foot ring covers the bezel border around the screen and is screwed
-  down from inside with 4 × M3×6 screws into pilots in the bezel border (the
-  tray has them when `FRONT_MOUNT = True`). The tilted camera face has six
-  blind recesses (three per short end) for 3/8 in × 1/16 in disc magnets. Four
-  6 mm holes through the flange, between the magnets, give straight screwdriver
-  access to the four foot screws. The
+- Bracket (optional): a thin-walled (1.6 mm) hollow, pyramid-like wedge on the
+  front bezel. Its foot ring sits on the bezel border and is screwed down from
+  inside the bracket with 4 × M3×6 pan-head screws into blind pilots in the
+  tray's bezel border (`FRONT_MOUNT`). The camera face is tilted 45° to the
+  screen and is half the case size in both directions (38.7 × 33 mm), starting
+  2 mm above the bottom long edge and rising to 25.4 mm; the walls taper in to
+  it from the full case outline. It has six blind recesses (three per side of
+  the 15 mm wide lens opening) for 3/8 in × 1/16 in disc magnets, each with a
+  1 mm floor. The foot screws sit under the sloping end walls, so each has a
+  6.4 mm vertical well through the wall for the head and a screwdriver. The
   case itself still closes with 4 × M3×12 from the back. `bracket.stl` prints
-  camera-face down; the foot ring needs supports. `WEDGE_DEG`, `WEDGE_MIN_H`
-  and `WEDGE_THIN_AT` set the angle, the height and which long edge is thin.
+  camera-face down; the walls and foot ring need supports. `WEDGE_DEG`,
+  `WEDGE_MIN_H`, `PAD_W` and `WEDGE_THIN_AT` set the angle, the low-edge
+  height, the face length and which long edge the face starts from.

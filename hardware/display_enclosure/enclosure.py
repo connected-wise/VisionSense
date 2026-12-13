@@ -11,9 +11,10 @@ Parts
     lid   back plate with four standoff posts that clamp the PCB, an inner lip
           that plugs into the tray walls, and a tab that closes the USB notch.
     Four M3x12 countersunk screws go lid -> PCB mounting holes -> tray bosses.
-    bracket  optional hollow wedge on the front bezel border, screwed from
-          inside through its L-shaped feet (4 x M3x6 pan head). Its tilted face is taped (VHB) to the camera
-          housing so the camera looks at the screen.
+    bracket  optional hollow 45 deg wedge on the front bezel border, screwed from
+          inside through its foot ring (4 x M3x6 pan head). Its small tilted
+          face holds six magnets for the camera housing, so the camera looks
+          at the screen.
 
 Coordinates (board frame, looking at the screen in landscape):
     X  0 .. PCB_L   left -> right   (ESP32 antenna at X=0, USB-C at X=PCB_L)
@@ -62,7 +63,7 @@ LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
 
 # --------------------------------------------------------------- bracket ---
 # Hollow wedge (hood) on the FRONT of the case: one face sits on the bezel
-# border around the screen, the tilted face is taped (VHB) to the camera
+# border around the screen, the small tilted face holds magnets for the camera
 # housing's flat face so the camera looks at the screen through the opening.
 FRONT_MOUNT = True               # tray gets four M3 pilots in the bezel border for the bracket
 FOOT_T = 2.0                     # bracket's inward foot flange on the bezel (the L)
@@ -70,20 +71,19 @@ FOOT_MARGIN = 0.5                # foot ring covers the whole bezel border up to
 FOOT_Y = (13.0, 30.2)            # front screw rows, in the gaps between the magnets
 FOOT_X = (3.2, 71.2)             # front screw columns (antenna end, USB end)
 FPC_CLEAR = 0.8                  # (est.) room left over the LCD flex on the USB end
-WEDGE_DEG = 15.0                 # angle between camera face and display
-WEDGE_MIN_H = 9.2                # bracket height at its thin long edge (about 21.5 at the thick one)
-WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
+WEDGE_DEG = 45.0                 # angle between camera face and display
+WEDGE_MIN_H = 2.0                # height of the camera face's low edge above the bezel
+WEDGE_THIN_AT = "bottom"         # long edge the camera face starts from: "bottom" (microSD
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
 WEDGE_WALL = 1.6                 # shell wall thickness
 MAG_D = 9.525                    # 3/8 in disc magnets on the camera face
 MAG_T = 1.6                      # magnet thickness, 1/16 in; recess is this + 0.1 deep
 MAG_CLR = 0.15                   # diametral clearance on the recess (press/glue fit)
-MAG_Y = (4.4, 22.2, 40.0)        # three magnets per short end, measured along the tilted face
-NOTCH_W = 6.0                    # screwdriver holes through the flange, between magnets, over the foot screws
-MAG_INSET = 6.75                 # magnet centre from the outer short-end face
+PAD_RIM = 1.0                    # wall around / between the magnet recesses
+PAD_W = 38.7                     # camera face length along X: half the case length
+PAD_L = 3 * (MAG_D + MAG_CLR) + 4 * PAD_RIM   # along the tilt: 33.0, half the full 45 deg face
+NOTCH_W = 6.4                    # screwdriver wells through the sloping walls over the foot screws
 WEDGE_FLANGE_T = MAG_T + 0.1 + 1.0   # camera-face flange: recess depth + 1 mm floor
-WEDGE_FLANGE_ENDS = (13.5, 13.5) # camera-face flange width at the antenna / USB short ends
-WEDGE_FLANGE_SIDE = 3.5          # tape flange width along the long sides (more would crop the view)
 
 TF_H = 2.6
 PILOT_D = 2.5                    # M3 self-tapping into printed boss
@@ -213,36 +213,85 @@ def window_rect():
             AA_CY - AA_W / 2 - WIN_MARGIN, AA_CY + AA_W / 2 + WIN_MARGIN)
 
 
-def make_bracket():
-    """Thin-walled hollow wedge on the front bezel. L-shaped feet at the two
-    short ends are screwed down from inside the bracket (4 x M3x6 pan head) into
-    pilots in the bezel border; the tilted flange holds six 3/8 in magnets."""
+def _hull_planes(pts, tol=1e-6):
+    """Facet planes (unit normal n, offset d, inside = n.p <= d) of the convex hull of pts."""
+    import itertools
+    planes = []
+    for a, b, c in itertools.combinations(pts, 3):
+        n = (b - a).cross(c - a)
+        if n.Length < tol:
+            continue
+        n = n.normalized()
+        side = [n.dot(p - a) for p in pts]
+        if max(side) > tol and min(side) < -tol:
+            continue
+        if max(side) > tol:
+            n = n * -1
+        d = n.dot(a)
+        if not any((n - m).Length < 1e-4 and abs(d - e) < 1e-4 for m, e in planes):
+            planes.append((n, d))
+    return planes
+
+
+def _clip(body, n, d):
+    """Keep the part of body with n.p <= d."""
+    x = cq.Vector(1, 0, 0) if abs(n.x) < 0.9 else cq.Vector(0, 1, 0)
+    k = cq.Workplane(cq.Plane(origin=n * d, xDir=x - n * x.dot(n), normal=n)).rect(600, 600).extrude(300)
+    return body.cut(k)
+
+
+def _pad_frame():
+    """Camera face frame for the "bottom" build: origin at the middle of its low
+    edge, v up the slope, n the outward normal."""
     import math
-    rise = (Y1 - Y0) * math.tan(math.radians(WEDGE_DEG))
+    c, s = math.cos(math.radians(WEDGE_DEG)), math.sin(math.radians(WEDGE_DEG))
+    o = cq.Vector((X0 + X1) / 2, Y0, Z_FRONT + WEDGE_MIN_H)
+    return o, cq.Vector(1, 0, 0), cq.Vector(0, c, s), cq.Vector(0, -s, c)
+
+
+def make_bracket():
+    """Thin-walled hollow pyramid-like wedge on the front bezel. Its foot ring is
+    screwed down from inside (4 x M3x6 pan head) into pilots in the bezel border;
+    the small 45 deg camera face holds six 3/8 in magnets in blind recesses."""
     z0 = Z_FRONT
-    top = z0 + WEDGE_MIN_H + rise + 1
-    sign = 1 if WEDGE_THIN_AT == "bottom" else -1
-    y_hinge = Y0 if sign == 1 else Y1
+    o, u, v, n = _pad_frame()
+    V = cq.Vector
+    base = [V(x, y, z0) for x in (X0, X1) for y in (Y0, Y1)]
+    pad = [o + u * a + v * b for a in (-PAD_W / 2, PAD_W / 2) for b in (0, PAD_L)]
+    planes = _hull_planes(base + pad)
+    top = max(p.z for p in pad) + 1
 
-    def below_pad(drop):
-        k = box(X0 - 50, X1 + 50, Y0 - 100, Y1 + 100, z0 - 50, z0 + WEDGE_MIN_H - drop)
-        return k.rotate((0, y_hinge, z0 + WEDGE_MIN_H), (1, y_hinge, z0 + WEDGE_MIN_H), sign * WEDGE_DEG)
+    def hull(inset, r):
+        h = rbox(X0 + inset, X1 - inset, Y0 + inset, Y1 - inset, z0 - 2, top + 2, r)
+        for m, d in planes:
+            if (m - n).Length < 1e-4 or m.z < -0.999:          # camera face / base
+                h = _clip(h, m, d + (1 if inset else 0))
+            else:                                               # side walls
+                h = _clip(h, m, d - inset)
+        return h
 
-    solid = rbox(X0, X1, Y0, Y1, z0, top, R_OUT).intersect(below_pad(0))
+    solid = hull(0, R_OUT)
     w = WEDGE_WALL
-    b = solid.cut(rbox(X0 + w, X1 - w, Y0 + w, Y1 - w, z0 - 1, top + 1, R_OUT - w))
-    flange = solid.cut(below_pad(WEDGE_FLANGE_T)).cut(
-        rbox(X0 + WEDGE_FLANGE_ENDS[0], X1 - WEDGE_FLANGE_ENDS[1], Y0 + WEDGE_FLANGE_SIDE, Y1 - WEDGE_FLANGE_SIDE,
-             z0 - 1, top + 1, 1.5))
-    zp = z0 + WEDGE_MIN_H                            # magnet recesses, normal to the camera face
-    for x in (X0 + MAG_INSET, X1 - MAG_INSET):
-        for y in MAG_Y:
-            pocket = cyl(x, y, zp - MAG_T - 0.1, zp + 5, MAG_D + MAG_CLR)
-            flange = flange.cut(pocket.rotate((0, y_hinge, zp), (1, y_hinge, zp), sign * WEDGE_DEG))
-    for y in FOOT_Y:                                 # closed screwdriver holes between the magnets
-        for x in FOOT_X:
-            flange = flange.cut(cyl(x, y, z0 - 1, top + 1, NOTCH_W))
+    b = solid.cut(hull(w, R_OUT - w))
+
+    def on_pad(a0, a1, b0, b1, c0, c1):                          # box in pad coordinates
+        return cq.Workplane(cq.Plane(origin=o + u * a0 + v * b0 + n * c0, xDir=u, normal=n)) \
+            .rect(a1 - a0, b1 - b0, centered=False).extrude(c1 - c0)
+
+    pd = MAG_D + MAG_CLR
+    col = PAD_W / 2 - PAD_RIM - pd / 2                           # magnet column offset from centre
+    flange = solid.intersect(on_pad(-300, 300, -300, 300, -WEDGE_FLANGE_T, 1))
     b = b.union(flange)
+    # lens opening and blind recesses, cut last so the shell cannot refill them
+    b = b.cut(on_pad(-(col - pd / 2 - PAD_RIM), col - pd / 2 - PAD_RIM, 3.0, PAD_L - 2.0, -50, 5)
+              .edges("|(0,%f,%f)" % (n.y, n.z)).fillet(1.5))
+    for a in (-col, col):
+        for i in range(3):
+            c = o + u * a + v * (PAD_RIM + pd / 2 + i * (pd + PAD_RIM)) - n * (MAG_T + 0.1)
+            b = b.cut(cq.Workplane(cq.Plane(origin=c, xDir=u, normal=n)).circle(pd / 2).extrude(5))
+    if WEDGE_THIN_AT != "bottom":
+        b = b.mirror("XZ", basePointVector=(0, (Y0 + Y1) / 2, 0))
+
     wx0, wx1, wy0, wy1 = window_rect()
     m = FOOT_MARGIN
     foot = rbox(X0, X1, Y0, Y1, z0, z0 + FOOT_T, R_OUT).cut(
@@ -251,6 +300,7 @@ def make_bracket():
     for x in FOOT_X:
         for y in FOOT_Y:
             b = b.cut(cyl(x, y, z0 - 1, z0 + FOOT_T + 1, SCREW_D))
+            b = b.cut(cyl(x, y, z0 + FOOT_T, top + 5, NOTCH_W))   # head + screwdriver well
     return b
 
 
