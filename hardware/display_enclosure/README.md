@@ -52,11 +52,12 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
   lid posts; nothing presses on the touch panel.
 - Bracket (optional): a thin-walled (1.6 mm) hollow wedge on the front bezel
   border, 20 mm tall at the thin long edge and about 32 mm at the thick one.
-  L-shaped feet at the two short ends are screwed down from inside the bracket
-  with 4 × M3×6 pan-head screws into pilots in the bezel border (the tray has
-  them when `FRONT_MOUNT = True`); holes in the tape flange give screwdriver
-  access. The tilted flange is taped (VHB) to the camera housing. The case
+  An inward foot ring covers the whole bezel border around the screen and is
+  screwed down from inside the bracket with 4 × M3×6 socket-head screws into
+  pilots in the bezel border (the tray has them when `FRONT_MOUNT = True`). The
+  tape flange has no holes, so drive the screws at a slight angle through the
+  opening with a ball-end hex key. The tilted flange is taped (VHB) to the camera housing. The case
   itself still closes with 4 × M3×12 from the back. `bracket.stl` prints
-  taped-face down; the two feet need supports. `WEDGE_DEG`, `WEDGE_MIN_H` and
+  taped-face down; the foot ring needs supports. `WEDGE_DEG`, `WEDGE_MIN_H` and
   `WEDGE_THIN_AT` set the angle, the camera-to-screen distance and which long
   edge is thin.

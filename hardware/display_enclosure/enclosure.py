@@ -66,11 +66,10 @@ LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
 # housing's flat face so the camera looks at the screen through the opening.
 FRONT_MOUNT = True               # tray gets four M3 pilots in the bezel border for the bracket
 FOOT_T = 2.0                     # bracket's inward foot flange on the bezel (the L)
-FOOT_W = 9.0                     # foot width, short ends only
+FOOT_MARGIN = 0.5                # foot ring covers the whole bezel border up to this far from the window
 FOOT_Y = (9.8, 33.1)             # front screw rows; kept off the ESP32 antenna (Y 12-31)
 FOOT_X = (3.2, 71.2)             # front screw columns (antenna end, USB end)
 FPC_CLEAR = 0.8                  # (est.) room left over the LCD flex on the USB end
-ACCESS_D = 6.5                   # screwdriver holes through the tape flange
 WEDGE_DEG = 15.0                 # angle between camera face and display
 WEDGE_MIN_H = 20.0               # (guess) bracket height at its thin long edge = minimum
                                  # camera-face-to-bezel distance; set for your lens focus
@@ -78,7 +77,8 @@ WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "botto
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
 WEDGE_WALL = 1.6                 # shell wall thickness
 WEDGE_FLANGE_T = 1.6             # inward flange at the taped face (tape area)
-WEDGE_FLANGE_END, WEDGE_FLANGE_SIDE = 8.0, 3.5   # flange width at short ends / long sides
+WEDGE_FLANGE_ENDS = (10.5, 11.0) # tape flange width at the antenna / USB short ends
+WEDGE_FLANGE_SIDE = 3.5          # tape flange width along the long sides (more would crop the view)
 
 TF_H = 2.6
 PILOT_D = 2.5                    # M3 self-tapping into printed boss
@@ -227,13 +227,13 @@ def make_bracket():
     w = WEDGE_WALL
     b = solid.cut(rbox(X0 + w, X1 - w, Y0 + w, Y1 - w, z0 - 1, top + 1, R_OUT - w))
     flange = solid.cut(below_pad(WEDGE_FLANGE_T)).cut(
-        rbox(X0 + WEDGE_FLANGE_END, X1 - WEDGE_FLANGE_END, Y0 + WEDGE_FLANGE_SIDE, Y1 - WEDGE_FLANGE_SIDE,
+        rbox(X0 + WEDGE_FLANGE_ENDS[0], X1 - WEDGE_FLANGE_ENDS[1], Y0 + WEDGE_FLANGE_SIDE, Y1 - WEDGE_FLANGE_SIDE,
              z0 - 1, top + 1, 1.5))
-    for x in FOOT_X:                                 # screwdriver access through the tape flange
-        for y in FOOT_Y:
-            flange = flange.cut(cyl(x, y, z0, top + 1, ACCESS_D))
     b = b.union(flange)
-    foot = rbox(X0, X1, Y0, Y1, z0, z0 + FOOT_T, R_OUT).cut(box(X0 + FOOT_W, X1 - FOOT_W, Y0 - 1, Y1 + 1, z0 - 1, z0 + FOOT_T + 1))
+    wx0, wx1, wy0, wy1 = window_rect()
+    m = FOOT_MARGIN
+    foot = rbox(X0, X1, Y0, Y1, z0, z0 + FOOT_T, R_OUT).cut(
+        rbox(wx0 - m, wx1 + m, wy0 - m, wy1 + m, z0 - 1, z0 + FOOT_T + 1, 1.5))
     b = b.union(foot)
     for x in FOOT_X:
         for y in FOOT_Y:
@@ -242,7 +242,7 @@ def make_bracket():
 
 
 def bracket_print(b):
-    """Taped face flat on the bed so it comes out smooth; the two feet need supports."""
+    """Taped face flat on the bed so it comes out smooth; the foot ring needs supports."""
     sign = 1 if WEDGE_THIN_AT == "bottom" else -1
     y_hinge = Y0 if sign == 1 else Y1
     zc = Z_FRONT + WEDGE_MIN_H
