@@ -77,12 +77,12 @@ WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "botto
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
 WEDGE_WALL = 1.6                 # shell wall thickness
 MAG_D = 9.525                    # 3/8 in disc magnets on the camera face
-MAG_T = 3.2                      # (guess) magnet thickness, 1/8 in; recess is this + 0.1 deep
+MAG_T = 1.6                      # magnet thickness, 1/16 in; recess is this + 0.1 deep
 MAG_CLR = 0.15                   # diametral clearance on the recess (press/glue fit)
-MAG_Y = (9.5, 33.4)              # two magnets per short end
-MAG_INSET = 5.9                  # magnet centre from the outer short-end face
+MAG_Y = (8.4, 21.45, 34.5)       # three magnets per short end
+MAG_INSET = 6.75                 # magnet centre from the outer short-end face
 WEDGE_FLANGE_T = MAG_T + 0.1 + 1.0   # camera-face flange: recess depth + 1 mm floor
-WEDGE_FLANGE_ENDS = (11.8, 11.8) # camera-face flange width at the antenna / USB short ends
+WEDGE_FLANGE_ENDS = (13.5, 13.5) # camera-face flange width at the antenna / USB short ends
 WEDGE_FLANGE_SIDE = 3.5          # tape flange width along the long sides (more would crop the view)
 
 TF_H = 2.6
@@ -216,7 +216,7 @@ def window_rect():
 def make_bracket():
     """Thin-walled hollow wedge on the front bezel. L-shaped feet at the two
     short ends are screwed down from inside the bracket (4 x M3x6 pan head) into
-    pilots in the bezel border; the tilted flange holds four 3/8 in magnets."""
+    pilots in the bezel border; the tilted flange holds six 3/8 in magnets."""
     import math
     rise = (Y1 - Y0) * math.tan(math.radians(WEDGE_DEG))
     z0 = Z_FRONT

@@ -56,8 +56,9 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
   screwed down from inside the bracket with 4 × M3×6 socket-head screws into
   pilots in the bezel border (the tray has them when `FRONT_MOUNT = True`). The
   tape flange has no holes, so drive the screws at a slight angle through the
-  opening with a ball-end hex key. The tilted camera face has four recesses
-  for 3/8 in (9.525 mm) disc magnets, 3.3 mm deep for 1/8 in thick magnets
+  opening with a ball-end hex key. The tilted camera face has six recesses
+  (three per short end) for 3/8 in (9.525 mm) disc magnets, 1.7 mm deep for
+  1/16 in thick magnets
   (`MAG_T`); glue or press them in. The case itself still closes with
   4 × M3×12 from the back. `bracket.stl` prints camera-face down; the foot ring
   needs supports. `WEDGE_DEG`, `WEDGE_MIN_H` and
