@@ -67,7 +67,7 @@ LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
 FRONT_MOUNT = True               # tray gets four M3 pilots in the bezel border for the bracket
 FOOT_T = 2.0                     # bracket's inward foot flange on the bezel (the L)
 FOOT_MARGIN = 0.5                # foot ring covers the whole bezel border up to this far from the window
-FOOT_Y = (9.8, 33.1)             # front screw rows; kept off the ESP32 antenna (Y 12-31)
+FOOT_Y = (13.0, 30.2)            # front screw rows, in the gaps between the magnets
 FOOT_X = (3.2, 71.2)             # front screw columns (antenna end, USB end)
 FPC_CLEAR = 0.8                  # (est.) room left over the LCD flex on the USB end
 WEDGE_DEG = 15.0                 # angle between camera face and display
@@ -78,8 +78,8 @@ WEDGE_WALL = 1.6                 # shell wall thickness
 MAG_D = 9.525                    # 3/8 in disc magnets on the camera face
 MAG_T = 1.6                      # magnet thickness, 1/16 in; recess is this + 0.1 deep
 MAG_CLR = 0.15                   # diametral clearance on the recess (press/glue fit)
-MAG_Y = (FOOT_Y[0], 21.45, FOOT_Y[1])   # three magnets per short end; outer ones sit over the foot screws
-ACCESS_D = 5.8                   # screw/driver hole through the floor of the outer magnet recesses
+MAG_Y = (4.4, 22.2, 40.0)        # three magnets per short end, measured along the tilted face
+NOTCH_W = 6.0                    # slots in the flange inner edge, between magnets, over the foot screws
 MAG_INSET = 6.75                 # magnet centre from the outer short-end face
 WEDGE_FLANGE_T = MAG_T + 0.1 + 1.0   # camera-face flange: recess depth + 1 mm floor
 WEDGE_FLANGE_ENDS = (13.5, 13.5) # camera-face flange width at the antenna / USB short ends
@@ -239,15 +239,16 @@ def make_bracket():
         for y in MAG_Y:
             pocket = cyl(x, y, zp - MAG_T - 0.1, zp + 5, MAG_D + MAG_CLR)
             flange = flange.cut(pocket.rotate((0, y_hinge, zp), (1, y_hinge, zp), sign * WEDGE_DEG))
+    for y in FOOT_Y:                                 # straight screwdriver access between the magnets
+        for xa, xb in ((FOOT_X[0] - NOTCH_W / 2, X0 + WEDGE_FLANGE_ENDS[0] + 1),
+                       (X1 - WEDGE_FLANGE_ENDS[1] - 1, FOOT_X[1] + NOTCH_W / 2)):
+            flange = flange.cut(rbox(xa, xb, y - NOTCH_W / 2, y + NOTCH_W / 2, z0 - 1, top + 1, NOTCH_W / 2 - 0.01))
     b = b.union(flange)
     wx0, wx1, wy0, wy1 = window_rect()
     m = FOOT_MARGIN
     foot = rbox(X0, X1, Y0, Y1, z0, z0 + FOOT_T, R_OUT).cut(
         rbox(wx0 - m, wx1 + m, wy0 - m, wy1 + m, z0 - 1, z0 + FOOT_T + 1, 1.5))
     b = b.union(foot)
-    for x in FOOT_X:                                 # straight screwdriver access, hidden under the magnets
-        for y in FOOT_Y:
-            b = b.cut(cyl(x, y, z0 + FOOT_T + 0.5, top + 1, ACCESS_D))
     for x in FOOT_X:
         for y in FOOT_Y:
             b = b.cut(cyl(x, y, z0 - 1, z0 + FOOT_T + 1, SCREW_D))
