@@ -8,8 +8,12 @@
 Parts
     tray  front shell: bezel + side walls. The board drops in face-down and
           rests on four corner blocks that double as screw bosses.
-    lid   flat back plate with four standoff posts that clamp the PCB.
-    Four M3x10 countersunk screws go lid -> PCB mounting holes -> tray bosses.
+    lid   back plate with four standoff posts that clamp the PCB, an inner lip
+          that plugs into the tray walls, and a tab that closes the USB notch.
+    Four M3x12 countersunk screws go lid -> PCB mounting holes -> tray bosses.
+    bracket  optional flat plate that goes behind the lid on the same four
+          screws (M3x14) and extends into a tongue with a lens hole, to sit on
+          the flat face of a camera housing.
 
 Coordinates (board frame, looking at the screen in landscape):
     X  0 .. PCB_L   left -> right   (ESP32 antenna at X=0, USB-C at X=PCB_L)
@@ -33,7 +37,8 @@ AA_L, AA_W = 48.96, 36.72        # seller spec, active area
 AA_CX, AA_CY = 35.0, PCB_W / 2   # (est.) active-area centre on the board
 LCD_X0, LCD_LEN = 7.07, 60.26    # (est.) panel outline along X (full board width in Y)
 LCD_H = 4.2                      # (est.) PCB front face -> top of touch glass, upper bound
-BACK_H = 4.2                     # (est.) tallest back part (JST headers ~3.6) + margin
+BACK_H = 5.5                     # tallest back part + margin. First print (4.2) left the
+                                 # lid ~1 mm proud on the speaker JST header, so +1.3.
 
 USB_CY = 21.2                    # (est.) USB-C centre, Y
 USB_CZ = -(PCB_T + 1.6)          # receptacle centreline sits 1.6 above the PCB back
@@ -51,7 +56,18 @@ LID_T = 1.2                      # back plate thickness
 LCD_GAP = 0.2                    # air gap so the bezel never presses the touch film
 WIN_MARGIN = 1.0                 # window opening = active area + this, per side
 WIN_CHAMFER = 0.6
-USB_W, USB_H = 13.6, 6.8         # opening for the plug overmold (spec max 12.35 x 6.5)
+USB_W, USB_H = 9.4, 3.7          # receptacle shell 8.94 x 3.26 + ~0.2 clearance per side
+USB_OVERHANG = 1.0               # (est.) receptacle mouth past the PCB edge
+LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
+
+# --------------------------------------------------------------- bracket ---
+# Camera-side numbers are PLACEHOLDERS until the wedge housing is measured.
+BR_T = 2.5                       # plate thickness
+CAM_PLATE_W = 50.0               # tongue width (flat face of the wedge)
+CAM_PLATE_H = 40.0               # tongue length beyond the display's top edge
+CAM_HOLE_D = 16.0                # clearance hole around the lens
+CAM_OFFSET = 20.0                # lens centre above the display's top edge
+CAM_SCREW_DX = 19.0              # two M3 fixing holes, +/- this from the lens centre
 TF_H = 2.6
 PILOT_D = 2.5                    # M3 self-tapping into printed boss
 SCREW_D = 3.4                    # M3 clearance through lid posts
@@ -86,9 +102,20 @@ def cyl(x, y, z0, z1, d):
 
 
 def usb_cutter():
-    """Rounded slot along X, shared by tray wall and lid relief."""
-    z0, z1 = USB_CZ - USB_H / 2, USB_CZ + USB_H / 2
-    return box(PCB_L - 0.8, X1 + 1, USB_CY - USB_W / 2, USB_CY + USB_W / 2, z0, z1).edges("|X").fillet(2.0)
+    """Port-sized notch in the tray end wall, open toward the lid so the board
+    (receptacle overhanging the PCB edge) still drops straight in."""
+    z_front = USB_CZ + USB_H / 2
+    return box(PCB_L - 0.2, X1 + 1, USB_CY - USB_W / 2, USB_CY + USB_W / 2,
+               Z_LID_IN - 3, z_front).edges("|X").fillet(1.0)
+
+
+def csk(x, y, z_face, direction):
+    """M3 countersink cutter starting at z_face, going along +/-Z."""
+    depth = (CSK_D - SCREW_D) / 2
+    c = cyl(x, y, min(z_face, z_face + direction * 0.2), max(z_face, z_face + direction * 0.2), CSK_D)
+    cone = cq.Solid.makeCone(CSK_D / 2, SCREW_D / 2, depth,
+                             cq.Vector(x, y, z_face + direction * 0.2), cq.Vector(0, 0, direction))
+    return c.union(cq.Workplane(obj=cone))
 
 
 def make_tray(all_ports=False):
@@ -129,19 +156,50 @@ def make_tray(all_ports=False):
 def make_lid():
     l = rbox(X0, X1, Y0, Y1, Z_BACK, Z_LID_IN, R_OUT)
     l = l.faces("<Z").edges().chamfer(0.5)
+
+    # inner lip: plugs into the tray walls so the lid locates and closes tight
+    a, b = CLR - LIP_CLR, CLR - LIP_CLR - LIP_T
+    zl = Z_LID_IN + LIP_H
+    lip = rbox(-a, PCB_L + a, -a, PCB_W + a, Z_LID_IN, zl, R_IN - LIP_CLR).cut(
+        rbox(-b, PCB_L + b, -b, PCB_W + b, Z_LID_IN - 1, zl + 1, R_IN - LIP_CLR - LIP_T))
+    m = 0.8                                           # gaps over the edge headers
+    for xa, xb in JST_TOP:
+        lip = lip.cut(box(xa - m, xb + m, PCB_W - 3, Y1, Z_LID_IN - 1, zl + 1))
+    for xa, xb in JST_BOT:
+        lip = lip.cut(box(xa - m, xb + m, Y0, 3, Z_LID_IN - 1, zl + 1))
+    l = l.union(lip)
+
+    # tab that closes the tray's USB notch behind the receptacle
+    g = 0.15
+    l = l.union(box(PCB_L + CLR + 0.05, X1, USB_CY - USB_W / 2 + g, USB_CY + USB_W / 2 - g,
+                    Z_LID_IN, USB_CZ - USB_H / 2))
+
     for x, y in HOLES:
         l = l.union(cyl(x, y, Z_LID_IN, -PCB_T, POST_D))
     for x, y in HOLES:
         l = l.cut(cyl(x, y, Z_BACK - 1, 1, SCREW_D))
-        l = l.cut(cyl(x, y, Z_BACK - 1, Z_BACK + 0.2, CSK_D))
-        depth = (CSK_D - SCREW_D) / 2
-        cone = cq.Solid.makeCone(CSK_D / 2, SCREW_D / 2, depth,
-                                 cq.Vector(x, y, Z_BACK + 0.2), cq.Vector(0, 0, 1))
-        l = l.cut(cq.Workplane(obj=cone))
+        l = l.cut(csk(x, y, Z_BACK, +1))
     for x, y in (RESET_XY, BOOT_XY):
         l = l.cut(cyl(x, y, Z_BACK - 1, Z_LID_IN + 1, PIN_D))
-    l = l.cut(usb_cutter())          # shallow relief so a fat plug overmold clears
     return l
+
+
+def make_bracket():
+    """Flat plate behind the lid, on the same four screws, with a tongue that
+    sits on the camera housing's flat face around the lens."""
+    z0, z1 = Z_BACK - BR_T, Z_BACK
+    cx = PCB_L / 2
+    b = rbox(X0, X1, Y0, Y1, z0, z1, R_OUT)
+    b = b.union(rbox(cx - CAM_PLATE_W / 2, cx + CAM_PLATE_W / 2, Y1 - 2 * R_OUT, Y1 + CAM_PLATE_H, z0, z1, R_OUT))
+    for x, y in HOLES:                               # heads flush on the camera side
+        b = b.cut(cyl(x, y, z0 - 1, z1 + 1, SCREW_D)).cut(csk(x, y, z0, +1))
+    for x, y in (RESET_XY, BOOT_XY):
+        b = b.cut(cyl(x, y, z0 - 1, z1 + 1, PIN_D))
+    cy = Y1 + CAM_OFFSET
+    b = b.cut(cyl(cx, cy, z0 - 1, z1 + 1, CAM_HOLE_D))
+    for dx in (-CAM_SCREW_DX, CAM_SCREW_DX):         # heads flush on the display side
+        b = b.cut(cyl(cx + dx, cy, z0 - 1, z1 + 1, SCREW_D)).cut(csk(cx + dx, cy, z1, -1))
+    return b
 
 
 def make_board():
@@ -153,7 +211,7 @@ def make_board():
     parts = {
         "lcd": box(LCD_X0, LCD_X0 + LCD_LEN, 0.09, PCB_W - 0.09, 0, LCD_H),
         "esp32": box(0, 25.3, 12.0, 31.0, zb - 3.25, zb),
-        "usb": box(66.4, PCB_L - 0.3, USB_CY - 4.5, USB_CY + 4.5, zb - 3.26, zb),
+        "usb": box(66.4, PCB_L + USB_OVERHANG, USB_CY - 4.5, USB_CY + 4.5, zb - 3.26, zb).edges("|X").fillet(1.2),
         "tf": box(29.4, 44.15, 1.8, 15.8, zb - 1.9, zb),
         "reset": box(RESET_XY[0] - 2, RESET_XY[0] + 2, RESET_XY[1] - 1.7, RESET_XY[1] + 1.7, zb - 2.5, zb),
         "boot": box(BOOT_XY[0] - 2, BOOT_XY[0] + 2, BOOT_XY[1] - 1.7, BOOT_XY[1] + 1.7, zb - 2.5, zb),
@@ -173,16 +231,18 @@ def check_fit(tray, lid):
             v = shell.intersect(solid).val().Volume()
             if v > 1e-3:
                 bad.append(f"{name} hits {shell_name}: {v:.2f} mm^3")
-    usb_skin = LID_T - max(0.0, Z_LID_IN - (USB_CZ - USB_H / 2))
-    if usb_skin < 0.39:
-        bad.append(f"lid skin over USB relief only {usb_skin:.2f} mm")
+    v = tray.intersect(lid).val().Volume()
+    if v > 1e-3:
+        bad.append(f"lid hits tray: {v:.2f} mm^3")
     return bad
 
 
 def main():
     out = Path(__file__).resolve().parent
-    tray, tray_all, lid = make_tray(), make_tray(all_ports=True), make_lid()
+    tray, tray_all, lid, bracket = make_tray(), make_tray(all_ports=True), make_lid(), make_bracket()
     problems = check_fit(tray, lid) + check_fit(tray_all, lid)
+    if bracket.intersect(lid).val().Volume() > 1e-3:
+        problems.append("bracket hits lid")
     print(f"outer size  {OUTER[0]:.1f} x {OUTER[1]:.1f} x {OUTER[2]:.1f} mm")
     print(f"window      {AA_L + 2 * WIN_MARGIN:.2f} x {AA_W + 2 * WIN_MARGIN:.2f} mm")
     print("fit check   " + ("OK" if not problems else "; ".join(problems)))
@@ -192,8 +252,9 @@ def main():
         "tray": tray.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "tray_all_ports": tray_all.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "lid": lid.translate((0, 0, -Z_BACK)),
+        "bracket": bracket.translate((0, 0, BR_T - Z_BACK)),
     }
-    for name, part in {"tray": tray, "tray_all_ports": tray_all, "lid": lid}.items():
+    for name, part in {"tray": tray, "tray_all_ports": tray_all, "lid": lid, "bracket": bracket}.items():
         cq.exporters.export(part, str(out / f"{name}.step"))
         cq.exporters.export(printable[name], str(out / f"{name}.stl"), tolerance=0.02, angularTolerance=0.2)
     if problems:
