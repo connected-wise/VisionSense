@@ -55,8 +55,8 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
   An inward foot ring covers the bezel border around the screen and is screwed
   down from inside with 4 × M3×6 screws into pilots in the bezel border (the
   tray has them when `FRONT_MOUNT = True`). The tilted camera face has six
-  blind recesses (three per short end) for 3/8 in × 1/16 in disc magnets. Slots
-  in the flange's inner edge, between the magnets, give straight screwdriver
+  blind recesses (three per short end) for 3/8 in × 1/16 in disc magnets. Four
+  6 mm holes through the flange, between the magnets, give straight screwdriver
   access to the four foot screws. The
   case itself still closes with 4 × M3×12 from the back. `bracket.stl` prints
   camera-face down; the foot ring needs supports. `WEDGE_DEG`, `WEDGE_MIN_H`

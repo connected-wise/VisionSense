@@ -79,7 +79,7 @@ MAG_D = 9.525                    # 3/8 in disc magnets on the camera face
 MAG_T = 1.6                      # magnet thickness, 1/16 in; recess is this + 0.1 deep
 MAG_CLR = 0.15                   # diametral clearance on the recess (press/glue fit)
 MAG_Y = (4.4, 22.2, 40.0)        # three magnets per short end, measured along the tilted face
-NOTCH_W = 6.0                    # slots in the flange inner edge, between magnets, over the foot screws
+NOTCH_W = 6.0                    # screwdriver holes through the flange, between magnets, over the foot screws
 MAG_INSET = 6.75                 # magnet centre from the outer short-end face
 WEDGE_FLANGE_T = MAG_T + 0.1 + 1.0   # camera-face flange: recess depth + 1 mm floor
 WEDGE_FLANGE_ENDS = (13.5, 13.5) # camera-face flange width at the antenna / USB short ends
@@ -239,10 +239,9 @@ def make_bracket():
         for y in MAG_Y:
             pocket = cyl(x, y, zp - MAG_T - 0.1, zp + 5, MAG_D + MAG_CLR)
             flange = flange.cut(pocket.rotate((0, y_hinge, zp), (1, y_hinge, zp), sign * WEDGE_DEG))
-    for y in FOOT_Y:                                 # straight screwdriver access between the magnets
-        for xa, xb in ((FOOT_X[0] - NOTCH_W / 2, X0 + WEDGE_FLANGE_ENDS[0] + 1),
-                       (X1 - WEDGE_FLANGE_ENDS[1] - 1, FOOT_X[1] + NOTCH_W / 2)):
-            flange = flange.cut(rbox(xa, xb, y - NOTCH_W / 2, y + NOTCH_W / 2, z0 - 1, top + 1, NOTCH_W / 2 - 0.01))
+    for y in FOOT_Y:                                 # closed screwdriver holes between the magnets
+        for x in FOOT_X:
+            flange = flange.cut(cyl(x, y, z0 - 1, top + 1, NOTCH_W))
     b = b.union(flange)
     wx0, wx1, wy0, wy1 = window_rect()
     m = FOOT_MARGIN
