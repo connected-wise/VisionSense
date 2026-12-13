@@ -50,8 +50,9 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
 - Drop the board screen-down into the tray, place the lid, drive the screws
   from the back. The PCB is clamped between the tray's corner blocks and the
   lid posts; nothing presses on the touch panel.
-- Bracket (optional): a hollow wedge that sits on the front bezel border around
-  the screen, 20 mm tall at the thin long edge and about 32 mm at the thick one.
+- Bracket (optional): a thin-walled (1.6 mm) hollow wedge with four corner screw
+  columns and an inward tape flange; `bracket.stl` prints taped-face down, no
+  supports. It sits on the front bezel border around the screen, 20 mm tall at the thin long edge and about 32 mm at the thick one.
   Use 4 × M3×20 countersunk screws from the back instead of M3×12: they pass
   through the tray bosses and thread into the wedge's corner columns. Tape the
   tilted face (VHB) to the camera housing. `WEDGE_DEG`, `WEDGE_MIN_H` and

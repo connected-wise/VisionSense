@@ -70,7 +70,10 @@ WEDGE_MIN_H = 20.0               # (guess) bracket height at its thin long edge 
                                  # camera-face-to-bezel distance; set for your lens focus
 WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
-WEDGE_OPEN_MARGIN = 0.9          # opening = screen window + this, per side
+WEDGE_WALL = 1.6                 # shell wall thickness
+WEDGE_COL_D = 7.0                # screw columns in the four corners
+WEDGE_FLANGE_T = 1.6             # inward flange at the taped face (tape area)
+WEDGE_FLANGE_END, WEDGE_FLANGE_SIDE = 8.0, 3.5   # flange width at short ends / long sides
 WEDGE_PILOT_DEPTH = 8.0          # M3 pilot depth in the bracket's corner columns
 
 TF_H = 2.6
@@ -199,18 +202,35 @@ def make_bracket():
     import math
     rise = (Y1 - Y0) * math.tan(math.radians(WEDGE_DEG))
     z0 = Z_FRONT
-    b = rbox(X0, X1, Y0, Y1, z0, z0 + WEDGE_MIN_H + rise + 1, R_OUT)
+    top = z0 + WEDGE_MIN_H + rise + 1
     sign = 1 if WEDGE_THIN_AT == "bottom" else -1
     y_hinge = Y0 if sign == 1 else Y1
-    keep = box(X0 - 50, X1 + 50, Y0 - 100, Y1 + 100, z0 - 50, z0 + WEDGE_MIN_H)
-    keep = keep.rotate((0, y_hinge, z0 + WEDGE_MIN_H), (1, y_hinge, z0 + WEDGE_MIN_H), sign * WEDGE_DEG)
-    b = b.intersect(keep)
-    wx0, wx1, wy0, wy1 = window_rect()
-    m = WEDGE_OPEN_MARGIN
-    b = b.cut(rbox(wx0 - m, wx1 + m, wy0 - m, wy1 + m, z0 - 1, z0 + WEDGE_MIN_H + rise + 5, 1.5))
+
+    def below_pad(drop):
+        k = box(X0 - 50, X1 + 50, Y0 - 100, Y1 + 100, z0 - 50, z0 + WEDGE_MIN_H - drop)
+        return k.rotate((0, y_hinge, z0 + WEDGE_MIN_H), (1, y_hinge, z0 + WEDGE_MIN_H), sign * WEDGE_DEG)
+
+    solid = rbox(X0, X1, Y0, Y1, z0, top, R_OUT).intersect(below_pad(0))
+    w = WEDGE_WALL
+    b = solid.cut(rbox(X0 + w, X1 - w, Y0 + w, Y1 - w, z0 - 1, top + 1, R_OUT - w))
+    for x, y in HOLES:                               # full-height corner columns
+        b = b.union(cyl(x, y, z0, top, WEDGE_COL_D).intersect(solid))
+    flange = solid.cut(below_pad(WEDGE_FLANGE_T)).cut(
+        rbox(X0 + WEDGE_FLANGE_END, X1 - WEDGE_FLANGE_END, Y0 + WEDGE_FLANGE_SIDE, Y1 - WEDGE_FLANGE_SIDE,
+             z0 - 1, top + 1, 1.5))
+    b = b.union(flange)
     for x, y in HOLES:
         b = b.cut(cyl(x, y, z0 - 0.01, z0 + WEDGE_PILOT_DEPTH, PILOT_D))
     return b
+
+
+def bracket_print(b):
+    """Taped face flat on the bed: no supports, and the tape face comes out smooth."""
+    sign = 1 if WEDGE_THIN_AT == "bottom" else -1
+    y_hinge = Y0 if sign == 1 else Y1
+    zc = Z_FRONT + WEDGE_MIN_H
+    b = b.rotate((0, y_hinge, zc), (1, y_hinge, zc), -sign * WEDGE_DEG).rotate((0, 0, 0), (1, 0, 0), 180)
+    return b.translate((0, 0, -b.val().BoundingBox().zmin))
 
 
 def make_board():
@@ -263,7 +283,7 @@ def main():
         "tray": tray.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "tray_all_ports": tray_all.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "lid": lid.translate((0, 0, -Z_BACK)),
-        "bracket": bracket.translate((0, 0, -Z_FRONT)),
+        "bracket": bracket_print(bracket),
     }
     for name, part in {"tray": tray, "tray_all_ports": tray_all, "lid": lid, "bracket": bracket}.items():
         cq.exporters.export(part, str(out / f"{name}.step"))
