@@ -11,8 +11,9 @@ Parts
     lid   back plate with four standoff posts that clamp the PCB, an inner lip
           that plugs into the tray walls, and a tab that closes the USB notch.
     Four M3x12 countersunk screws go lid -> PCB mounting holes -> tray bosses.
-    bracket  optional wedge behind the lid on the same four screws (M3x14);
-          its tilted pad is taped (VHB) to a flat face of the camera housing.
+    bracket  optional hollow wedge on the front bezel border; the four screws
+          (M3x20) thread into it. Its tilted face is taped (VHB) to the camera
+          housing so the camera looks at the screen.
 
 Coordinates (board frame, looking at the screen in landscape):
     X  0 .. PCB_L   left -> right   (ESP32 antenna at X=0, USB-C at X=PCB_L)
@@ -60,14 +61,17 @@ USB_OVERHANG = 1.0               # (est.) receptacle mouth past the PCB edge
 LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
 
 # --------------------------------------------------------------- bracket ---
-# Wedge spacer between the back of the display and a flat face of the camera
-# housing. Display side: the four corner screws. Camera side: VHB tape.
-BR_T = 2.5                       # floor under the screw heads / thin-edge thickness
-WEDGE_DEG = 15.0                 # tilt between display and camera face
+# Hollow wedge (hood) on the FRONT of the case: one face sits on the bezel
+# border around the screen, the tilted face is taped (VHB) to the camera
+# housing's flat face so the camera looks at the screen through the opening.
+FRONT_MOUNT = True               # tray screw pilots go through the bezel for the bracket
+WEDGE_DEG = 15.0                 # angle between camera face and display
+WEDGE_MIN_H = 20.0               # (guess) bracket height at its thin long edge = minimum
+                                 # camera-face-to-bezel distance; set for your lens focus
 WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
-WEDGE_TAPER_DEG = 5.0            # side draft, so the taped pad is slightly smaller
-BORE_D = 6.6                     # screwdriver/head access bores from the pad face
+WEDGE_OPEN_MARGIN = 0.9          # opening = screen window + this, per side
+WEDGE_PILOT_DEPTH = 8.0          # M3 pilot depth in the bracket's corner columns
 
 TF_H = 2.6
 PILOT_D = 2.5                    # M3 self-tapping into printed boss
@@ -125,8 +129,7 @@ def make_tray(all_ports=False):
     t = t.cut(rbox(-CLR, PCB_L + CLR, -CLR, PCB_W + CLR, Z_LID_IN - 1, Z_BEZEL_IN, R_IN))
 
     # screen window, chamfered on the outside for finger/stylus access
-    wx0, wx1 = AA_CX - AA_L / 2 - WIN_MARGIN, AA_CX + AA_L / 2 + WIN_MARGIN
-    wy0, wy1 = AA_CY - AA_W / 2 - WIN_MARGIN, AA_CY + AA_W / 2 + WIN_MARGIN
+    wx0, wx1, wy0, wy1 = window_rect()
     t = t.cut(rbox(wx0, wx1, wy0, wy1, Z_BEZEL_IN - 1, Z_FRONT + 1, 1.0))
     t = t.edges(cq.selectors.BoxSelector((wx0 - .1, wy0 - .1, Z_FRONT - .01),
                                          (wx1 + .1, wy1 + .1, Z_FRONT + .01))).chamfer(WIN_CHAMFER)
@@ -138,7 +141,7 @@ def make_tray(all_ports=False):
         for ya, yb in ((-CLR, seat_y), (PCB_W - seat_y, PCB_W + CLR)):
             t = t.union(box(xa, xb, ya, yb, 0, Z_BEZEL_IN))
     for x, y in HOLES:
-        t = t.cut(cyl(x, y, -0.01, Z_BEZEL_IN + BEZEL_T - 0.6, PILOT_D))
+        t = t.cut(cyl(x, y, -0.01, Z_FRONT + 1 if FRONT_MOUNT else Z_FRONT - 0.6, PILOT_D))
 
     # USB-C: notch open toward the lid
     t = t.cut(usb_cutter())
@@ -185,27 +188,28 @@ def make_lid():
     return l
 
 
+def window_rect():
+    return (AA_CX - AA_L / 2 - WIN_MARGIN, AA_CX + AA_L / 2 + WIN_MARGIN,
+            AA_CY - AA_W / 2 - WIN_MARGIN, AA_CY + AA_W / 2 + WIN_MARGIN)
+
+
 def make_bracket():
-    """Wedge that screws to the back of the case on the four corner screws
-    (which thread into the front cover beside the display) and presents a flat
-    pad, tilted WEDGE_DEG about the long axis, for taping to the camera housing."""
+    """Hollow wedge on the front bezel border. The four case screws (M3x20 from
+    the back) pass through the tray bosses and thread into its corner columns."""
     import math
-    w, h = X1 - X0, Y1 - Y0
-    rise = h * math.tan(math.radians(WEDGE_DEG))
-    cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
-    body = (cq.Workplane("XY").workplane(offset=Z_BACK).center(cx, cy)
-            .sketch().rect(w, h).vertices().fillet(R_OUT).finalize()
-            .extrude(-(BR_T + rise + 1), taper=WEDGE_TAPER_DEG))
-    # keep everything on the display side of the tilted pad plane
+    rise = (Y1 - Y0) * math.tan(math.radians(WEDGE_DEG))
+    z0 = Z_FRONT
+    b = rbox(X0, X1, Y0, Y1, z0, z0 + WEDGE_MIN_H + rise + 1, R_OUT)
     sign = 1 if WEDGE_THIN_AT == "bottom" else -1
     y_hinge = Y0 if sign == 1 else Y1
-    keep = box(X0 - 50, X1 + 50, Y0 - 100, Y1 + 100, Z_BACK - BR_T, Z_BACK + 50)
-    keep = keep.rotate((0, y_hinge, Z_BACK - BR_T), (1, y_hinge, Z_BACK - BR_T), -sign * WEDGE_DEG)
-    b = body.intersect(keep)
+    keep = box(X0 - 50, X1 + 50, Y0 - 100, Y1 + 100, z0 - 50, z0 + WEDGE_MIN_H)
+    keep = keep.rotate((0, y_hinge, z0 + WEDGE_MIN_H), (1, y_hinge, z0 + WEDGE_MIN_H), sign * WEDGE_DEG)
+    b = b.intersect(keep)
+    wx0, wx1, wy0, wy1 = window_rect()
+    m = WEDGE_OPEN_MARGIN
+    b = b.cut(rbox(wx0 - m, wx1 + m, wy0 - m, wy1 + m, z0 - 1, z0 + WEDGE_MIN_H + rise + 5, 1.5))
     for x, y in HOLES:
-        b = b.cut(cyl(x, y, Z_BACK - BR_T - 1, Z_BACK + 1, SCREW_D))
-        b = b.cut(csk(x, y, Z_BACK - BR_T, +1))
-        b = b.cut(cyl(x, y, Z_BACK - BR_T - rise - 5, Z_BACK - BR_T, BORE_D))
+        b = b.cut(cyl(x, y, z0 - 0.01, z0 + WEDGE_PILOT_DEPTH, PILOT_D))
     return b
 
 
@@ -248,8 +252,8 @@ def main():
     out = Path(__file__).resolve().parent
     tray, tray_all, lid, bracket = make_tray(), make_tray(all_ports=True), make_lid(), make_bracket()
     problems = check_fit(tray, lid) + check_fit(tray_all, lid)
-    if bracket.intersect(lid).val().Volume() > 1e-3:
-        problems.append("bracket hits lid")
+    if bracket.intersect(tray).val().Volume() > 1e-3:
+        problems.append("bracket hits tray")
     print(f"outer size  {OUTER[0]:.1f} x {OUTER[1]:.1f} x {OUTER[2]:.1f} mm")
     print(f"window      {AA_L + 2 * WIN_MARGIN:.2f} x {AA_W + 2 * WIN_MARGIN:.2f} mm")
     print("fit check   " + ("OK" if not problems else "; ".join(problems)))
@@ -259,7 +263,7 @@ def main():
         "tray": tray.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "tray_all_ports": tray_all.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "lid": lid.translate((0, 0, -Z_BACK)),
-        "bracket": bracket.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_BACK)),
+        "bracket": bracket.translate((0, 0, -Z_FRONT)),
     }
     for name, part in {"tray": tray, "tray_all_ports": tray_all, "lid": lid, "bracket": bracket}.items():
         cq.exporters.export(part, str(out / f"{name}.step"))
