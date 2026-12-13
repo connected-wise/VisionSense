@@ -76,8 +76,13 @@ WEDGE_MIN_H = 20.0               # (guess) bracket height at its thin long edge 
 WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
 WEDGE_WALL = 1.6                 # shell wall thickness
-WEDGE_FLANGE_T = 1.6             # inward flange at the taped face (tape area)
-WEDGE_FLANGE_ENDS = (10.5, 11.0) # tape flange width at the antenna / USB short ends
+MAG_D = 9.525                    # 3/8 in disc magnets on the camera face
+MAG_T = 3.2                      # (guess) magnet thickness, 1/8 in; recess is this + 0.1 deep
+MAG_CLR = 0.15                   # diametral clearance on the recess (press/glue fit)
+MAG_Y = (9.5, 33.4)              # two magnets per short end
+MAG_INSET = 5.9                  # magnet centre from the outer short-end face
+WEDGE_FLANGE_T = MAG_T + 0.1 + 1.0   # camera-face flange: recess depth + 1 mm floor
+WEDGE_FLANGE_ENDS = (11.8, 11.8) # camera-face flange width at the antenna / USB short ends
 WEDGE_FLANGE_SIDE = 3.5          # tape flange width along the long sides (more would crop the view)
 
 TF_H = 2.6
@@ -211,7 +216,7 @@ def window_rect():
 def make_bracket():
     """Thin-walled hollow wedge on the front bezel. L-shaped feet at the two
     short ends are screwed down from inside the bracket (4 x M3x6 pan head) into
-    pilots in the bezel border; the tilted flange is taped to the camera."""
+    pilots in the bezel border; the tilted flange holds four 3/8 in magnets."""
     import math
     rise = (Y1 - Y0) * math.tan(math.radians(WEDGE_DEG))
     z0 = Z_FRONT
@@ -229,6 +234,11 @@ def make_bracket():
     flange = solid.cut(below_pad(WEDGE_FLANGE_T)).cut(
         rbox(X0 + WEDGE_FLANGE_ENDS[0], X1 - WEDGE_FLANGE_ENDS[1], Y0 + WEDGE_FLANGE_SIDE, Y1 - WEDGE_FLANGE_SIDE,
              z0 - 1, top + 1, 1.5))
+    zp = z0 + WEDGE_MIN_H                            # magnet recesses, normal to the camera face
+    for x in (X0 + MAG_INSET, X1 - MAG_INSET):
+        for y in MAG_Y:
+            pocket = cyl(x, y, zp - MAG_T - 0.1, zp + 5, MAG_D + MAG_CLR)
+            flange = flange.cut(pocket.rotate((0, y_hinge, zp), (1, y_hinge, zp), sign * WEDGE_DEG))
     b = b.union(flange)
     wx0, wx1, wy0, wy1 = window_rect()
     m = FOOT_MARGIN
@@ -242,7 +252,7 @@ def make_bracket():
 
 
 def bracket_print(b):
-    """Taped face flat on the bed so it comes out smooth; the foot ring needs supports."""
+    """Camera face flat on the bed (recesses open downward, they bridge fine); the foot ring needs supports."""
     sign = 1 if WEDGE_THIN_AT == "bottom" else -1
     y_hinge = Y0 if sign == 1 else Y1
     zc = Z_FRONT + WEDGE_MIN_H
