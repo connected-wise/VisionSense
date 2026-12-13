@@ -71,15 +71,15 @@ FOOT_Y = (9.8, 33.1)             # front screw rows; kept off the ESP32 antenna 
 FOOT_X = (3.2, 71.2)             # front screw columns (antenna end, USB end)
 FPC_CLEAR = 0.8                  # (est.) room left over the LCD flex on the USB end
 WEDGE_DEG = 15.0                 # angle between camera face and display
-WEDGE_MIN_H = 20.0               # (guess) bracket height at its thin long edge = minimum
-                                 # camera-face-to-bezel distance; set for your lens focus
+WEDGE_MIN_H = 9.2                # bracket height at its thin long edge (about 21.5 at the thick one)
 WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
                                  # edge, Y=0) or "top" (speaker/SPI header edge)
 WEDGE_WALL = 1.6                 # shell wall thickness
 MAG_D = 9.525                    # 3/8 in disc magnets on the camera face
 MAG_T = 1.6                      # magnet thickness, 1/16 in; recess is this + 0.1 deep
 MAG_CLR = 0.15                   # diametral clearance on the recess (press/glue fit)
-MAG_Y = (8.4, 21.45, 34.5)       # three magnets per short end
+MAG_Y = (FOOT_Y[0], 21.45, FOOT_Y[1])   # three magnets per short end; outer ones sit over the foot screws
+ACCESS_D = 5.8                   # screw/driver hole through the floor of the outer magnet recesses
 MAG_INSET = 6.75                 # magnet centre from the outer short-end face
 WEDGE_FLANGE_T = MAG_T + 0.1 + 1.0   # camera-face flange: recess depth + 1 mm floor
 WEDGE_FLANGE_ENDS = (13.5, 13.5) # camera-face flange width at the antenna / USB short ends
@@ -245,6 +245,9 @@ def make_bracket():
     foot = rbox(X0, X1, Y0, Y1, z0, z0 + FOOT_T, R_OUT).cut(
         rbox(wx0 - m, wx1 + m, wy0 - m, wy1 + m, z0 - 1, z0 + FOOT_T + 1, 1.5))
     b = b.union(foot)
+    for x in FOOT_X:                                 # straight screwdriver access, hidden under the magnets
+        for y in FOOT_Y:
+            b = b.cut(cyl(x, y, z0 + FOOT_T + 0.5, top + 1, ACCESS_D))
     for x in FOOT_X:
         for y in FOOT_Y:
             b = b.cut(cyl(x, y, z0 - 1, z0 + FOOT_T + 1, SCREW_D))

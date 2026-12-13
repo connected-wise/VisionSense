@@ -51,16 +51,13 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
   from the back. The PCB is clamped between the tray's corner blocks and the
   lid posts; nothing presses on the touch panel.
 - Bracket (optional): a thin-walled (1.6 mm) hollow wedge on the front bezel
-  border, 20 mm tall at the thin long edge and about 32 mm at the thick one.
-  An inward foot ring covers the whole bezel border around the screen and is
-  screwed down from inside the bracket with 4 × M3×6 socket-head screws into
-  pilots in the bezel border (the tray has them when `FRONT_MOUNT = True`). The
-  tape flange has no holes, so drive the screws at a slight angle through the
-  opening with a ball-end hex key. The tilted camera face has six recesses
-  (three per short end) for 3/8 in (9.525 mm) disc magnets, 1.7 mm deep for
-  1/16 in thick magnets
-  (`MAG_T`); glue or press them in. The case itself still closes with
-  4 × M3×12 from the back. `bracket.stl` prints camera-face down; the foot ring
-  needs supports. `WEDGE_DEG`, `WEDGE_MIN_H` and
-  `WEDGE_THIN_AT` set the angle, the camera-to-screen distance and which long
-  edge is thin.
+  border, 9.2 mm tall at the thin long edge and about 21.5 mm at the thick one.
+  An inward foot ring covers the bezel border around the screen and is screwed
+  down from inside with 4 × M3×6 screws into pilots in the bezel border (the
+  tray has them when `FRONT_MOUNT = True`). The tilted camera face has six
+  recesses (three per short end) for 3/8 in × 1/16 in disc magnets. The four
+  outer recesses have a 5.8 mm hole in their floor straight above the foot
+  screws: fit the screws first, then glue the magnets in over the holes. The
+  case itself still closes with 4 × M3×12 from the back. `bracket.stl` prints
+  camera-face down; the foot ring needs supports. `WEDGE_DEG`, `WEDGE_MIN_H`
+  and `WEDGE_THIN_AT` set the angle, the height and which long edge is thin.
