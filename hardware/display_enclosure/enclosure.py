@@ -11,9 +11,8 @@ Parts
     lid   back plate with four standoff posts that clamp the PCB, an inner lip
           that plugs into the tray walls, and a tab that closes the USB notch.
     Four M3x12 countersunk screws go lid -> PCB mounting holes -> tray bosses.
-    bracket  optional flat plate that goes behind the lid on the same four
-          screws (M3x14) and extends into a tongue with a lens hole, to sit on
-          the flat face of a camera housing.
+    bracket  optional wedge behind the lid on the same four screws (M3x14);
+          its tilted pad is taped (VHB) to a flat face of the camera housing.
 
 Coordinates (board frame, looking at the screen in landscape):
     X  0 .. PCB_L   left -> right   (ESP32 antenna at X=0, USB-C at X=PCB_L)
@@ -61,13 +60,15 @@ USB_OVERHANG = 1.0               # (est.) receptacle mouth past the PCB edge
 LIP_T, LIP_H, LIP_CLR = 1.0, 1.8, 0.1   # lid lip that plugs into the tray walls
 
 # --------------------------------------------------------------- bracket ---
-# Camera-side numbers are PLACEHOLDERS until the wedge housing is measured.
-BR_T = 2.5                       # plate thickness
-CAM_PLATE_W = 50.0               # tongue width (flat face of the wedge)
-CAM_PLATE_H = 40.0               # tongue length beyond the display's top edge
-CAM_HOLE_D = 16.0                # clearance hole around the lens
-CAM_OFFSET = 20.0                # lens centre above the display's top edge
-CAM_SCREW_DX = 19.0              # two M3 fixing holes, +/- this from the lens centre
+# Wedge spacer between the back of the display and a flat face of the camera
+# housing. Display side: the four corner screws. Camera side: VHB tape.
+BR_T = 2.5                       # floor under the screw heads / thin-edge thickness
+WEDGE_DEG = 15.0                 # tilt between display and camera face
+WEDGE_THIN_AT = "bottom"         # long edge where the wedge is thinnest: "bottom" (microSD
+                                 # edge, Y=0) or "top" (speaker/SPI header edge)
+WEDGE_TAPER_DEG = 5.0            # side draft, so the taped pad is slightly smaller
+BORE_D = 6.6                     # screwdriver/head access bores from the pad face
+
 TF_H = 2.6
 PILOT_D = 2.5                    # M3 self-tapping into printed boss
 SCREW_D = 3.4                    # M3 clearance through lid posts
@@ -185,20 +186,26 @@ def make_lid():
 
 
 def make_bracket():
-    """Flat plate behind the lid, on the same four screws, with a tongue that
-    sits on the camera housing's flat face around the lens."""
-    z0, z1 = Z_BACK - BR_T, Z_BACK
-    cx = PCB_L / 2
-    b = rbox(X0, X1, Y0, Y1, z0, z1, R_OUT)
-    b = b.union(rbox(cx - CAM_PLATE_W / 2, cx + CAM_PLATE_W / 2, Y1 - 2 * R_OUT, Y1 + CAM_PLATE_H, z0, z1, R_OUT))
-    for x, y in HOLES:                               # heads flush on the camera side
-        b = b.cut(cyl(x, y, z0 - 1, z1 + 1, SCREW_D)).cut(csk(x, y, z0, +1))
-    for x, y in (RESET_XY, BOOT_XY):
-        b = b.cut(cyl(x, y, z0 - 1, z1 + 1, PIN_D))
-    cy = Y1 + CAM_OFFSET
-    b = b.cut(cyl(cx, cy, z0 - 1, z1 + 1, CAM_HOLE_D))
-    for dx in (-CAM_SCREW_DX, CAM_SCREW_DX):         # heads flush on the display side
-        b = b.cut(cyl(cx + dx, cy, z0 - 1, z1 + 1, SCREW_D)).cut(csk(cx + dx, cy, z1, -1))
+    """Wedge that screws to the back of the case on the four corner screws
+    (which thread into the front cover beside the display) and presents a flat
+    pad, tilted WEDGE_DEG about the long axis, for taping to the camera housing."""
+    import math
+    w, h = X1 - X0, Y1 - Y0
+    rise = h * math.tan(math.radians(WEDGE_DEG))
+    cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
+    body = (cq.Workplane("XY").workplane(offset=Z_BACK).center(cx, cy)
+            .sketch().rect(w, h).vertices().fillet(R_OUT).finalize()
+            .extrude(-(BR_T + rise + 1), taper=WEDGE_TAPER_DEG))
+    # keep everything on the display side of the tilted pad plane
+    sign = 1 if WEDGE_THIN_AT == "bottom" else -1
+    y_hinge = Y0 if sign == 1 else Y1
+    keep = box(X0 - 50, X1 + 50, Y0 - 100, Y1 + 100, Z_BACK - BR_T, Z_BACK + 50)
+    keep = keep.rotate((0, y_hinge, Z_BACK - BR_T), (1, y_hinge, Z_BACK - BR_T), -sign * WEDGE_DEG)
+    b = body.intersect(keep)
+    for x, y in HOLES:
+        b = b.cut(cyl(x, y, Z_BACK - BR_T - 1, Z_BACK + 1, SCREW_D))
+        b = b.cut(csk(x, y, Z_BACK - BR_T, +1))
+        b = b.cut(cyl(x, y, Z_BACK - BR_T - rise - 5, Z_BACK - BR_T, BORE_D))
     return b
 
 
@@ -252,7 +259,7 @@ def main():
         "tray": tray.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "tray_all_ports": tray_all.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_FRONT)),
         "lid": lid.translate((0, 0, -Z_BACK)),
-        "bracket": bracket.translate((0, 0, BR_T - Z_BACK)),
+        "bracket": bracket.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_BACK)),
     }
     for name, part in {"tray": tray, "tray_all_ports": tray_all, "lid": lid, "bracket": bracket}.items():
         cq.exporters.export(part, str(out / f"{name}.step"))

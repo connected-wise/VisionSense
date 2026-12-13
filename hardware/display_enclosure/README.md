@@ -16,7 +16,7 @@ Two-piece printed case for the Hosyond 2.4" ESP32 resistive-touch display
 | `tray.stl` / `.step` | Front shell: bezel + walls, openings for USB-C and microSD |
 | `tray_all_ports.stl` / `.step` | Same, plus notches for the five JST 1.25 headers |
 | `lid.stl` / `.step` | Back plate with standoff posts, inner lip, USB tab, RESET/BOOT pinholes |
-| `bracket.stl` / `.step` | Optional mounting plate with a lens hole for a camera housing (camera-side dimensions are placeholders) |
+| `bracket.stl` / `.step` | Optional 15° wedge between the back of the case and a flat face of the camera housing |
 
 STLs are already in print orientation (flat face on the bed, no supports).
 STEP files are in board coordinates.
@@ -50,6 +50,8 @@ bezel 1.0 · air gap 0.2 · LCD 4.2 · PCB 1.6 · back components 5.5 · lid 1.2
 - Drop the board screen-down into the tray, place the lid, drive the screws
   from the back. The PCB is clamped between the tray's corner blocks and the
   lid posts; nothing presses on the touch panel.
-- Bracket (optional): goes behind the lid on the same four screws. Its tongue
-  sits on the camera housing's flat face with a hole around the lens and two
-  M3 fixing holes. Set the `CAM_*` constants to the real housing first.
+- Bracket (optional): a wedge the size of the case back, 2.5 mm at the thin
+  long edge and about 14.5 mm at the thick one. Screw it on with the four corner
+  screws through the access bores in the pad, then tape the pad (VHB) to the
+  camera housing. `WEDGE_DEG` and `WEDGE_THIN_AT` set the angle and which long
+  edge is thin. It covers the RESET/BOOT pinholes.
