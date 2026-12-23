@@ -1,0 +1,387 @@
+{
+ "RK-CAB": {
+  "size": [
+   100.0,
+   70.0
+  ],
+  "holes": [
+   [
+    96.0,
+    4.0,
+    3.2,
+    "H2",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ],
+   [
+    4.0,
+    4.0,
+    3.2,
+    "H1",
+    "MountingHole_3.2mm_M3"
+   ],
+   [
+    80.74,
+    4.88,
+    3.0,
+    "J1",
+    "Conn_Molex_Micro-Fit_2x4_430450801"
+   ],
+   [
+    96.0,
+    66.0,
+    3.2,
+    "H4",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ],
+   [
+    4.0,
+    66.0,
+    3.2,
+    "H3",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ]
+  ],
+  "parts": [
+   {
+    "ref": "J7",
+    "val": "SWD 2x5 1.27",
+    "fp": "PinHeader_2x05_P1.27mm_Vertical_SMD",
+    "side": "T",
+    "x0": 36.78,
+    "y0": 44.27,
+    "x1": 44.22,
+    "y1": 52.93,
+    "rot": 90.0
+   },
+   {
+    "ref": "C39",
+    "val": "1n Y1 760VAC",
+    "fp": "C_Disc_D9.0mm_W5.0mm_P10.00mm",
+    "side": "T",
+    "x0": 21.0,
+    "y0": 12.91,
+    "x1": 33.59,
+    "y1": 18.49,
+    "rot": 0.0
+   },
+   {
+    "ref": "SW1",
+    "val": "MARKER",
+    "fp": "SW_SPST_Omron_B3F-40xx",
+    "side": "T",
+    "x0": 68.05,
+    "y0": 47.7,
+    "x1": 83.64,
+    "y1": 62.29,
+    "rot": 0.0
+   },
+   {
+    "ref": "U4",
+    "val": "STM32G474CET6",
+    "fp": "LQFP-48_7x7mm_P0.5mm",
+    "side": "T",
+    "x0": 41.81,
+    "y0": 29.8,
+    "x1": 52.19,
+    "y1": 40.19,
+    "rot": 180.0
+   },
+   {
+    "ref": "SW3",
+    "val": "MUTE",
+    "fp": "PCM12SMTR",
+    "side": "T",
+    "x0": 80.94,
+    "y0": 65.45,
+    "x1": 89.84,
+    "y1": 71.32,
+    "rot": 0.0
+   },
+   {
+    "ref": "J1",
+    "val": "CONTROL Micro-Fit 2x4",
+    "fp": "Conn_Molex_Micro-Fit_2x4_430450801",
+    "side": "T",
+    "x0": 74.57,
+    "y0": -0.21,
+    "x1": 91.62,
+    "y1": 13.09,
+    "rot": 0.0
+   },
+   {
+    "ref": "J4",
+    "val": "POWER SWITCH",
+    "fp": "PhoenixContact_MC_1,5_2-G-3.81_1x02_P3.81mm_Horizontal",
+    "side": "T",
+    "x0": 62.94,
+    "y0": -0.15,
+    "x1": 73.16,
+    "y1": 10.74,
+    "rot": 180.0
+   },
+   {
+    "ref": "BZ1",
+    "val": "CMT-8504-100",
+    "fp": "MagneticBuzzer_CUI_CMT-8504-100-SMT",
+    "side": "T",
+    "x0": 86.45,
+    "y0": 50.95,
+    "x1": 96.54,
+    "y1": 61.04,
+    "rot": 0.0
+   },
+   {
+    "ref": "JP1",
+    "val": "CAN TX ENABLE (open)",
+    "fp": "SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm",
+    "side": "T",
+    "x0": 12.91,
+    "y0": 42.3,
+    "x1": 16.3,
+    "y1": 44.89,
+    "rot": 180.0
+   },
+   {
+    "ref": "SW2",
+    "val": "BOOT",
+    "fp": "SW_SPST_PTS645Sx43SMTR92",
+    "side": "T",
+    "x0": 22.41,
+    "y0": 45.16,
+    "x1": 32.59,
+    "y1": 52.05,
+    "rot": 0.0
+   },
+   {
+    "ref": "J6",
+    "val": "USB4105-GF-A",
+    "fp": "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+    "side": "T",
+    "x0": -0.53,
+    "y0": 45.23,
+    "x1": 8.5,
+    "y1": 55.96,
+    "rot": -90.0
+   },
+   {
+    "ref": "T1",
+    "val": "DR331-513AE 51uH",
+    "fp": "L_CommonMode_Bourns_DR331",
+    "side": "T",
+    "x0": 9.2,
+    "y0": 12.7,
+    "x1": 15.19,
+    "y1": 23.3,
+    "rot": 90.0
+   },
+   {
+    "ref": "J2",
+    "val": "VEHICLE CAN",
+    "fp": "PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal",
+    "side": "T",
+    "x0": 8.23,
+    "y0": -0.15,
+    "x1": 22.25,
+    "y1": 10.74,
+    "rot": 180.0
+   },
+   {
+    "ref": "J3",
+    "val": "STOP BUTTON",
+    "fp": "PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal",
+    "side": "T",
+    "x0": 44.72,
+    "y0": -0.15,
+    "x1": 62.56,
+    "y1": 10.74,
+    "rot": 180.0
+   },
+   {
+    "ref": "JP2",
+    "val": "120R TERM (no shunt)",
+    "fp": "PinHeader_1x02_P2.54mm_Vertical",
+    "side": "T",
+    "x0": 1.38,
+    "y0": 11.58,
+    "x1": 5.02,
+    "y1": 17.77,
+    "rot": 0.0
+   },
+   {
+    "ref": "J5",
+    "val": "IGNITION 12V",
+    "fp": "PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal",
+    "side": "T",
+    "x0": 31.22,
+    "y0": -0.15,
+    "x1": 44.48,
+    "y1": 12.94,
+    "rot": 180.0
+   },
+   {
+    "ref": "U6",
+    "val": "ISOW1044DFMR",
+    "fp": "SOIC-20W_7.5x12.8mm_P1.27mm",
+    "side": "T",
+    "x0": 9.3,
+    "y0": 25.02,
+    "x1": 22.69,
+    "y1": 36.97,
+    "rot": 90.0
+   }
+  ]
+ },
+ "RK-NAV": {
+  "size": [
+   60.0,
+   60.0
+  ],
+  "holes": [
+   [
+    55.0,
+    5.0,
+    3.2,
+    "H2",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ],
+   [
+    55.0,
+    55.0,
+    3.2,
+    "H4",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ],
+   [
+    5.0,
+    55.0,
+    3.2,
+    "H3",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ],
+   [
+    5.0,
+    5.0,
+    3.2,
+    "H1",
+    "MountingHole_3.2mm_M3_Pad_Via"
+   ]
+  ],
+  "parts": [
+   {
+    "ref": "L1",
+    "val": "2u2 4A",
+    "fp": "L_Bourns-SRP3212A",
+    "side": "T",
+    "x0": 12.85,
+    "y0": 49.5,
+    "x1": 17.14,
+    "y1": 52.89,
+    "rot": 0.0
+   },
+   {
+    "ref": "J3",
+    "val": "SMA HEADING",
+    "fp": "SMA_Amphenol_132289_EdgeMount_pullback",
+    "side": "T",
+    "x0": 26.38,
+    "y0": -11.98,
+    "x1": 37.62,
+    "y1": 5.62,
+    "rot": 90.0
+   },
+   {
+    "ref": "U6",
+    "val": "STM32G474CET6",
+    "fp": "LQFP-48_7x7mm_P0.5mm",
+    "side": "T",
+    "x0": 22.8,
+    "y0": 37.5,
+    "x1": 33.19,
+    "y1": 47.89,
+    "rot": -90.0
+   },
+   {
+    "ref": "J4",
+    "val": "SWD",
+    "fp": "PinHeader_2x05_P1.27mm_Vertical_SMD",
+    "side": "T",
+    "x0": 49.26,
+    "y0": 27.67,
+    "x1": 57.94,
+    "y1": 35.12,
+    "rot": 0.0
+   },
+   {
+    "ref": "J1",
+    "val": "NAV",
+    "fp": "Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical",
+    "side": "T",
+    "x0": 33.73,
+    "y0": 49.21,
+    "x1": 48.26,
+    "y1": 59.14,
+    "rot": 90.0
+   },
+   {
+    "ref": "U4",
+    "val": "mosaic-G5 P3H",
+    "fp": "Septentrio_mosaic-G5_22.8x16.4mm",
+    "side": "T",
+    "x0": 21.85,
+    "y0": 11.25,
+    "x1": 45.34,
+    "y1": 28.34,
+    "rot": 0.0
+   },
+   {
+    "ref": "JP1",
+    "val": "BOOT",
+    "fp": "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+    "side": "T",
+    "x0": 33.7,
+    "y0": 35.1,
+    "x1": 37.09,
+    "y1": 37.69,
+    "rot": 0.0
+   },
+   {
+    "ref": "L2",
+    "val": "3u3 3.5A",
+    "fp": "L_Bourns-SRP4020TA",
+    "side": "T",
+    "x0": 10.25,
+    "y0": 35.07,
+    "x1": 16.55,
+    "y1": 39.72,
+    "rot": 0.0
+   },
+   {
+    "ref": "J2",
+    "val": "SMA MAIN",
+    "fp": "SMA_Amphenol_132289_EdgeMount_pullback",
+    "side": "T",
+    "x0": 40.38,
+    "y0": -11.98,
+    "x1": 51.62,
+    "y1": 5.62,
+    "rot": 90.0
+   }
+  ]
+ },
+ "RK-PWR": {
+  "size": [
+   0.0,
+   0.0
+  ],
+  "holes": [],
+  "parts": []
+ },
+ "RK-NET": {
+  "size": [
+   0.0,
+   0.0
+  ],
+  "holes": [],
+  "parts": []
+ }
+}
