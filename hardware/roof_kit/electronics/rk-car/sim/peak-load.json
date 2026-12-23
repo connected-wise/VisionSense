@@ -1,0 +1,551 @@
+{
+ "model": "averaged converter, ngspice",
+ "pgood_v": 14.31,
+ "effective_ceramic_uf": 75,
+ "peak_load": [
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 15.55,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.57,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 15.1
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 15.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 13.8
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 15.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 13.7
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 12.75,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 1.59,
+   "time_below_pgood_us": 4842,
+   "power_good_holds": false,
+   "module_range_holds": false,
+   "peak_inductor_a": 12.8
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 12.75,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 12.8
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 12.75,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 12.8
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 19.55,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.58,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 16.6
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 19.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 13.8
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 19.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 13.7
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 15.95,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.57,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 15.3
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 15.95,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 13.8
+  },
+  {
+   "module": "T4000",
+   "base_w": 90,
+   "peak_w": 200,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 15.95,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 15.81,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 13.7
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 15.55,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 1.18,
+   "time_below_pgood_us": 4988,
+   "power_good_holds": false,
+   "module_range_holds": false,
+   "peak_inductor_a": 15.6
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 15.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 13.64,
+   "time_below_pgood_us": 566,
+   "power_good_holds": false,
+   "module_range_holds": true,
+   "peak_inductor_a": 15.6
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 15.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 12.9,
+   "time_below_pgood_us": 968,
+   "power_good_holds": false,
+   "module_range_holds": true,
+   "peak_inductor_a": 15.6
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 12.75,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 0.97,
+   "time_below_pgood_us": 4990,
+   "power_good_holds": false,
+   "module_range_holds": false,
+   "peak_inductor_a": 12.8
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 12.75,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 12.46,
+   "time_below_pgood_us": 2342,
+   "power_good_holds": false,
+   "module_range_holds": true,
+   "peak_inductor_a": 12.8
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "upstream R41, 14 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 12.75,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 11.26,
+   "time_below_pgood_us": 3756,
+   "power_good_holds": false,
+   "module_range_holds": true,
+   "peak_inductor_a": 12.8
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 19.55,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 1.48,
+   "time_below_pgood_us": 4980,
+   "power_good_holds": false,
+   "module_range_holds": false,
+   "peak_inductor_a": 19.6
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 19.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 15.22,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 19.6
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 1.0,
+   "average_limit_a": 19.55,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 15.03,
+   "time_below_pgood_us": 0,
+   "power_good_holds": true,
+   "module_range_holds": true,
+   "peak_inductor_a": 19.6
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 15.95,
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1.0,
+   "min_v": 1.21,
+   "time_below_pgood_us": 4987,
+   "power_good_holds": false,
+   "module_range_holds": false,
+   "peak_inductor_a": 15.9
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 15.95,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.0,
+   "min_v": 13.8,
+   "time_below_pgood_us": 421,
+   "power_good_holds": false,
+   "module_range_holds": true,
+   "peak_inductor_a": 15.9
+  },
+  {
+   "module": "T5000",
+   "base_w": 130,
+   "peak_w": 330,
+   "r41": "ECO-03 R41, 18 A valley",
+   "limit_tolerance": 0.8,
+   "average_limit_a": 15.95,
+   "added_capacitors": 3,
+   "capacitance_tolerance": 0.8,
+   "min_v": 13.12,
+   "time_below_pgood_us": 801,
+   "power_good_holds": false,
+   "module_range_holds": true,
+   "peak_inductor_a": 15.9
+  }
+ ],
+ "t5000_low_end": [
+  {
+   "capacitors": 3,
+   "min_v": 13.12
+  },
+  {
+   "capacitors": 4,
+   "min_v": 13.96
+  },
+  {
+   "capacitors": 5,
+   "min_v": 14.41
+  },
+  {
+   "capacitors": 6,
+   "min_v": 14.68
+  },
+  {
+   "capacitors": 7,
+   "min_v": 14.87
+  },
+  {
+   "capacitors": 8,
+   "min_v": 15.01
+  }
+ ],
+ "t5000_lowest_limit": [
+  {
+   "capacitance_tolerance": 1.0,
+   "average_limit_a": 17.2,
+   "valley_limit_a": 15.7,
+   "share_of_nominal": 0.87
+  },
+  {
+   "capacitance_tolerance": 0.8,
+   "average_limit_a": 18.2,
+   "valley_limit_a": 16.6,
+   "share_of_nominal": 0.92
+  }
+ ],
+ "gain_check": [
+  {
+   "module": "T4000",
+   "limit_tolerance": 1.0,
+   "capacitance_tolerance": 1.0,
+   "gain_factor": 0.5,
+   "min_v": 15.76
+  },
+  {
+   "module": "T4000",
+   "limit_tolerance": 1.0,
+   "capacitance_tolerance": 1.0,
+   "gain_factor": 1.0,
+   "min_v": 15.81
+  },
+  {
+   "module": "T4000",
+   "limit_tolerance": 1.0,
+   "capacitance_tolerance": 1.0,
+   "gain_factor": 2.0,
+   "min_v": 15.85
+  },
+  {
+   "module": "T4000",
+   "limit_tolerance": 0.8,
+   "capacitance_tolerance": 0.8,
+   "gain_factor": 0.5,
+   "min_v": 15.75
+  },
+  {
+   "module": "T4000",
+   "limit_tolerance": 0.8,
+   "capacitance_tolerance": 0.8,
+   "gain_factor": 1.0,
+   "min_v": 15.81
+  },
+  {
+   "module": "T4000",
+   "limit_tolerance": 0.8,
+   "capacitance_tolerance": 0.8,
+   "gain_factor": 2.0,
+   "min_v": 15.84
+  },
+  {
+   "module": "T5000",
+   "limit_tolerance": 1.0,
+   "capacitance_tolerance": 1.0,
+   "gain_factor": 0.5,
+   "min_v": 15.1
+  },
+  {
+   "module": "T5000",
+   "limit_tolerance": 1.0,
+   "capacitance_tolerance": 1.0,
+   "gain_factor": 1.0,
+   "min_v": 15.22
+  },
+  {
+   "module": "T5000",
+   "limit_tolerance": 1.0,
+   "capacitance_tolerance": 1.0,
+   "gain_factor": 2.0,
+   "min_v": 15.29
+  },
+  {
+   "module": "T5000",
+   "limit_tolerance": 0.8,
+   "capacitance_tolerance": 0.8,
+   "gain_factor": 0.5,
+   "min_v": 13.05
+  },
+  {
+   "module": "T5000",
+   "limit_tolerance": 0.8,
+   "capacitance_tolerance": 0.8,
+   "gain_factor": 1.0,
+   "min_v": 13.12
+  },
+  {
+   "module": "T5000",
+   "limit_tolerance": 0.8,
+   "capacitance_tolerance": 0.8,
+   "gain_factor": 2.0,
+   "min_v": 13.16
+  }
+ ],
+ "ripple": {
+  "note": "output impedance without inductance and copper, 500 kHz assumed",
+  "esr_time_constant_us": 8.0,
+  "half_on_time_us": 0.68,
+  "impedance_mohm": 2.22,
+  "phase_deg": -34,
+  "ripple_mv_pp": 6.9
+ },
+ "soft_start": [
+  {
+   "soft_start": "3 ms, upstream R41",
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1,
+   "peak_inductor_a": 1.4,
+   "average_limit_a": 15.55,
+   "largest_lag_behind_target_v": 0.01
+  },
+  {
+   "soft_start": "3 ms, upstream R41",
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.2,
+   "peak_inductor_a": 15.6,
+   "average_limit_a": 15.55,
+   "largest_lag_behind_target_v": 3.79
+  },
+  {
+   "soft_start": "6 ms, ECO-03",
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1,
+   "peak_inductor_a": 1.2,
+   "average_limit_a": 19.55,
+   "largest_lag_behind_target_v": 0.01
+  },
+  {
+   "soft_start": "6 ms, ECO-03",
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.2,
+   "peak_inductor_a": 11.6,
+   "average_limit_a": 19.55,
+   "largest_lag_behind_target_v": 0.11
+  },
+  {
+   "soft_start": "3.6 ms, shortest for ECO-03",
+   "added_capacitors": 0,
+   "capacitance_tolerance": 1,
+   "peak_inductor_a": 1.3,
+   "average_limit_a": 19.55,
+   "largest_lag_behind_target_v": 0.01
+  },
+  {
+   "soft_start": "3.6 ms, shortest for ECO-03",
+   "added_capacitors": 3,
+   "capacitance_tolerance": 1.2,
+   "peak_inductor_a": 19.3,
+   "average_limit_a": 19.55,
+   "largest_lag_behind_target_v": 0.18
+  }
+ ]
+}

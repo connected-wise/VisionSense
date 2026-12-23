@@ -1,0 +1,199 @@
+{
+ "artwork removed, upstream against stripped": {
+  "B_Courtyard": "identical",
+  "B_Cu": "identical",
+  "B_Mask": "identical",
+  "B_Paste": "identical",
+  "B_Silkscreen": "identical",
+  "Edge_Cuts": "identical",
+  "F_Courtyard": "identical",
+  "F_Cu": "identical",
+  "F_Mask": "identical",
+  "F_Paste": "identical",
+  "F_Silkscreen": "identical",
+  "In1_Cu": "identical",
+  "In2_Cu": "identical",
+  "In3_Cu": "identical",
+  "In4_Cu": "identical",
+  "In5_Cu": "identical",
+  "In6_Cu": "identical",
+  "In7_Cu": "identical",
+  "In8_Cu": "identical",
+  "NPTH": "identical",
+  "PTH": "identical"
+ },
+ "file compaction, before against after": {
+  "B_Courtyard": "identical",
+  "B_Cu": "different, 31777 and 28829 lines",
+  "B_Mask": "identical",
+  "B_Paste": "identical",
+  "B_Silkscreen": "identical",
+  "Edge_Cuts": "identical",
+  "F_Courtyard": "identical",
+  "F_Cu": "different, 35994 and 33701 lines",
+  "F_Mask": "identical",
+  "F_Paste": "identical",
+  "F_Silkscreen": "identical",
+  "In1_Cu": "different, 85930 and 59226 lines",
+  "In2_Cu": "different, 97315 and 86204 lines",
+  "In3_Cu": "different, 85801 and 59088 lines",
+  "In4_Cu": "different, 130586 and 105272 lines",
+  "In5_Cu": "different, 29913 and 24012 lines",
+  "In6_Cu": "different, 85801 and 59088 lines",
+  "In7_Cu": "identical",
+  "In8_Cu": "different, 85871 and 59158 lines",
+  "NPTH": "identical",
+  "PTH": "identical"
+ },
+ "zone fill, file compaction, widest difference um": {
+  "F.Cu": 0.0,
+  "In1.Cu": 0.0,
+  "In2.Cu": 0.0,
+  "In3.Cu": 0.0,
+  "In4.Cu": 0.0,
+  "In5.Cu": 0.0,
+  "In6.Cu": 0.0,
+  "In7.Cu": 0.0,
+  "In8.Cu": 0.0,
+  "B.Cu": 0.0
+ },
+ "routing": {
+  "tracks": {
+   "upstream": 22953,
+   "rk_car": 22973,
+   "removed": 14,
+   "added": 34
+  },
+  "nets with changed tracks": [
+   "+12V",
+   "+3V3_AON",
+   "+5V_AON",
+   "/DCDC/16V_VDD",
+   "/Recovery USB/~{USBC2_INT}",
+   "/SoM_Power/~{PWR_BTN}",
+   "GND"
+  ],
+  "changed tracks on differential pair nets": [],
+  "differential pair nets compared": 293,
+  "vias": {
+   "upstream": 3260,
+   "rk_car": 3295,
+   "removed": 1,
+   "added": 36
+  },
+  "pads": {
+   "upstream": 5061,
+   "rk_car": 5067,
+   "removed": 2,
+   "added": 8
+  },
+  "pads that changed": [
+   "('C405', '1', 'SYS_VIN_HV')",
+   "('C405', '2', 'GND')",
+   "('C406', '1', 'SYS_VIN_HV')",
+   "('C406', '2', 'GND')",
+   "('C407', '1', 'SYS_VIN_HV')",
+   "('C407', '2', 'GND')",
+   "('R308', '2', '+5V_AON')",
+   "('R308', '2', '/SoM_Power/~{PWR_BTN}')",
+   "('R41', '1', '/DCDC/16V_VDD')",
+   "('R41', '1', 'GND')"
+  ]
+ },
+ "zone fill against upstream": {
+  "F.Cu": {
+   "changed_inside_windows_mm2": 0.475,
+   "changed_outside_mm2": 0.0134,
+   "widest_sliver_outside_um": 14.9
+  },
+  "In1.Cu": {
+   "changed_inside_windows_mm2": 7.645,
+   "changed_outside_mm2": 0.0722,
+   "widest_sliver_outside_um": 3.2
+  },
+  "In2.Cu": {
+   "changed_inside_windows_mm2": 18.889,
+   "changed_outside_mm2": 0.3143,
+   "widest_sliver_outside_um": 43.6
+  },
+  "In3.Cu": {
+   "changed_inside_windows_mm2": 7.645,
+   "changed_outside_mm2": 0.0714,
+   "widest_sliver_outside_um": 3.2
+  },
+  "In4.Cu": {
+   "changed_inside_windows_mm2": 13.558,
+   "changed_outside_mm2": 0.1613,
+   "widest_sliver_outside_um": 32.8
+  },
+  "In5.Cu": {
+   "changed_inside_windows_mm2": 11.399,
+   "changed_outside_mm2": 0.0127,
+   "widest_sliver_outside_um": 2.9
+  },
+  "In6.Cu": {
+   "changed_inside_windows_mm2": 7.645,
+   "changed_outside_mm2": 0.0714,
+   "widest_sliver_outside_um": 3.2
+  },
+  "In7.Cu": {
+   "changed_inside_windows_mm2": 0.0,
+   "changed_outside_mm2": 0.0,
+   "widest_sliver_outside_um": 0.0
+  },
+  "In8.Cu": {
+   "changed_inside_windows_mm2": 7.645,
+   "changed_outside_mm2": 0.072,
+   "widest_sliver_outside_um": 3.2
+  },
+  "B.Cu": {
+   "changed_inside_windows_mm2": 291.659,
+   "changed_outside_mm2": 0.0084,
+   "widest_sliver_outside_um": 0.0
+  }
+ },
+ "netlist": {
+  "upstream_nets": 1390,
+  "rk_car_nets": 1390,
+  "upstream_pins": 4892,
+  "rk_car_pins": 4898,
+  "changed": {
+   "+5V_AON": {
+    "lost": [],
+    "gained": [
+     "R308.2"
+    ]
+   },
+   "/DCDC/16V_VDD": {
+    "lost": [],
+    "gained": [
+     "R41.1"
+    ]
+   },
+   "/SoM_Power/~{PWR_BTN}": {
+    "lost": [
+     "R308.2"
+    ],
+    "gained": []
+   },
+   "GND": {
+    "lost": [
+     "R41.1"
+    ],
+    "gained": [
+     "C405.2",
+     "C406.2",
+     "C407.2"
+    ]
+   },
+   "SYS_VIN_HV": {
+    "lost": [],
+    "gained": [
+     "C405.1",
+     "C406.1",
+     "C407.1"
+    ]
+   }
+  }
+ }
+}

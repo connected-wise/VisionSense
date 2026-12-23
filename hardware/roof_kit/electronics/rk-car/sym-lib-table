@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "rk-car") (type "KiCad") (uri "${KIPRJMOD}/lib/rk-car.kicad_sym") (options "") (descr "Parts added by RK-CAR"))
+)

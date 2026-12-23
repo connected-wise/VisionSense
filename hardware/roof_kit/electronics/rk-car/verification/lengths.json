@@ -1,0 +1,2136 @@
+{
+ "pairs": [
+  {
+   "pair": "/CSI/CAM0.CSI2_CLK",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 109.035,
+   "n_mm": 109.036,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.4,
+    "F.Cu": 0.9,
+    "In2.Cu": 106.7
+   }
+  },
+  {
+   "pair": "/CSI/CAM0.CSI2_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 107.738,
+   "n_mm": 107.77,
+   "skew_mm": 0.033,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.4,
+    "F.Cu": 0.9,
+    "In2.Cu": 105.5
+   }
+  },
+  {
+   "pair": "/CSI/CAM0.CSI2_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 108.991,
+   "n_mm": 108.992,
+   "skew_mm": 0.002,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.4,
+    "F.Cu": 0.7,
+    "In2.Cu": 106.9
+   }
+  },
+  {
+   "pair": "/CSI/CAM0.CSI3_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 110.333,
+   "n_mm": 110.281,
+   "skew_mm": 0.052,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 7.5,
+    "F.Cu": 0.9,
+    "In2.Cu": 101.9
+   }
+  },
+  {
+   "pair": "/CSI/CAM0.CSI3_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 110.607,
+   "n_mm": 110.607,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 10.0,
+    "F.Cu": 0.8,
+    "In2.Cu": 99.8
+   }
+  },
+  {
+   "pair": "/CSI/CAM1.CSI0_CLK",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 110.382,
+   "n_mm": 110.382,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 2.0,
+    "F.Cu": 0.6,
+    "In2.Cu": 107.8
+   }
+  },
+  {
+   "pair": "/CSI/CAM1.CSI0_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 106.515,
+   "n_mm": 106.515,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.6,
+    "F.Cu": 0.9,
+    "In2.Cu": 104.0
+   }
+  },
+  {
+   "pair": "/CSI/CAM1.CSI0_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 110.37,
+   "n_mm": 110.447,
+   "skew_mm": 0.077,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.6,
+    "F.Cu": 0.9,
+    "In2.Cu": 107.9
+   }
+  },
+  {
+   "pair": "/CSI/CAM1.CSI1_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 110.344,
+   "n_mm": 110.344,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 3.3,
+    "F.Cu": 0.8,
+    "In2.Cu": 106.2
+   }
+  },
+  {
+   "pair": "/CSI/CAM1.CSI1_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 110.284,
+   "n_mm": 110.344,
+   "skew_mm": 0.06,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 4.3,
+    "F.Cu": 0.8,
+    "In2.Cu": 105.2
+   }
+  },
+  {
+   "pair": "/CSI/CAM2.CSI4_CLK",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 95.744,
+   "n_mm": 95.744,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 11.1,
+    "In2.Cu": 84.6
+   }
+  },
+  {
+   "pair": "/CSI/CAM2.CSI4_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 95.744,
+   "n_mm": 95.744,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 9.4,
+    "In2.Cu": 86.3
+   }
+  },
+  {
+   "pair": "/CSI/CAM2.CSI4_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 95.744,
+   "n_mm": 95.744,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 11.9,
+    "In2.Cu": 83.8
+   }
+  },
+  {
+   "pair": "/CSI/CAM2.CSI5_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.431,
+   "n_mm": 97.431,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 23.6,
+    "F.Cu": 2.5,
+    "In2.Cu": 71.4
+   }
+  },
+  {
+   "pair": "/CSI/CAM2.CSI5_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.37,
+   "n_mm": 97.37,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 19.2,
+    "F.Cu": 0.9,
+    "In2.Cu": 77.2
+   }
+  },
+  {
+   "pair": "/CSI/CAM3.CSI6_CLK",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.344,
+   "n_mm": 97.344,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.5,
+    "In2.Cu": 95.9
+   }
+  },
+  {
+   "pair": "/CSI/CAM3.CSI6_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.344,
+   "n_mm": 97.344,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.8,
+    "In2.Cu": 95.6
+   }
+  },
+  {
+   "pair": "/CSI/CAM3.CSI6_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.144,
+   "n_mm": 97.344,
+   "skew_mm": 0.2,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 3.5,
+    "F.Cu": 2.1,
+    "In2.Cu": 91.6
+   }
+  },
+  {
+   "pair": "/CSI/CAM3.CSI7_D0",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.323,
+   "n_mm": 97.344,
+   "skew_mm": 0.021,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 5.3,
+    "In2.Cu": 92.0
+   }
+  },
+  {
+   "pair": "/CSI/CAM3.CSI7_D1",
+   "cls": "90Ohm-diff_CSI",
+   "p_mm": 97.369,
+   "n_mm": 97.37,
+   "skew_mm": 0.001,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 6.0,
+    "In2.Cu": 91.3
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP1.AUX",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 22.571,
+   "n_mm": 22.571,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 22.6
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP1.TX0",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 14.695,
+   "n_mm": 14.695,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 14.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP1.TX1",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 7.055,
+   "n_mm": 7.055,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 7.1
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP1.TX2",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 17.223,
+   "n_mm": 17.223,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 17.2
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP1.TX3",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 10.831,
+   "n_mm": 10.83,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 10.8
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP2.AUX",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 6.156,
+   "n_mm": 6.156,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 6.2
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP2.TX0",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 9.553,
+   "n_mm": 9.553,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 9.6
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP2.TX1",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 7.706,
+   "n_mm": 7.706,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 7.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP2.TX2",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 5.67,
+   "n_mm": 5.67,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 5.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP2.TX3",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 6.316,
+   "n_mm": 6.316,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 6.3
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP3.AUX",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 7.713,
+   "n_mm": 7.713,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 7.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP3.TX0",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 15.037,
+   "n_mm": 15.037,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 15.0
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP3.TX1",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 16.712,
+   "n_mm": 16.712,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 16.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP3.TX2",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 16.576,
+   "n_mm": 16.576,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 16.6
+   }
+  },
+  {
+   "pair": "/Expansion connector/DP3.TX3",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 18.089,
+   "n_mm": 18.089,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 18.1
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C2x1}.CLK",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 36.169,
+   "n_mm": 36.169,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 21.8,
+    "F.Cu": 14.3
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C2x1}.RX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 50.353,
+   "n_mm": 50.353,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 50.4
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C2x1}.TX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 58.114,
+   "n_mm": 58.114,
+   "skew_mm": 0.0,
+   "vias": [
+    3,
+    3
+   ],
+   "layers": {
+    "B.Cu": 7.7,
+    "F.Cu": 30.7,
+    "In7.Cu": 19.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C3x2}.CLK",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 44.084,
+   "n_mm": 44.006,
+   "skew_mm": 0.079,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 2.2,
+    "F.Cu": 1.1,
+    "In5.Cu": 40.7
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C3x2}.RX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 45.107,
+   "n_mm": 45.107,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 44.0,
+    "F.Cu": 1.1
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C3x2}.RX1",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 52.369,
+   "n_mm": 52.369,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 51.6,
+    "F.Cu": 0.8
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C3x2}.TX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 75.786,
+   "n_mm": 75.786,
+   "skew_mm": 0.0,
+   "vias": [
+    3,
+    3
+   ],
+   "layers": {
+    "B.Cu": 33.4,
+    "F.Cu": 42.4
+   }
+  },
+  {
+   "pair": "/Expansion connector/PCIe_{C3x2}.TX1",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 62.714,
+   "n_mm": 62.654,
+   "skew_mm": 0.06,
+   "vias": [
+    3,
+    3
+   ],
+   "layers": {
+    "B.Cu": 24.1,
+    "F.Cu": 38.6
+   }
+  },
+  {
+   "pair": "/Expansion connector/PER0_C2",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 11.178,
+   "n_mm": 11.178,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "F.Cu": 11.2
+   }
+  },
+  {
+   "pair": "/Expansion connector/PET0_C2",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 10.758,
+   "n_mm": 10.741,
+   "skew_mm": 0.017,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 10.8
+   }
+  },
+  {
+   "pair": "/Expansion connector/PET0_C3",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 9.223,
+   "n_mm": 9.223,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 9.2
+   }
+  },
+  {
+   "pair": "/Expansion connector/PET1_C3",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 9.695,
+   "n_mm": 9.67,
+   "skew_mm": 0.025,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 9.7
+   }
+  },
+  {
+   "pair": "/M.2/M2_E_PET0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 3.688,
+   "n_mm": 3.688,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 1.7,
+    "F.Cu": 2.0
+   }
+  },
+  {
+   "pair": "/M.2/M2_M_PET0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 3.112,
+   "n_mm": 3.112,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/M.2/M2_M_PET1",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 3.112,
+   "n_mm": 3.112,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/M.2/M2_M_PET2",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 3.062,
+   "n_mm": 3.062,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/M.2/M2_M_PET3",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 3.063,
+   "n_mm": 3.063,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C1x1}.CLK",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 73.864,
+   "n_mm": 73.864,
+   "skew_mm": 0.0,
+   "vias": [
+    3,
+    3
+   ],
+   "layers": {
+    "B.Cu": 49.7,
+    "In7.Cu": 24.2
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C1x1}.RX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 77.352,
+   "n_mm": 77.352,
+   "skew_mm": 0.0,
+   "vias": [
+    3,
+    3
+   ],
+   "layers": {
+    "B.Cu": 1.7,
+    "F.Cu": 35.4,
+    "In7.Cu": 40.3
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C1x1}.TX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 72.981,
+   "n_mm": 72.981,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 28.9,
+    "In7.Cu": 44.0
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.CLK",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 63.701,
+   "n_mm": 63.701,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 11.5,
+    "F.Cu": 1.1,
+    "In5.Cu": 51.1
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.RX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 43.358,
+   "n_mm": 43.358,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 41.2,
+    "F.Cu": 2.2
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.RX1",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 29.634,
+   "n_mm": 29.634,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 28.5,
+    "F.Cu": 1.1
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.RX2",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 25.817,
+   "n_mm": 25.817,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 24.7,
+    "F.Cu": 1.1
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.RX3",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 13.712,
+   "n_mm": 13.713,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 8.5,
+    "F.Cu": 5.2
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.TX0",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 45.081,
+   "n_mm": 45.081,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 44.1,
+    "F.Cu": 1.0
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.TX1",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 42.018,
+   "n_mm": 42.018,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 41.2,
+    "F.Cu": 0.8
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.TX2",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 31.625,
+   "n_mm": 31.625,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 30.6,
+    "F.Cu": 1.0
+   }
+  },
+  {
+   "pair": "/M.2/PCIe_{C5x4}.TX3",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 31.076,
+   "n_mm": 31.076,
+   "skew_mm": 0.0,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 30.3,
+    "F.Cu": 0.8
+   }
+  },
+  {
+   "pair": "/M.2/USB3.D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 74.186,
+   "n_mm": 74.186,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 0.8,
+    "F.Cu": 0.9,
+    "In7.Cu": 72.4
+   }
+  },
+  {
+   "pair": "/M.2/WIFI_BT_USB_D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 2.743,
+   "n_mm": 2.814,
+   "skew_mm": 0.071,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 2.7
+   }
+  },
+  {
+   "pair": "/Recovery USB/USB0.D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 197.152,
+   "n_mm": 198.309,
+   "skew_mm": 1.157,
+   "vias": [
+    5,
+    6
+   ],
+   "layers": {
+    "B.Cu": 14.1,
+    "F.Cu": 7.3,
+    "In7.Cu": 175.7
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBC2_CONN_TX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 19.576,
+   "n_mm": 19.576,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 19.6
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBC2_CONN_TX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 22.792,
+   "n_mm": 22.785,
+   "skew_mm": 0.007,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 6.3,
+    "In7.Cu": 16.5
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBC2_RX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 19.571,
+   "n_mm": 19.571,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 19.6
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBC2_RX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 29.319,
+   "n_mm": 29.319,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 11.8,
+    "In7.Cu": 17.5
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBC2_TX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 2.656,
+   "n_mm": 2.62,
+   "skew_mm": 0.037,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 2.7
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBC2_TX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 5.851,
+   "n_mm": 5.858,
+   "skew_mm": 0.007,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 5.9
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBSS0.RX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 155.649,
+   "n_mm": 155.649,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 2.8,
+    "In7.Cu": 152.8
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBSS0.TX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 132.484,
+   "n_mm": 132.484,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 2.6,
+    "In7.Cu": 129.9
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBSS_RX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 3.054,
+   "n_mm": 3.013,
+   "skew_mm": 0.041,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/Recovery USB/USBSS_TX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 3.053,
+   "n_mm": 3.053,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/SFP/SFI.RX",
+   "cls": "85Ohm-diff_SFI",
+   "p_mm": 129.921,
+   "n_mm": 129.921,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 127.7,
+    "F.Cu": 2.3
+   }
+  },
+  {
+   "pair": "/SFP/SFI.TX",
+   "cls": "85Ohm-diff_SFI",
+   "p_mm": 130.76,
+   "n_mm": 130.696,
+   "skew_mm": 0.063,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 121.9,
+    "F.Cu": 8.8
+   }
+  },
+  {
+   "pair": "/SFP/SFI_CONN_RX",
+   "cls": "85Ohm-diff_SFI",
+   "p_mm": 4.197,
+   "n_mm": 4.197,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 4.2
+   }
+  },
+  {
+   "pair": "/SFP/SFI_CONN_TX",
+   "cls": "85Ohm-diff_SFI",
+   "p_mm": 4.228,
+   "n_mm": 4.228,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 4.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/C2_REFCLK",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 2.015,
+   "n_mm": 2.012,
+   "skew_mm": 0.002,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 2.0
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.AUX",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 3.191,
+   "n_mm": 3.182,
+   "skew_mm": 0.009,
+   "vias": [
+    1,
+    1
+   ],
+   "layers": {
+    "B.Cu": 0.0,
+    "F.Cu": 3.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.AUX_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 93.375,
+   "n_mm": 93.375,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 3.4,
+    "F.Cu": 0.0,
+    "In7.Cu": 90.0
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX0",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 7.597,
+   "n_mm": 7.597,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 7.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX0_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 80.424,
+   "n_mm": 80.424,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 1.8,
+    "In7.Cu": 78.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX1",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 5.473,
+   "n_mm": 5.473,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 5.5
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX1_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 82.424,
+   "n_mm": 82.424,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 3.2,
+    "In7.Cu": 79.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX2",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 7.596,
+   "n_mm": 7.596,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 7.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX2_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 80.424,
+   "n_mm": 80.424,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 1.8,
+    "In7.Cu": 78.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX3",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 5.721,
+   "n_mm": 5.721,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 5.7
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP0.TX3_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 82.426,
+   "n_mm": 82.426,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 3.2,
+    "In7.Cu": 79.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP1.AUX_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 49.376,
+   "n_mm": 49.376,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 11.1,
+    "F.Cu": 1.2,
+    "In5.Cu": 37.1
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP1.TX0_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 112.869,
+   "n_mm": 112.863,
+   "skew_mm": 0.006,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 1.8,
+    "F.Cu": 0.0,
+    "In7.Cu": 111.1
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP1.TX1_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 121.089,
+   "n_mm": 121.083,
+   "skew_mm": 0.006,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 7.5,
+    "F.Cu": 0.0,
+    "In7.Cu": 113.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP1.TX2_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 110.956,
+   "n_mm": 110.923,
+   "skew_mm": 0.033,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 10.7,
+    "F.Cu": 0.0,
+    "In7.Cu": 100.3
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP1.TX3_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 117.335,
+   "n_mm": 117.356,
+   "skew_mm": 0.021,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 2.8,
+    "F.Cu": 0.0,
+    "In7.Cu": 114.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP2.AUX_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 26.877,
+   "n_mm": 26.877,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 26.9
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP2.TX0_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 34.317,
+   "n_mm": 34.317,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 5.7,
+    "In7.Cu": 28.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP2.TX1_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 35.729,
+   "n_mm": 35.743,
+   "skew_mm": 0.014,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 4.6,
+    "In7.Cu": 31.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP2.TX2_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 38.624,
+   "n_mm": 38.599,
+   "skew_mm": 0.025,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 5.4,
+    "In7.Cu": 33.3
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP2.TX3_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 37.724,
+   "n_mm": 37.724,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 4.5,
+    "In7.Cu": 33.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP3.AUX_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 44.954,
+   "n_mm": 44.954,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 10.3,
+    "In5.Cu": 34.7
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP3.TX0_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 91.923,
+   "n_mm": 91.924,
+   "skew_mm": 0.001,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 2.3,
+    "In7.Cu": 89.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP3.TX1_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 90.186,
+   "n_mm": 90.186,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 2.1,
+    "In7.Cu": 88.1
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP3.TX2_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 90.424,
+   "n_mm": 90.424,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 7.4,
+    "In7.Cu": 83.0
+   }
+  },
+  {
+   "pair": "/SoM_IO2/DP3.TX3_C",
+   "cls": "85Ohm-diff_DP",
+   "p_mm": 88.954,
+   "n_mm": 88.954,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 1.5,
+    "In7.Cu": 87.4
+   }
+  },
+  {
+   "pair": "/SoM_IO2/PCIe_{C2x1}R_CLK",
+   "cls": "85Ohm-diff_PCIE",
+   "p_mm": 95.003,
+   "n_mm": 95.011,
+   "skew_mm": 0.008,
+   "vias": [
+    4,
+    4
+   ],
+   "layers": {
+    "B.Cu": 0.1,
+    "F.Cu": 37.0,
+    "In5.Cu": 30.0,
+    "In7.Cu": 28.0
+   }
+  },
+  {
+   "pair": "/SoM_IO2/SFI_CLK",
+   "cls": "85Ohm-diff_SFI",
+   "p_mm": 4.176,
+   "n_mm": 4.147,
+   "skew_mm": 0.029,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 4.2
+   }
+  },
+  {
+   "pair": "/SoM_IO2/SFI_REFCLK",
+   "cls": "85Ohm-diff_SFI",
+   "p_mm": 25.961,
+   "n_mm": 25.962,
+   "skew_mm": 0.001,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "B.Cu": 5.2,
+    "F.Cu": 2.4,
+    "In5.Cu": 18.3
+   }
+  },
+  {
+   "pair": "/SoM_IO2/USB1.D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 186.369,
+   "n_mm": 185.142,
+   "skew_mm": 1.227,
+   "vias": [
+    5,
+    4
+   ],
+   "layers": {
+    "B.Cu": 12.2,
+    "F.Cu": 8.8,
+    "In2.Cu": 4.9,
+    "In7.Cu": 160.5
+   }
+  },
+  {
+   "pair": "/SoM_IO2/USB2.D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 183.662,
+   "n_mm": 183.662,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 11.7,
+    "In7.Cu": 171.9
+   }
+  },
+  {
+   "pair": "/SoM_IO2/USBSS1.RX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 150.584,
+   "n_mm": 150.584,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 3.0,
+    "In7.Cu": 147.6
+   }
+  },
+  {
+   "pair": "/SoM_IO2/USBSS1.TX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 131.677,
+   "n_mm": 131.677,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 2.2,
+    "In7.Cu": 129.5
+   }
+  },
+  {
+   "pair": "/SoM_IO2/USBSS2.RX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 190.709,
+   "n_mm": 190.709,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 1.9,
+    "In7.Cu": 188.8
+   }
+  },
+  {
+   "pair": "/SoM_IO2/USBSS2.TX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 187.738,
+   "n_mm": 187.738,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 1.7,
+    "In7.Cu": 186.0
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_CONN_TX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 21.828,
+   "n_mm": 21.881,
+   "skew_mm": 0.053,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 5.9,
+    "In7.Cu": 16.0
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_CONN_TX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 21.801,
+   "n_mm": 21.791,
+   "skew_mm": 0.01,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 4.8,
+    "In7.Cu": 17.0
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_RX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 25.787,
+   "n_mm": 25.787,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 9.6,
+    "In7.Cu": 16.2
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_RX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 28.376,
+   "n_mm": 28.376,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 28.4
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_SBU",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 30.182,
+   "n_mm": 29.453,
+   "skew_mm": 0.729,
+   "vias": [
+    1,
+    3
+   ],
+   "layers": {
+    "B.Cu": 0.9,
+    "F.Cu": 29.3
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_TX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 4.014,
+   "n_mm": 4.014,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 4.0
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBC1_TX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 4.068,
+   "n_mm": 4.068,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 4.1
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBSS1_RX_C",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 2.48,
+   "n_mm": 2.48,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 2.5
+   }
+  },
+  {
+   "pair": "/USB DP Alt mode/USBSS1_TX_C",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 2.329,
+   "n_mm": 2.329,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 2.3
+   }
+  },
+  {
+   "pair": "/USB Debug, PD/USBC0_D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 26.674,
+   "n_mm": 19.977,
+   "skew_mm": 6.697,
+   "vias": [
+    3,
+    1
+   ],
+   "layers": {
+    "B.Cu": 1.8,
+    "F.Cu": 19.9,
+    "In7.Cu": 5.0
+   }
+  },
+  {
+   "pair": "/USB Debug, PD/USB_FTDI",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 1.728,
+   "n_mm": 1.749,
+   "skew_mm": 0.021,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "B.Cu": 1.7
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_CONN_TX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 23.688,
+   "n_mm": 23.663,
+   "skew_mm": 0.024,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 5.3,
+    "In7.Cu": 18.4
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_CONN_TX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 25.402,
+   "n_mm": 25.402,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 25.4
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 41.752,
+   "n_mm": 40.557,
+   "skew_mm": 1.196,
+   "vias": [
+    5,
+    4
+   ],
+   "layers": {
+    "B.Cu": 5.8,
+    "F.Cu": 14.9,
+    "In2.Cu": 4.8,
+    "In7.Cu": 16.2
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_RX_{1}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 35.738,
+   "n_mm": 35.738,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 24.2,
+    "In7.Cu": 11.5
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_RX_{2}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 41.737,
+   "n_mm": 41.737,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 41.7
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_TX_{1}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 15.163,
+   "n_mm": 15.163,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 15.2
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC3_TX_{2}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 19.888,
+   "n_mm": 19.889,
+   "skew_mm": 0.001,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 19.9
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_CONN_TX1",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 22.404,
+   "n_mm": 22.454,
+   "skew_mm": 0.05,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 5.3,
+    "In7.Cu": 17.1
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_CONN_TX2",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 24.801,
+   "n_mm": 24.801,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 24.8
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_D",
+   "cls": "90Ohm-diff_USB_2.0",
+   "p_mm": 41.738,
+   "n_mm": 41.279,
+   "skew_mm": 0.46,
+   "vias": [
+    5,
+    4
+   ],
+   "layers": {
+    "B.Cu": 4.7,
+    "F.Cu": 7.5,
+    "In7.Cu": 29.5
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_RX_{1}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 25.777,
+   "n_mm": 25.777,
+   "skew_mm": 0.0,
+   "vias": [
+    2,
+    2
+   ],
+   "layers": {
+    "F.Cu": 15.4,
+    "In7.Cu": 10.3
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_RX_{2}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 28.127,
+   "n_mm": 28.127,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 28.1
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_TX_{1}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 9.851,
+   "n_mm": 9.851,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 9.9
+   }
+  },
+  {
+   "pair": "/USB Hub/USBC4_TX_{2}",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 7.989,
+   "n_mm": 7.994,
+   "skew_mm": 0.005,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 8.0
+   }
+  },
+  {
+   "pair": "/USB Hub/USBSS_RX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 3.137,
+   "n_mm": 3.137,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 3.1
+   }
+  },
+  {
+   "pair": "/USB Hub/USBSS_TX",
+   "cls": "85Ohm-diff_USB_SS",
+   "p_mm": 3.115,
+   "n_mm": 3.115,
+   "skew_mm": 0.0,
+   "vias": [
+    0,
+    0
+   ],
+   "layers": {
+    "F.Cu": 3.1
+   }
+  }
+ ],
+ "single_nets_in_pair_classes": [
+  "/Expansion connector/DP1.HPD",
+  "/Expansion connector/DP2.HPD",
+  "/Expansion connector/DP3.HPD",
+  "/M.2/PCIe_{C1x1}.~{CLKREQ}",
+  "/M.2/PCIe_{C1x1}.~{RST}",
+  "/SoM_IO2/DP0.HPD",
+  "/USB Hub/VBUS_MON_UP"
+ ]
+}
