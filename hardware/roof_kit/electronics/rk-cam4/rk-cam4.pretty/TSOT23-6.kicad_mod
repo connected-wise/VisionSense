@@ -1,0 +1,255 @@
+(footprint "TSOT23-6"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -1.042 2.553 180)
+		(layer "F.SilkS")
+		(uuid "0227d099-fec9-40ee-a04d-3955c5bc36d7")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "TSOT23-6"
+		(at 2.813 1.525 0)
+		(layer "B.Fab")
+		(uuid "5463dcf4-07c3-414b-a3bb-8a55cb90cb28")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom mirror)
+		)
+	)
+	(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP62300_AP62301_AP62300T.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1d587684-6c9f-4517-86a3-cfca1013994d")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "DC-DC Switching Synchronous Buck Regulator, Adjustable, 4.2V-18Vin, 0.8V-7V/3A out, TSOT-26-6"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6eceec76-7599-473b-ade4-e7cd6dc684ec")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "10246a52-7167-4e70-aec6-56cbad3facb2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "04703fbd-171f-4a29-8562-1798c1adaa44")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "AP62301WU-7"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "751a91f0-f39d-48c9-b37d-1e46577dfd1a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "Diodes Incorporated"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8140c89b-67d0-4897-88ee-a370b39b0ba2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1 -1.5)
+		(end -1 -1.375)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3f46fa4f-16d3-4dd8-badb-8c4b0915e86e")
+	)
+	(fp_line
+		(start -1 1.55)
+		(end -1 1.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "44a27d3c-81bb-4ee0-96f2-dc4dbceee1cc")
+	)
+	(fp_line
+		(start 1 -1.497)
+		(end -1 -1.5)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "724cf3f5-d10e-474e-aae5-ca305c6e9644")
+	)
+	(fp_line
+		(start 1 -1.497)
+		(end 1 -1.375)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "025244b0-f075-4924-bc06-4046c7aef116")
+	)
+	(fp_line
+		(start 1 1.55)
+		(end -1 1.55)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "bf32dbdb-cdfa-4b93-91ad-3925712c7f60")
+	)
+	(fp_line
+		(start 1 1.55)
+		(end 1 1.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "abae7ab8-3641-4f7d-8c22-cd4596d2820e")
+	)
+	(fp_circle
+		(center -1.44 -1.5)
+		(end -1.39 -1.5)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "682dac1e-1991-4751-a32e-7537a9b30131")
+	)
+	(fp_rect
+		(start 1.93 -1.7)
+		(end -1.93 1.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "b6b89f30-f367-46f7-9220-9cc7149ff799")
+	)
+	(fp_line
+		(start -0.45 -1.521)
+		(end -0.876 -1.096)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "451c841d-ae62-4bf3-b28b-3a3a94409639")
+	)
+	(fp_rect
+		(start 0.875 1.528)
+		(end -0.875 -1.525)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "2fc173b6-b0db-48ae-b558-375801bca02d")
+	)
+	(pad "1" smd rect
+		(at -1.301 -0.947 270)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "df8f7a95-762d-43c0-959f-3552e0112cca")
+	)
+	(pad "2" smd rect
+		(at -1.301 0.004 270)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "aaec69aa-ee2c-4f81-8f51-e00edda3e112")
+	)
+	(pad "3" smd rect
+		(at -1.301 0.954 270)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e000cda4-a102-40a5-b25e-ba8f1eb0f411")
+	)
+	(pad "4" smd rect
+		(at 1.299 0.954 270)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b3663bc4-4fe9-4cec-9698-e058090dc870")
+	)
+	(pad "5" smd rect
+		(at 1.299 0.004 270)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "40b4a2b7-f6b9-4d49-bfb7-d608bd5188ee")
+	)
+	(pad "6" smd rect
+		(at 1.299 -0.947 270)
+		(size 0.7 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "258af8bf-84b6-4560-8c28-ef5182cfe634")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TSOT-23-6.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,0 +1,55 @@
+Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
+1,1,C1,1u 50V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
+2,2,C2 C6,100n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+3,2,C3 C4,10u 50V X5R,,,C_1206_3216Metric,Unpolarized capacitor,yes
+4,1,C5,22n 25V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+5,5,C7 C8 C12 C15 C16,22u 10V X7R,,,C_1206_3216Metric,Unpolarized capacitor,yes
+6,2,C9 C28,1u 16V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
+7,5,C10 C11 C19 C27 C42,10u 10V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
+8,1,C13,470n 16V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
+9,2,C14 C37,10n 25V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+10,16,C17 C20 C22 C23 C24 C25 C26 C29 C32 C33 C34 C36 C38 C39 C40 C41,100n 16V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+11,2,C18 C21,100p 50V C0G,,,C_0402_1005Metric,Unpolarized capacitor,yes
+12,2,C30 C31,10p 50V C0G,,,C_0402_1005Metric,Unpolarized capacitor,yes
+13,1,C35,2u2 10V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
+14,1,D1,SMAJ15A,SMAJ15A,Littelfuse,D_SMA,"TVS 15 V stand-off, 24.4 V clamp",yes
+15,1,D2,PMEG3010CEJ,"PMEG3010CEJ,115",Nexperia,D_SOD-323F,"Schottky 30 V 1 A, reverse polarity protection",yes
+16,4,D3 D6 D7 D8,green,LTST-C190KGKT,Lite-On,LED_0603_1608Metric,Power LED,yes
+17,2,D4 D5,SESD0402X1BN,SESD0402X1BN-0010-098,Littelfuse,D_0402_1005Metric,"ESD diode 0.10 pF, named in the mosaic-G5 Hardware Manual appendix C",yes
+18,1,D9,red,LTST-C190KRKT,Lite-On,LED_0603_1608Metric,Fault LED,yes
+19,4,D10 D11 D12 D13,SM712,SM712-02HTG,Littelfuse,SOT-23,RS-485 TVS +12/-7 V,yes
+20,1,F1,0.5A hold 30V,1812L050/30PR,Littelfuse,Fuse_1812_4532Metric,"Resettable fuse 0.5 A hold, 1 A trip, 30 V",yes
+21,1,FB1,600R 0.5A,BLM18AG601SN1D,Murata,L_0603_1608Metric,Ferrite bead 600 ohm at 100 MHz,yes
+22,2,FB2 FB3,600R 0.3A,BLM15AG601SN1D,Murata,L_0402_1005Metric,Ferrite bead 600 ohm at 100 MHz,yes
+23,1,J1,NAV,105310-1210,Molex,Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical,Nano-Fit 2x5 vertical header,yes
+24,1,J2,SMA MAIN,132289,Amphenol RF,SMA_Amphenol_132289_EdgeMount_pullback,"SMA jack, edge launch, 50 ohm",yes
+25,1,J3,SMA HEADING,132289,Amphenol RF,SMA_Amphenol_132289_EdgeMount_pullback,"SMA jack, edge launch, 50 ohm",yes
+26,1,J4,SWD,FTSH-105-01-L-DV,Samtec,PinHeader_2x05_P1.27mm_Vertical_SMD,SWD header 1.27 mm,yes
+27,1,JP1,BOOT,,,SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,Bridge during reset to start the ROM loader,yes
+28,1,L1,2u2 4A,SRP3212A-2R2M,Bourns,L_Bourns-SRP3212A,Input filter inductor 2.2 uH,yes
+29,1,L2,3u3 3.5A,SRP4020TA-3R3M,Bourns,L_Bourns-SRP4020TA,"Buck inductor 3.3 uH, 76 mohm max",yes
+30,1,R1,300k 1%,,,R_0402_1005Metric,Resistor,yes
+31,1,R2,49.9k 1%,,,R_0402_1005Metric,Resistor,yes
+32,1,R3,40.2k 1%,,,R_0402_1005Metric,Resistor,yes
+33,1,R4,10k 1%,,,R_0402_1005Metric,Resistor,yes
+34,1,R5,11.5k 1%,,,R_0402_1005Metric,Resistor,yes
+35,1,R6,3.65k 1%,,,R_0402_1005Metric,Resistor,yes
+36,9,R7 R8 R10 R12 R15 R16 R17 R19 R28,10k,,,R_0402_1005Metric,Resistor,yes
+37,8,R9 R13 R14 R20 R22 R26 R27 R31,1k,,,R_0402_1005Metric,Resistor,yes
+38,6,R11 R18 R21 R23 R29 R30,33,,,R_0402_1005Metric,Resistor,yes
+39,1,R24,100k 1%,,,R_0402_1005Metric,Resistor,yes
+40,1,R25,15k 1%,,,R_0402_1005Metric,Resistor,yes
+41,2,R32 R33,4.7k,,,R_0402_1005Metric,Resistor,yes
+42,1,R34,100 1%,,,R_0603_1608Metric,Resistor,yes
+43,1,U1,TPS62933F,TPS62933FDRLR,Texas Instruments,SOT-583-8,"30 V 3 A buck, forced continuous conduction, RT to ground = 1.2 MHz",yes
+44,1,U2,TLV75533,TLV75533PDBVR,Texas Instruments,SOT-23-5,LDO 3.3 V 500 mA,yes
+45,1,U3,TPS7A9101,TPS7A9101DSKR,Texas Instruments,Texas_S-PDSO-N10_EP1.2x2mm,"1 A low noise LDO, adjustable",yes
+46,1,U4,mosaic-G5 P3H,410502,Septentrio,Septentrio_mosaic-G5_22.8x16.4mm,Dual antenna multi-band GNSS receiver module with heading,yes
+47,1,U5,74LVC2G34,SN74LVC2G34DCKR,Texas Instruments,SOT-363_SC-70-6,Dual buffer with Ioff,yes
+48,1,U6,STM32G474CET6,STM32G474CET6,STMicroelectronics,LQFP-48_7x7mm_P0.5mm,"Cortex-M4F 170 MHz, 512 KB flash",yes
+49,1,U7,IIM-42652,IIM-42652,TDK InvenSense,Bosch_LGA-14_3x2.5mm_P0.5mm,"Six axis IMU, industrial grade",yes
+50,1,U8,TMP102,TMP102AIDRLR,Texas Instruments,SOT-563,"I2C temperature sensor, address 0x48",yes
+51,1,U9,74LVC1G157,74LVC1G157GV-Q100,Nexperia,SC-74-6_1.55x2.9mm_P0.95mm,2-input multiplexer,yes
+52,1,U10,THVD1451,THVD1451DR,Texas Instruments,SOIC-8_3.9x4.9mm_P1.27mm,Full duplex RS-485/422 transceiver 50 Mbit/s,yes
+53,2,U11 U12,THVD1450,THVD1450DR,Texas Instruments,SOIC-8_3.9x4.9mm_P1.27mm,RS-485/422 transceiver used as line driver,yes
+54,1,Y1,16MHz,ABM11W-16.0000MHZ-8-D1X-T3,Abracon,Crystal_SMD_2016-4Pin_2.0x1.6mm,"Crystal 16 MHz, 8 pF, 10 ppm, -40 to 85 C",yes

@@ -135,7 +135,9 @@ class Cell:
         self.small = len(part.pins) <= 2
         self.box = box
         cap = max(text_w(part.ref), text_w(part.value))
-        if self.small and rot in (90, 270):
+        # two-pin part lying across the sheet: name above and value below, clear of the right-hand label
+        self.flat = self.small and (rot in (90, 270) or any(it[0] != 'nc' and it[5] > 0 for it in self.items))
+        if self.flat:
             self.box[1] = min(self.box[1], self.body[1] - 3.2); self.box[3] = max(self.box[3], self.body[3] + 3.2)
             mid = (self.body[0] + self.body[2]) / 2
             self.box[0], self.box[2] = min(self.box[0], mid - cap / 2), max(self.box[2], mid + cap / 2)
@@ -230,7 +232,7 @@ class Writer:
         if rot in (90, 270):
             # KiCad stores text angle relative to the symbol; keep the label horizontal on the sheet
             vr = 90
-            just = {'left': 'left', 'right': 'right'}[just]
+            just = 'left'       # at 90 degrees KiCad turns the text over and swaps the side, so both directions need 'left'
         show = not gnd
         f = self.fields([('Reference', ref, False, x, y, '', 0), ('Value', net, show, vx, vy, just, vr if rot in (90, 270) else 0),
                          ('Footprint', '', False, x, y, '', 0), ('Datasheet', '', False, x, y, '', 0),
@@ -244,9 +246,9 @@ class Writer:
         name = self.sym_name(p)
         used[name] = ('sym', p.sym)
         u = uid(self.b.name, 'sym', p.ref, cell.unit)
-        if cell.small and cell.rot in (90, 270):
+        if cell.flat:
             mx = ax + (cell.body[0] + cell.body[2]) / 2
-            pr = [('Reference', p.ref, True, mx, ay + cell.body[1] - 1.6, '', 90), ('Value', p.value, True, mx, ay + cell.body[3] + 1.6, '', 90)]
+            pr = [('Reference', p.ref, True, mx, ay + cell.body[1] - 1.6, '', cell.rot % 180), ('Value', p.value, True, mx, ay + cell.body[3] + 1.6, '', cell.rot % 180)]
         elif cell.small:
             rx = ax + cell.body[2] + 1.2
             my = ay + (cell.body[1] + cell.body[3]) / 2

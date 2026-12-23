@@ -1,0 +1,264 @@
+(footprint "TSSOP-8_3x3mm_P0.65mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -3.406179 -2.154 180)
+		(layer "F.SilkS")
+		(uuid "3e910ce2-53ec-42f6-b528-4386f1f514ce")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify right bottom)
+		)
+	)
+	(property "Value" "TSSOP-8_3x3mm_P0.65mm"
+		(at 0 2.8 180)
+		(layer "F.Fab")
+		(uuid "be3ffda0-c356-488f-b508-4c3f3fc7ac51")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify right bottom)
+		)
+	)
+	(property "Datasheet" "https://www.mouser.com/datasheet/2/302/NTS0102-1127324.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "227d70f6-c9aa-4a49-a1ed-c9630981828f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "Transceiver, 1.65 V to 3.6 V, TSSOP-8"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "80a9ead5-b5ff-4dab-a5a4-10530abbd707")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at 113.612 238.78 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "818cc801-bf36-4a00-86e9-7908831c6cf5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at 113.612 238.78 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fde7883c-6bd7-4e2b-a2ca-9fd4ff9d4793")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "NTS0102DP"
+		(at 113.612 238.78 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d82443dd-fa80-4766-9940-664fed198b1a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "NXP"
+		(at 113.612 238.78 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "80bd679c-9d3a-4901-9139-9e7d5e81476b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.55 1.561)
+		(end 1.552 1.561)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "035f77a6-3a3a-43ac-b76e-f3654b9b32df")
+	)
+	(fp_line
+		(start -1.525 -1.537)
+		(end 1.552 -1.539)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "7b3e2da4-d496-4045-9e62-b1579b19238f")
+	)
+	(fp_circle
+		(center -1.87 -1.4)
+		(end -1.82 -1.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "082a9e98-f144-44a2-a637-6a76ac29a12a")
+	)
+	(fp_rect
+		(start -3.15 -1.789)
+		(end 3.15 1.811)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "a183e48d-47fd-43e3-bad2-7c6be6b38786")
+	)
+	(fp_line
+		(start -1.55 -0.937)
+		(end -1.55 1.561)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ae84f9ef-5ad8-439d-92f0-8db1e64b9e02")
+	)
+	(fp_line
+		(start -1.55 -0.937)
+		(end -0.949 -1.539)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "92dcebde-7680-4b11-85c0-df2179014f64")
+	)
+	(fp_line
+		(start -1.55 1.561)
+		(end 1.552 1.561)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "cb608a12-5fdd-4d3b-9f1d-9f37b04ada78")
+	)
+	(fp_line
+		(start -0.949 -1.539)
+		(end 1.552 -1.539)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "17a461eb-87ab-4ee5-ba2f-f1a4296494d1")
+	)
+	(fp_line
+		(start 1.552 -1.539)
+		(end 1.552 1.561)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "09e97833-e6b0-4216-b082-a787892af4c3")
+	)
+	(pad "1" smd roundrect
+		(at -2.148 -0.962)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "5b6f93a7-9ed3-4abb-9089-6e0e1a982748")
+	)
+	(pad "2" smd roundrect
+		(at -2.148 -0.313)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "6135c0c2-12a7-4ffd-9c2d-612294669460")
+	)
+	(pad "3" smd roundrect
+		(at -2.148 0.338)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "053e8b73-9307-4a04-9e4e-d332f4e4005f")
+	)
+	(pad "4" smd roundrect
+		(at -2.148 0.987)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "07cfdadd-f96f-4c08-a9a5-b6617f2a2375")
+	)
+	(pad "5" smd roundrect
+		(at 2.151 0.987)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "9944fffa-b0bf-4cc7-a1b6-d70bab29cc84")
+	)
+	(pad "6" smd roundrect
+		(at 2.151 0.338)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "e9cb12aa-8d00-4c1c-b4d4-96ae37004ac0")
+	)
+	(pad "7" smd roundrect
+		(at 2.151 -0.313)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "e258ab05-a917-4ef6-8bd2-12ff5651ebda")
+	)
+	(pad "8" smd roundrect
+		(at 2.151 -0.962)
+		(size 1.47 0.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "0a2e5112-fb34-4603-8068-7799168a4ca7")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-8_3x3mm_P0.65mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

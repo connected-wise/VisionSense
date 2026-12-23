@@ -1,0 +1,272 @@
+(footprint "Conn_FAKRA_7-2287906-0"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Connector FAKRA, 5 pins")
+	(property "Reference" "REF**"
+		(at 5.054 5.3 0)
+		(layer "F.SilkS")
+		(uuid "12d53734-c93d-4f77-9607-99540db366b4")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "Conn_FAKRA_7-2287906-0"
+		(at -6.55 15.019 0)
+		(layer "F.Fab")
+		(uuid "d01544da-91d5-4fe1-8fe9-60a81f012708")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Datasheet" "https://www.te.com/en/product-7-2287906-0.html"
+		(at 0 2.715 0)
+		(layer "F.Fab")
+		(uuid "24dd5127-6d2e-4328-a29f-c8ade45bca44")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Description" "FAKRA, 1 POS, ASSY EDGE MOUNT, 12OCLOCK"
+		(at 0 2.715 0)
+		(layer "F.Fab")
+		(uuid "6485c7d9-dec8-45ff-ae16-4d9bc286fa13")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "MPN" "7-2287906-0"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "325c733f-ae07-4b07-b2d3-003e2a60d741")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "TE Connectivity"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "0d3f43a0-b644-4517-a4f3-a3fa509f4d54")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "39cb0823-ba1d-482a-9c5c-5c9a5a2d9193")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "61b63734-456d-4035-8742-6fcb223149bb")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property ki_fp_filters "*BNC* *SMA* *SMB* *SMC* *Cinch*")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -4.572 0.94)
+		(end -4.572 13.919)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6f43e0da-7386-4e90-8ab8-195cb1c8f11e")
+	)
+	(fp_line
+		(start -4.572 13.919)
+		(end 4.572 13.919)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "664f2dca-eea7-4d14-97bb-2ddebf0f3bc4")
+	)
+	(fp_line
+		(start 4.572 0.94)
+		(end -4.572 0.94)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "acff8fdf-4f12-4603-8c00-75e14fbe7ecd")
+	)
+	(fp_line
+		(start 4.572 13.919)
+		(end 4.572 0.94)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "dc37be75-dbdf-4372-a307-fb28a1a613bc")
+	)
+	(fp_rect
+		(start -5.14 -12.64)
+		(end 5.131 14.164)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "8b62fc5d-f4a4-49f6-8889-74665cb2ae7e")
+	)
+	(fp_text user "License: Apache-2.0"
+		(at -6.55 16.219 0)
+		(layer "F.Fab")
+		(uuid "348248b8-4ac2-4d7b-baf8-4dbc678a77b0")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(fp_text user "Author: Antmicro"
+		(at -6.55 17.419 0)
+		(layer "F.Fab")
+		(uuid "35605fef-7adf-43ef-a6ee-6bd84e5f06be")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(fp_text user "${REFERENCE}"
+		(at -6.55 18.619 0)
+		(layer "F.Fab")
+		(uuid "0f615f2c-d3af-4a6f-85e2-e4ebe532489f")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(pad "1" smd roundrect
+		(at 0 3.62 270)
+		(size 4.79 1.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "a53842d7-0328-4337-9682-decb61c2ada2")
+	)
+	(pad "2" thru_hole circle
+		(at -3 3.315 270)
+		(size 1.8 1.8)
+		(drill 1.45)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a4f1e3bc-369a-498c-b5a2-987b42ec36a3")
+	)
+	(pad "2" smd roundrect
+		(at -2.9975 3.7175 270)
+		(size 4.985 1.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "a4f1e3bc-369a-498c-b5a2-987b42ec36a3")
+	)
+	(pad "3" thru_hole circle
+		(at -3 10.315 270)
+		(size 1.8 1.8)
+		(drill 1.45)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "82bb1fa6-a20e-4800-8a1b-c8c325aa5937")
+	)
+	(pad "3" smd roundrect
+		(at -3 10.815 270)
+		(size 5.6 1.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "82bb1fa6-a20e-4800-8a1b-c8c325aa5937")
+	)
+	(pad "4" thru_hole circle
+		(at 3 10.315 270)
+		(size 1.8 1.8)
+		(drill 1.45)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c70ce888-7c3d-4cf4-9deb-329a5fd6189a")
+	)
+	(pad "4" smd roundrect
+		(at 3 10.815 270)
+		(size 5.6 1.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "c70ce888-7c3d-4cf4-9deb-329a5fd6189a")
+	)
+	(pad "5" thru_hole circle
+		(at 3 3.315 270)
+		(size 1.8 1.8)
+		(drill 1.45)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "cb6fcbd3-e5a6-4c16-b5b4-33b821d5dc09")
+	)
+	(pad "5" smd roundrect
+		(at 3 3.72 270)
+		(size 4.99 1.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "cb6fcbd3-e5a6-4c16-b5b4-33b821d5dc09")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/rk-cam4.3dshapes/Conn_FAKRA_7-2287906-0.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

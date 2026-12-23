@@ -211,7 +211,7 @@ These totals use the spec budget and converter efficiency targets. The rail by r
 ## 9. Price and performance
 
 Where the money goes: lidar, compute module, radars and cameras are most of the material cost. The boards, housing and cables are a
-smaller share. The costed bill of materials is in [bom](../bom/README.md).
+smaller share. The parts list is in [bom](../bom/README.md).
 
 How the design keeps cost down without hurting the result:
 

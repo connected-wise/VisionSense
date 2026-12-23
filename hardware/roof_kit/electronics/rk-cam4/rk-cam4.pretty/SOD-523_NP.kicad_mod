@@ -1,0 +1,181 @@
+(footprint "SOD-523_NP"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -2.54 0.508 0)
+		(layer "F.SilkS")
+		(uuid "1c765ba5-2c48-4dce-808a-f7780753674a")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "SOD-523_NP"
+		(at 0 1.499 0)
+		(layer "F.Fab")
+		(uuid "4967a837-a9dd-48e4-b0ac-56114e14c1a7")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/esd5b5.0st1-d.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "97f2082b-34d6-4a74-b44f-cba1c6c2f48b")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "Bidirectional TVS, 30 kV,  SOD-523, 5 V, 32 pF"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "041b9766-08c4-40b4-9925-916f9bc13503")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "353b5f59-2feb-461a-a555-81e3e1f0422a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "96aa9699-12f6-4401-be9b-e1a7ba671a8e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "ESD5B5.0ST1G"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "be0bc5f9-e926-419d-a6ee-19750baba8bd")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "ON Semiconductor"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5d3eef1c-1c19-4526-a8b9-0979c678851b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1 -0.6)
+		(end 1 0.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "7b417608-e7a7-4d3b-8902-123cc9b9e54e")
+	)
+	(fp_line
+		(start -0.652 -0.425)
+		(end 0.65 -0.425)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c92dd1bd-2495-46dd-acd6-a2271561e3e8")
+	)
+	(fp_line
+		(start -0.652 0.423)
+		(end -0.652 -0.425)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "96cd6a84-0f37-4e65-a3aa-4af355298220")
+	)
+	(fp_line
+		(start -0.652 0.423)
+		(end 0.65 0.423)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d87604aa-87a7-448e-a77b-b0bf80fc516f")
+	)
+	(fp_line
+		(start 0.65 -0.425)
+		(end 0.65 0.423)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "5eae0f42-2c27-4aac-9b6f-40c6a18e2444")
+	)
+	(pad "1" smd roundrect
+		(at -0.701 0)
+		(size 0.5 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "7b5af5b7-bf39-467c-af36-e4973bb21b1c")
+	)
+	(pad "2" smd roundrect
+		(at 0.699 0)
+		(size 0.5 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "f8917df6-a7d6-4602-b45a-c97ffdae3e42")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
