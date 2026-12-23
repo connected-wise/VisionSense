@@ -1,0 +1,270 @@
+{
+ "camera": {
+  "count": 7,
+  "pixels": 2949120,
+  "gbps_each_yuv422": 1.41558,
+  "total_gbps_yuv422": 9.90904,
+  "total_gbps_nv12": 7.43178,
+  "total_mpixel_s": 619.315,
+  "encoder_load_4kp60": 1.24444,
+  "h265_mbps": {
+   "review quality": 61.9315,
+   "training quality": 154.829
+  },
+  "gmsl_3g_load_pct": 55.5342,
+  "csi_ports": {
+   "board A port 1": {
+    "cameras": 2,
+    "active_gbps": 2.83116,
+    "active_gbps_per_lane": 0.707789,
+    "load_pct_at_1p5": 56.4756,
+    "load_pct_at_2p5": 37.5718
+   },
+   "board A port 2": {
+    "cameras": 2,
+    "active_gbps": 2.83116,
+    "active_gbps_per_lane": 0.707789,
+    "load_pct_at_1p5": 56.4756,
+    "load_pct_at_2p5": 37.5718
+   },
+   "board B port 1": {
+    "cameras": 2,
+    "active_gbps": 2.83116,
+    "active_gbps_per_lane": 0.707789,
+    "load_pct_at_1p5": 56.4756,
+    "load_pct_at_2p5": 37.5718
+   },
+   "board B port 2": {
+    "cameras": 1,
+    "active_gbps": 1.41558,
+    "active_gbps_per_lane": 0.353894,
+    "load_pct_at_1p5": 28.2378,
+    "load_pct_at_2p5": 18.7859
+   }
+  },
+  "csi_what_if": {
+   "1 cameras on one port": {
+    "active_gbps_per_lane": 0.353894,
+    "load_pct_at_1p5": 28.2378,
+    "load_pct_at_2p5": 18.7859
+   },
+   "2 cameras on one port": {
+    "active_gbps_per_lane": 0.707789,
+    "load_pct_at_1p5": 56.4756,
+    "load_pct_at_2p5": 37.5718
+   },
+   "3 cameras on one port": {
+    "active_gbps_per_lane": 1.06168,
+    "load_pct_at_1p5": 84.7135,
+    "load_pct_at_2p5": 56.3577
+   },
+   "4 cameras on one port": {
+    "active_gbps_per_lane": 1.41558,
+    "load_pct_at_1p5": 112.951,
+    "load_pct_at_2p5": 75.1436
+   }
+  }
+ },
+ "lidar": {
+  "1024x10": {
+   "points_s": 1310720,
+   "mbps_single_return": 127.14,
+   "mbps_largest_profile": 295.0
+  },
+  "1024x20": {
+   "points_s": 2621440,
+   "mbps_single_return": 254.28,
+   "mbps_largest_profile": 590.0
+  },
+  "2048x10": {
+   "points_s": 2621440,
+   "mbps_single_return": 254.28,
+   "mbps_largest_profile": 590.0
+  },
+  "2048x20": {
+   "points_s": 5242880,
+   "mbps_single_return": 508.559,
+   "mbps_largest_profile": 1180.0
+  }
+ },
+ "can": {
+  "modes": {
+   "classic 500 kbit/s": {
+    "64": {
+     "list_ms": 34.83,
+     "load_pct": 63.3273
+    },
+    "128": {
+     "list_ms": 69.39,
+     "load_pct": 126.164
+    },
+    "255": {
+     "list_ms": 137.97,
+     "load_pct": 250.855
+    }
+   },
+   "FD 500 kbit/s and 2 Mbit/s": {
+    "64": {
+     "list_ms": 6.7675,
+     "load_pct": 12.3045
+    },
+    "128": {
+     "list_ms": 13.2875,
+     "load_pct": 24.1591
+    },
+    "255": {
+     "list_ms": 26.3275,
+     "load_pct": 47.8682
+    }
+   },
+   "FD 500 kbit/s and 5 Mbit/s": {
+    "64": {
+     "list_ms": 3.4006,
+     "load_pct": 6.18291
+    },
+    "128": {
+     "list_ms": 6.6614,
+     "load_pct": 12.1116
+    },
+    "255": {
+     "list_ms": 13.183,
+     "load_pct": 23.9691
+    }
+   }
+  },
+  "targets_at_70pct_load": {
+   "classic 500 kbit/s": 70,
+   "FD 500 kbit/s and 2 Mbit/s": 372,
+   "FD 500 kbit/s and 5 Mbit/s": 752
+  },
+  "frames_per_s_five_radars": 5909.09,
+  "spi_mbps_five_radars": 4.44364,
+  "radar_payload_mbps": 2.96727,
+  "cycle_s": 0.055,
+  "target_bytes": 16
+ },
+ "rk_net_uplink": {
+  "scenarios": {
+   "L0 at 1024 x 10 Hz": {
+    "mbps": 132.734,
+    "load_pct": 13.2734
+   },
+   "L0 at 2048 x 10 Hz": {
+    "mbps": 265.468,
+    "load_pct": 26.5468
+   },
+   "L0 at 2048 x 10 Hz and near pair": {
+    "mbps": 333.888,
+    "load_pct": 33.3888
+   },
+   "L0 at 2048 x 20 Hz and near pair": {
+    "mbps": 599.356,
+    "load_pct": 59.9356
+   },
+   "OS1 Max, 256 channels at 2048 x 10 Hz": {
+    "mbps": 528.199,
+    "load_pct": 52.8199
+   },
+   "L0 at 2048 x 10 Hz, largest profile": {
+    "mbps": 615.96,
+    "load_pct": 61.596
+   },
+   "L0 at 2048 x 10 Hz and near pair, largest profile": {
+    "mbps": 769.95,
+    "load_pct": 76.995
+   },
+   "L0 at 2048 x 20 Hz, largest profile": {
+    "mbps": 1231.92,
+    "load_pct": 123.192
+   }
+  },
+  "pcie_c2_x1_usable_mbps": 1700.0
+ },
+ "pcie": {
+  "lanes": [
+   {
+    "use": "NVMe drive",
+    "controller": "C5",
+    "lanes": 4,
+    "both": true
+   },
+   {
+    "use": "RK-NET Ethernet controller",
+    "controller": "C2",
+    "lanes": 1,
+    "both": true
+   },
+   {
+    "use": "M.2 key E slot",
+    "controller": "C1",
+    "lanes": 1,
+    "both": true
+   },
+   {
+    "use": "FMC+ spare",
+    "controller": "C3",
+    "lanes": 2,
+    "both": true
+   }
+  ],
+  "total": 8,
+  "available": 8,
+  "mgbe": {
+   "T4000": 3,
+   "T5000": 4
+  },
+  "mgbe_used": 1,
+  "nvenc": {
+   "T4000": 1,
+   "T5000": 2
+  },
+  "nvme_gen4_x4_gbytes_s": 7.08923
+ },
+ "recording": {
+  "all raw, YUV422": {
+   "gbps": 10.1683,
+   "mbytes_s": 1271.04,
+   "hours_on_4tb": 0.812985
+  },
+  "all raw, NV12": {
+   "gbps": 7.69103,
+   "mbytes_s": 961.379,
+   "hours_on_4tb": 1.07485
+  },
+  "raw at 10 frames per second": {
+   "gbps": 3.56226,
+   "mbytes_s": 445.283,
+   "hours_on_4tb": 2.32062
+  },
+  "H.265 training quality": {
+   "gbps": 0.414076,
+   "mbytes_s": 51.7595,
+   "hours_on_4tb": 19.9641
+  },
+  "H.265 review quality": {
+   "gbps": 0.321178,
+   "mbytes_s": 40.1473,
+   "hours_on_4tb": 25.7385
+  }
+ },
+ "uplink_10g": {
+  "usable_gbps": 9.4,
+  "raw_yuv422_load_pct": 108.173,
+  "raw_nv12_load_pct": 81.8195
+ },
+ "assumptions": {
+  "bpp": 16,
+  "lane_rates": [
+   1.5,
+   2.5
+  ],
+  "line_gap_us": 1.0,
+  "h265_bits_per_pixel": {
+   "review quality": 0.1,
+   "training quality": 0.25
+  },
+  "target_bytes": 16,
+  "radar_cycle_s": 0.055,
+  "usable_share": 0.93
+ }
+}

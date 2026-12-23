@@ -1,0 +1,798 @@
+{
+ "budget": {
+  "T4000": {
+   "idle": {
+    "load_w": 77.5,
+    "carrier_input_w": 48.538,
+    "module_rail_w": 25.0,
+    "module_rail_a": 1.57233,
+    "camera_bus_w": 3.0,
+    "camera_bus_a": 0.25,
+    "lidar_w": 15.0,
+    "radar_w": 10.0,
+    "fans_w": 3.0,
+    "main_bus_w": 79.7638,
+    "main_bus_a": 3.39421,
+    "standby_w": 1.5,
+    "standby_a": 0.3,
+    "battery_w": 86.6198,
+    "losses_w": 9.11983,
+    "heat_in_box_w": 54.8698
+   },
+   "typical": {
+    "load_w": 162.5,
+    "carrier_input_w": 102.573,
+    "module_rail_w": 70.0,
+    "module_rail_a": 4.40252,
+    "camera_bus_w": 17.0,
+    "camera_bus_a": 1.41667,
+    "lidar_w": 15.0,
+    "radar_w": 23.0,
+    "fans_w": 10.0,
+    "main_bus_w": 168.853,
+    "main_bus_a": 7.18522,
+    "standby_w": 1.5,
+    "standby_a": 0.3,
+    "battery_w": 181.395,
+    "losses_w": 18.8952,
+    "heat_in_box_w": 115.645
+   },
+   "worst": {
+    "load_w": 215.0,
+    "carrier_input_w": 133.626,
+    "module_rail_w": 90.0,
+    "module_rail_a": 5.66038,
+    "camera_bus_w": 17.0,
+    "camera_bus_a": 1.41667,
+    "lidar_w": 22.0,
+    "radar_w": 23.0,
+    "fans_w": 26.0,
+    "main_bus_w": 222.905,
+    "main_bus_a": 9.48533,
+    "standby_w": 2.0,
+    "standby_a": 0.4,
+    "battery_w": 239.486,
+    "losses_w": 24.4862,
+    "heat_in_box_w": 150.486
+   }
+  },
+  "T5000": {
+   "idle": {
+    "load_w": 87.5,
+    "carrier_input_w": 59.0643,
+    "module_rail_w": 35.0,
+    "module_rail_a": 2.20126,
+    "camera_bus_w": 3.0,
+    "camera_bus_a": 0.25,
+    "lidar_w": 15.0,
+    "radar_w": 10.0,
+    "fans_w": 3.0,
+    "main_bus_w": 90.2901,
+    "main_bus_a": 3.84213,
+    "standby_w": 1.5,
+    "standby_a": 0.3,
+    "battery_w": 97.818,
+    "losses_w": 10.318,
+    "heat_in_box_w": 66.068
+   },
+   "typical": {
+    "load_w": 212.5,
+    "carrier_input_w": 155.205,
+    "module_rail_w": 120.0,
+    "module_rail_a": 7.54717,
+    "camera_bus_w": 17.0,
+    "camera_bus_a": 1.41667,
+    "lidar_w": 15.0,
+    "radar_w": 23.0,
+    "fans_w": 10.0,
+    "main_bus_w": 221.484,
+    "main_bus_a": 9.42486,
+    "standby_w": 1.5,
+    "standby_a": 0.3,
+    "battery_w": 237.386,
+    "losses_w": 24.8862,
+    "heat_in_box_w": 171.636
+   },
+   "worst": {
+    "load_w": 255.0,
+    "carrier_input_w": 175.731,
+    "module_rail_w": 130.0,
+    "module_rail_a": 8.1761,
+    "camera_bus_w": 17.0,
+    "camera_bus_a": 1.41667,
+    "lidar_w": 22.0,
+    "radar_w": 23.0,
+    "fans_w": 26.0,
+    "main_bus_w": 265.011,
+    "main_bus_a": 11.277,
+    "standby_w": 2.0,
+    "standby_a": 0.4,
+    "battery_w": 284.279,
+    "losses_w": 29.2791,
+    "heat_in_box_w": 195.279
+   }
+  }
+ },
+ "current": {
+  "T4000": {
+   "idle": {
+    "9.5": {
+     "at_kit_terminals_a": 9.11788,
+     "8 AWG": {
+      "current_a": 9.37542,
+      "kit_v": 9.23903,
+      "drop_v": 0.260967,
+      "cable_loss_w": 2.44668
+     },
+     "6 AWG": {
+      "current_a": 9.2905,
+      "kit_v": 9.32348,
+      "drop_v": 0.17652,
+      "cable_loss_w": 1.63996
+     },
+     "2 x 10 AWG": {
+      "current_a": 9.32822,
+      "kit_v": 9.28579,
+      "drop_v": 0.214213,
+      "cable_loss_w": 1.99823
+     }
+    },
+    "12.0": {
+     "at_kit_terminals_a": 7.21832,
+     "8 AWG": {
+      "current_a": 7.34341,
+      "kit_v": 11.7956,
+      "drop_v": 0.204406,
+      "cable_loss_w": 1.50103
+     },
+     "6 AWG": {
+      "current_a": 7.30276,
+      "kit_v": 11.8612,
+      "drop_v": 0.138753,
+      "cable_loss_w": 1.01328
+     },
+     "2 x 10 AWG": {
+      "current_a": 7.32088,
+      "kit_v": 11.8319,
+      "drop_v": 0.168117,
+      "cable_loss_w": 1.23076
+     }
+    },
+    "13.8": {
+     "at_kit_terminals_a": 6.2768,
+     "8 AWG": {
+      "current_a": 6.35835,
+      "kit_v": 13.623,
+      "drop_v": 0.176986,
+      "cable_loss_w": 1.12534
+     },
+     "6 AWG": {
+      "current_a": 6.332,
+      "kit_v": 13.6797,
+      "drop_v": 0.120309,
+      "cable_loss_w": 0.761795
+     },
+     "2 x 10 AWG": {
+      "current_a": 6.34377,
+      "kit_v": 13.6543,
+      "drop_v": 0.145678,
+      "cable_loss_w": 0.924149
+     }
+    }
+   },
+   "typical": {
+    "9.5": {
+     "at_kit_terminals_a": 19.0942,
+     "8 AWG": {
+      "current_a": 20.3019,
+      "kit_v": 8.93489,
+      "drop_v": 0.565109,
+      "cable_loss_w": 11.4728
+     },
+     "6 AWG": {
+      "current_a": 19.8851,
+      "kit_v": 9.12218,
+      "drop_v": 0.377818,
+      "cable_loss_w": 7.51294
+     },
+     "2 x 10 AWG": {
+      "current_a": 20.0677,
+      "kit_v": 9.03917,
+      "drop_v": 0.460835,
+      "cable_loss_w": 9.24789
+     }
+    },
+    "12.0": {
+     "at_kit_terminals_a": 15.1163,
+     "8 AWG": {
+      "current_a": 15.6871,
+      "kit_v": 11.5633,
+      "drop_v": 0.436654,
+      "cable_loss_w": 6.84984
+     },
+     "6 AWG": {
+      "current_a": 15.4965,
+      "kit_v": 11.7056,
+      "drop_v": 0.294435,
+      "cable_loss_w": 4.56271
+     },
+     "2 x 10 AWG": {
+      "current_a": 15.5808,
+      "kit_v": 11.6422,
+      "drop_v": 0.357798,
+      "cable_loss_w": 5.5748
+     }
+    },
+    "13.8": {
+     "at_kit_terminals_a": 13.1446,
+     "8 AWG": {
+      "current_a": 13.5129,
+      "kit_v": 13.4239,
+      "drop_v": 0.376135,
+      "cable_loss_w": 5.08267
+     },
+     "6 AWG": {
+      "current_a": 13.3915,
+      "kit_v": 13.5456,
+      "drop_v": 0.25444,
+      "cable_loss_w": 3.40732
+     },
+     "2 x 10 AWG": {
+      "current_a": 13.4454,
+      "kit_v": 13.4912,
+      "drop_v": 0.30876,
+      "cable_loss_w": 4.15141
+     }
+    }
+   },
+   "worst": {
+    "9.5": {
+     "at_kit_terminals_a": 25.2091,
+     "8 AWG": {
+      "current_a": 27.4105,
+      "kit_v": 8.73702,
+      "drop_v": 0.762979,
+      "cable_loss_w": 20.9137
+     },
+     "6 AWG": {
+      "current_a": 26.6271,
+      "kit_v": 8.99408,
+      "drop_v": 0.505917,
+      "cable_loss_w": 13.4711
+     },
+     "2 x 10 AWG": {
+      "current_a": 26.967,
+      "kit_v": 8.88073,
+      "drop_v": 0.619269,
+      "cable_loss_w": 16.6998
+     }
+    },
+    "12.0": {
+     "at_kit_terminals_a": 19.9572,
+     "8 AWG": {
+      "current_a": 20.978,
+      "kit_v": 11.4161,
+      "drop_v": 0.583928,
+      "cable_loss_w": 12.2496
+     },
+     "6 AWG": {
+      "current_a": 20.6311,
+      "kit_v": 11.608,
+      "drop_v": 0.391993,
+      "cable_loss_w": 8.08726
+     },
+     "2 x 10 AWG": {
+      "current_a": 20.7838,
+      "kit_v": 11.5227,
+      "drop_v": 0.47728,
+      "cable_loss_w": 9.9197
+     }
+    },
+    "13.8": {
+     "at_kit_terminals_a": 17.3541,
+     "8 AWG": {
+      "current_a": 18.0082,
+      "kit_v": 13.2987,
+      "drop_v": 0.501263,
+      "cable_loss_w": 9.02684
+     },
+     "6 AWG": {
+      "current_a": 17.7898,
+      "kit_v": 13.462,
+      "drop_v": 0.338008,
+      "cable_loss_w": 6.0131
+     },
+     "2 x 10 AWG": {
+      "current_a": 17.8864,
+      "kit_v": 13.3893,
+      "drop_v": 0.410744,
+      "cable_loss_w": 7.34676
+     }
+    }
+   }
+  },
+  "T5000": {
+   "idle": {
+    "9.5": {
+     "at_kit_terminals_a": 10.2966,
+     "8 AWG": {
+      "current_a": 10.6276,
+      "kit_v": 9.20418,
+      "drop_v": 0.295821,
+      "cable_loss_w": 3.14386
+     },
+     "6 AWG": {
+      "current_a": 10.5179,
+      "kit_v": 9.30016,
+      "drop_v": 0.199841,
+      "cable_loss_w": 2.1019
+     },
+     "2 x 10 AWG": {
+      "current_a": 10.5665,
+      "kit_v": 9.25735,
+      "drop_v": 0.24265,
+      "cable_loss_w": 2.56396
+     }
+    },
+    "12.0": {
+     "at_kit_terminals_a": 8.1515,
+     "8 AWG": {
+      "current_a": 8.31175,
+      "kit_v": 11.7686,
+      "drop_v": 0.23136,
+      "cable_loss_w": 1.92301
+     },
+     "6 AWG": {
+      "current_a": 8.25952,
+      "kit_v": 11.8431,
+      "drop_v": 0.156932,
+      "cable_loss_w": 1.29618
+     },
+     "2 x 10 AWG": {
+      "current_a": 8.28279,
+      "kit_v": 11.8098,
+      "drop_v": 0.190206,
+      "cable_loss_w": 1.57544
+     }
+    },
+    "13.8": {
+     "at_kit_terminals_a": 7.08826,
+     "8 AWG": {
+      "current_a": 7.19261,
+      "kit_v": 13.5998,
+      "drop_v": 0.200208,
+      "cable_loss_w": 1.44002
+     },
+     "6 AWG": {
+      "current_a": 7.15882,
+      "kit_v": 13.664,
+      "drop_v": 0.136018,
+      "cable_loss_w": 0.973731
+     },
+     "2 x 10 AWG": {
+      "current_a": 7.1739,
+      "kit_v": 13.6353,
+      "drop_v": 0.164742,
+      "cable_loss_w": 1.18184
+     }
+    }
+   },
+   "typical": {
+    "9.5": {
+     "at_kit_terminals_a": 24.988,
+     "8 AWG": {
+      "current_a": 27.1474,
+      "kit_v": 8.74434,
+      "drop_v": 0.755656,
+      "cable_loss_w": 20.5141
+     },
+     "6 AWG": {
+      "current_a": 26.3798,
+      "kit_v": 8.99878,
+      "drop_v": 0.501219,
+      "cable_loss_w": 13.2221
+     },
+     "2 x 10 AWG": {
+      "current_a": 26.7129,
+      "kit_v": 8.88656,
+      "drop_v": 0.613436,
+      "cable_loss_w": 16.3867
+     }
+    },
+    "12.0": {
+     "at_kit_terminals_a": 19.7822,
+     "8 AWG": {
+      "current_a": 20.7842,
+      "kit_v": 11.4215,
+      "drop_v": 0.578535,
+      "cable_loss_w": 12.0244
+     },
+     "6 AWG": {
+      "current_a": 20.444,
+      "kit_v": 11.6116,
+      "drop_v": 0.388437,
+      "cable_loss_w": 7.94119
+     },
+     "2 x 10 AWG": {
+      "current_a": 20.5938,
+      "kit_v": 11.5271,
+      "drop_v": 0.472916,
+      "cable_loss_w": 9.73912
+     }
+    },
+    "13.8": {
+     "at_kit_terminals_a": 17.2019,
+     "8 AWG": {
+      "current_a": 17.8442,
+      "kit_v": 13.3033,
+      "drop_v": 0.496697,
+      "cable_loss_w": 8.86314
+     },
+     "6 AWG": {
+      "current_a": 17.6298,
+      "kit_v": 13.465,
+      "drop_v": 0.334969,
+      "cable_loss_w": 5.90544
+     },
+     "2 x 10 AWG": {
+      "current_a": 17.7247,
+      "kit_v": 13.393,
+      "drop_v": 0.40703,
+      "cable_loss_w": 7.21448
+     }
+    }
+   },
+   "worst": {
+    "9.5": {
+     "at_kit_terminals_a": 29.9241,
+     "8 AWG": {
+      "current_a": 33.1425,
+      "kit_v": 8.57747,
+      "drop_v": 0.922532,
+      "cable_loss_w": 30.575
+     },
+     "6 AWG": {
+      "current_a": 31.968,
+      "kit_v": 8.8926,
+      "drop_v": 0.607396,
+      "cable_loss_w": 19.4172
+     },
+     "2 x 10 AWG": {
+      "current_a": 32.4731,
+      "kit_v": 8.75429,
+      "drop_v": 0.745713,
+      "cable_loss_w": 24.2156
+     }
+    },
+    "12.0": {
+     "at_kit_terminals_a": 23.6899,
+     "8 AWG": {
+      "current_a": 25.1581,
+      "kit_v": 11.2997,
+      "drop_v": 0.700282,
+      "cable_loss_w": 17.6177
+     },
+     "6 AWG": {
+      "current_a": 24.6522,
+      "kit_v": 11.5316,
+      "drop_v": 0.468394,
+      "cable_loss_w": 11.5469
+     },
+     "2 x 10 AWG": {
+      "current_a": 24.8739,
+      "kit_v": 11.4288,
+      "drop_v": 0.571205,
+      "cable_loss_w": 14.2081
+     }
+    },
+    "13.8": {
+     "at_kit_terminals_a": 20.5999,
+     "8 AWG": {
+      "current_a": 21.5354,
+      "kit_v": 13.2006,
+      "drop_v": 0.599443,
+      "cable_loss_w": 12.9092
+     },
+     "6 AWG": {
+      "current_a": 21.2199,
+      "kit_v": 13.3968,
+      "drop_v": 0.40318,
+      "cable_loss_w": 8.55544
+     },
+     "2 x 10 AWG": {
+      "current_a": 21.3591,
+      "kit_v": 13.3095,
+      "drop_v": 0.49049,
+      "cable_loss_w": 10.4764
+     }
+    }
+   }
+  }
+ },
+ "fuse": {
+  "T4000, 8 AWG": {
+   "current_a": 27.4105,
+   "share_of_rating_pct": 68.5263,
+   "below_80pct": true,
+   "next_fuse_a": 40
+  },
+  "T4000, 6 AWG": {
+   "current_a": 26.6271,
+   "share_of_rating_pct": 66.5677,
+   "below_80pct": true,
+   "next_fuse_a": 40
+  },
+  "T4000, 2 x 10 AWG": {
+   "current_a": 26.967,
+   "share_of_rating_pct": 67.4174,
+   "below_80pct": true,
+   "next_fuse_a": 40
+  },
+  "T5000, 8 AWG": {
+   "current_a": 33.1425,
+   "share_of_rating_pct": 82.8563,
+   "below_80pct": false,
+   "next_fuse_a": 50
+  },
+  "T5000, 6 AWG": {
+   "current_a": 31.968,
+   "share_of_rating_pct": 79.9201,
+   "below_80pct": true,
+   "next_fuse_a": 40
+  },
+  "T5000, 2 x 10 AWG": {
+   "current_a": 32.4731,
+   "share_of_rating_pct": 81.1828,
+   "below_80pct": false,
+   "next_fuse_a": 50
+  }
+ },
+ "rails_worst": {
+  "T4000": {
+   "main bus, 300 W": {
+    "value": 222.905,
+    "limit": 300,
+    "unit": "W",
+    "share_pct": 74.3018
+   },
+   "main bus with two OS0-32 added": {
+    "value": 266.905,
+    "limit": 300,
+    "unit": "W",
+    "share_pct": 88.9684
+   },
+   "carrier output": {
+    "value": 5.6862,
+    "limit": 11,
+    "unit": "A",
+    "share_pct": 51.6927
+   },
+   "module rail, 15.9 V": {
+    "value": 5.66038,
+    "limit": 9.5,
+    "unit": "A",
+    "share_pct": 59.5829
+   },
+   "camera bus, 12 V": {
+    "value": 1.41667,
+    "limit": 5,
+    "unit": "A",
+    "share_pct": 28.3333
+   },
+   "lidar output, each": {
+    "value": 1.2766,
+    "limit": 2.0,
+    "unit": "A",
+    "share_pct": 63.8298
+   },
+   "radar output, R0": {
+    "value": 0.297872,
+    "limit": 1.0,
+    "unit": "A",
+    "share_pct": 29.7872
+   },
+   "fan output, each": {
+    "value": 0.553191,
+    "limit": 1.0,
+    "unit": "A",
+    "share_pct": 55.3191
+   },
+   "standby, 5 V": {
+    "value": 0.4,
+    "limit": 1,
+    "unit": "A",
+    "share_pct": 40.0
+   }
+  },
+  "T5000": {
+   "main bus, 300 W": {
+    "value": 265.011,
+    "limit": 300,
+    "unit": "W",
+    "share_pct": 88.3369
+   },
+   "main bus with two OS0-32 added": {
+    "value": 309.011,
+    "limit": 300,
+    "unit": "W",
+    "share_pct": 103.004
+   },
+   "carrier output": {
+    "value": 7.47791,
+    "limit": 11,
+    "unit": "A",
+    "share_pct": 67.981
+   },
+   "module rail, 15.9 V": {
+    "value": 8.1761,
+    "limit": 9.5,
+    "unit": "A",
+    "share_pct": 86.0642
+   },
+   "camera bus, 12 V": {
+    "value": 1.41667,
+    "limit": 5,
+    "unit": "A",
+    "share_pct": 28.3333
+   },
+   "lidar output, each": {
+    "value": 1.2766,
+    "limit": 2.0,
+    "unit": "A",
+    "share_pct": 63.8298
+   },
+   "radar output, R0": {
+    "value": 0.297872,
+    "limit": 1.0,
+    "unit": "A",
+    "share_pct": 29.7872
+   },
+   "fan output, each": {
+    "value": 0.553191,
+    "limit": 1.0,
+    "unit": "A",
+    "share_pct": 55.3191
+   },
+   "standby, 5 V": {
+    "value": 0.4,
+    "limit": 1,
+    "unit": "A",
+    "share_pct": 40.0
+   }
+  }
+ },
+ "module_peak": {
+  "T4000": {
+   "peak_w": 200,
+   "rail_continuous_w": 151.05,
+   "rail_current_needed_a": 12.5786,
+   "module_input_limit_a": 11.5,
+   "lowest_rail_v_for_peak": 17.3913,
+   "energy_from_capacitors_j": 0.04895,
+   "capacitance_mf": {
+    "15 V": 3.52032,
+    "14 V": 1.72329,
+    "12 V": 0.899733
+   },
+   "carrier_input_a": 10.6134,
+   "main_bus_peak_w": 338.695,
+   "bus_capacitance_mf_for_21v": 0.695636
+  },
+  "T5000": {
+   "peak_w": 330,
+   "rail_continuous_w": 151.05,
+   "rail_current_needed_a": 20.7547,
+   "module_input_limit_a": 22.0,
+   "lowest_rail_v_for_peak": 15.0,
+   "energy_from_capacitors_j": 0.17895,
+   "capacitance_mf": {
+    "15 V": 12.8695,
+    "14 V": 6.29995,
+    "12 V": 3.28922
+   },
+   "carrier_input_a": 16.4365,
+   "main_bus_peak_w": 475.537,
+   "bus_capacitance_mf_for_21v": 3.15572
+  }
+ },
+ "standby_days": {
+  "kit at 5 mA": 100.0,
+  "kit at 5 mA and car at 30 mA": 14.2857,
+  "car at 30 mA alone": 16.6667,
+  "supervisor and cabin left on at 2 W": 2.55
+ },
+ "engine_off_minutes": {
+  "T4000": {
+   "idle": 99.7462,
+   "typical": 47.6308,
+   "worst": 36.0772
+  },
+  "T5000": {
+   "idle": 88.3273,
+   "typical": 36.3964,
+   "worst": 30.3927
+  }
+ },
+ "window_heaters": {
+  "per_window_w": 3.0,
+  "windows": 7,
+  "total_w": 21.0,
+  "main_bus_w": {
+   "T4000": 245.486,
+   "T5000": 287.591
+  }
+ },
+ "cable_loop_mohm": {
+  "8 AWG": {
+   "20C": 20.5974,
+   "60C": 23.8353
+  },
+  "6 AWG": {
+   "20C": 12.9624,
+   "60C": 15.0001
+  },
+  "2 x 10 AWG": {
+   "20C": 16.3878,
+   "60C": 18.964
+  }
+ },
+ "modes": {
+  "idle": {
+   "module": {
+    "T4000": 25,
+    "T5000": 35
+   },
+   "carrier_other": 10,
+   "nvme": 1,
+   "sfp_10gbase_t": 2.5,
+   "rk_net": 5,
+   "rk_nav": 1.5,
+   "lidar": 15,
+   "radar": 10,
+   "cameras": 3,
+   "fans": 3,
+   "supervisor_and_cabin": 1.5
+  },
+  "typical": {
+   "module": {
+    "T4000": 70,
+    "T5000": 120
+   },
+   "carrier_other": 12,
+   "nvme": 4,
+   "sfp_10gbase_t": 2.5,
+   "rk_net": 6,
+   "rk_nav": 1.5,
+   "lidar": 15,
+   "radar": 23,
+   "cameras": 17,
+   "fans": 10,
+   "supervisor_and_cabin": 1.5
+  },
+  "worst": {
+   "module": {
+    "T4000": 90,
+    "T5000": 130
+   },
+   "carrier_other": 14,
+   "nvme": 8,
+   "sfp_10gbase_t": 3,
+   "rk_net": 8,
+   "rk_nav": 2,
+   "lidar": 22,
+   "radar": 23,
+   "cameras": 17,
+   "fans": 26,
+   "supervisor_and_cabin": 2
+  }
+ },
+ "assumptions": {
+  "aux_efficiency": 0.9,
+  "standby_efficiency": 0.85,
+  "cable_one_way_m": 5.0,
+  "copper_c": 60.0,
+  "fixed_mohm": 4.0,
+  "fuse_continuous_share": 0.8,
+  "car_own_drain_ma": 30
+ }
+}

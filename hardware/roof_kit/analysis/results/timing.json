@@ -1,0 +1,406 @@
+{
+ "fsync": {
+  "tick_ns": 5.88235,
+  "uncorrected_peak_us": 10.694,
+  "corrected_rms_ns": 48.5838,
+  "corrected_peak_ns": 199.994,
+  "integer_reload_peak_ns": 229.406,
+  "pps_rms_ns": 20.0
+ },
+ "budget": {
+  "lidar": {
+   "limit_us": 10,
+   "sum_us": 1.505,
+   "rss_us": 1.04145,
+   "constant_us": 0,
+   "sum_without_correction_us": 1.505,
+   "margin_us": 8.495,
+   "meets": true,
+   "meets_without_correction": true,
+   "chain": [
+    {
+     "name": "GNSS PPS against UTC",
+     "us": 0.06,
+     "kind": "error",
+     "basis": "3 sigma of 20 ns rms (G13)"
+    },
+    {
+     "name": "Multiplexer, RS-422 driver, cable, receiver",
+     "us": 0.02,
+     "kind": "error",
+     "basis": "about 60 ns constant, 20 ns spread, estimate"
+    },
+    {
+     "name": "I210 time stamp and ts2phc servo",
+     "us": 0.025,
+     "kind": "error",
+     "basis": "8 ns step, 5 to 25 ns reported (T08)"
+    },
+    {
+     "name": "PTP through the RK-NET switch",
+     "us": 0.2,
+     "kind": "error",
+     "basis": "estimate; needs the transparent clock of the switch"
+    },
+    {
+     "name": "Clock inside the lidar",
+     "us": 1.0,
+     "kind": "error",
+     "basis": "1 us or better quoted for lidars of this class (T14)"
+    },
+    {
+     "name": "Column time stamp",
+     "us": 0.2,
+     "kind": "error",
+     "basis": "estimate, the firing time inside a column"
+    }
+   ]
+  },
+  "camera": {
+   "limit_us": 50,
+   "sum_us": 22.0558,
+   "rss_us": 20.8247,
+   "constant_us": 15.0,
+   "sum_without_correction_us": 37.0558,
+   "margin_us": 27.9442,
+   "meets": true,
+   "meets_without_correction": true,
+   "chain": [
+    {
+     "name": "GNSS PPS against UTC",
+     "us": 0.06,
+     "kind": "error",
+     "basis": "3 sigma of 20 ns rms (G13)"
+    },
+    {
+     "name": "FSYNC timer on RK-NAV",
+     "us": 0.145751,
+     "kind": "error",
+     "basis": "simulate_fsync, 3 sigma, rate corrected every second"
+    },
+    {
+     "name": "RS-422 and board buffers",
+     "us": 0.05,
+     "kind": "error",
+     "basis": "about 100 ns constant, 50 ns spread, estimate"
+    },
+    {
+     "name": "GMSL2 trigger forwarding",
+     "us": 15.0,
+     "kind": "known",
+     "basis": "15 us in compensated mode, 7 ns skew (T11)"
+    },
+    {
+     "name": "Start of exposure waits for the next line",
+     "us": 20.8,
+     "kind": "error",
+     "basis": "one line time, sensor behaviour assumed"
+    },
+    {
+     "name": "Camera trigger input to imager",
+     "us": 1.0,
+     "kind": "error",
+     "basis": "estimate"
+    }
+   ]
+  },
+  "radar": {
+   "limit_us": 5000,
+   "sum_us": 5912.5,
+   "rss_us": 3378.77,
+   "constant_us": 30000.0,
+   "sum_without_correction_us": 35912.5,
+   "margin_us": -912.5,
+   "meets": false,
+   "meets_without_correction": false,
+   "chain": [
+    {
+     "name": "Host clock from PTP hardware clock",
+     "us": 5.0,
+     "kind": "error",
+     "basis": "phc2sys over PCIe, estimate"
+    },
+    {
+     "name": "CAN controller, SPI and interrupt",
+     "us": 1000.0,
+     "kind": "error",
+     "basis": "Linux interrupt and SPI queue, estimate"
+    },
+    {
+     "name": "First frame waits for the bus",
+     "us": 407.5,
+     "kind": "error",
+     "basis": "one 64 byte frame at 500 kbit/s and 2 Mbit/s, data.py"
+    },
+    {
+     "name": "Radar processing delay",
+     "us": 30000.0,
+     "kind": "known",
+     "basis": "constant part, must be measured, estimate"
+    },
+    {
+     "name": "Radar processing jitter",
+     "us": 2000.0,
+     "kind": "error",
+     "basis": "no public figure, must be measured, estimate"
+    },
+    {
+     "name": "Time inside the measurement burst",
+     "us": 2500.0,
+     "kind": "error",
+     "basis": "middle of the burst unknown, estimate"
+    }
+   ]
+  }
+ },
+ "ptp_without_transparent_clock_us": 12.304,
+ "camera_if_350us_forwarding": {
+  "constant_us": 350.0,
+  "rest_us": 22.0558,
+  "note": "a 350 us figure also appears in the deserializer datasheet excerpt; harmless when constant and measured"
+ },
+ "rolling_shutter": {
+  "line_us": 20.8,
+  "readout_ms": 31.9488,
+  "travel_m_at_130": 1.15371,
+  "exposure_span_ms": [
+   0.1,
+   11.0
+  ],
+  "midpoint_shift_ms": 5.45,
+  "midpoint_shift_travel_m": 0.196806
+ },
+ "spatial": {
+  "lidar budget": {
+   "time_us": 10,
+   "along_mm": 0.361111,
+   "oncoming_mm": 0.722222,
+   "yaw_at_50m_mm": 0.261799
+  },
+  "camera budget": {
+   "time_us": 50,
+   "along_mm": 1.80556,
+   "oncoming_mm": 3.61111,
+   "yaw_at_50m_mm": 1.309
+  },
+  "radar budget": {
+   "time_us": 5000,
+   "along_mm": 180.556,
+   "oncoming_mm": 361.111,
+   "yaw_at_50m_mm": 130.9
+  },
+  "lidar result": {
+   "time_us": 1.505,
+   "along_mm": 0.0543472,
+   "oncoming_mm": 0.108694,
+   "yaw_at_50m_mm": 0.0394008
+  },
+  "camera result": {
+   "time_us": 22.0558,
+   "along_mm": 0.796458,
+   "oncoming_mm": 1.59292,
+   "yaw_at_50m_mm": 0.577418
+  },
+  "radar result": {
+   "time_us": 5912.5,
+   "along_mm": 213.507,
+   "oncoming_mm": 427.014,
+   "yaw_at_50m_mm": 154.789
+  },
+  "one camera line": {
+   "time_us": 20.8,
+   "along_mm": 0.751111,
+   "oncoming_mm": 1.50222,
+   "yaw_at_50m_mm": 0.544543
+  },
+  "camera exposure midpoint unknown": {
+   "time_us": 5450.0,
+   "along_mm": 196.806,
+   "oncoming_mm": 393.611,
+   "yaw_at_50m_mm": 142.681
+  },
+  "camera readout, first to last row": {
+   "time_us": 31948.8,
+   "along_mm": 1153.71,
+   "oncoming_mm": 2307.41,
+   "yaw_at_50m_mm": 836.418
+  },
+  "half a camera period": {
+   "time_us": 16666.7,
+   "along_mm": 601.852,
+   "oncoming_mm": 1203.7,
+   "yaw_at_50m_mm": 436.332
+  }
+ },
+ "lidar_phase": {
+  "lock_error_deg": 0.5,
+  "lock_error_us": 138.889,
+  "phase_for_mid_readout_deg": 57.5078,
+  "misfit_ms_beam_forward_at_trigger": {
+   "C0": 0.0,
+   "C1": 0.0,
+   "C2": 8.33333,
+   "C3": 8.33333,
+   "C4": 8.88889,
+   "C5": 8.88889,
+   "C6": 16.6667
+  },
+  "worst_possible_ms": 16.6667,
+  "worst_travel_m": 0.601852
+ },
+ "holdover_s": {
+  "crystal on RK-NAV, 0.5 ppm/K": {
+   "lidar": 69.282,
+   "camera": 154.919,
+   "radar": 1549.19
+  },
+  "TCXO, 0.05 ppm/K": {
+   "lidar": 219.089,
+   "camera": 489.898,
+   "radar": 4898.98
+  }
+ },
+ "latency": {
+  "Camera": {
+   "stages_ms": {
+    "Exposure or scan": [
+     2.75,
+     5.5
+    ],
+    "Readout or transfer": [
+     31.9488,
+     31.9488
+    ],
+    "Processing in the sensor": [
+     1.0,
+     33.3333
+    ],
+    "Driver, copy, format": [
+     3.0,
+     8.0
+    ],
+    "Message": [
+     0.5,
+     3.0
+    ]
+   },
+   "typical_ms": 39.1988,
+   "worst_ms": 81.7821,
+   "travel_typical_m": 1.41551,
+   "travel_worst_m": 2.95324
+  },
+  "Lidar, full turn": {
+   "stages_ms": {
+    "Exposure or scan": [
+     50.0,
+     100.0
+    ],
+    "Readout or transfer": [
+     0.8,
+     1.6
+    ],
+    "Processing in the sensor": [
+     1.0,
+     5.0
+    ],
+    "Driver, copy, format": [
+     3.0,
+     8.0
+    ],
+    "Message": [
+     0.5,
+     3.0
+    ]
+   },
+   "typical_ms": 55.3,
+   "worst_ms": 117.6,
+   "travel_typical_m": 1.99694,
+   "travel_worst_m": 4.24667
+  },
+  "Lidar, 36 deg slices": {
+   "stages_ms": {
+    "Exposure or scan": [
+     5.0,
+     10.0
+    ],
+    "Readout or transfer": [
+     0.8,
+     1.6
+    ],
+    "Processing in the sensor": [
+     1.0,
+     5.0
+    ],
+    "Driver, copy, format": [
+     1.0,
+     3.0
+    ],
+    "Message": [
+     0.3,
+     2.0
+    ]
+   },
+   "typical_ms": 8.1,
+   "worst_ms": 21.6,
+   "travel_typical_m": 0.2925,
+   "travel_worst_m": 0.78
+  },
+  "Radar": {
+   "stages_ms": {
+    "Exposure or scan": [
+     10.0,
+     20.0
+    ],
+    "Readout or transfer": [
+     6.7675,
+     26.3275
+    ],
+    "Processing in the sensor": [
+     30.0,
+     55.0
+    ],
+    "Driver, copy, format": [
+     1.0,
+     3.0
+    ],
+    "Message": [
+     0.3,
+     2.0
+    ]
+   },
+   "typical_ms": 48.0675,
+   "worst_ms": 106.328,
+   "travel_typical_m": 1.73577,
+   "travel_worst_m": 3.8396
+  }
+ },
+ "reaction_chain": {
+  "perception_ms": [
+   30,
+   60
+  ],
+  "planning_ms": [
+   20,
+   50
+  ],
+  "brake_build_up_ms": [
+   250,
+   500
+  ],
+  "two_frames_to_confirm_ms": [
+   33,
+   100
+  ],
+  "typical_ms": 372.199,
+  "worst_ms": 827.6,
+  "used_in_coverage_ms": 1000
+ },
+ "assumptions": {
+  "speed_kmh": 130,
+  "timer_hz": 170000000.0,
+  "crystal_ppm": 10.0,
+  "line_us": 20.8,
+  "yaw_rate_deg_s": 30,
+  "warmup_ppm_per_s": 0.05
+ }
+}

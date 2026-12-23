@@ -1,0 +1,815 @@
+{
+ "assumptions": {
+  "car_body_m": {
+   "hood_front_z": 0.95,
+   "belt_z": 1.05,
+   "sill_z": 0.25,
+   "windshield_base_x": 0.95,
+   "rear_glass_base_x": 4.45,
+   "belt_width": 1.86
+  },
+  "kit_skin_mm": {
+   "edge_z": 112,
+   "plateau_z": 155,
+   "plateau": [
+    320,
+    340
+   ],
+   "chamfer_r": 717
+  },
+  "px_detect": 40,
+  "pts_detect": 10,
+  "t_system_s": 1.0,
+  "t_driver_s": 1.5,
+  "decel": {
+   "dry": 7.0,
+   "wet": 4.5
+  }
+ },
+ "heights_m": {
+  "lidar": 2.115,
+  "radar": 1.823,
+  "camera": 1.849
+ },
+ "near_field": {
+  "ground": {
+   "lidar": {
+    "unseen_pct_within_2m": 100.0,
+    "unseen_m2_within_2m": 38.9425,
+    "unseen_pct_within_5m": 64.9269,
+    "unseen_m2_within_5m": 93.8275,
+    "unseen_pct_within_10m": 21.0358,
+    "unseen_m2_within_10m": 93.8275,
+    "first_seen_front_m": 2.9,
+    "first_seen_rear_m": 3.5,
+    "first_seen_left_m": 4.3,
+    "first_seen_right_m": 4.3
+   },
+   "radar": {
+    "unseen_pct_within_2m": 100.0,
+    "unseen_m2_within_2m": 38.9425,
+    "unseen_pct_within_5m": 100.0,
+    "unseen_m2_within_5m": 144.513,
+    "unseen_pct_within_10m": 79.6497,
+    "unseen_m2_within_10m": 355.268,
+    "first_seen_front_m": 8.55,
+    "first_seen_rear_m": 9.0,
+    "first_seen_left_m": 10.45,
+    "first_seen_right_m": 10.45
+   },
+   "camera": {
+    "unseen_pct_within_2m": 49.0467,
+    "unseen_m2_within_2m": 19.1,
+    "unseen_pct_within_5m": 18.8167,
+    "unseen_m2_within_5m": 27.1925,
+    "unseen_pct_within_10m": 7.02632,
+    "unseen_m2_within_10m": 31.34,
+    "first_seen_front_m": 1.95,
+    "first_seen_rear_m": 6.9,
+    "first_seen_left_m": 0.8,
+    "first_seen_right_m": 0.8
+   },
+   "all": {
+    "unseen_pct_within_2m": 49.0467,
+    "unseen_m2_within_2m": 19.1,
+    "unseen_pct_within_5m": 16.1301,
+    "unseen_m2_within_5m": 23.31,
+    "unseen_pct_within_10m": 5.22602,
+    "unseen_m2_within_10m": 23.31,
+    "first_seen_front_m": 1.95,
+    "first_seen_rear_m": 3.5,
+    "first_seen_left_m": 0.8,
+    "first_seen_right_m": 0.8
+   },
+   "lidar_and_camera_together": {
+    "unseen_pct_within_2m": 100.0,
+    "unseen_m2_within_2m": 38.9425,
+    "unseen_pct_within_5m": 67.6135,
+    "unseen_m2_within_5m": 97.71,
+    "unseen_pct_within_10m": 22.8361,
+    "unseen_m2_within_10m": 101.858,
+    "first_seen_front_m": 2.9,
+    "first_seen_rear_m": 6.9,
+    "first_seen_left_m": 4.3,
+    "first_seen_right_m": 4.3
+   },
+   "camera_plus_rear_wide_on_kit": {
+    "unseen_pct_within_2m": 49.0467,
+    "unseen_m2_within_2m": 19.1,
+    "unseen_pct_within_5m": 18.8167,
+    "unseen_m2_within_5m": 27.1925,
+    "unseen_pct_within_10m": 6.36438,
+    "unseen_m2_within_10m": 28.3875,
+    "first_seen_front_m": 1.95,
+    "first_seen_rear_m": 5.55,
+    "first_seen_left_m": 0.8,
+    "first_seen_right_m": 0.8
+   },
+   "camera_plus_rear_wide_on_tailgate": {
+    "unseen_pct_within_2m": 34.5895,
+    "unseen_m2_within_2m": 13.47,
+    "unseen_pct_within_5m": 9.385,
+    "unseen_m2_within_5m": 13.5625,
+    "unseen_pct_within_10m": 3.04066,
+    "unseen_m2_within_10m": 13.5625,
+    "first_seen_front_m": 1.95,
+    "first_seen_rear_m": 0.55,
+    "first_seen_left_m": 0.8,
+    "first_seen_right_m": 0.8
+   },
+   "lidar_plus_near_pair": {
+    "unseen_pct_within_2m": 38.2615,
+    "unseen_m2_within_2m": 14.9,
+    "unseen_pct_within_5m": 14.215,
+    "unseen_m2_within_5m": 20.5425,
+    "unseen_pct_within_10m": 4.60555,
+    "unseen_m2_within_10m": 20.5425,
+    "first_seen_front_m": 2.9,
+    "first_seen_rear_m": 3.5,
+    "first_seen_left_m": 0.45,
+    "first_seen_right_m": 0.45
+   },
+   "all_plus_options": {
+    "unseen_pct_within_2m": 26.2502,
+    "unseen_m2_within_2m": 10.2225,
+    "unseen_pct_within_5m": 7.07378,
+    "unseen_m2_within_5m": 10.2225,
+    "unseen_pct_within_10m": 2.29185,
+    "unseen_m2_within_10m": 10.2225,
+    "first_seen_front_m": 1.95,
+    "first_seen_rear_m": 0.55,
+    "first_seen_left_m": 0.45,
+    "first_seen_right_m": 0.45
+   }
+  },
+  "object_0.5m": {
+   "lidar": {
+    "unseen_pct_within_2m": 94.7808,
+    "unseen_m2_within_2m": 36.91,
+    "unseen_pct_within_5m": 35.5281,
+    "unseen_m2_within_5m": 51.3425,
+    "unseen_pct_within_10m": 11.5108,
+    "unseen_m2_within_10m": 51.3425,
+    "first_seen_front_m": 1.65,
+    "first_seen_rear_m": 2.15,
+    "first_seen_left_m": 3.05,
+    "first_seen_right_m": 3.05
+   },
+   "radar": {
+    "unseen_pct_within_2m": 100.0,
+    "unseen_m2_within_2m": 38.9425,
+    "unseen_pct_within_5m": 100.0,
+    "unseen_m2_within_5m": 144.513,
+    "unseen_pct_within_10m": 43.1612,
+    "unseen_m2_within_10m": 192.515,
+    "first_seen_front_m": 5.7,
+    "first_seen_rear_m": 6.05,
+    "first_seen_left_m": 7.5,
+    "first_seen_right_m": 7.5
+   },
+   "camera": {
+    "unseen_pct_within_2m": 28.5999,
+    "unseen_m2_within_2m": 11.1375,
+    "unseen_pct_within_5m": 11.1876,
+    "unseen_m2_within_5m": 16.1675,
+    "unseen_pct_within_10m": 3.6247,
+    "unseen_m2_within_10m": 16.1675,
+    "first_seen_front_m": 0.95,
+    "first_seen_rear_m": 4.55,
+    "first_seen_left_m": 0.45,
+    "first_seen_right_m": 0.45
+   },
+   "all": {
+    "unseen_pct_within_2m": 28.5999,
+    "unseen_m2_within_2m": 11.1375,
+    "unseen_pct_within_5m": 7.87302,
+    "unseen_m2_within_5m": 11.3775,
+    "unseen_pct_within_10m": 2.55079,
+    "unseen_m2_within_10m": 11.3775,
+    "first_seen_front_m": 0.95,
+    "first_seen_rear_m": 2.15,
+    "first_seen_left_m": 0.45,
+    "first_seen_right_m": 0.45
+   },
+   "lidar_and_camera_together": {
+    "unseen_pct_within_2m": 94.7808,
+    "unseen_m2_within_2m": 36.91,
+    "unseen_pct_within_5m": 38.8427,
+    "unseen_m2_within_5m": 56.1325,
+    "unseen_pct_within_10m": 12.5847,
+    "unseen_m2_within_10m": 56.1325,
+    "first_seen_front_m": 1.65,
+    "first_seen_rear_m": 4.55,
+    "first_seen_left_m": 3.05,
+    "first_seen_right_m": 3.05
+   },
+   "camera_plus_rear_wide_on_kit": {
+    "unseen_pct_within_2m": 28.5999,
+    "unseen_m2_within_2m": 11.1375,
+    "unseen_pct_within_5m": 9.89015,
+    "unseen_m2_within_5m": 14.2925,
+    "unseen_pct_within_10m": 3.20433,
+    "unseen_m2_within_10m": 14.2925,
+    "first_seen_front_m": 0.95,
+    "first_seen_rear_m": 3.55,
+    "first_seen_left_m": 0.45,
+    "first_seen_right_m": 0.45
+   },
+   "camera_plus_rear_wide_on_tailgate": {
+    "unseen_pct_within_2m": 18.1421,
+    "unseen_m2_within_2m": 7.065,
+    "unseen_pct_within_5m": 4.88885,
+    "unseen_m2_within_5m": 7.065,
+    "unseen_pct_within_10m": 1.58395,
+    "unseen_m2_within_10m": 7.065,
+    "first_seen_front_m": 0.95,
+    "first_seen_rear_m": 0.3,
+    "first_seen_left_m": 0.45,
+    "first_seen_right_m": 0.45
+   },
+   "lidar_plus_near_pair": {
+    "unseen_pct_within_2m": 25.6853,
+    "unseen_m2_within_2m": 10.0025,
+    "unseen_pct_within_5m": 7.0634,
+    "unseen_m2_within_5m": 10.2075,
+    "unseen_pct_within_10m": 2.28848,
+    "unseen_m2_within_10m": 10.2075,
+    "first_seen_front_m": 1.65,
+    "first_seen_rear_m": 2.15,
+    "first_seen_left_m": 0.25,
+    "first_seen_right_m": 0.25
+   },
+   "all_plus_options": {
+    "unseen_pct_within_2m": 12.6725,
+    "unseen_m2_within_2m": 4.935,
+    "unseen_pct_within_5m": 3.41493,
+    "unseen_m2_within_5m": 4.935,
+    "unseen_pct_within_10m": 1.10641,
+    "unseen_m2_within_10m": 4.935,
+    "first_seen_front_m": 0.95,
+    "first_seen_rear_m": 0.3,
+    "first_seen_left_m": 0.25,
+    "first_seen_right_m": 0.25
+   }
+  },
+  "object_1.0m": {
+   "lidar": {
+    "unseen_pct_within_2m": 50.658,
+    "unseen_m2_within_2m": 19.7275,
+    "unseen_pct_within_5m": 13.6511,
+    "unseen_m2_within_5m": 19.7275,
+    "unseen_pct_within_10m": 4.42283,
+    "unseen_m2_within_10m": 19.7275,
+    "first_seen_front_m": 0.45,
+    "first_seen_rear_m": 0.75,
+    "first_seen_left_m": 1.85,
+    "first_seen_right_m": 1.85
+   },
+   "radar": {
+    "unseen_pct_within_2m": 100.0,
+    "unseen_m2_within_2m": 38.9425,
+    "unseen_pct_within_5m": 52.992,
+    "unseen_m2_within_5m": 76.58,
+    "unseen_pct_within_10m": 17.169,
+    "unseen_m2_within_10m": 76.58,
+    "first_seen_front_m": 2.85,
+    "first_seen_rear_m": 3.1,
+    "first_seen_left_m": 4.55,
+    "first_seen_right_m": 4.55
+   },
+   "camera": {
+    "unseen_pct_within_2m": 10.8301,
+    "unseen_m2_within_2m": 4.2175,
+    "unseen_pct_within_5m": 3.05164,
+    "unseen_m2_within_5m": 4.41,
+    "unseen_pct_within_10m": 0.988706,
+    "unseen_m2_within_10m": 4.41,
+    "first_seen_front_m": 2.4647e-13,
+    "first_seen_rear_m": 2.2,
+    "first_seen_left_m": 0.15,
+    "first_seen_right_m": 0.15
+   },
+   "all": {
+    "unseen_pct_within_2m": 5.27059,
+    "unseen_m2_within_2m": 2.0525,
+    "unseen_pct_within_5m": 1.42029,
+    "unseen_m2_within_5m": 2.0525,
+    "unseen_pct_within_10m": 0.460163,
+    "unseen_m2_within_10m": 2.0525,
+    "first_seen_front_m": 2.4647e-13,
+    "first_seen_rear_m": 0.75,
+    "first_seen_left_m": 0.15,
+    "first_seen_right_m": 0.15
+   },
+   "lidar_and_camera_together": {
+    "unseen_pct_within_2m": 56.2175,
+    "unseen_m2_within_2m": 21.8925,
+    "unseen_pct_within_5m": 15.2824,
+    "unseen_m2_within_5m": 22.085,
+    "unseen_pct_within_10m": 4.95138,
+    "unseen_m2_within_10m": 22.085,
+    "first_seen_front_m": 0.45,
+    "first_seen_rear_m": 2.2,
+    "first_seen_left_m": 1.85,
+    "first_seen_right_m": 1.85
+   },
+   "camera_plus_rear_wide_on_kit": {
+    "unseen_pct_within_2m": 8.98761,
+    "unseen_m2_within_2m": 3.5,
+    "unseen_pct_within_5m": 2.42194,
+    "unseen_m2_within_5m": 3.5,
+    "unseen_pct_within_10m": 0.784687,
+    "unseen_m2_within_10m": 3.5,
+    "first_seen_front_m": 2.4647e-13,
+    "first_seen_rear_m": 1.6,
+    "first_seen_left_m": 0.15,
+    "first_seen_right_m": 0.15
+   },
+   "camera_plus_rear_wide_on_tailgate": {
+    "unseen_pct_within_2m": 3.50517,
+    "unseen_m2_within_2m": 1.365,
+    "unseen_pct_within_5m": 0.944555,
+    "unseen_m2_within_5m": 1.365,
+    "unseen_pct_within_10m": 0.306028,
+    "unseen_m2_within_10m": 1.365,
+    "first_seen_front_m": 2.4647e-13,
+    "first_seen_rear_m": 0.1,
+    "first_seen_left_m": 0.15,
+    "first_seen_right_m": 0.15
+   },
+   "lidar_plus_near_pair": {
+    "unseen_pct_within_2m": 5.1101,
+    "unseen_m2_within_2m": 1.99,
+    "unseen_pct_within_5m": 1.37704,
+    "unseen_m2_within_5m": 1.99,
+    "unseen_pct_within_10m": 0.446151,
+    "unseen_m2_within_10m": 1.99,
+    "first_seen_front_m": 0.45,
+    "first_seen_rear_m": 0.75,
+    "first_seen_left_m": 0.05,
+    "first_seen_right_m": 0.05
+   },
+   "all_plus_options": {
+    "unseen_pct_within_2m": 2.00295,
+    "unseen_m2_within_2m": 0.78,
+    "unseen_pct_within_5m": 0.539746,
+    "unseen_m2_within_5m": 0.78,
+    "unseen_pct_within_10m": 0.174873,
+    "unseen_m2_within_10m": 0.78,
+    "first_seen_front_m": 2.4647e-13,
+    "first_seen_rear_m": 0.1,
+    "first_seen_left_m": 0.05,
+    "first_seen_right_m": 0.05
+   }
+  }
+ },
+ "radar_ultra_short_mode": {
+  "ground": {
+   "unseen_pct_within_2m": 100.0,
+   "unseen_m2_within_2m": 38.9425,
+   "unseen_pct_within_5m": 88.6273,
+   "unseen_m2_within_5m": 128.078,
+   "unseen_pct_within_10m": 31.8975,
+   "unseen_m2_within_10m": 142.275,
+   "first_seen_front_m": 4.5,
+   "first_seen_rear_m": 7.25,
+   "first_seen_left_m": 5.95,
+   "first_seen_right_m": 5.95
+  },
+  "object_0.5m": {
+   "unseen_pct_within_2m": 100.0,
+   "unseen_m2_within_2m": 38.9425,
+   "unseen_pct_within_5m": 53.0819,
+   "unseen_m2_within_5m": 76.71,
+   "unseen_pct_within_10m": 17.1981,
+   "unseen_m2_within_10m": 76.71,
+   "first_seen_front_m": 2.8,
+   "first_seen_rear_m": 4.75,
+   "first_seen_left_m": 4.2,
+   "first_seen_right_m": 4.2
+  },
+  "object_1.0m": {
+   "unseen_pct_within_2m": 69.7824,
+   "unseen_m2_within_2m": 27.175,
+   "unseen_pct_within_5m": 20.4429,
+   "unseen_m2_within_5m": 29.5425,
+   "unseen_pct_within_10m": 6.62332,
+   "unseen_m2_within_10m": 29.5425,
+   "first_seen_front_m": 1.05,
+   "first_seen_rear_m": 2.25,
+   "first_seen_left_m": 2.45,
+   "first_seen_right_m": 2.45
+  }
+ },
+ "pixels": {
+  "118": {
+   "ids": [
+    "C0",
+    "C2",
+    "C3"
+   ],
+   "px_per_deg": 16.2712,
+   "ped_height_px_at": {
+    "10": 158.486,
+    "25": 63.3944,
+    "50": 31.6972,
+    "100": 15.8486,
+    "150": 10.5657,
+    "200": 7.9243
+   },
+   "ped_width_px_at": {
+    "10": 46.6135,
+    "25": 18.6454,
+    "50": 9.3227,
+    "100": 4.66135,
+    "150": 3.10757,
+    "200": 2.33068
+   },
+   "car_width_px_at": {
+    "10": 167.809,
+    "25": 67.1235,
+    "50": 33.5617,
+    "100": 16.7809,
+    "150": 11.1872,
+    "200": 8.39043
+   },
+   "ped_range_m": 39.6215,
+   "car_range_m": 34.9601
+  },
+  "30": {
+   "ids": [
+    "C1",
+    "C6"
+   ],
+   "px_per_deg": 64.0,
+   "ped_height_px_at": {
+    "10": 623.378,
+    "25": 249.351,
+    "50": 124.676,
+    "100": 62.3378,
+    "150": 41.5585,
+    "200": 31.1689
+   },
+   "ped_width_px_at": {
+    "10": 183.346,
+    "25": 73.3386,
+    "50": 36.6693,
+    "100": 18.3346,
+    "150": 12.2231,
+    "200": 9.16732
+   },
+   "car_width_px_at": {
+    "10": 660.047,
+    "25": 264.019,
+    "50": 132.009,
+    "100": 66.0047,
+    "150": 44.0032,
+    "200": 33.0024
+   },
+   "ped_range_m": 155.845,
+   "car_range_m": 137.51
+  },
+  "60": {
+   "ids": [
+    "C4",
+    "C5"
+   ],
+   "px_per_deg": 32.0,
+   "ped_height_px_at": {
+    "10": 311.689,
+    "25": 124.676,
+    "50": 62.3378,
+    "100": 31.1689,
+    "150": 20.7793,
+    "200": 15.5845
+   },
+   "ped_width_px_at": {
+    "10": 91.6732,
+    "25": 36.6693,
+    "50": 18.3346,
+    "100": 9.16732,
+    "150": 6.11155,
+    "200": 4.58366
+   },
+   "car_width_px_at": {
+    "10": 330.024,
+    "25": 132.009,
+    "50": 66.0047,
+    "100": 33.0024,
+    "150": 22.0016,
+    "200": 16.5012
+   },
+   "ped_range_m": 77.9223,
+   "car_range_m": 68.7549
+  }
+ },
+ "lidar_points": {
+  "vertical_step_deg": 0.346457,
+  "rows_on_pedestrian_at_90m": 3.12378,
+  "modes": {
+   "1024x10": {
+    "per_scan": {
+     "10": 229.093,
+     "25": 36.655,
+     "50": 9.16374,
+     "75": 4.07277,
+     "90": 2.82831,
+     "120": 1.59093
+    },
+    "per_100ms": {
+     "10": 229.093,
+     "25": 36.655,
+     "50": 9.16374,
+     "75": 4.07277,
+     "90": 2.82831,
+     "120": 1.59093
+    },
+    "range_for_detect_scan_m": 47.8637,
+    "range_for_detect_100ms_m": 47.8637
+   },
+   "1024x20": {
+    "per_scan": {
+     "10": 229.093,
+     "25": 36.655,
+     "50": 9.16374,
+     "75": 4.07277,
+     "90": 2.82831,
+     "120": 1.59093
+    },
+    "per_100ms": {
+     "10": 458.187,
+     "25": 73.3099,
+     "50": 18.3275,
+     "75": 8.14555,
+     "90": 5.65663,
+     "120": 3.18185
+    },
+    "range_for_detect_scan_m": 47.8637,
+    "range_for_detect_100ms_m": 67.6895
+   },
+   "2048x10": {
+    "per_scan": {
+     "10": 458.187,
+     "25": 73.3099,
+     "50": 18.3275,
+     "75": 8.14555,
+     "90": 5.65663,
+     "120": 3.18185
+    },
+    "per_100ms": {
+     "10": 458.187,
+     "25": 73.3099,
+     "50": 18.3275,
+     "75": 8.14555,
+     "90": 5.65663,
+     "120": 3.18185
+    },
+    "range_for_detect_scan_m": 67.6895,
+    "range_for_detect_100ms_m": 67.6895
+   },
+   "2048x20": {
+    "per_scan": {
+     "10": 458.187,
+     "25": 73.3099,
+     "50": 18.3275,
+     "75": 8.14555,
+     "90": 5.65663,
+     "120": 3.18185
+    },
+    "per_100ms": {
+     "10": 916.374,
+     "25": 146.62,
+     "50": 36.655,
+     "75": 16.2911,
+     "90": 11.3133,
+     "120": 6.36371
+    },
+    "range_for_detect_scan_m": 67.6895,
+    "range_for_detect_100ms_m": 95.7274
+   }
+  }
+ },
+ "azimuth": {
+  "pairs": [
+   {
+    "pair": "C0 to C2",
+    "kind": "camera",
+    "overlap_deg": 28.0
+   },
+   {
+    "pair": "C2 to C4",
+    "kind": "camera",
+    "overlap_deg": 27.0
+   },
+   {
+    "pair": "C4 to C6",
+    "kind": "camera",
+    "overlap_deg": 17.0
+   },
+   {
+    "pair": "C6 to C5",
+    "kind": "camera",
+    "overlap_deg": 17.0
+   },
+   {
+    "pair": "C5 to C3",
+    "kind": "camera",
+    "overlap_deg": 27.0
+   },
+   {
+    "pair": "C3 to C0",
+    "kind": "camera",
+    "overlap_deg": 28.0
+   },
+   {
+    "pair": "R0 to R1",
+    "kind": "radar",
+    "overlap_deg": 70.0
+   },
+   {
+    "pair": "R1 to R3",
+    "kind": "radar",
+    "overlap_deg": 40.0
+   },
+   {
+    "pair": "R3 to R4",
+    "kind": "radar",
+    "overlap_deg": 40.0
+   },
+   {
+    "pair": "R4 to R2",
+    "kind": "radar",
+    "overlap_deg": 40.0
+   },
+   {
+    "pair": "R2 to R0",
+    "kind": "radar",
+    "overlap_deg": 70.0
+   },
+   {
+    "pair": "C4 to C5 (without C6)",
+    "kind": "camera",
+    "overlap_deg": 4.0
+   },
+   {
+    "pair": "C1 inside C0",
+    "kind": "camera",
+    "overlap_deg": 30
+   }
+  ],
+  "min_camera_count": 1,
+  "min_radar_count": 1,
+  "camera_two_or_more_pct": 48.0556,
+  "radar_two_or_more_pct": 61.6667,
+  "rear_pair_meet_behind_bumper_m": 17.5768
+ },
+ "lidar_lower_limit": {
+  "lower_edge_deg": -22,
+  "worst_deg": -18.0,
+  "worst_azimuth_deg": -154.0,
+  "beams_lost_worst": 11.5455,
+  "azimuth_share_blocked_pct": 71.4681,
+  "beams_lost_mean": 4.59579,
+  "points_lost_pct": 3.59046,
+  "rear_roof_edge_deg": -19.9,
+  "skin_corner_radius_mm": 720.908,
+  "lidar_raise_needed_to_clear_skin_mm": 60.6098,
+  "ground_ring_radius_unblocked_m": 5.23481
+ },
+ "lower_limits": {
+  "L0 front": {
+   "lower_limit_deg": -21.9,
+   "ground_from_bumper_m": 2.91123
+  },
+  "L0 rear": {
+   "lower_limit_deg": -19.9,
+   "ground_from_bumper_m": 3.49262
+  },
+  "C0 front": {
+   "lower_limit_deg": -26.2,
+   "ground_from_bumper_m": 1.93566
+  },
+  "C6 rear": {
+   "lower_limit_deg": -11.9,
+   "ground_from_bumper_m": 6.95213
+  },
+  "R0 front": {
+   "lower_limit_deg": -9.9,
+   "ground_from_bumper_m": 8.62532
+  },
+  "L0 left": {
+   "lower_limit_deg": -21.9,
+   "ground_from_door_m": 4.31123
+  },
+  "C3 right": {
+   "lower_limit_deg": -57.9,
+   "ground_from_door_m": 0.761876
+  },
+  "C2 left": {
+   "lower_limit_deg": -57.9,
+   "ground_from_door_m": 0.761876
+  },
+  "L0 right": {
+   "lower_limit_deg": -21.9,
+   "ground_from_door_m": 4.31123
+  },
+  "R1 side": {
+   "lower_limit_deg": -9.6,
+   "ground_from_door_m": 10.3362
+  },
+  "R2 side": {
+   "lower_limit_deg": -9.6,
+   "ground_from_door_m": 10.3362
+  }
+ },
+ "stopping": {
+  "distance_m": {
+   "30": {
+    "dry_system": 13.2937,
+    "dry_driver": 17.4603,
+    "wet_system": 16.0494,
+    "wet_driver": 20.216
+   },
+   "50": {
+    "dry_system": 27.6675,
+    "dry_driver": 34.612,
+    "wet_system": 35.3224,
+    "wet_driver": 42.2668
+   },
+   "70": {
+    "dry_system": 46.4506,
+    "dry_driver": 56.1728,
+    "wet_system": 61.454,
+    "wet_driver": 71.1763
+   },
+   "90": {
+    "dry_system": 69.6429,
+    "dry_driver": 82.1429,
+    "wet_system": 94.4444,
+    "wet_driver": 106.944
+   },
+   "110": {
+    "dry_system": 97.2443,
+    "dry_driver": 112.522,
+    "wet_system": 134.294,
+    "wet_driver": 149.571
+   },
+   "130": {
+    "dry_system": 129.255,
+    "dry_driver": 147.31,
+    "wet_system": 181.001,
+    "wet_driver": 199.057
+   }
+  },
+  "speed_advice": {
+   "pedestrian, lidar 1,024 columns": {
+    "range_m": 47.8637,
+    "free_distance_m": 45.5137,
+    "dry_system_kmh": 69.103,
+    "dry_driver_kmh": 60.6218,
+    "wet_system_kmh": 58.4402,
+    "wet_driver_kmh": 52.5063
+   },
+   "pedestrian, lidar 2,048 columns": {
+    "range_m": 67.6895,
+    "free_distance_m": 65.3395,
+    "dry_system_kmh": 86.5597,
+    "dry_driver_kmh": 77.4564,
+    "wet_system_kmh": 72.5899,
+    "wet_driver_kmh": 66.3184
+   },
+   "any 10 % target, lidar range limit": {
+    "range_m": 90,
+    "free_distance_m": 87.65,
+    "dry_system_kmh": 103.401,
+    "dry_driver_kmh": 93.8513,
+    "wet_system_kmh": 86.2009,
+    "wet_driver_kmh": 79.6903
+   },
+   "car, front tele camera": {
+    "range_m": 137.51,
+    "free_distance_m": 135.688,
+    "dry_system_kmh": 133.716,
+    "dry_driver_kmh": 123.594,
+    "wet_system_kmh": 110.643,
+    "wet_driver_kmh": 103.829
+   },
+   "pedestrian, front tele camera": {
+    "range_m": 155.845,
+    "free_distance_m": 154.023,
+    "dry_system_kmh": 143.859,
+    "dry_driver_kmh": 133.59,
+    "wet_system_kmh": 118.81,
+    "wet_driver_kmh": 111.919
+   },
+   "car, front radar range limit": {
+    "range_m": 240,
+    "free_distance_m": 238.178,
+    "dry_system_kmh": 184.204,
+    "dry_driver_kmh": 173.491,
+    "wet_system_kmh": 151.262,
+    "wet_driver_kmh": 144.139
+   }
+  }
+ }
+}
