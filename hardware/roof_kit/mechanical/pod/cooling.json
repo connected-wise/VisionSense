@@ -1,34 +1,32 @@
 {
  "geometry": {
   "fins": {
-   "count": 38,
+   "count": 45,
    "height": 36.0,
    "t": 1.6,
-   "pitch": 6.0,
+   "pitch": 5.0,
    "x": [
-    -120,
-    122
+    -120.0,
+    122.0
    ],
    "y": [
     -92.8,
-    130.8
+    128.8
    ],
-   "cut_away_share": 3.886e-15
+   "cut_away_share": 0.01351
   },
-  "louvre_free_cm2_each": 20.69,
-  "grille_free_total_cm2": 70.5,
   "grille_free_cm2": 48.77,
-  "wet_m2": 0.1867,
-  "side_open_m2": 0.04368,
-  "fan_bay_front_wall_closed_share": 1.0,
-  "fan_front_gap_mm": 1.0,
+  "side_open_m2": 0.04393,
+  "fan_front_gap_mm": 16.0,
   "mass_kg": {
-   "lid and fins": 3.796,
-   "body": 4.729
+   "lid and fins": 4.935,
+   "body": 5.021
   },
-  "lid_area_m2": 0.1108,
+  "lid_area_m2": 0.1106,
   "top_area_m2": 0.1552,
   "perimeter_m": 1.447,
+  "space_area_m2": 0.1161,
+  "inside_fan_overlap_mm3": {},
   "module": [
    -6.71,
    40.57
@@ -37,7 +35,8 @@
    "lx": 98.0,
    "ly": 84.0,
    "h": 8.8
-  }
+  },
+  "ring_d": 0.007995
  },
  "assumptions": {
   "fan_q": 0.03867,
@@ -46,18 +45,28 @@
   "fan2_p": 286.0,
   "fan_volt": 0.9792,
   "fan_system": 0.9,
-  "k_louvre": 2.4,
   "k_grille": 2.0,
   "k_bay": 3.0,
   "k_slot": 1.8,
+  "lip": 0.8,
   "k_path": 10.0,
   "k_turn": 0.8,
   "k_tip": 1.5,
   "tip_mix": 0.04,
-  "k_al": 200.0,
+  "k_rotor": 6.0,
+  "a_rotor": 0.0035,
+  "intake_k": 2.0,
+  "recirc": 0.1,
+  "cp_side": -0.15,
+  "cp_corner": 0.1,
+  "cp_front": 0.5,
+  "patm": 101300.0,
+  "k_lid": 200.0,
+  "k_body": 167.0,
   "tim": 0.3,
   "tim_gel": 0.8,
-  "h_in": 8.0,
+  "h_joint": 1500.0,
+  "land": 6.0,
   "h_plate": 15.0,
   "h_dome_in": 12.0,
   "h_side": [
@@ -72,2201 +81,6382 @@
    8.0,
    40.0
   ],
-  "roof_c": 10.0,
-  "g_joint": 10.0,
-  "phi": 0.5,
-  "radar_own": [
-   0.3,
-   0.6
+  "still_h": [
+   4.0,
+   5.0,
+   8.0,
+   10.0,
+   6.0
   ],
-  "lidar_down": 0.5,
+  "roof_c": 10.0,
+  "g_bay": 0.39,
   "solar": 1000.0,
   "a_new": 0.3,
   "a_aged": 0.6,
   "a_body": 0.4,
   "side_sun": 150.0,
-  "intake_k": 2.0,
-  "recirc": 0.1,
-  "still_h": [
-   4.0,
-   5.0,
-   8.0,
-   15.0,
-   9.0
+  "radar_own": [
+   0.3,
+   0.6
   ],
-  "cp_side": -0.15,
-  "cp_corner": 0.1,
-  "cp_front": 0.5,
-  "k_rotor": 6.0,
-  "a_rotor": 0.0035,
-  "g_bay": 0.39,
-  "patm": 101300.0,
+  "ifan_q": 0.021,
+  "ifan_p": 243.0,
+  "ifan_w": 6.72,
+  "ifan_system": 0.8,
+  "k_in": 15.0,
+  "k_level": 1.5,
+  "h_nat": 3.0,
+  "h_forced": 12.0,
+  "h_rad": 4.5,
+  "kt_board": 0.05,
+  "k_mix": 1.0,
   "nu": "rect",
-  "h_scale": 1.0,
-  "lip": 0.8
+  "h_scale": 1.0
  },
  "heat_w": {
   "T4000": {
-   "module": 90,
-   "box": 61.65,
+   "module": 90.0,
+   "boards": {
+    "RK-CAR": 15.75,
+    "RK-NET": 7.6,
+    "RK-CAM4-A": 1.7,
+    "RK-CAM4-B": 1.7,
+    "RK-PWR": 16.51
+   },
+   "nvme": 8.0,
    "cameras": 14.4,
    "radars": 23.0,
    "lidar": 22.0,
-   "nav": 2.0,
-   "total": 213.1
+   "nav": 3.48,
+   "bus": 206.3,
+   "battery": 221.4
   },
   "T5000": {
-   "module": 130,
-   "box": 66.44,
+   "module": 130.0,
+   "boards": {
+    "RK-CAR": 17.85,
+    "RK-NET": 7.6,
+    "RK-CAM4-A": 1.7,
+    "RK-CAM4-B": 1.7,
+    "RK-PWR": 19.19
+   },
+   "nvme": 8.0,
    "cameras": 14.4,
    "radars": 23.0,
    "lidar": 22.0,
-   "nav": 2.0,
-   "total": 257.8
+   "nav": 3.48,
+   "bus": 248.4,
+   "battery": 266.2
   }
  },
  "limits_c": {
   "T4000": 75,
   "T5000": 80
  },
- "designs": {
-  "A": {
-   "description": "as drawn in pod.py",
+ "u11_limit_c": 125.0,
+ "inside_fan_place_mm": {
+  "x": 84.0,
+  "y": 36.0,
+  "size": 60.0,
+  "z": [
+   55.0,
+   80.0
+  ]
+ },
+ "pads": {
+  "T4000": {
+   "P1": {
+    "heat_w": 4.285,
+    "to": "floor",
+    "box": [
+     5,
+     31,
+     -36,
+     -10
+    ]
+   },
+   "P2": {
+    "heat_w": 1.953,
+    "to": "floor",
+    "box": [
+     -39,
+     -20,
+     -58,
+     -29.5
+    ]
+   },
+   "P3": {
+    "heat_w": 1.193,
+    "to": "floor",
+    "box": [
+     -54,
+     -42.5,
+     -29.5,
+     -3
+    ]
+   },
+   "P4": {
+    "heat_w": 2.592,
+    "to": "lid",
+    "box": [
+     -52,
+     -41,
+     -78,
+     -43
+    ]
+   },
+   "P5": {
+    "heat_w": 1.126,
+    "to": "lid",
+    "box": [
+     -4,
+     3,
+     -26.6,
+     -19.4
+    ]
+   },
+   "P6": {
+    "heat_w": 2.128,
+    "to": "floor",
+    "box": [
+     -72,
+     -46,
+     55,
+     81
+    ]
+   },
+   "P7": {
+    "heat_w": 1.469,
+    "to": "floor",
+    "box": [
+     -35,
+     -11,
+     49,
+     75
+    ]
+   },
+   "P8": {
+    "heat_w": 2.896,
+    "to": "floor",
+    "box": [
+     -13,
+     17.5,
+     93,
+     110
+    ]
+   },
+   "P9A": {
+    "heat_w": 1.197,
+    "to": "floor",
+    "box": [
+     -24.7,
+     -6.7,
+     137,
+     163
+    ]
+   },
+   "P9B": {
+    "heat_w": 1.197,
+    "to": "floor",
+    "box": [
+     82.0,
+     108.0,
+     -49.0,
+     -31.0
+    ]
+   },
+   "P10": {
+    "heat_w": 10.34,
+    "to": "floor",
+    "box": [
+     -145,
+     -65,
+     -65,
+     -5
+    ]
+   },
+   "P11": {
+    "heat_w": 1.855,
+    "to": "floor",
+    "box": [
+     -122,
+     -98,
+     -101,
+     -65
+    ]
+   },
+   "P12": {
+    "heat_w": 1.239,
+    "to": "floor",
+    "box": [
+     -103.5,
+     -88.5,
+     19,
+     43
+    ]
+   },
+   "P13": {
+    "heat_w": 1.856,
+    "to": "plate",
+    "box": [
+     5,
+     21.4,
+     -15,
+     7.8
+    ]
+   }
+  },
+  "T5000": {
+   "P1": {
+    "heat_w": 5.594,
+    "to": "floor",
+    "box": [
+     5,
+     31,
+     -36,
+     -10
+    ]
+   },
+   "P2": {
+    "heat_w": 2.01,
+    "to": "floor",
+    "box": [
+     -39,
+     -20,
+     -58,
+     -29.5
+    ]
+   },
+   "P3": {
+    "heat_w": 1.195,
+    "to": "floor",
+    "box": [
+     -54,
+     -42.5,
+     -29.5,
+     -3
+    ]
+   },
+   "P4": {
+    "heat_w": 2.578,
+    "to": "lid",
+    "box": [
+     -52,
+     -41,
+     -78,
+     -43
+    ]
+   },
+   "P5": {
+    "heat_w": 1.436,
+    "to": "lid",
+    "box": [
+     -4,
+     3,
+     -26.6,
+     -19.4
+    ]
+   },
+   "P6": {
+    "heat_w": 2.121,
+    "to": "floor",
+    "box": [
+     -72,
+     -46,
+     55,
+     81
+    ]
+   },
+   "P7": {
+    "heat_w": 1.465,
+    "to": "floor",
+    "box": [
+     -35,
+     -11,
+     49,
+     75
+    ]
+   },
+   "P8": {
+    "heat_w": 2.92,
+    "to": "floor",
+    "box": [
+     -13,
+     17.5,
+     93,
+     110
+    ]
+   },
+   "P9A": {
+    "heat_w": 1.197,
+    "to": "floor",
+    "box": [
+     -24.7,
+     -6.7,
+     137,
+     163
+    ]
+   },
+   "P9B": {
+    "heat_w": 1.197,
+    "to": "floor",
+    "box": [
+     82.0,
+     108.0,
+     -49.0,
+     -31.0
+    ]
+   },
+   "P10": {
+    "heat_w": 11.89,
+    "to": "floor",
+    "box": [
+     -145,
+     -65,
+     -65,
+     -5
+    ]
+   },
+   "P11": {
+    "heat_w": 2.402,
+    "to": "floor",
+    "box": [
+     -122,
+     -98,
+     -101,
+     -65
+    ]
+   },
+   "P12": {
+    "heat_w": 1.359,
+    "to": "floor",
+    "box": [
+     -103.5,
+     -88.5,
+     19,
+     43
+    ]
+   },
+   "P13": {
+    "heat_w": 1.856,
+    "to": "plate",
+    "box": [
+     5,
+     21.4,
+     -15,
+     7.8
+    ]
+   }
+  }
+ },
+ "cases": {
+  "45": {
    "standing in the sun": {
     "T4000": {
-     "ttp_c": 143.1,
-     "limit_c": 75,
-     "margin_k": -68.06,
-     "highest_ambient_c": -15.29,
-     "module_w_at_limit": 0.0,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 61.21,
+     "module_w": 90.0,
+     "ttp_c": 63.89,
+     "margin_k": 11.11,
+     "module_w_at_limit": 180.3,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 164.6,
      "rise_k": {
-      "intake": 5.084,
-      "fins_and_air": 75.91,
-      "spreading": 11.26,
+      "intake": 2.673,
+      "fins_and_air": 11.21,
+      "spreading": 4.202,
       "joint": 0.809
      },
-     "lid_mean_c": 131.0,
-     "box_air_c": 139.5,
-     "body_c": 123.8,
-     "dome_c": 66.49,
-     "air_flow_m3h": 6.596,
-     "fin_flow_m3h": 0.04671,
-     "fin_velocity": 0.002194,
-     "fin_reynolds": 0.9621,
-     "fan_pressure_pa": 160.2,
-     "dp_grille_pa": 0.1542,
-     "dp_intake_pa": 0.2569,
-     "air_rise_k": 30.84,
-     "h_fin": 20.4,
-     "balance_error_w": -3.838e-05
+     "lid_mean_c": 58.88,
+     "box_air_c": 66.61,
+     "box_air_max_c": 70.79,
+     "air_at_boards_c": {
+      "RK-CAR": 67.88,
+      "RK-NET": 67.32,
+      "RK-CAM4-A": 66.82,
+      "RK-CAM4-B": 66.98,
+      "RK-PWR": 67.58
+     },
+     "floor_c": 67.27,
+     "walls_c": [
+      65.68,
+      65.83,
+      66.07
+     ],
+     "dome_c": 55.25,
+     "lidar": {
+      "housing_c": 70.43,
+      "heat_into_lid_w": 7.792,
+      "post_w_per_k": 0.7257,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.15
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 54.41,
+     "balance_error_w": -0.01541
     },
     "T5000": {
-     "ttp_c": 166.4,
-     "limit_c": 80,
-     "margin_k": -86.42,
-     "highest_ambient_c": -31.35,
-     "module_w_at_limit": 0.0,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 74.39,
+     "module_w": 130.0,
+     "ttp_c": 68.96,
+     "margin_k": 11.04,
+     "module_w_at_limit": 219.7,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 203.4,
      "rise_k": {
-      "intake": 5.748,
-      "fins_and_air": 93.48,
-      "spreading": 16.02,
+      "intake": 2.832,
+      "fins_and_air": 13.68,
+      "spreading": 6.277,
       "joint": 1.169
      },
-     "lid_mean_c": 149.2,
-     "box_air_c": 156.2,
-     "body_c": 138.4,
-     "dome_c": 68.17,
-     "air_flow_m3h": 6.596,
-     "fin_flow_m3h": 0.04671,
-     "fin_velocity": 0.002194,
-     "fin_reynolds": 0.9621,
-     "fan_pressure_pa": 160.2,
-     "dp_grille_pa": 0.1542,
-     "dp_intake_pa": 0.2569,
-     "air_rise_k": 37.48,
-     "h_fin": 20.4,
-     "balance_error_w": -4.682e-05
+     "lid_mean_c": 61.52,
+     "box_air_c": 69.38,
+     "box_air_max_c": 74.24,
+     "air_at_boards_c": {
+      "RK-CAR": 70.8,
+      "RK-NET": 70.2,
+      "RK-CAM4-A": 69.6,
+      "RK-CAM4-B": 69.7,
+      "RK-PWR": 70.59
+     },
+     "floor_c": 69.74,
+     "walls_c": [
+      67.9,
+      68.03,
+      68.25
+     ],
+     "dome_c": 55.53,
+     "lidar": {
+      "housing_c": 72.22,
+      "heat_into_lid_w": 6.323,
+      "post_w_per_k": 0.7257,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.6
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 56.15,
+     "balance_error_w": -0.01632
+    }
+   },
+   "dirty dome, absorptance 0.6": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 64.55,
+     "margin_k": 10.45,
+     "module_w_at_limit": 174.9,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 179.3,
+     "rise_k": {
+      "intake": 2.733,
+      "fins_and_air": 11.76,
+      "spreading": 4.245,
+      "joint": 0.809
+     },
+     "lid_mean_c": 59.49,
+     "box_air_c": 67.16,
+     "box_air_max_c": 71.33,
+     "air_at_boards_c": {
+      "RK-CAR": 68.43,
+      "RK-NET": 67.89,
+      "RK-CAM4-A": 67.38,
+      "RK-CAM4-B": 67.52,
+      "RK-PWR": 68.12
+     },
+     "floor_c": 67.77,
+     "walls_c": [
+      66.18,
+      66.33,
+      66.57
+     ],
+     "dome_c": 68.38,
+     "lidar": {
+      "housing_c": 70.83,
+      "heat_into_lid_w": 7.622,
+      "post_w_per_k": 0.7257,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 55.45
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 55.07,
+     "balance_error_w": -0.01566
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 69.62,
+     "margin_k": 10.38,
+     "module_w_at_limit": 214.4,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 218.1,
+     "rise_k": {
+      "intake": 2.892,
+      "fins_and_air": 14.24,
+      "spreading": 6.32,
+      "joint": 1.169
+     },
+     "lid_mean_c": 62.13,
+     "box_air_c": 69.93,
+     "box_air_max_c": 74.78,
+     "air_at_boards_c": {
+      "RK-CAR": 71.35,
+      "RK-NET": 70.77,
+      "RK-CAM4-A": 70.15,
+      "RK-CAM4-B": 70.25,
+      "RK-PWR": 71.14
+     },
+     "floor_c": 70.24,
+     "walls_c": [
+      68.39,
+      68.53,
+      68.75
+     ],
+     "dome_c": 68.66,
+     "lidar": {
+      "housing_c": 72.62,
+      "heat_into_lid_w": 6.153,
+      "post_w_per_k": 0.7257,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 55.9
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 56.81,
+     "balance_error_w": -0.01657
+    }
+   },
+   "intake mesh dirty, four times the loss": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 65.17,
+     "margin_k": 9.835,
+     "module_w_at_limit": 165.7,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 162.2,
+     "rise_k": {
+      "intake": 2.828,
+      "fins_and_air": 12.22,
+      "spreading": 4.31,
+      "joint": 0.809
+     },
+     "lid_mean_c": 60.05,
+     "box_air_c": 67.63,
+     "box_air_max_c": 71.86,
+     "air_at_boards_c": {
+      "RK-CAR": 68.9,
+      "RK-NET": 68.38,
+      "RK-CAM4-A": 67.84,
+      "RK-CAM4-B": 67.97,
+      "RK-PWR": 68.64
+     },
+     "floor_c": 68.21,
+     "walls_c": [
+      66.62,
+      66.77,
+      67.01
+     ],
+     "dome_c": 55.6,
+     "lidar": {
+      "housing_c": 71.03,
+      "heat_into_lid_w": 7.323,
+      "post_w_per_k": 0.7222,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.04
+     },
+     "air_flow_m3h": 64.06,
+     "fin_flow_m3h": 64.06,
+     "fin_velocity": 3.245,
+     "fan_pressure_pa": 128.2,
+     "dp_grille_pa": 14.77,
+     "dp_intake_pa": 63.13,
+     "exhaust_c": 56.11,
+     "balance_error_w": -0.01605
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 70.55,
+     "margin_k": 9.452,
+     "module_w_at_limit": 202.7,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 200.4,
+     "rise_k": {
+      "intake": 3.024,
+      "fins_and_air": 14.93,
+      "spreading": 6.423,
+      "joint": 1.169
+     },
+     "lid_mean_c": 62.96,
+     "box_air_c": 70.64,
+     "box_air_max_c": 75.56,
+     "air_at_boards_c": {
+      "RK-CAR": 72.06,
+      "RK-NET": 71.51,
+      "RK-CAM4-A": 70.85,
+      "RK-CAM4-B": 70.93,
+      "RK-PWR": 71.91
+     },
+     "floor_c": 70.89,
+     "walls_c": [
+      69.06,
+      69.19,
+      69.4
+     ],
+     "dome_c": 55.95,
+     "lidar": {
+      "housing_c": 72.96,
+      "heat_into_lid_w": 5.74,
+      "post_w_per_k": 0.7222,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.63
+     },
+     "air_flow_m3h": 64.06,
+     "fin_flow_m3h": 64.06,
+     "fin_velocity": 3.245,
+     "fan_pressure_pa": 128.2,
+     "dp_grille_pa": 14.77,
+     "dp_intake_pa": 63.13,
+     "exhaust_c": 58.26,
+     "balance_error_w": -0.01704
+    }
+   },
+   "wind from behind, 36 km/h": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 64.91,
+     "margin_k": 10.09,
+     "module_w_at_limit": 168.6,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 162.8,
+     "rise_k": {
+      "intake": 2.796,
+      "fins_and_air": 12.0,
+      "spreading": 4.303,
+      "joint": 0.809
+     },
+     "lid_mean_c": 59.79,
+     "box_air_c": 67.41,
+     "box_air_max_c": 71.63,
+     "air_at_boards_c": {
+      "RK-CAR": 68.68,
+      "RK-NET": 68.15,
+      "RK-CAM4-A": 67.62,
+      "RK-CAM4-B": 67.76,
+      "RK-PWR": 68.41
+     },
+     "floor_c": 68.0,
+     "walls_c": [
+      66.41,
+      66.56,
+      66.8
+     ],
+     "dome_c": 55.5,
+     "lidar": {
+      "housing_c": 70.92,
+      "heat_into_lid_w": 7.424,
+      "post_w_per_k": 0.723,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.13
+     },
+     "air_flow_m3h": 66.96,
+     "fin_flow_m3h": 66.96,
+     "fin_velocity": 3.392,
+     "fan_pressure_pa": 126.7,
+     "dp_grille_pa": 16.14,
+     "dp_intake_pa": 18.67,
+     "exhaust_c": 55.75,
+     "balance_error_w": -0.01591
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 70.22,
+     "margin_k": 9.777,
+     "module_w_at_limit": 206.1,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 201.1,
+     "rise_k": {
+      "intake": 2.983,
+      "fins_and_air": 14.66,
+      "spreading": 6.409,
+      "joint": 1.169
+     },
+     "lid_mean_c": 62.64,
+     "box_air_c": 70.36,
+     "box_air_max_c": 75.27,
+     "air_at_boards_c": {
+      "RK-CAR": 71.79,
+      "RK-NET": 71.22,
+      "RK-CAM4-A": 70.58,
+      "RK-CAM4-B": 70.67,
+      "RK-PWR": 71.62
+     },
+     "floor_c": 70.64,
+     "walls_c": [
+      68.8,
+      68.93,
+      69.15
+     ],
+     "dome_c": 55.82,
+     "lidar": {
+      "housing_c": 72.82,
+      "heat_into_lid_w": 5.866,
+      "post_w_per_k": 0.723,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.74
+     },
+     "air_flow_m3h": 66.96,
+     "fin_flow_m3h": 66.96,
+     "fin_velocity": 3.392,
+     "fan_pressure_pa": 126.7,
+     "dp_grille_pa": 16.14,
+     "dp_intake_pa": 18.67,
+     "exhaust_c": 57.81,
+     "balance_error_w": -0.01688
+    }
+   },
+   "altitude 2000 m": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 65.47,
+     "margin_k": 9.534,
+     "module_w_at_limit": 162.4,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 161.4,
+     "rise_k": {
+      "intake": 2.866,
+      "fins_and_air": 12.45,
+      "spreading": 4.339,
+      "joint": 0.809
+     },
+     "lid_mean_c": 60.32,
+     "box_air_c": 67.71,
+     "box_air_max_c": 72.53,
+     "air_at_boards_c": {
+      "RK-CAR": 69.19,
+      "RK-NET": 68.72,
+      "RK-CAM4-A": 67.87,
+      "RK-CAM4-B": 68.01,
+      "RK-PWR": 69.05
+     },
+     "floor_c": 68.42,
+     "walls_c": [
+      66.83,
+      66.98,
+      67.22
+     ],
+     "dome_c": 55.69,
+     "lidar": {
+      "housing_c": 71.18,
+      "heat_into_lid_w": 7.214,
+      "post_w_per_k": 0.7214,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.27
+     },
+     "air_flow_m3h": 77.77,
+     "fin_flow_m3h": 77.77,
+     "fin_velocity": 3.939,
+     "fan_pressure_pa": 94.75,
+     "dp_grille_pa": 17.08,
+     "dp_intake_pa": 18.25,
+     "exhaust_c": 56.52,
+     "balance_error_w": -0.01395
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 70.92,
+     "margin_k": 9.075,
+     "module_w_at_limit": 198.9,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 199.5,
+     "rise_k": {
+      "intake": 3.07,
+      "fins_and_air": 15.22,
+      "spreading": 6.461,
+      "joint": 1.169
+     },
+     "lid_mean_c": 63.29,
+     "box_air_c": 70.78,
+     "box_air_max_c": 76.37,
+     "air_at_boards_c": {
+      "RK-CAR": 72.44,
+      "RK-NET": 71.93,
+      "RK-CAM4-A": 70.93,
+      "RK-CAM4-B": 71.0,
+      "RK-PWR": 72.43
+     },
+     "floor_c": 71.16,
+     "walls_c": [
+      69.32,
+      69.45,
+      69.67
+     ],
+     "dome_c": 56.05,
+     "lidar": {
+      "housing_c": 73.14,
+      "heat_into_lid_w": 5.603,
+      "post_w_per_k": 0.7214,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.9
+     },
+     "air_flow_m3h": 77.77,
+     "fin_flow_m3h": 77.77,
+     "fin_velocity": 3.939,
+     "fan_pressure_pa": 94.75,
+     "dp_grille_pa": 17.08,
+     "dp_intake_pa": 18.25,
+     "exhaust_c": 58.77,
+     "balance_error_w": -0.01468
+    }
+   },
+   "battery at 9.5 V": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 64.07,
+     "margin_k": 10.93,
+     "module_w_at_limit": 178.8,
+     "heat_in_pod_w": 208.8,
+     "heat_to_air_stream_w": 167.9,
+     "rise_k": {
+      "intake": 2.687,
+      "fins_and_air": 11.45,
+      "spreading": 4.128,
+      "joint": 0.809
+     },
+     "lid_mean_c": 59.14,
+     "box_air_c": 67.34,
+     "box_air_max_c": 72.97,
+     "air_at_boards_c": {
+      "RK-CAR": 68.65,
+      "RK-NET": 68.06,
+      "RK-CAM4-A": 67.47,
+      "RK-CAM4-B": 67.66,
+      "RK-PWR": 68.86
+     },
+     "floor_c": 68.05,
+     "walls_c": [
+      66.29,
+      66.41,
+      66.64
+     ],
+     "dome_c": 55.28,
+     "lidar": {
+      "housing_c": 70.52,
+      "heat_into_lid_w": 7.717,
+      "post_w_per_k": 0.7257,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.19
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 54.55,
+     "balance_error_w": -0.01572
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 69.22,
+     "margin_k": 10.78,
+     "module_w_at_limit": 217.6,
+     "heat_in_pod_w": 255.7,
+     "heat_to_air_stream_w": 208.1,
+     "rise_k": {
+      "intake": 2.851,
+      "fins_and_air": 14.03,
+      "spreading": 6.17,
+      "joint": 1.169
+     },
+     "lid_mean_c": 61.89,
+     "box_air_c": 70.44,
+     "box_air_max_c": 77.38,
+     "air_at_boards_c": {
+      "RK-CAR": 71.92,
+      "RK-NET": 71.26,
+      "RK-CAM4-A": 70.53,
+      "RK-CAM4-B": 70.69,
+      "RK-PWR": 72.45
+     },
+     "floor_c": 70.86,
+     "walls_c": [
+      68.77,
+      68.86,
+      69.08
+     ],
+     "dome_c": 55.57,
+     "lidar": {
+      "housing_c": 72.35,
+      "heat_into_lid_w": 6.216,
+      "post_w_per_k": 0.7257,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.67
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 56.36,
+     "balance_error_w": -0.01676
     }
    },
    "driving 100 km/h": {
     "T4000": {
-     "ttp_c": 95.82,
-     "limit_c": 75,
-     "margin_k": -20.82,
-     "highest_ambient_c": 29.32,
-     "module_w_at_limit": 30.36,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 21.34,
+     "module_w": 90.0,
+     "ttp_c": 56.94,
+     "margin_k": 18.06,
+     "module_w_at_limit": 250.8,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 113.5,
      "rise_k": {
       "intake": 0.0,
-      "fins_and_air": 32.95,
-      "spreading": 12.06,
+      "fins_and_air": 6.575,
+      "spreading": 4.556,
       "joint": 0.809
      },
-     "lid_mean_c": 82.95,
-     "box_air_c": 88.13,
-     "body_c": 70.73,
-     "dome_c": 54.89,
-     "air_flow_m3h": 5.156,
-     "fin_flow_m3h": 0.03297,
-     "fin_velocity": 0.001549,
-     "fin_reynolds": 0.679,
-     "fan_pressure_pa": 161.1,
-     "dp_grille_pa": 0.09423,
-     "dp_intake_pa": 0.1569,
-     "air_rise_k": 13.75,
-     "h_fin": 20.4,
-     "balance_error_w": -0.004114
+     "lid_mean_c": 51.58,
+     "box_air_c": 56.09,
+     "box_air_max_c": 59.48,
+     "air_at_boards_c": {
+      "RK-CAR": 57.35,
+      "RK-NET": 56.79,
+      "RK-CAM4-A": 56.3,
+      "RK-CAM4-B": 56.33,
+      "RK-PWR": 57.05
+     },
+     "floor_c": 53.83,
+     "walls_c": [
+      52.31,
+      52.53,
+      52.68
+     ],
+     "dome_c": 48.59,
+     "lidar": {
+      "housing_c": 54.21,
+      "heat_into_lid_w": 0.357,
+      "post_w_per_k": 0.7313,
+      "outside_w_per_k": 3.043,
+      "neck_air_c": 46.03
+     },
+     "air_flow_m3h": 104.4,
+     "fin_flow_m3h": 104.4,
+     "fin_velocity": 5.29,
+     "fan_pressure_pa": 107.3,
+     "dp_grille_pa": 39.25,
+     "dp_intake_pa": 160.1,
+     "exhaust_c": 48.34,
+     "balance_error_w": -0.009801
     },
     "T5000": {
-     "ttp_c": 110.3,
-     "limit_c": 80,
-     "margin_k": -30.35,
-     "highest_ambient_c": 19.94,
-     "module_w_at_limit": 43.06,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 26.79,
+     "module_w": 130.0,
+     "ttp_c": 61.38,
+     "margin_k": 18.62,
+     "module_w_at_limit": 295.8,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 148.0,
      "rise_k": {
       "intake": 0.0,
-      "fins_and_air": 42.18,
-      "spreading": 17.0,
+      "fins_and_air": 8.474,
+      "spreading": 6.733,
       "joint": 1.169
      },
-     "lid_mean_c": 92.18,
-     "box_air_c": 95.21,
-     "body_c": 75.24,
-     "dome_c": 55.27,
-     "air_flow_m3h": 5.156,
-     "fin_flow_m3h": 0.03297,
-     "fin_velocity": 0.001549,
-     "fin_reynolds": 0.679,
-     "fan_pressure_pa": 161.1,
-     "dp_grille_pa": 0.09423,
-     "dp_intake_pa": 0.1569,
-     "air_rise_k": 17.26,
-     "h_fin": 20.4,
-     "balance_error_w": -0.0052
-    }
-   }
-  },
-  "B": {
-   "description": "A + fan bay wall opened above the lid, fans 15 mm back and shrouded",
-   "standing in the sun": {
-    "T4000": {
-     "ttp_c": 86.17,
-     "limit_c": 75,
-     "margin_k": -11.17,
-     "highest_ambient_c": 39.27,
-     "module_w_at_limit": 41.11,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 159.4,
-     "rise_k": {
-      "intake": 2.565,
-      "fins_and_air": 26.28,
-      "spreading": 6.522,
-      "joint": 0.809
+     "lid_mean_c": 53.47,
+     "box_air_c": 57.83,
+     "box_air_max_c": 61.79,
+     "air_at_boards_c": {
+      "RK-CAR": 59.23,
+      "RK-NET": 58.61,
+      "RK-CAM4-A": 58.03,
+      "RK-CAM4-B": 58.02,
+      "RK-PWR": 59.02
      },
-     "lid_mean_c": 78.84,
-     "box_air_c": 93.77,
-     "body_c": 81.37,
-     "dome_c": 58.65,
-     "air_flow_m3h": 93.67,
-     "fin_flow_m3h": 6.848,
-     "fin_velocity": 0.3216,
-     "fin_reynolds": 141.0,
-     "fan_pressure_pa": 110.8,
-     "dp_grille_pa": 31.1,
-     "dp_intake_pa": 51.81,
-     "air_rise_k": 5.655,
-     "h_fin": 20.88,
-     "balance_error_w": -0.001205
-    },
-    "T5000": {
-     "ttp_c": 95.9,
-     "limit_c": 80,
-     "margin_k": -15.9,
-     "highest_ambient_c": 34.9,
-     "module_w_at_limit": 60.41,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 194.9,
-     "rise_k": {
-      "intake": 2.691,
-      "fins_and_air": 32.11,
-      "spreading": 9.937,
-      "joint": 1.169
+     "floor_c": 54.98,
+     "walls_c": [
+      53.22,
+      53.44,
+      53.55
+     ],
+     "dome_c": 48.62,
+     "lidar": {
+      "housing_c": 54.82,
+      "heat_into_lid_w": -1.503,
+      "post_w_per_k": 0.7313,
+      "outside_w_per_k": 3.043,
+      "neck_air_c": 46.13
      },
-     "lid_mean_c": 84.8,
-     "box_air_c": 99.86,
-     "body_c": 86.06,
-     "dome_c": 58.75,
-     "air_flow_m3h": 93.67,
-     "fin_flow_m3h": 6.848,
-     "fin_velocity": 0.3216,
-     "fin_reynolds": 141.0,
-     "fan_pressure_pa": 110.8,
-     "dp_grille_pa": 31.1,
-     "dp_intake_pa": 51.81,
-     "air_rise_k": 6.914,
-     "h_fin": 20.88,
-     "balance_error_w": -0.001467
+     "air_flow_m3h": 104.4,
+     "fin_flow_m3h": 104.4,
+     "fin_velocity": 5.29,
+     "fan_pressure_pa": 107.3,
+     "dp_grille_pa": 39.25,
+     "dp_intake_pa": 160.1,
+     "exhaust_c": 49.35,
+     "balance_error_w": -0.01015
     }
    },
-   "driving 100 km/h": {
+   "inside fan stopped": {
     "T4000": {
-     "ttp_c": 77.93,
-     "limit_c": 75,
-     "margin_k": -2.928,
-     "highest_ambient_c": 47.15,
-     "module_w_at_limit": 76.94,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 90.77,
+     "module_w": 90.0,
+     "ttp_c": 63.84,
+     "margin_k": 11.16,
+     "module_w_at_limit": 180.5,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 163.7,
      "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 18.3,
-      "spreading": 8.817,
+      "intake": 2.67,
+      "fins_and_air": 11.13,
+      "spreading": 4.239,
       "joint": 0.809
      },
-     "lid_mean_c": 68.3,
-     "box_air_c": 78.36,
-     "body_c": 63.44,
-     "dome_c": 53.47,
-     "air_flow_m3h": 69.07,
-     "fin_flow_m3h": 3.973,
-     "fin_velocity": 0.1866,
-     "fin_reynolds": 81.82,
-     "fan_pressure_pa": 123.5,
-     "dp_grille_pa": 16.91,
-     "dp_intake_pa": 28.17,
-     "air_rise_k": 4.367,
-     "h_fin": 20.69,
-     "balance_error_w": -0.001717
+     "lid_mean_c": 58.8,
+     "box_air_c": 67.25,
+     "box_air_max_c": 74.77,
+     "air_at_boards_c": {
+      "RK-CAR": 70.62,
+      "RK-NET": 70.92,
+      "RK-CAM4-A": 67.53,
+      "RK-CAM4-B": 66.14,
+      "RK-PWR": 70.95
+     },
+     "floor_c": 67.44,
+     "walls_c": [
+      65.75,
+      65.88,
+      66.13
+     ],
+     "dome_c": 55.25,
+     "lidar": {
+      "housing_c": 70.39,
+      "heat_into_lid_w": 7.823,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.14
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 54.37,
+     "balance_error_w": -0.0005996
     },
     "T5000": {
-     "ttp_c": 87.19,
-     "limit_c": 80,
-     "margin_k": -7.187,
-     "highest_ambient_c": 43.06,
-     "module_w_at_limit": 97.94,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 115.3,
+     "module_w": 130.0,
+     "ttp_c": 68.92,
+     "margin_k": 11.08,
+     "module_w_at_limit": 219.9,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 202.5,
      "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 23.31,
-      "spreading": 12.71,
+      "intake": 2.828,
+      "fins_and_air": 13.6,
+      "spreading": 6.321,
       "joint": 1.169
      },
-     "lid_mean_c": 73.31,
-     "box_air_c": 82.65,
-     "body_c": 65.89,
-     "dome_c": 53.52,
-     "air_flow_m3h": 69.07,
-     "fin_flow_m3h": 3.973,
-     "fin_velocity": 0.1866,
-     "fin_reynolds": 81.82,
-     "fan_pressure_pa": 123.5,
-     "dp_grille_pa": 16.91,
-     "dp_intake_pa": 28.17,
-     "air_rise_k": 5.55,
-     "h_fin": 20.69,
-     "balance_error_w": -0.002178
+     "lid_mean_c": 61.43,
+     "box_air_c": 70.12,
+     "box_air_max_c": 78.3,
+     "air_at_boards_c": {
+      "RK-CAR": 73.87,
+      "RK-NET": 74.11,
+      "RK-CAM4-A": 70.39,
+      "RK-CAM4-B": 68.7,
+      "RK-PWR": 74.49
+     },
+     "floor_c": 69.9,
+     "walls_c": [
+      67.95,
+      68.07,
+      68.3
+     ],
+     "dome_c": 55.53,
+     "lidar": {
+      "housing_c": 72.18,
+      "heat_into_lid_w": 6.354,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.59
+     },
+     "air_flow_m3h": 80.01,
+     "fin_flow_m3h": 80.01,
+     "fin_velocity": 4.053,
+     "fan_pressure_pa": 119.6,
+     "dp_grille_pa": 23.04,
+     "dp_intake_pa": 24.62,
+     "exhaust_c": 56.11,
+     "balance_error_w": -0.0007017
+    }
+   },
+   "one main fan stopped": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 69.02,
+     "margin_k": 5.976,
+     "module_w_at_limit": 129.5,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 154.7,
+     "rise_k": {
+      "intake": 3.304,
+      "fins_and_air": 15.29,
+      "spreading": 4.625,
+      "joint": 0.809
+     },
+     "lid_mean_c": 63.59,
+     "box_air_c": 70.73,
+     "box_air_max_c": 75.11,
+     "air_at_boards_c": {
+      "RK-CAR": 72.01,
+      "RK-NET": 71.58,
+      "RK-CAM4-A": 70.91,
+      "RK-CAM4-B": 71.0,
+      "RK-PWR": 71.87
+     },
+     "floor_c": 71.06,
+     "walls_c": [
+      69.47,
+      69.63,
+      69.84
+     ],
+     "dome_c": 56.64,
+     "lidar": {
+      "housing_c": 72.88,
+      "heat_into_lid_w": 5.896,
+      "post_w_per_k": 0.7119,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 54.79
+     },
+     "air_flow_m3h": 38.82,
+     "fin_flow_m3h": 38.82,
+     "fin_velocity": 1.966,
+     "fan_pressure_pa": 94.98,
+     "dp_grille_pa": 65.75,
+     "dp_intake_pa": 5.795,
+     "exhaust_c": 61.34,
+     "balance_error_w": -0.01439
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 75.35,
+     "margin_k": 4.647,
+     "module_w_at_limit": 160.7,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 191.2,
+     "rise_k": {
+      "intake": 3.612,
+      "fins_and_air": 18.73,
+      "spreading": 6.844,
+      "joint": 1.169
+     },
+     "lid_mean_c": 67.34,
+     "box_air_c": 74.47,
+     "box_air_max_c": 79.58,
+     "air_at_boards_c": {
+      "RK-CAR": 75.91,
+      "RK-NET": 75.48,
+      "RK-CAM4-A": 74.65,
+      "RK-CAM4-B": 74.67,
+      "RK-PWR": 75.91
+     },
+     "floor_c": 74.42,
+     "walls_c": [
+      72.58,
+      72.72,
+      72.91
+     ],
+     "dome_c": 57.19,
+     "lidar": {
+      "housing_c": 75.25,
+      "heat_into_lid_w": 3.965,
+      "post_w_per_k": 0.7119,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 55.88
+     },
+     "air_flow_m3h": 38.82,
+     "fin_flow_m3h": 38.82,
+     "fin_velocity": 1.966,
+     "fan_pressure_pa": 94.98,
+     "dp_grille_pa": 65.75,
+     "dp_intake_pa": 5.795,
+     "exhaust_c": 64.73,
+     "balance_error_w": -0.0151
+    }
+   },
+   "one main fan stopped, module at 86 and 115 W": {
+    "T4000": {
+     "module_w": 86.0,
+     "ttp_c": 68.39,
+     "margin_k": 6.609,
+     "module_w_at_limit": 129.7,
+     "heat_in_pod_w": 199.7,
+     "heat_to_air_stream_w": 151.0,
+     "rise_k": {
+      "intake": 3.273,
+      "fins_and_air": 14.94,
+      "spreading": 4.403,
+      "joint": 0.7731
+     },
+     "lid_mean_c": 63.22,
+     "box_air_c": 70.35,
+     "box_air_max_c": 74.66,
+     "air_at_boards_c": {
+      "RK-CAR": 71.62,
+      "RK-NET": 71.19,
+      "RK-CAM4-A": 70.54,
+      "RK-CAM4-B": 70.63,
+      "RK-PWR": 71.47
+     },
+     "floor_c": 70.73,
+     "walls_c": [
+      69.16,
+      69.32,
+      69.54
+     ],
+     "dome_c": 56.58,
+     "lidar": {
+      "housing_c": 72.64,
+      "heat_into_lid_w": 6.09,
+      "post_w_per_k": 0.7119,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 54.68
+     },
+     "air_flow_m3h": 38.82,
+     "fin_flow_m3h": 38.82,
+     "fin_velocity": 1.966,
+     "fan_pressure_pa": 94.98,
+     "dp_grille_pa": 65.75,
+     "dp_intake_pa": 5.795,
+     "exhaust_c": 61.0,
+     "balance_error_w": -0.01431
+    },
+    "T5000": {
+     "module_w": 115.0,
+     "ttp_c": 72.98,
+     "margin_k": 7.022,
+     "module_w_at_limit": 161.5,
+     "heat_in_pod_w": 232.1,
+     "heat_to_air_stream_w": 177.5,
+     "rise_k": {
+      "intake": 3.496,
+      "fins_and_air": 17.44,
+      "spreading": 6.011,
+      "joint": 1.034
+     },
+     "lid_mean_c": 65.93,
+     "box_air_c": 73.06,
+     "box_air_max_c": 77.89,
+     "air_at_boards_c": {
+      "RK-CAR": 74.43,
+      "RK-NET": 74.01,
+      "RK-CAM4-A": 73.25,
+      "RK-CAM4-B": 73.29,
+      "RK-PWR": 74.38
+     },
+     "floor_c": 73.18,
+     "walls_c": [
+      71.42,
+      71.57,
+      71.77
+     ],
+     "dome_c": 56.98,
+     "lidar": {
+      "housing_c": 74.36,
+      "heat_into_lid_w": 4.69,
+      "post_w_per_k": 0.7119,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 55.47
+     },
+     "air_flow_m3h": 38.82,
+     "fin_flow_m3h": 38.82,
+     "fin_velocity": 1.966,
+     "fan_pressure_pa": 94.98,
+     "dp_grille_pa": 65.75,
+     "dp_intake_pa": 5.795,
+     "exhaust_c": 63.46,
+     "balance_error_w": -0.01481
+    }
+   },
+   "both main fans stopped, driving 100 km/h": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 58.67,
+     "margin_k": 16.33,
+     "module_w_at_limit": 218.1,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 107.3,
+     "rise_k": {
+      "intake": 0.0,
+      "fins_and_air": 8.003,
+      "spreading": 4.856,
+      "joint": 0.809
+     },
+     "lid_mean_c": 53.0,
+     "box_air_c": 57.07,
+     "box_air_max_c": 60.49,
+     "air_at_boards_c": {
+      "RK-CAR": 58.33,
+      "RK-NET": 57.83,
+      "RK-CAM4-A": 57.26,
+      "RK-CAM4-B": 57.26,
+      "RK-PWR": 58.1
+     },
+     "floor_c": 54.49,
+     "walls_c": [
+      52.95,
+      53.19,
+      53.3
+     ],
+     "dome_c": 48.58,
+     "lidar": {
+      "housing_c": 54.53,
+      "heat_into_lid_w": -0.6302,
+      "post_w_per_k": 0.7238,
+      "outside_w_per_k": 3.043,
+      "neck_air_c": 45.81
+     },
+     "air_flow_m3h": 56.21,
+     "fin_flow_m3h": 56.21,
+     "fin_velocity": 2.847,
+     "fan_pressure_pa": -16.56,
+     "dp_grille_pa": 11.37,
+     "dp_intake_pa": 140.9,
+     "exhaust_c": 48.56,
+     "balance_error_w": -0.008849
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 63.67,
+     "margin_k": 16.33,
+     "module_w_at_limit": 258.1,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 139.8,
+     "rise_k": {
+      "intake": 0.0,
+      "fins_and_air": 10.36,
+      "spreading": 7.136,
+      "joint": 1.169
+     },
+     "lid_mean_c": 55.36,
+     "box_air_c": 59.12,
+     "box_air_max_c": 63.12,
+     "air_at_boards_c": {
+      "RK-CAR": 60.54,
+      "RK-NET": 59.99,
+      "RK-CAM4-A": 59.31,
+      "RK-CAM4-B": 59.25,
+      "RK-PWR": 60.41
+     },
+     "floor_c": 55.84,
+     "walls_c": [
+      54.06,
+      54.3,
+      54.38
+     ],
+     "dome_c": 48.62,
+     "lidar": {
+      "housing_c": 55.24,
+      "heat_into_lid_w": -2.811,
+      "post_w_per_k": 0.7238,
+      "outside_w_per_k": 3.043,
+      "neck_air_c": 45.9
+     },
+     "air_flow_m3h": 56.21,
+     "fin_flow_m3h": 56.21,
+     "fin_velocity": 2.847,
+     "fan_pressure_pa": -16.56,
+     "dp_grille_pa": 11.37,
+     "dp_intake_pa": 140.9,
+     "exhaust_c": 49.64,
+     "balance_error_w": -0.008926
+    }
+   },
+   "both main fans stopped, driving 50 km/h": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 72.26,
+     "margin_k": 2.74,
+     "module_w_at_limit": 105.5,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 148.5,
+     "rise_k": {
+      "intake": 3.004,
+      "fins_and_air": 18.51,
+      "spreading": 4.934,
+      "joint": 0.809
+     },
+     "lid_mean_c": 66.52,
+     "box_air_c": 73.18,
+     "box_air_max_c": 77.72,
+     "air_at_boards_c": {
+      "RK-CAR": 74.48,
+      "RK-NET": 74.15,
+      "RK-CAM4-A": 73.35,
+      "RK-CAM4-B": 73.36,
+      "RK-PWR": 74.47
+     },
+     "floor_c": 73.26,
+     "walls_c": [
+      71.68,
+      71.85,
+      72.04
+     ],
+     "dome_c": 56.29,
+     "lidar": {
+      "housing_c": 74.29,
+      "heat_into_lid_w": 4.598,
+      "post_w_per_k": 0.7001,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 51.54
+     },
+     "air_flow_m3h": 25.41,
+     "fin_flow_m3h": 25.41,
+     "fin_velocity": 1.287,
+     "fan_pressure_pa": -3.346,
+     "dp_grille_pa": 2.324,
+     "dp_intake_pa": 33.98,
+     "exhaust_c": 58.04,
+     "balance_error_w": -0.01298
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 79.54,
+     "margin_k": 0.458,
+     "module_w_at_limit": 132.6,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 183.3,
+     "rise_k": {
+      "intake": 3.239,
+      "fins_and_air": 22.82,
+      "spreading": 7.316,
+      "joint": 1.169
+     },
+     "lid_mean_c": 71.06,
+     "box_air_c": 77.59,
+     "box_air_max_c": 82.9,
+     "air_at_boards_c": {
+      "RK-CAR": 79.05,
+      "RK-NET": 78.74,
+      "RK-CAM4-A": 77.75,
+      "RK-CAM4-B": 77.68,
+      "RK-PWR": 79.2
+     },
+     "floor_c": 77.21,
+     "walls_c": [
+      75.38,
+      75.54,
+      75.69
+     ],
+     "dome_c": 56.8,
+     "lidar": {
+      "housing_c": 77.06,
+      "heat_into_lid_w": 2.322,
+      "post_w_per_k": 0.7001,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 52.24
+     },
+     "air_flow_m3h": 25.41,
+     "fin_flow_m3h": 25.41,
+     "fin_velocity": 1.287,
+     "fan_pressure_pa": -3.346,
+     "dp_grille_pa": 2.324,
+     "dp_intake_pa": 33.98,
+     "exhaust_c": 60.63,
+     "balance_error_w": -0.0134
+    }
+   },
+   "both main fans stopped, standing": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 132.4,
+     "margin_k": -57.4,
+     "module_w_at_limit": 0.0,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 77.72,
+      "spreading": 6.875,
+      "joint": 0.809
+     },
+     "lid_mean_c": 124.7,
+     "box_air_c": 124.5,
+     "box_air_max_c": 128.1,
+     "air_at_boards_c": {
+      "RK-CAR": 125.8,
+      "RK-NET": 125.4,
+      "RK-CAM4-A": 124.8,
+      "RK-CAM4-B": 124.5,
+      "RK-PWR": 125.4
+     },
+     "floor_c": 117.9,
+     "walls_c": [
+      115.5,
+      115.8,
+      115.6
+     ],
+     "dome_c": 67.69,
+     "lidar": {
+      "housing_c": 104.3,
+      "heat_into_lid_w": -18.82,
+      "post_w_per_k": 0.5355,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 92.58
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 47.0,
+     "balance_error_w": -0.004868
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 154.5,
+     "margin_k": -74.53,
+     "module_w_at_limit": 9.916,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 96.41,
+      "spreading": 9.953,
+      "joint": 1.169
+     },
+     "lid_mean_c": 143.4,
+     "box_air_c": 141.3,
+     "box_air_max_c": 145.5,
+     "air_at_boards_c": {
+      "RK-CAR": 142.9,
+      "RK-NET": 142.4,
+      "RK-CAM4-A": 141.7,
+      "RK-CAM4-B": 141.3,
+      "RK-PWR": 142.4
+     },
+     "floor_c": 132.6,
+     "walls_c": [
+      129.8,
+      130.1,
+      129.7
+     ],
+     "dome_c": 70.58,
+     "lidar": {
+      "housing_c": 114.4,
+      "heat_into_lid_w": -26.81,
+      "post_w_per_k": 0.5355,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 103.2
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 47.0,
+     "balance_error_w": -0.003282
+    }
+   },
+   "both main fans stopped, standing, module off": {
+    "T4000": {
+     "module_w": 0.001,
+     "ttp_c": 82.75,
+     "margin_k": -7.754,
+     "module_w_at_limit": 0.0,
+     "heat_in_pod_w": 103.3,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 35.59,
+      "spreading": 0.167,
+      "joint": 8.989e-06
+     },
+     "lid_mean_c": 82.59,
+     "box_air_c": 86.5,
+     "box_air_max_c": 88.82,
+     "air_at_boards_c": {
+      "RK-CAR": 87.39,
+      "RK-NET": 86.98,
+      "RK-CAM4-A": 86.7,
+      "RK-CAM4-B": 86.85,
+      "RK-PWR": 86.92
+     },
+     "floor_c": 84.88,
+     "walls_c": [
+      83.46,
+      83.7,
+      83.76
+     ],
+     "dome_c": 61.2,
+     "lidar": {
+      "housing_c": 81.57,
+      "heat_into_lid_w": -0.7982,
+      "post_w_per_k": 0.5355,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 68.7
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 47.0,
+     "balance_error_w": -0.008303
+    },
+    "T5000": {
+     "module_w": 0.001,
+     "ttp_c": 82.72,
+     "margin_k": -2.725,
+     "module_w_at_limit": 0.0,
+     "heat_in_pod_w": 103.3,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 35.57,
+      "spreading": 0.1594,
+      "joint": 8.989e-06
+     },
+     "lid_mean_c": 82.57,
+     "box_air_c": 86.47,
+     "box_air_max_c": 88.74,
+     "air_at_boards_c": {
+      "RK-CAR": 87.34,
+      "RK-NET": 86.94,
+      "RK-CAM4-A": 86.68,
+      "RK-CAM4-B": 86.82,
+      "RK-PWR": 86.88
+     },
+     "floor_c": 84.91,
+     "walls_c": [
+      83.46,
+      83.7,
+      83.76
+     ],
+     "dome_c": 61.2,
+     "lidar": {
+      "housing_c": 81.56,
+      "heat_into_lid_w": -0.7889,
+      "post_w_per_k": 0.5355,
+      "outside_w_per_k": 0.7933,
+      "neck_air_c": 68.69
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 47.0,
+     "balance_error_w": -0.008262
     }
    }
   },
-  "C": {
-   "description": "B + cover sheet over the fins and side sheets to the fan bay",
+  "50": {
    "standing in the sun": {
     "T4000": {
-     "ttp_c": 72.32,
-     "limit_c": 75,
-     "margin_k": 2.682,
-     "highest_ambient_c": 52.69,
-     "module_w_at_limit": 108.3,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 178.0,
-     "rise_k": {
-      "intake": 2.724,
-      "fins_and_air": 14.17,
-      "spreading": 4.614,
-      "joint": 0.809
-     },
-     "lid_mean_c": 66.89,
-     "box_air_c": 83.92,
-     "body_c": 72.57,
-     "dome_c": 58.32,
-     "air_flow_m3h": 81.65,
-     "fin_flow_m3h": 81.65,
-     "fin_velocity": 3.835,
-     "fin_reynolds": 1682.0,
-     "fan_pressure_pa": 116.9,
-     "dp_grille_pa": 23.62,
-     "dp_intake_pa": 39.36,
-     "air_rise_k": 7.244,
-     "h_fin": 24.39,
-     "balance_error_w": -0.0004104
-    },
-    "T5000": {
-     "ttp_c": 78.57,
-     "limit_c": 80,
-     "margin_k": 1.429,
-     "highest_ambient_c": 51.43,
+     "module_w": 90.0,
+     "ttp_c": 68.88,
+     "margin_k": 6.122,
      "module_w_at_limit": 139.7,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 217.9,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 164.0,
      "rise_k": {
-      "intake": 2.887,
-      "fins_and_air": 17.08,
-      "spreading": 7.431,
+      "intake": 2.683,
+      "fins_and_air": 11.19,
+      "spreading": 4.192,
+      "joint": 0.809
+     },
+     "lid_mean_c": 63.88,
+     "box_air_c": 71.6,
+     "box_air_max_c": 75.82,
+     "air_at_boards_c": {
+      "RK-CAR": 72.87,
+      "RK-NET": 72.33,
+      "RK-CAM4-A": 71.81,
+      "RK-CAM4-B": 71.96,
+      "RK-PWR": 72.59
+     },
+     "floor_c": 72.28,
+     "walls_c": [
+      70.69,
+      70.83,
+      71.08
+     ],
+     "dome_c": 59.92,
+     "lidar": {
+      "housing_c": 75.17,
+      "heat_into_lid_w": 7.595,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.1
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
+     "fan_pressure_pa": 117.8,
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 59.52,
+     "balance_error_w": -0.01532
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 73.95,
+     "margin_k": 6.049,
+     "module_w_at_limit": 179.1,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 202.7,
+     "rise_k": {
+      "intake": 2.845,
+      "fins_and_air": 13.67,
+      "spreading": 6.266,
       "joint": 1.169
      },
-     "lid_mean_c": 69.97,
-     "box_air_c": 87.65,
-     "body_c": 75.15,
-     "dome_c": 58.36,
-     "air_flow_m3h": 81.65,
-     "fin_flow_m3h": 81.65,
-     "fin_velocity": 3.835,
-     "fin_reynolds": 1682.0,
-     "fan_pressure_pa": 116.9,
-     "dp_grille_pa": 23.62,
-     "dp_intake_pa": 39.36,
-     "air_rise_k": 8.868,
-     "h_fin": 24.39,
-     "balance_error_w": -0.0004873
+     "lid_mean_c": 66.52,
+     "box_air_c": 74.37,
+     "box_air_max_c": 79.28,
+     "air_at_boards_c": {
+      "RK-CAR": 75.8,
+      "RK-NET": 75.21,
+      "RK-CAM4-A": 74.58,
+      "RK-CAM4-B": 74.69,
+      "RK-PWR": 75.61
+     },
+     "floor_c": 74.75,
+     "walls_c": [
+      72.91,
+      73.04,
+      73.26
+     ],
+     "dome_c": 60.2,
+     "lidar": {
+      "housing_c": 76.94,
+      "heat_into_lid_w": 6.111,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.55
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
+     "fan_pressure_pa": 117.8,
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 61.29,
+     "balance_error_w": -0.01622
     }
    },
-   "driving 100 km/h": {
+   "dirty dome, absorptance 0.6": {
     "T4000": {
-     "ttp_c": 67.7,
-     "limit_c": 75,
-     "margin_k": 7.3,
-     "highest_ambient_c": 57.29,
-     "module_w_at_limit": 138.8,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 120.9,
-     "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 10.35,
-      "spreading": 6.537,
-      "joint": 0.809
-     },
-     "lid_mean_c": 60.35,
-     "box_air_c": 73.29,
-     "body_c": 59.83,
-     "dome_c": 53.35,
-     "air_flow_m3h": 59.82,
-     "fin_flow_m3h": 59.82,
-     "fin_velocity": 2.81,
-     "fin_reynolds": 1232.0,
-     "fan_pressure_pa": 128.6,
-     "dp_grille_pa": 12.68,
-     "dp_intake_pa": 21.13,
-     "air_rise_k": 6.714,
-     "h_fin": 23.33,
-     "balance_error_w": -0.0006426
-    },
-    "T5000": {
-     "ttp_c": 73.83,
-     "limit_c": 80,
-     "margin_k": 6.172,
-     "highest_ambient_c": 56.17,
-     "module_w_at_limit": 171.3,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 154.2,
-     "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 13.02,
-      "spreading": 9.638,
-      "joint": 1.169
-     },
-     "lid_mean_c": 63.02,
-     "box_air_c": 76.11,
-     "body_c": 61.23,
-     "dome_c": 53.37,
-     "air_flow_m3h": 59.82,
-     "fin_flow_m3h": 59.82,
-     "fin_velocity": 2.81,
-     "fin_reynolds": 1232.0,
-     "fan_pressure_pa": 128.6,
-     "dp_grille_pa": 12.68,
-     "dp_intake_pa": 21.13,
-     "air_rise_k": 8.567,
-     "h_fin": 23.33,
-     "balance_error_w": -0.0007933
-    }
-   }
-  },
-  "D": {
-   "description": "C with a 12 mm slot under the front dome edge instead of the side louvres",
-   "standing in the sun": {
-    "T4000": {
-     "ttp_c": 71.79,
-     "limit_c": 75,
-     "margin_k": 3.21,
-     "highest_ambient_c": 53.22,
-     "module_w_at_limit": 112.2,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 176.1,
-     "rise_k": {
-      "intake": 2.669,
-      "fins_and_air": 13.88,
-      "spreading": 4.428,
-      "joint": 0.809
-     },
-     "lid_mean_c": 66.55,
-     "box_air_c": 83.66,
-     "body_c": 72.35,
-     "dome_c": 59.24,
-     "air_flow_m3h": 87.47,
-     "fin_flow_m3h": 87.47,
-     "fin_velocity": 4.109,
-     "fin_reynolds": 1802.0,
-     "fan_pressure_pa": 113.9,
-     "dp_grille_pa": 27.12,
-     "dp_intake_pa": 28.97,
-     "air_rise_k": 6.69,
-     "h_fin": 24.67,
-     "balance_error_w": -0.0005671
-    },
-    "T5000": {
-     "ttp_c": 77.93,
-     "limit_c": 80,
-     "margin_k": 2.068,
-     "highest_ambient_c": 52.07,
-     "module_w_at_limit": 144.3,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 215.9,
-     "rise_k": {
-      "intake": 2.82,
-      "fins_and_air": 16.73,
-      "spreading": 7.209,
-      "joint": 1.169
-     },
-     "lid_mean_c": 69.55,
-     "box_air_c": 87.33,
-     "body_c": 74.87,
-     "dome_c": 59.35,
-     "air_flow_m3h": 87.47,
-     "fin_flow_m3h": 87.47,
-     "fin_velocity": 4.109,
-     "fin_reynolds": 1802.0,
-     "fan_pressure_pa": 113.9,
-     "dp_grille_pa": 27.12,
-     "dp_intake_pa": 28.97,
-     "air_rise_k": 8.203,
-     "h_fin": 24.67,
-     "balance_error_w": -0.0006522
-    }
-   },
-   "driving 100 km/h": {
-    "T4000": {
-     "ttp_c": 65.04,
-     "limit_c": 75,
-     "margin_k": 9.958,
-     "highest_ambient_c": 59.89,
-     "module_w_at_limit": 165.8,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 127.6,
-     "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 8.383,
-      "spreading": 5.85,
-      "joint": 0.809
-     },
-     "lid_mean_c": 58.38,
-     "box_air_c": 72.0,
-     "body_c": 58.88,
-     "dome_c": 53.49,
-     "air_flow_m3h": 115.3,
-     "fin_flow_m3h": 115.3,
-     "fin_velocity": 5.415,
-     "fin_reynolds": 2374.0,
-     "fan_pressure_pa": 100.9,
-     "dp_grille_pa": 47.1,
-     "dp_intake_pa": 151.3,
-     "air_rise_k": 3.526,
-     "h_fin": 26.61,
-     "balance_error_w": 0.0002456
-    },
-    "T5000": {
-     "ttp_c": 70.41,
-     "limit_c": 80,
-     "margin_k": 9.594,
-     "highest_ambient_c": 59.5,
-     "module_w_at_limit": 203.1,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 163.0,
-     "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 10.51,
-      "spreading": 8.732,
-      "joint": 1.169
-     },
-     "lid_mean_c": 60.51,
-     "box_air_c": 74.45,
-     "body_c": 60.01,
-     "dome_c": 53.52,
-     "air_flow_m3h": 115.3,
-     "fin_flow_m3h": 115.3,
-     "fin_velocity": 5.415,
-     "fin_reynolds": 2374.0,
-     "fan_pressure_pa": 100.9,
-     "dp_grille_pa": 47.1,
-     "dp_intake_pa": 151.3,
-     "air_rise_k": 4.505,
-     "h_fin": 26.61,
-     "balance_error_w": 0.0002767
-    }
-   }
-  },
-  "E": {
-   "description": "D + fin pitch 5 mm, lid plate 10 mm, four lidar posts through the fins",
-   "standing in the sun": {
-    "T4000": {
-     "ttp_c": 69.63,
-     "limit_c": 75,
-     "margin_k": 5.371,
-     "highest_ambient_c": 55.35,
-     "module_w_at_limit": 133.7,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 178.5,
+     "module_w": 90.0,
+     "ttp_c": 69.53,
+     "margin_k": 5.468,
+     "module_w_at_limit": 134.4,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 178.4,
      "rise_k": {
       "intake": 2.743,
-      "fins_and_air": 12.48,
-      "spreading": 3.592,
+      "fins_and_air": 11.75,
+      "spreading": 4.234,
       "joint": 0.809
      },
-     "lid_mean_c": 65.23,
-     "box_air_c": 82.4,
-     "body_c": 71.1,
-     "dome_c": 59.31,
-     "air_flow_m3h": 79.82,
-     "fin_flow_m3h": 79.82,
-     "fin_velocity": 4.043,
-     "fin_reynolds": 1405.0,
+     "lid_mean_c": 64.49,
+     "box_air_c": 72.15,
+     "box_air_max_c": 76.36,
+     "air_at_boards_c": {
+      "RK-CAR": 73.42,
+      "RK-NET": 72.89,
+      "RK-CAM4-A": 72.36,
+      "RK-CAM4-B": 72.51,
+      "RK-PWR": 73.13
+     },
+     "floor_c": 72.77,
+     "walls_c": [
+      71.18,
+      71.33,
+      71.57
+     ],
+     "dome_c": 72.87,
+     "lidar": {
+      "housing_c": 75.56,
+      "heat_into_lid_w": 7.422,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 60.38
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
      "fan_pressure_pa": 117.8,
-     "dp_grille_pa": 22.58,
-     "dp_intake_pa": 24.12,
-     "air_rise_k": 7.433,
-     "h_fin": 30.75,
-     "balance_error_w": -0.0006127
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 60.18,
+     "balance_error_w": -0.01556
     },
     "T5000": {
-     "ttp_c": 74.9,
-     "limit_c": 80,
-     "margin_k": 5.099,
-     "highest_ambient_c": 55.07,
-     "module_w_at_limit": 171.5,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 218.6,
+     "module_w": 130.0,
+     "ttp_c": 74.61,
+     "margin_k": 5.395,
+     "module_w_at_limit": 173.8,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 217.1,
      "rise_k": {
-      "intake": 2.91,
-      "fins_and_air": 15.08,
-      "spreading": 5.745,
+      "intake": 2.905,
+      "fins_and_air": 14.22,
+      "spreading": 6.308,
       "joint": 1.169
      },
-     "lid_mean_c": 67.99,
-     "box_air_c": 85.93,
-     "body_c": 73.51,
-     "dome_c": 59.44,
-     "air_flow_m3h": 79.82,
-     "fin_flow_m3h": 79.82,
-     "fin_velocity": 4.043,
-     "fin_reynolds": 1405.0,
+     "lid_mean_c": 67.13,
+     "box_air_c": 74.92,
+     "box_air_max_c": 79.82,
+     "air_at_boards_c": {
+      "RK-CAR": 76.35,
+      "RK-NET": 75.78,
+      "RK-CAM4-A": 75.14,
+      "RK-CAM4-B": 75.23,
+      "RK-PWR": 76.16
+     },
+     "floor_c": 75.24,
+     "walls_c": [
+      73.4,
+      73.54,
+      73.76
+     ],
+     "dome_c": 73.15,
+     "lidar": {
+      "housing_c": 77.33,
+      "heat_into_lid_w": 5.938,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 60.84
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
      "fan_pressure_pa": 117.8,
-     "dp_grille_pa": 22.58,
-     "dp_intake_pa": 24.12,
-     "air_rise_k": 9.1,
-     "h_fin": 30.75,
-     "balance_error_w": -0.0007154
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 61.95,
+     "balance_error_w": -0.01645
+    }
+   },
+   "intake mesh dirty, four times the loss": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 70.16,
+     "margin_k": 4.841,
+     "module_w_at_limit": 127.2,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 161.5,
+     "rise_k": {
+      "intake": 2.84,
+      "fins_and_air": 12.21,
+      "spreading": 4.3,
+      "joint": 0.809
+     },
+     "lid_mean_c": 65.05,
+     "box_air_c": 72.62,
+     "box_air_max_c": 76.9,
+     "air_at_boards_c": {
+      "RK-CAR": 73.9,
+      "RK-NET": 73.39,
+      "RK-CAM4-A": 72.82,
+      "RK-CAM4-B": 72.96,
+      "RK-PWR": 73.66
+     },
+     "floor_c": 73.22,
+     "walls_c": [
+      71.63,
+      71.78,
+      72.02
+     ],
+     "dome_c": 60.27,
+     "lidar": {
+      "housing_c": 75.77,
+      "heat_into_lid_w": 7.119,
+      "post_w_per_k": 0.7222,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.98
+     },
+     "air_flow_m3h": 63.93,
+     "fin_flow_m3h": 63.92,
+     "fin_velocity": 3.238,
+     "fan_pressure_pa": 126.3,
+     "dp_grille_pa": 14.48,
+     "dp_intake_pa": 61.88,
+     "exhaust_c": 61.24,
+     "balance_error_w": -0.01593
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 75.55,
+     "margin_k": 4.452,
+     "module_w_at_limit": 164.2,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 199.7,
+     "rise_k": {
+      "intake": 3.038,
+      "fins_and_air": 14.93,
+      "spreading": 6.413,
+      "joint": 1.169
+     },
+     "lid_mean_c": 67.97,
+     "box_air_c": 75.63,
+     "box_air_max_c": 80.61,
+     "air_at_boards_c": {
+      "RK-CAR": 77.08,
+      "RK-NET": 76.53,
+      "RK-CAM4-A": 75.84,
+      "RK-CAM4-B": 75.92,
+      "RK-PWR": 76.94
+     },
+     "floor_c": 75.91,
+     "walls_c": [
+      74.07,
+      74.2,
+      74.42
+     ],
+     "dome_c": 60.62,
+     "lidar": {
+      "housing_c": 77.68,
+      "heat_into_lid_w": 5.519,
+      "post_w_per_k": 0.7222,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 57.58
+     },
+     "air_flow_m3h": 63.93,
+     "fin_flow_m3h": 63.92,
+     "fin_velocity": 3.238,
+     "fan_pressure_pa": 126.3,
+     "dp_grille_pa": 14.48,
+     "dp_intake_pa": 61.88,
+     "exhaust_c": 63.42,
+     "balance_error_w": -0.0169
+    }
+   },
+   "wind from behind, 36 km/h": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 69.9,
+     "margin_k": 5.097,
+     "module_w_at_limit": 129.6,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 162.1,
+     "rise_k": {
+      "intake": 2.807,
+      "fins_and_air": 11.99,
+      "spreading": 4.293,
+      "joint": 0.809
+     },
+     "lid_mean_c": 64.8,
+     "box_air_c": 72.4,
+     "box_air_max_c": 76.67,
+     "air_at_boards_c": {
+      "RK-CAR": 73.69,
+      "RK-NET": 73.16,
+      "RK-CAM4-A": 72.61,
+      "RK-CAM4-B": 72.75,
+      "RK-PWR": 73.43
+     },
+     "floor_c": 73.02,
+     "walls_c": [
+      71.43,
+      71.57,
+      71.81
+     ],
+     "dome_c": 60.17,
+     "lidar": {
+      "housing_c": 75.65,
+      "heat_into_lid_w": 7.219,
+      "post_w_per_k": 0.7229,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 57.07
+     },
+     "air_flow_m3h": 66.75,
+     "fin_flow_m3h": 66.75,
+     "fin_velocity": 3.381,
+     "fan_pressure_pa": 124.8,
+     "dp_grille_pa": 15.79,
+     "dp_intake_pa": 18.28,
+     "exhaust_c": 60.88,
+     "balance_error_w": -0.01579
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 75.23,
+     "margin_k": 4.772,
+     "module_w_at_limit": 167.1,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 200.4,
+     "rise_k": {
+      "intake": 2.998,
+      "fins_and_air": 14.66,
+      "spreading": 6.4,
+      "joint": 1.169
+     },
+     "lid_mean_c": 67.66,
+     "box_air_c": 75.37,
+     "box_air_max_c": 80.33,
+     "air_at_boards_c": {
+      "RK-CAR": 76.81,
+      "RK-NET": 76.25,
+      "RK-CAM4-A": 75.57,
+      "RK-CAM4-B": 75.66,
+      "RK-PWR": 76.66
+     },
+     "floor_c": 75.66,
+     "walls_c": [
+      73.82,
+      73.95,
+      74.17
+     ],
+     "dome_c": 60.5,
+     "lidar": {
+      "housing_c": 77.54,
+      "heat_into_lid_w": 5.644,
+      "post_w_per_k": 0.7229,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 57.69
+     },
+     "air_flow_m3h": 66.75,
+     "fin_flow_m3h": 66.75,
+     "fin_velocity": 3.381,
+     "fan_pressure_pa": 124.8,
+     "dp_grille_pa": 15.79,
+     "dp_intake_pa": 18.28,
+     "exhaust_c": 62.98,
+     "balance_error_w": -0.01675
+    }
+   },
+   "altitude 2000 m": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 70.47,
+     "margin_k": 4.527,
+     "module_w_at_limit": 124.3,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 160.7,
+     "rise_k": {
+      "intake": 2.879,
+      "fins_and_air": 12.45,
+      "spreading": 4.331,
+      "joint": 0.809
+     },
+     "lid_mean_c": 65.33,
+     "box_air_c": 72.72,
+     "box_air_max_c": 77.59,
+     "air_at_boards_c": {
+      "RK-CAR": 74.21,
+      "RK-NET": 73.74,
+      "RK-CAM4-A": 72.87,
+      "RK-CAM4-B": 73.0,
+      "RK-PWR": 74.08
+     },
+     "floor_c": 73.44,
+     "walls_c": [
+      71.85,
+      72.0,
+      72.24
+     ],
+     "dome_c": 60.35,
+     "lidar": {
+      "housing_c": 75.91,
+      "heat_into_lid_w": 7.003,
+      "post_w_per_k": 0.7213,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 57.21
+     },
+     "air_flow_m3h": 77.49,
+     "fin_flow_m3h": 77.49,
+     "fin_velocity": 3.925,
+     "fan_pressure_pa": 93.4,
+     "dp_grille_pa": 16.7,
+     "dp_intake_pa": 17.84,
+     "exhaust_c": 61.67,
+     "balance_error_w": -0.01386
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 75.94,
+     "margin_k": 4.059,
+     "module_w_at_limit": 160.8,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 198.8,
+     "rise_k": {
+      "intake": 3.087,
+      "fins_and_air": 15.23,
+      "spreading": 6.454,
+      "joint": 1.169
+     },
+     "lid_mean_c": 68.32,
+     "box_air_c": 75.79,
+     "box_air_max_c": 81.44,
+     "air_at_boards_c": {
+      "RK-CAR": 77.47,
+      "RK-NET": 76.97,
+      "RK-CAM4-A": 75.94,
+      "RK-CAM4-B": 76.0,
+      "RK-PWR": 77.48
+     },
+     "floor_c": 76.19,
+     "walls_c": [
+      74.35,
+      74.48,
+      74.69
+     ],
+     "dome_c": 60.72,
+     "lidar": {
+      "housing_c": 77.86,
+      "heat_into_lid_w": 5.374,
+      "post_w_per_k": 0.7213,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 57.86
+     },
+     "air_flow_m3h": 77.49,
+     "fin_flow_m3h": 77.49,
+     "fin_velocity": 3.925,
+     "fan_pressure_pa": 93.4,
+     "dp_grille_pa": 16.7,
+     "dp_intake_pa": 17.84,
+     "exhaust_c": 63.95,
+     "balance_error_w": -0.01458
+    }
+   },
+   "battery at 9.5 V": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 69.06,
+     "margin_k": 5.94,
+     "module_w_at_limit": 138.2,
+     "heat_in_pod_w": 208.8,
+     "heat_to_air_stream_w": 167.2,
+     "rise_k": {
+      "intake": 2.697,
+      "fins_and_air": 11.44,
+      "spreading": 4.118,
+      "joint": 0.809
+     },
+     "lid_mean_c": 64.13,
+     "box_air_c": 72.33,
+     "box_air_max_c": 78.01,
+     "air_at_boards_c": {
+      "RK-CAR": 73.65,
+      "RK-NET": 73.06,
+      "RK-CAM4-A": 72.45,
+      "RK-CAM4-B": 72.64,
+      "RK-PWR": 73.88
+     },
+     "floor_c": 73.05,
+     "walls_c": [
+      71.29,
+      71.41,
+      71.65
+     ],
+     "dome_c": 59.95,
+     "lidar": {
+      "housing_c": 75.26,
+      "heat_into_lid_w": 7.52,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.14
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
+     "fan_pressure_pa": 117.8,
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 59.66,
+     "balance_error_w": -0.01563
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 74.22,
+     "margin_k": 5.785,
+     "module_w_at_limit": 177.0,
+     "heat_in_pod_w": 255.7,
+     "heat_to_air_stream_w": 207.4,
+     "rise_k": {
+      "intake": 2.864,
+      "fins_and_air": 14.02,
+      "spreading": 6.159,
+      "joint": 1.169
+     },
+     "lid_mean_c": 66.89,
+     "box_air_c": 75.43,
+     "box_air_max_c": 82.43,
+     "air_at_boards_c": {
+      "RK-CAR": 76.92,
+      "RK-NET": 76.27,
+      "RK-CAM4-A": 75.52,
+      "RK-CAM4-B": 75.67,
+      "RK-PWR": 77.48
+     },
+     "floor_c": 75.87,
+     "walls_c": [
+      73.78,
+      73.87,
+      74.09
+     ],
+     "dome_c": 60.24,
+     "lidar": {
+      "housing_c": 77.07,
+      "heat_into_lid_w": 6.002,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.62
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
+     "fan_pressure_pa": 117.8,
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 61.51,
+     "balance_error_w": -0.01666
     }
    },
    "driving 100 km/h": {
     "T4000": {
-     "ttp_c": 63.11,
-     "limit_c": 75,
-     "margin_k": 11.89,
-     "highest_ambient_c": 61.89,
-     "module_w_at_limit": 196.6,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 129.7,
+     "module_w": 90.0,
+     "ttp_c": 61.93,
+     "margin_k": 13.07,
+     "module_w_at_limit": 206.4,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 113.3,
      "rise_k": {
       "intake": 0.0,
-      "fins_and_air": 7.751,
+      "fins_and_air": 6.571,
       "spreading": 4.554,
       "joint": 0.809
      },
-     "lid_mean_c": 57.75,
-     "box_air_c": 71.63,
-     "body_c": 58.6,
-     "dome_c": 53.51,
+     "lid_mean_c": 56.57,
+     "box_air_c": 61.08,
+     "box_air_max_c": 64.51,
+     "air_at_boards_c": {
+      "RK-CAR": 62.35,
+      "RK-NET": 61.79,
+      "RK-CAM4-A": 61.28,
+      "RK-CAM4-B": 61.32,
+      "RK-PWR": 62.06
+     },
+     "floor_c": 58.83,
+     "walls_c": [
+      57.31,
+      57.53,
+      57.67
+     ],
+     "dome_c": 53.48,
+     "lidar": {
+      "housing_c": 59.17,
+      "heat_into_lid_w": 0.3308,
+      "post_w_per_k": 0.7313,
+      "outside_w_per_k": 3.059,
+      "neck_air_c": 51.03
+     },
      "air_flow_m3h": 104.1,
      "fin_flow_m3h": 104.1,
      "fin_velocity": 5.274,
-     "fin_reynolds": 1832.0,
      "fan_pressure_pa": 105.8,
-     "dp_grille_pa": 38.42,
-     "dp_intake_pa": 158.9,
-     "air_rise_k": 3.885,
-     "h_fin": 31.76,
-     "balance_error_w": 0.0002397
+     "dp_grille_pa": 38.41,
+     "dp_intake_pa": 157.9,
+     "exhaust_c": 53.39,
+     "balance_error_w": -0.009758
     },
     "T5000": {
-     "ttp_c": 67.68,
-     "limit_c": 80,
-     "margin_k": 12.32,
-     "highest_ambient_c": 62.32,
-     "module_w_at_limit": 240.5,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 165.2,
+     "module_w": 130.0,
+     "ttp_c": 66.37,
+     "margin_k": 13.63,
+     "module_w_at_limit": 251.4,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 147.8,
      "rise_k": {
       "intake": 0.0,
-      "fins_and_air": 9.72,
-      "spreading": 6.795,
+      "fins_and_air": 8.47,
+      "spreading": 6.731,
       "joint": 1.169
      },
-     "lid_mean_c": 59.72,
-     "box_air_c": 74.04,
-     "body_c": 59.72,
-     "dome_c": 53.54,
+     "lid_mean_c": 58.47,
+     "box_air_c": 62.81,
+     "box_air_max_c": 66.82,
+     "air_at_boards_c": {
+      "RK-CAR": 64.23,
+      "RK-NET": 63.61,
+      "RK-CAM4-A": 63.02,
+      "RK-CAM4-B": 63.0,
+      "RK-PWR": 64.03
+     },
+     "floor_c": 59.98,
+     "walls_c": [
+      58.22,
+      58.44,
+      58.55
+     ],
+     "dome_c": 53.51,
+     "lidar": {
+      "housing_c": 59.77,
+      "heat_into_lid_w": -1.53,
+      "post_w_per_k": 0.7313,
+      "outside_w_per_k": 3.059,
+      "neck_air_c": 51.12
+     },
      "air_flow_m3h": 104.1,
      "fin_flow_m3h": 104.1,
      "fin_velocity": 5.274,
-     "fin_reynolds": 1832.0,
      "fan_pressure_pa": 105.8,
-     "dp_grille_pa": 38.42,
-     "dp_intake_pa": 158.9,
-     "air_rise_k": 4.95,
-     "h_fin": 31.76,
-     "balance_error_w": 0.0002663
+     "dp_grille_pa": 38.41,
+     "dp_intake_pa": 157.9,
+     "exhaust_c": 54.42,
+     "balance_error_w": -0.0101
+    }
+   },
+   "inside fan stopped": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 68.83,
+     "margin_k": 6.171,
+     "module_w_at_limit": 140.1,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 163.1,
+     "rise_k": {
+      "intake": 2.679,
+      "fins_and_air": 11.11,
+      "spreading": 4.228,
+      "joint": 0.809
+     },
+     "lid_mean_c": 63.79,
+     "box_air_c": 72.25,
+     "box_air_max_c": 79.77,
+     "air_at_boards_c": {
+      "RK-CAR": 75.62,
+      "RK-NET": 75.93,
+      "RK-CAM4-A": 72.53,
+      "RK-CAM4-B": 71.13,
+      "RK-PWR": 75.96
+     },
+     "floor_c": 72.44,
+     "walls_c": [
+      70.75,
+      70.89,
+      71.13
+     ],
+     "dome_c": 59.92,
+     "lidar": {
+      "housing_c": 75.13,
+      "heat_into_lid_w": 7.627,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.08
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
+     "fan_pressure_pa": 117.8,
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 59.47,
+     "balance_error_w": -0.0005792
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 73.91,
+     "margin_k": 6.093,
+     "module_w_at_limit": 179.4,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 201.8,
+     "rise_k": {
+      "intake": 2.841,
+      "fins_and_air": 13.59,
+      "spreading": 6.309,
+      "joint": 1.169
+     },
+     "lid_mean_c": 66.43,
+     "box_air_c": 75.12,
+     "box_air_max_c": 83.31,
+     "air_at_boards_c": {
+      "RK-CAR": 78.87,
+      "RK-NET": 79.13,
+      "RK-CAM4-A": 75.4,
+      "RK-CAM4-B": 73.69,
+      "RK-PWR": 79.5
+     },
+     "floor_c": 74.91,
+     "walls_c": [
+      72.97,
+      73.08,
+      73.31
+     ],
+     "dome_c": 60.2,
+     "lidar": {
+      "housing_c": 76.9,
+      "heat_into_lid_w": 6.142,
+      "post_w_per_k": 0.7256,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.54
+     },
+     "air_flow_m3h": 79.77,
+     "fin_flow_m3h": 79.77,
+     "fin_velocity": 4.041,
+     "fan_pressure_pa": 117.8,
+     "dp_grille_pa": 22.55,
+     "dp_intake_pa": 24.09,
+     "exhaust_c": 61.25,
+     "balance_error_w": -0.0006796
+    }
+   },
+   "one main fan stopped": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 74.08,
+     "margin_k": 0.9203,
+     "module_w_at_limit": 96.06,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 153.9,
+     "rise_k": {
+      "intake": 3.322,
+      "fins_and_air": 15.33,
+      "spreading": 4.622,
+      "joint": 0.809
+     },
+     "lid_mean_c": 68.65,
+     "box_air_c": 75.77,
+     "box_air_max_c": 80.2,
+     "air_at_boards_c": {
+      "RK-CAR": 77.07,
+      "RK-NET": 76.65,
+      "RK-CAM4-A": 75.95,
+      "RK-CAM4-B": 76.03,
+      "RK-PWR": 76.94
+     },
+     "floor_c": 76.11,
+     "walls_c": [
+      74.53,
+      74.68,
+      74.9
+     ],
+     "dome_c": 61.3,
+     "lidar": {
+      "housing_c": 77.62,
+      "heat_into_lid_w": 5.653,
+      "post_w_per_k": 0.7117,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 59.73
+     },
+     "air_flow_m3h": 38.67,
+     "fin_flow_m3h": 38.67,
+     "fin_velocity": 1.959,
+     "fan_pressure_pa": 93.56,
+     "dp_grille_pa": 64.61,
+     "dp_intake_pa": 5.662,
+     "exhaust_c": 66.55,
+     "balance_error_w": -0.0143
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 80.43,
+     "margin_k": -0.4336,
+     "module_w_at_limit": 127.1,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 190.3,
+     "rise_k": {
+      "intake": 3.636,
+      "fins_and_air": 18.79,
+      "spreading": 6.843,
+      "joint": 1.169
+     },
+     "lid_mean_c": 72.42,
+     "box_air_c": 79.53,
+     "box_air_max_c": 84.7,
+     "air_at_boards_c": {
+      "RK-CAR": 80.99,
+      "RK-NET": 80.56,
+      "RK-CAM4-A": 79.71,
+      "RK-CAM4-B": 79.72,
+      "RK-PWR": 81.0
+     },
+     "floor_c": 79.49,
+     "walls_c": [
+      77.65,
+      77.8,
+      77.98
+     ],
+     "dome_c": 61.86,
+     "lidar": {
+      "housing_c": 79.98,
+      "heat_into_lid_w": 3.695,
+      "post_w_per_k": 0.7117,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 60.84
+     },
+     "air_flow_m3h": 38.67,
+     "fin_flow_m3h": 38.67,
+     "fin_velocity": 1.959,
+     "fan_pressure_pa": 93.56,
+     "dp_grille_pa": 64.61,
+     "dp_intake_pa": 5.662,
+     "exhaust_c": 69.99,
+     "balance_error_w": -0.015
+    }
+   },
+   "one main fan stopped, module at 86 and 115 W": {
+    "T4000": {
+     "module_w": 86.0,
+     "ttp_c": 73.44,
+     "margin_k": 1.556,
+     "module_w_at_limit": 96.25,
+     "heat_in_pod_w": 199.7,
+     "heat_to_air_stream_w": 150.2,
+     "rise_k": {
+      "intake": 3.291,
+      "fins_and_air": 14.98,
+      "spreading": 4.4,
+      "joint": 0.7731
+     },
+     "lid_mean_c": 68.27,
+     "box_air_c": 75.39,
+     "box_air_max_c": 79.75,
+     "air_at_boards_c": {
+      "RK-CAR": 76.67,
+      "RK-NET": 76.25,
+      "RK-CAM4-A": 75.57,
+      "RK-CAM4-B": 75.66,
+      "RK-PWR": 76.53
+     },
+     "floor_c": 75.78,
+     "walls_c": [
+      74.22,
+      74.37,
+      74.59
+     ],
+     "dome_c": 61.25,
+     "lidar": {
+      "housing_c": 77.38,
+      "heat_into_lid_w": 5.85,
+      "post_w_per_k": 0.7117,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 59.62
+     },
+     "air_flow_m3h": 38.67,
+     "fin_flow_m3h": 38.67,
+     "fin_velocity": 1.959,
+     "fan_pressure_pa": 93.56,
+     "dp_grille_pa": 64.61,
+     "dp_intake_pa": 5.662,
+     "exhaust_c": 66.2,
+     "balance_error_w": -0.01423
+    },
+    "T5000": {
+     "module_w": 115.0,
+     "ttp_c": 78.05,
+     "margin_k": 1.95,
+     "module_w_at_limit": 127.9,
+     "heat_in_pod_w": 232.1,
+     "heat_to_air_stream_w": 176.7,
+     "rise_k": {
+      "intake": 3.518,
+      "fins_and_air": 17.49,
+      "spreading": 6.01,
+      "joint": 1.034
+     },
+     "lid_mean_c": 71.01,
+     "box_air_c": 78.11,
+     "box_air_max_c": 83.0,
+     "air_at_boards_c": {
+      "RK-CAR": 79.5,
+      "RK-NET": 79.08,
+      "RK-CAM4-A": 78.29,
+      "RK-CAM4-B": 78.33,
+      "RK-PWR": 79.47
+     },
+     "floor_c": 78.24,
+     "walls_c": [
+      76.49,
+      76.64,
+      76.83
+     ],
+     "dome_c": 61.65,
+     "lidar": {
+      "housing_c": 79.09,
+      "heat_into_lid_w": 4.43,
+      "post_w_per_k": 0.7117,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 60.42
+     },
+     "air_flow_m3h": 38.67,
+     "fin_flow_m3h": 38.67,
+     "fin_velocity": 1.959,
+     "fan_pressure_pa": 93.56,
+     "dp_grille_pa": 64.61,
+     "dp_intake_pa": 5.662,
+     "exhaust_c": 68.7,
+     "balance_error_w": -0.01472
+    }
+   },
+   "both main fans stopped, driving 100 km/h": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 63.69,
+     "margin_k": 11.31,
+     "module_w_at_limit": 178.7,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 107.0,
+     "rise_k": {
+      "intake": 0.0,
+      "fins_and_air": 8.015,
+      "spreading": 4.861,
+      "joint": 0.809
+     },
+     "lid_mean_c": 58.02,
+     "box_air_c": 62.07,
+     "box_air_max_c": 65.53,
+     "air_at_boards_c": {
+      "RK-CAR": 63.35,
+      "RK-NET": 62.84,
+      "RK-CAM4-A": 62.25,
+      "RK-CAM4-B": 62.25,
+      "RK-PWR": 63.12
+     },
+     "floor_c": 59.49,
+     "walls_c": [
+      57.95,
+      58.19,
+      58.31
+     ],
+     "dome_c": 53.47,
+     "lidar": {
+      "housing_c": 59.49,
+      "heat_into_lid_w": -0.6688,
+      "post_w_per_k": 0.7237,
+      "outside_w_per_k": 3.059,
+      "neck_air_c": 50.81
+     },
+     "air_flow_m3h": 56.04,
+     "fin_flow_m3h": 56.04,
+     "fin_velocity": 2.839,
+     "fan_pressure_pa": -16.21,
+     "dp_grille_pa": 11.13,
+     "dp_intake_pa": 138.6,
+     "exhaust_c": 53.61,
+     "balance_error_w": -0.008809
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 68.69,
+     "margin_k": 11.31,
+     "module_w_at_limit": 218.6,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 139.5,
+     "rise_k": {
+      "intake": 0.0,
+      "fins_and_air": 10.38,
+      "spreading": 7.141,
+      "joint": 1.169
+     },
+     "lid_mean_c": 60.38,
+     "box_air_c": 64.12,
+     "box_air_max_c": 68.16,
+     "air_at_boards_c": {
+      "RK-CAR": 65.56,
+      "RK-NET": 65.01,
+      "RK-CAM4-A": 64.31,
+      "RK-CAM4-B": 64.24,
+      "RK-PWR": 65.43
+     },
+     "floor_c": 60.85,
+     "walls_c": [
+      59.07,
+      59.31,
+      59.38
+     ],
+     "dome_c": 53.51,
+     "lidar": {
+      "housing_c": 60.2,
+      "heat_into_lid_w": -2.855,
+      "post_w_per_k": 0.7237,
+      "outside_w_per_k": 3.059,
+      "neck_air_c": 50.9
+     },
+     "air_flow_m3h": 56.04,
+     "fin_flow_m3h": 56.04,
+     "fin_velocity": 2.839,
+     "fan_pressure_pa": -16.21,
+     "dp_grille_pa": 11.13,
+     "dp_intake_pa": 138.6,
+     "exhaust_c": 54.7,
+     "balance_error_w": -0.00888
+    }
+   },
+   "both main fans stopped, driving 50 km/h": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 77.4,
+     "margin_k": -2.398,
+     "module_w_at_limit": 76.5,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 147.5,
+     "rise_k": {
+      "intake": 3.013,
+      "fins_and_air": 18.63,
+      "spreading": 4.944,
+      "joint": 0.809
+     },
+     "lid_mean_c": 71.65,
+     "box_air_c": 78.28,
+     "box_air_max_c": 82.88,
+     "air_at_boards_c": {
+      "RK-CAR": 79.59,
+      "RK-NET": 79.28,
+      "RK-CAM4-A": 78.44,
+      "RK-CAM4-B": 78.45,
+      "RK-PWR": 79.6
+     },
+     "floor_c": 78.36,
+     "walls_c": [
+      76.78,
+      76.95,
+      77.14
+     ],
+     "dome_c": 60.96,
+     "lidar": {
+      "housing_c": 79.05,
+      "heat_into_lid_w": 4.313,
+      "post_w_per_k": 0.6995,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 56.53
+     },
+     "air_flow_m3h": 25.27,
+     "fin_flow_m3h": 25.27,
+     "fin_velocity": 1.28,
+     "fan_pressure_pa": -3.259,
+     "dp_grille_pa": 2.264,
+     "dp_intake_pa": 33.39,
+     "exhaust_c": 63.15,
+     "balance_error_w": -0.01291
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 84.74,
+     "margin_k": -4.742,
+     "module_w_at_limit": 103.3,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 182.2,
+     "rise_k": {
+      "intake": 3.252,
+      "fins_and_air": 22.97,
+      "spreading": 7.347,
+      "joint": 1.169
+     },
+     "lid_mean_c": 76.23,
+     "box_air_c": 82.72,
+     "box_air_max_c": 88.09,
+     "air_at_boards_c": {
+      "RK-CAR": 84.2,
+      "RK-NET": 83.91,
+      "RK-CAM4-A": 82.88,
+      "RK-CAM4-B": 82.8,
+      "RK-PWR": 84.37
+     },
+     "floor_c": 82.34,
+     "walls_c": [
+      80.52,
+      80.68,
+      80.83
+     ],
+     "dome_c": 61.47,
+     "lidar": {
+      "housing_c": 81.82,
+      "heat_into_lid_w": 1.998,
+      "post_w_per_k": 0.6995,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 57.25
+     },
+     "air_flow_m3h": 25.27,
+     "fin_flow_m3h": 25.27,
+     "fin_velocity": 1.28,
+     "fan_pressure_pa": -3.259,
+     "dp_grille_pa": 2.264,
+     "dp_intake_pa": 33.39,
+     "exhaust_c": 65.77,
+     "balance_error_w": -0.01331
+    }
+   },
+   "both main fans stopped, standing": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 137.1,
+     "margin_k": -62.07,
+     "module_w_at_limit": 0.0,
+     "heat_in_pod_w": 204.1,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 77.41,
+      "spreading": 6.853,
+      "joint": 0.809
+     },
+     "lid_mean_c": 129.4,
+     "box_air_c": 129.2,
+     "box_air_max_c": 132.9,
+     "air_at_boards_c": {
+      "RK-CAR": 130.6,
+      "RK-NET": 130.1,
+      "RK-CAM4-A": 129.5,
+      "RK-CAM4-B": 129.3,
+      "RK-PWR": 130.1
+     },
+     "floor_c": 122.6,
+     "walls_c": [
+      120.3,
+      120.6,
+      120.4
+     ],
+     "dome_c": 71.99,
+     "lidar": {
+      "housing_c": 108.6,
+      "heat_into_lid_w": -19.16,
+      "post_w_per_k": 0.5356,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 97.15
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 52.0,
+     "balance_error_w": -0.004876
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 159.2,
+     "margin_k": -79.15,
+     "module_w_at_limit": 2.428,
+     "heat_in_pod_w": 248.9,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 96.06,
+      "spreading": 9.927,
+      "joint": 1.169
+     },
+     "lid_mean_c": 148.1,
+     "box_air_c": 146.0,
+     "box_air_max_c": 150.2,
+     "air_at_boards_c": {
+      "RK-CAR": 147.6,
+      "RK-NET": 147.1,
+      "RK-CAM4-A": 146.4,
+      "RK-CAM4-B": 145.9,
+      "RK-PWR": 147.1
+     },
+     "floor_c": 137.3,
+     "walls_c": [
+      134.5,
+      134.9,
+      134.5
+     ],
+     "dome_c": 74.82,
+     "lidar": {
+      "housing_c": 118.5,
+      "heat_into_lid_w": -27.21,
+      "post_w_per_k": 0.5356,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 107.7
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 52.0,
+     "balance_error_w": -0.003295
+    }
+   },
+   "both main fans stopped, standing, module off": {
+    "T4000": {
+     "module_w": 0.001,
+     "ttp_c": 87.52,
+     "margin_k": -12.52,
+     "module_w_at_limit": 0.0,
+     "heat_in_pod_w": 103.3,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 35.36,
+      "spreading": 0.1567,
+      "joint": 8.989e-06
+     },
+     "lid_mean_c": 87.36,
+     "box_air_c": 91.3,
+     "box_air_max_c": 93.64,
+     "air_at_boards_c": {
+      "RK-CAR": 92.19,
+      "RK-NET": 91.79,
+      "RK-CAM4-A": 91.5,
+      "RK-CAM4-B": 91.64,
+      "RK-PWR": 91.73
+     },
+     "floor_c": 89.71,
+     "walls_c": [
+      88.29,
+      88.53,
+      88.59
+     ],
+     "dome_c": 65.62,
+     "lidar": {
+      "housing_c": 86.08,
+      "heat_into_lid_w": -0.9967,
+      "post_w_per_k": 0.5356,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 73.34
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 52.0,
+     "balance_error_w": -0.008301
+    },
+    "T5000": {
+     "module_w": 0.001,
+     "ttp_c": 87.49,
+     "margin_k": -7.492,
+     "module_w_at_limit": 0.0,
+     "heat_in_pod_w": 103.3,
+     "heat_to_air_stream_w": 0.0,
+     "rise_k": {
+      "intake": 2.0,
+      "fins_and_air": 35.34,
+      "spreading": 0.1491,
+      "joint": 8.989e-06
+     },
+     "lid_mean_c": 87.34,
+     "box_air_c": 91.27,
+     "box_air_max_c": 93.56,
+     "air_at_boards_c": {
+      "RK-CAR": 92.15,
+      "RK-NET": 91.75,
+      "RK-CAM4-A": 91.47,
+      "RK-CAM4-B": 91.62,
+      "RK-PWR": 91.69
+     },
+     "floor_c": 89.74,
+     "walls_c": [
+      88.29,
+      88.53,
+      88.6
+     ],
+     "dome_c": 65.61,
+     "lidar": {
+      "housing_c": 86.07,
+      "heat_into_lid_w": -0.9874,
+      "post_w_per_k": 0.5356,
+      "outside_w_per_k": 0.8098,
+      "neck_air_c": 73.33
+     },
+     "air_flow_m3h": 0.0,
+     "fin_flow_m3h": 0,
+     "fin_velocity": 0,
+     "fan_pressure_pa": 0,
+     "dp_grille_pa": 0,
+     "dp_intake_pa": 0,
+     "exhaust_c": 52.0,
+     "balance_error_w": -0.00826
+    }
+   }
+  }
+ },
+ "boards": {
+  "45 C, standing in the sun, T4000": {
+   "air_c": {
+    "RK-CAR": 67.88,
+    "RK-NET": 67.32,
+    "RK-CAM4-A": 66.82,
+    "RK-CAM4-B": 66.98,
+    "RK-PWR": 67.58
+   },
+   "under_pads_c": {
+    "P1": 72.8,
+    "P2": 72.49,
+    "P3": 72.51,
+    "P4": 58.44,
+    "P5": 59.72,
+    "P6": 70.28,
+    "P7": 70.98,
+    "P8": 69.43,
+    "P9A": 67.37,
+    "P9B": 67.56,
+    "P10": 70.37,
+    "P11": 69.12,
+    "P12": 70.05,
+    "SSD": 73.74
+   },
+   "board_mean_c": {
+    "RK-CAR": 80.21,
+    "RK-NET": 73.26,
+    "RK-CAM4-A": 71.12,
+    "RK-CAM4-B": 69.75,
+    "RK-PWR": 78.55
+   },
+   "parts_c": {
+    "u11_c": 115.7,
+    "u13_c": 94.82,
+    "net_u2_c": 86.86,
+    "cam4_u7_c": 87.9,
+    "pwr_q6_c": 87.33,
+    "nav_u4_c": 73.25,
+    "nav_board_max_c": 80.22,
+    "nav_board_mean_c": 73.89,
+    "nav_air_c": 54.86
+   },
+   "parts_with_p14_c": {
+    "u11_c": 104.3,
+    "u13_c": 94.41,
+    "net_u2_c": 86.86,
+    "cam4_u7_c": 87.9,
+    "pwr_q6_c": 87.33,
+    "nav_u4_c": 73.25,
+    "nav_board_max_c": 80.22,
+    "nav_board_mean_c": 73.89,
+    "nav_air_c": 54.86
+   },
+   "lidar": {
+    "housing_c": 70.43,
+    "heat_into_lid_w": 7.792,
+    "post_w_per_k": 0.7257,
+    "outside_w_per_k": 0.7933,
+    "neck_air_c": 51.15
+   }
+  },
+  "45 C, standing in the sun, T5000": {
+   "air_c": {
+    "RK-CAR": 70.8,
+    "RK-NET": 70.2,
+    "RK-CAM4-A": 69.6,
+    "RK-CAM4-B": 69.7,
+    "RK-PWR": 70.59
+   },
+   "under_pads_c": {
+    "P1": 76.05,
+    "P2": 75.44,
+    "P3": 75.5,
+    "P4": 60.87,
+    "P5": 62.98,
+    "P6": 72.95,
+    "P7": 73.65,
+    "P8": 71.94,
+    "P9A": 69.81,
+    "P9B": 69.94,
+    "P10": 73.4,
+    "P11": 72.09,
+    "P12": 72.92,
+    "SSD": 76.72
+   },
+   "board_mean_c": {
+    "RK-CAR": 84.57,
+    "RK-NET": 76.2,
+    "RK-CAM4-A": 73.86,
+    "RK-CAM4-B": 72.26,
+    "RK-PWR": 83.42
+   },
+   "parts_c": {
+    "u11_c": 138.4,
+    "u13_c": 98.62,
+    "net_u2_c": 89.53,
+    "cam4_u7_c": 90.39,
+    "pwr_q6_c": 92.52,
+    "nav_u4_c": 74.95,
+    "nav_board_max_c": 81.75,
+    "nav_board_mean_c": 75.46,
+    "nav_air_c": 55.56
+   },
+   "parts_with_p14_c": {
+    "u11_c": 122.9,
+    "u13_c": 98.07,
+    "net_u2_c": 89.53,
+    "cam4_u7_c": 90.39,
+    "pwr_q6_c": 92.52,
+    "nav_u4_c": 74.95,
+    "nav_board_max_c": 81.75,
+    "nav_board_mean_c": 75.46,
+    "nav_air_c": 55.56
+   },
+   "lidar": {
+    "housing_c": 72.22,
+    "heat_into_lid_w": 6.323,
+    "post_w_per_k": 0.7257,
+    "outside_w_per_k": 0.7933,
+    "neck_air_c": 51.6
+   }
+  },
+  "45 C, inside fan stopped, T4000": {
+   "air_c": {
+    "RK-CAR": 70.62,
+    "RK-NET": 70.92,
+    "RK-CAM4-A": 67.53,
+    "RK-CAM4-B": 66.14,
+    "RK-PWR": 70.95
+   },
+   "under_pads_c": {
+    "P1": 73.16,
+    "P2": 72.87,
+    "P3": 72.9,
+    "P4": 58.41,
+    "P5": 59.65,
+    "P6": 70.64,
+    "P7": 71.35,
+    "P8": 69.7,
+    "P9A": 67.55,
+    "P9B": 67.68,
+    "P10": 70.68,
+    "P11": 69.4,
+    "P12": 70.39,
+    "SSD": 74.15
+   },
+   "board_mean_c": {
+    "RK-CAR": 86.34,
+    "RK-NET": 78.01,
+    "RK-CAM4-A": 72.64,
+    "RK-CAM4-B": 71.1,
+    "RK-PWR": 81.73
+   },
+   "parts_c": {
+    "u11_c": 116.8,
+    "u13_c": 96.54,
+    "net_u2_c": 87.51,
+    "cam4_u7_c": 88.55,
+    "pwr_q6_c": 87.84,
+    "nav_u4_c": 73.21,
+    "nav_board_max_c": 80.19,
+    "nav_board_mean_c": 73.85,
+    "nav_air_c": 54.84
+   },
+   "parts_with_p14_c": {
+    "u11_c": 105.1,
+    "u13_c": 96.1,
+    "net_u2_c": 87.51,
+    "cam4_u7_c": 88.55,
+    "pwr_q6_c": 87.84,
+    "nav_u4_c": 73.21,
+    "nav_board_max_c": 80.19,
+    "nav_board_mean_c": 73.85,
+    "nav_air_c": 54.84
+   },
+   "lidar": {
+    "housing_c": 70.39,
+    "heat_into_lid_w": 7.823,
+    "post_w_per_k": 0.7256,
+    "outside_w_per_k": 0.7933,
+    "neck_air_c": 51.14
+   }
+  },
+  "45 C, inside fan stopped, T5000": {
+   "air_c": {
+    "RK-CAR": 73.87,
+    "RK-NET": 74.11,
+    "RK-CAM4-A": 70.39,
+    "RK-CAM4-B": 68.7,
+    "RK-PWR": 74.49
+   },
+   "under_pads_c": {
+    "P1": 76.41,
+    "P2": 75.84,
+    "P3": 75.91,
+    "P4": 60.84,
+    "P5": 62.91,
+    "P6": 73.32,
+    "P7": 74.02,
+    "P8": 72.2,
+    "P9A": 69.99,
+    "P9B": 70.04,
+    "P10": 73.73,
+    "P11": 72.38,
+    "P12": 73.28,
+    "SSD": 77.13
+   },
+   "board_mean_c": {
+    "RK-CAR": 91.38,
+    "RK-NET": 81.19,
+    "RK-CAM4-A": 75.41,
+    "RK-CAM4-B": 73.42,
+    "RK-PWR": 87.11
+   },
+   "parts_c": {
+    "u11_c": 139.7,
+    "u13_c": 100.5,
+    "net_u2_c": 90.2,
+    "cam4_u7_c": 91.03,
+    "pwr_q6_c": 93.08,
+    "nav_u4_c": 74.92,
+    "nav_board_max_c": 81.71,
+    "nav_board_mean_c": 75.43,
+    "nav_air_c": 55.55
+   },
+   "parts_with_p14_c": {
+    "u11_c": 123.8,
+    "u13_c": 99.88,
+    "net_u2_c": 90.2,
+    "cam4_u7_c": 91.03,
+    "pwr_q6_c": 93.08,
+    "nav_u4_c": 74.92,
+    "nav_board_max_c": 81.71,
+    "nav_board_mean_c": 75.43,
+    "nav_air_c": 55.55
+   },
+   "lidar": {
+    "housing_c": 72.18,
+    "heat_into_lid_w": 6.354,
+    "post_w_per_k": 0.7256,
+    "outside_w_per_k": 0.7933,
+    "neck_air_c": 51.59
+   }
+  },
+  "45 C, one main fan stopped, module at 86 and 115 W, T4000": {
+   "air_c": {
+    "RK-CAR": 71.62,
+    "RK-NET": 71.19,
+    "RK-CAM4-A": 70.54,
+    "RK-CAM4-B": 70.63,
+    "RK-PWR": 71.47
+   },
+   "under_pads_c": {
+    "P1": 76.14,
+    "P2": 75.94,
+    "P3": 76.03,
+    "P4": 63.2,
+    "P5": 64.19,
+    "P6": 73.88,
+    "P7": 74.46,
+    "P8": 72.9,
+    "P9A": 70.92,
+    "P9B": 70.81,
+    "P10": 74.06,
+    "P11": 72.81,
+    "P12": 73.74,
+    "SSD": 77.15
+   },
+   "board_mean_c": {
+    "RK-CAR": 83.99,
+    "RK-NET": 77.23,
+    "RK-CAM4-A": 74.96,
+    "RK-CAM4-B": 73.33,
+    "RK-PWR": 82.49
+   },
+   "parts_c": {
+    "u11_c": 117.3,
+    "u13_c": 98.34,
+    "net_u2_c": 90.46,
+    "cam4_u7_c": 91.46,
+    "pwr_q6_c": 91.03,
+    "nav_u4_c": 75.54,
+    "nav_board_max_c": 82.69,
+    "nav_board_mean_c": 76.3,
+    "nav_air_c": 58.13
+   },
+   "parts_with_p14_c": {
+    "u11_c": 106.4,
+    "u13_c": 97.96,
+    "net_u2_c": 90.46,
+    "cam4_u7_c": 91.46,
+    "pwr_q6_c": 91.03,
+    "nav_u4_c": 75.54,
+    "nav_board_max_c": 82.69,
+    "nav_board_mean_c": 76.3,
+    "nav_air_c": 58.13
+   },
+   "lidar": {
+    "housing_c": 72.64,
+    "heat_into_lid_w": 6.09,
+    "post_w_per_k": 0.7119,
+    "outside_w_per_k": 0.7933,
+    "neck_air_c": 54.68
+   }
+  },
+  "45 C, one main fan stopped, module at 86 and 115 W, T5000": {
+   "air_c": {
+    "RK-CAR": 74.43,
+    "RK-NET": 74.01,
+    "RK-CAM4-A": 73.25,
+    "RK-CAM4-B": 73.29,
+    "RK-PWR": 74.38
+   },
+   "under_pads_c": {
+    "P1": 79.22,
+    "P2": 78.74,
+    "P3": 78.86,
+    "P4": 65.81,
+    "P5": 67.4,
+    "P6": 76.5,
+    "P7": 77.07,
+    "P8": 75.39,
+    "P9A": 73.37,
+    "P9B": 73.17,
+    "P10": 76.96,
+    "P11": 75.68,
+    "P12": 76.52,
+    "SSD": 79.99
+   },
+   "board_mean_c": {
+    "RK-CAR": 87.79,
+    "RK-NET": 80.09,
+    "RK-CAM4-A": 77.68,
+    "RK-CAM4-B": 75.81,
+    "RK-PWR": 86.76
+   },
+   "parts_c": {
+    "u11_c": 134.5,
+    "u13_c": 101.8,
+    "net_u2_c": 93.09,
+    "cam4_u7_c": 93.95,
+    "pwr_q6_c": 96.09,
+    "nav_u4_c": 77.2,
+    "nav_board_max_c": 84.23,
+    "nav_board_mean_c": 77.87,
+    "nav_air_c": 59.1
+   },
+   "parts_with_p14_c": {
+    "u11_c": 120.6,
+    "u13_c": 101.3,
+    "net_u2_c": 93.09,
+    "cam4_u7_c": 93.95,
+    "pwr_q6_c": 96.09,
+    "nav_u4_c": 77.2,
+    "nav_board_max_c": 84.23,
+    "nav_board_mean_c": 77.87,
+    "nav_air_c": 59.1
+   },
+   "lidar": {
+    "housing_c": 74.36,
+    "heat_into_lid_w": 4.69,
+    "post_w_per_k": 0.7119,
+    "outside_w_per_k": 0.7933,
+    "neck_air_c": 55.47
+   }
+  },
+  "50 C, standing in the sun, T4000": {
+   "air_c": {
+    "RK-CAR": 72.87,
+    "RK-NET": 72.33,
+    "RK-CAM4-A": 71.81,
+    "RK-CAM4-B": 71.96,
+    "RK-PWR": 72.59
+   },
+   "under_pads_c": {
+    "P1": 77.81,
+    "P2": 77.49,
+    "P3": 77.52,
+    "P4": 63.45,
+    "P5": 64.71,
+    "P6": 75.29,
+    "P7": 75.98,
+    "P8": 74.43,
+    "P9A": 72.37,
+    "P9B": 72.56,
+    "P10": 75.38,
+    "P11": 74.13,
+    "P12": 75.07,
+    "SSD": 78.75
+   },
+   "board_mean_c": {
+    "RK-CAR": 85.21,
+    "RK-NET": 78.27,
+    "RK-CAM4-A": 76.11,
+    "RK-CAM4-B": 74.73,
+    "RK-PWR": 83.57
+   },
+   "parts_c": {
+    "u11_c": 120.7,
+    "u13_c": 99.82,
+    "net_u2_c": 91.87,
+    "cam4_u7_c": 92.9,
+    "pwr_q6_c": 92.34,
+    "nav_u4_c": 78.0,
+    "nav_board_max_c": 85.0,
+    "nav_board_mean_c": 78.65,
+    "nav_air_c": 59.76
+   },
+   "parts_with_p14_c": {
+    "u11_c": 109.3,
+    "u13_c": 99.42,
+    "net_u2_c": 91.87,
+    "cam4_u7_c": 92.9,
+    "pwr_q6_c": 92.34,
+    "nav_u4_c": 78.0,
+    "nav_board_max_c": 85.0,
+    "nav_board_mean_c": 78.65,
+    "nav_air_c": 59.76
+   },
+   "lidar": {
+    "housing_c": 75.17,
+    "heat_into_lid_w": 7.595,
+    "post_w_per_k": 0.7256,
+    "outside_w_per_k": 0.8098,
+    "neck_air_c": 56.1
+   }
+  },
+  "50 C, standing in the sun, T5000": {
+   "air_c": {
+    "RK-CAR": 75.8,
+    "RK-NET": 75.21,
+    "RK-CAM4-A": 74.58,
+    "RK-CAM4-B": 74.69,
+    "RK-PWR": 75.61
+   },
+   "under_pads_c": {
+    "P1": 81.06,
+    "P2": 80.46,
+    "P3": 80.52,
+    "P4": 65.88,
+    "P5": 67.97,
+    "P6": 77.97,
+    "P7": 78.66,
+    "P8": 76.94,
+    "P9A": 74.82,
+    "P9B": 74.94,
+    "P10": 78.42,
+    "P11": 77.11,
+    "P12": 77.94,
+    "SSD": 81.73
+   },
+   "board_mean_c": {
+    "RK-CAR": 89.57,
+    "RK-NET": 81.21,
+    "RK-CAM4-A": 78.85,
+    "RK-CAM4-B": 77.24,
+    "RK-PWR": 88.44
+   },
+   "parts_c": {
+    "u11_c": 143.5,
+    "u13_c": 103.6,
+    "net_u2_c": 94.55,
+    "cam4_u7_c": 95.39,
+    "pwr_q6_c": 97.54,
+    "nav_u4_c": 79.69,
+    "nav_board_max_c": 86.51,
+    "nav_board_mean_c": 80.22,
+    "nav_air_c": 60.47
+   },
+   "parts_with_p14_c": {
+    "u11_c": 127.9,
+    "u13_c": 103.1,
+    "net_u2_c": 94.55,
+    "cam4_u7_c": 95.39,
+    "pwr_q6_c": 97.54,
+    "nav_u4_c": 79.69,
+    "nav_board_max_c": 86.51,
+    "nav_board_mean_c": 80.22,
+    "nav_air_c": 60.47
+   },
+   "lidar": {
+    "housing_c": 76.94,
+    "heat_into_lid_w": 6.111,
+    "post_w_per_k": 0.7256,
+    "outside_w_per_k": 0.8098,
+    "neck_air_c": 56.55
+   }
+  },
+  "50 C, inside fan stopped, T4000": {
+   "air_c": {
+    "RK-CAR": 75.62,
+    "RK-NET": 75.93,
+    "RK-CAM4-A": 72.53,
+    "RK-CAM4-B": 71.13,
+    "RK-PWR": 75.96
+   },
+   "under_pads_c": {
+    "P1": 78.17,
+    "P2": 77.87,
+    "P3": 77.91,
+    "P4": 63.41,
+    "P5": 64.64,
+    "P6": 75.65,
+    "P7": 76.36,
+    "P8": 74.7,
+    "P9A": 72.56,
+    "P9B": 72.68,
+    "P10": 75.69,
+    "P11": 74.41,
+    "P12": 75.41,
+    "SSD": 79.15
+   },
+   "board_mean_c": {
+    "RK-CAR": 91.33,
+    "RK-NET": 83.02,
+    "RK-CAM4-A": 77.64,
+    "RK-CAM4-B": 76.1,
+    "RK-PWR": 86.75
+   },
+   "parts_c": {
+    "u11_c": 121.8,
+    "u13_c": 101.5,
+    "net_u2_c": 92.52,
+    "cam4_u7_c": 93.55,
+    "pwr_q6_c": 92.85,
+    "nav_u4_c": 77.96,
+    "nav_board_max_c": 84.97,
+    "nav_board_mean_c": 78.62,
+    "nav_air_c": 59.74
+   },
+   "parts_with_p14_c": {
+    "u11_c": 110.1,
+    "u13_c": 101.1,
+    "net_u2_c": 92.52,
+    "cam4_u7_c": 93.55,
+    "pwr_q6_c": 92.85,
+    "nav_u4_c": 77.96,
+    "nav_board_max_c": 84.97,
+    "nav_board_mean_c": 78.62,
+    "nav_air_c": 59.74
+   },
+   "lidar": {
+    "housing_c": 75.13,
+    "heat_into_lid_w": 7.627,
+    "post_w_per_k": 0.7256,
+    "outside_w_per_k": 0.8098,
+    "neck_air_c": 56.08
+   }
+  },
+  "50 C, inside fan stopped, T5000": {
+   "air_c": {
+    "RK-CAR": 78.87,
+    "RK-NET": 79.13,
+    "RK-CAM4-A": 75.4,
+    "RK-CAM4-B": 73.69,
+    "RK-PWR": 79.5
+   },
+   "under_pads_c": {
+    "P1": 81.42,
+    "P2": 80.85,
+    "P3": 80.92,
+    "P4": 65.85,
+    "P5": 67.9,
+    "P6": 78.33,
+    "P7": 79.04,
+    "P8": 77.21,
+    "P9A": 75.0,
+    "P9B": 75.04,
+    "P10": 78.75,
+    "P11": 77.4,
+    "P12": 78.3,
+    "SSD": 82.14
+   },
+   "board_mean_c": {
+    "RK-CAR": 96.38,
+    "RK-NET": 86.2,
+    "RK-CAM4-A": 80.42,
+    "RK-CAM4-B": 78.41,
+    "RK-PWR": 92.13
+   },
+   "parts_c": {
+    "u11_c": 144.7,
+    "u13_c": 105.5,
+    "net_u2_c": 95.22,
+    "cam4_u7_c": 96.04,
+    "pwr_q6_c": 98.1,
+    "nav_u4_c": 79.65,
+    "nav_board_max_c": 86.48,
+    "nav_board_mean_c": 80.19,
+    "nav_air_c": 60.46
+   },
+   "parts_with_p14_c": {
+    "u11_c": 128.8,
+    "u13_c": 104.9,
+    "net_u2_c": 95.22,
+    "cam4_u7_c": 96.04,
+    "pwr_q6_c": 98.1,
+    "nav_u4_c": 79.65,
+    "nav_board_max_c": 86.48,
+    "nav_board_mean_c": 80.19,
+    "nav_air_c": 60.46
+   },
+   "lidar": {
+    "housing_c": 76.9,
+    "heat_into_lid_w": 6.142,
+    "post_w_per_k": 0.7256,
+    "outside_w_per_k": 0.8098,
+    "neck_air_c": 56.54
+   }
+  },
+  "50 C, one main fan stopped, module at 86 and 115 W, T4000": {
+   "air_c": {
+    "RK-CAR": 76.67,
+    "RK-NET": 76.25,
+    "RK-CAM4-A": 75.57,
+    "RK-CAM4-B": 75.66,
+    "RK-PWR": 76.53
+   },
+   "under_pads_c": {
+    "P1": 81.18,
+    "P2": 81.0,
+    "P3": 81.08,
+    "P4": 68.27,
+    "P5": 69.24,
+    "P6": 78.94,
+    "P7": 79.51,
+    "P8": 77.95,
+    "P9A": 75.97,
+    "P9B": 75.85,
+    "P10": 79.12,
+    "P11": 77.88,
+    "P12": 78.81,
+    "SSD": 82.2
+   },
+   "board_mean_c": {
+    "RK-CAR": 89.04,
+    "RK-NET": 82.29,
+    "RK-CAM4-A": 80.0,
+    "RK-CAM4-B": 78.36,
+    "RK-PWR": 87.56
+   },
+   "parts_c": {
+    "u11_c": 122.3,
+    "u13_c": 103.4,
+    "net_u2_c": 95.52,
+    "cam4_u7_c": 96.51,
+    "pwr_q6_c": 96.09,
+    "nav_u4_c": 80.29,
+    "nav_board_max_c": 87.47,
+    "nav_board_mean_c": 81.07,
+    "nav_air_c": 63.03
+   },
+   "parts_with_p14_c": {
+    "u11_c": 111.5,
+    "u13_c": 103.0,
+    "net_u2_c": 95.52,
+    "cam4_u7_c": 96.51,
+    "pwr_q6_c": 96.09,
+    "nav_u4_c": 80.29,
+    "nav_board_max_c": 87.47,
+    "nav_board_mean_c": 81.07,
+    "nav_air_c": 63.03
+   },
+   "lidar": {
+    "housing_c": 77.38,
+    "heat_into_lid_w": 5.85,
+    "post_w_per_k": 0.7117,
+    "outside_w_per_k": 0.8098,
+    "neck_air_c": 59.62
+   }
+  },
+  "50 C, one main fan stopped, module at 86 and 115 W, T5000": {
+   "air_c": {
+    "RK-CAR": 79.5,
+    "RK-NET": 79.08,
+    "RK-CAM4-A": 78.29,
+    "RK-CAM4-B": 78.33,
+    "RK-PWR": 79.47
+   },
+   "under_pads_c": {
+    "P1": 84.28,
+    "P2": 83.81,
+    "P3": 83.93,
+    "P4": 70.9,
+    "P5": 72.47,
+    "P6": 81.58,
+    "P7": 82.13,
+    "P8": 80.45,
+    "P9A": 78.44,
+    "P9B": 78.22,
+    "P10": 82.04,
+    "P11": 80.76,
+    "P12": 81.6,
+    "SSD": 85.06
+   },
+   "board_mean_c": {
+    "RK-CAR": 92.87,
+    "RK-NET": 85.17,
+    "RK-CAM4-A": 82.74,
+    "RK-CAM4-B": 80.86,
+    "RK-PWR": 91.86
+   },
+   "parts_c": {
+    "u11_c": 139.6,
+    "u13_c": 106.9,
+    "net_u2_c": 98.16,
+    "cam4_u7_c": 99.01,
+    "pwr_q6_c": 101.2,
+    "nav_u4_c": 81.95,
+    "nav_board_max_c": 89.01,
+    "nav_board_mean_c": 82.64,
+    "nav_air_c": 64.01
+   },
+   "parts_with_p14_c": {
+    "u11_c": 125.7,
+    "u13_c": 106.4,
+    "net_u2_c": 98.16,
+    "cam4_u7_c": 99.01,
+    "pwr_q6_c": 101.2,
+    "nav_u4_c": 81.95,
+    "nav_board_max_c": 89.01,
+    "nav_board_mean_c": 82.64,
+    "nav_air_c": 64.01
+   },
+   "lidar": {
+    "housing_c": 79.09,
+    "heat_into_lid_w": 4.43,
+    "post_w_per_k": 0.7117,
+    "outside_w_per_k": 0.8098,
+    "neck_air_c": 60.42
+   }
+  }
+ },
+ "power_held_w": {
+  "standing in the sun, 35 C": {
+   "T4000": {
+    "plate": 256.4,
+    "u11": 124.3,
+    "u11_with_p14": 156.9,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 295.9,
+    "u11": 123.9,
+    "u11_with_p14": 156.4,
+    "held": 130
+   }
+  },
+  "standing in the sun, 40 C": {
+   "T4000": {
+    "plate": 217.0,
+    "u11": 115.4,
+    "u11_with_p14": 146.0,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 256.5,
+    "u11": 115.0,
+    "u11_with_p14": 145.5,
+    "held": 130
+   }
+  },
+  "standing in the sun, 45 C": {
+   "T4000": {
+    "plate": 177.6,
+    "u11": 106.5,
+    "u11_with_p14": 135.1,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 217.1,
+    "u11": 106.1,
+    "u11_with_p14": 134.6,
+    "held": 130
+   }
+  },
+  "standing in the sun, 50 C": {
+   "T4000": {
+    "plate": 138.2,
+    "u11": 97.62,
+    "u11_with_p14": 124.2,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 177.7,
+    "u11": 97.2,
+    "u11_with_p14": 123.8,
+    "held": 123.8
+   }
+  },
+  "standing in the sun, 55 C": {
+   "T4000": {
+    "plate": 98.94,
+    "u11": 88.71,
+    "u11_with_p14": 113.3,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 138.3,
+    "u11": 88.31,
+    "u11_with_p14": 112.9,
+    "held": 112.9
+   }
+  },
+  "one main fan stopped, 35 C": {
+   "T4000": {
+    "plate": 192.3,
+    "u11": 116.5,
+    "u11_with_p14": 145.4,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 224.2,
+    "u11": 116.1,
+    "u11_with_p14": 145.0,
+    "held": 130
+   }
+  },
+  "one main fan stopped, 45 C": {
+   "T4000": {
+    "plate": 127.7,
+    "u11": 99.18,
+    "u11_with_p14": 124.4,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 159.4,
+    "u11": 98.78,
+    "u11_with_p14": 124.0,
+    "held": 124.0
+   }
+  },
+  "one main fan stopped, 50 C": {
+   "T4000": {
+    "plate": 95.79,
+    "u11": 90.54,
+    "u11_with_p14": 113.9,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 127.3,
+    "u11": 90.16,
+    "u11_with_p14": 113.5,
+    "held": 113.5
+   }
+  },
+  "altitude 2000 m, 45 C": {
+   "T4000": {
+    "plate": 159.8,
+    "u11": 104.2,
+    "u11_with_p14": 131.7,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 196.5,
+    "u11": 103.8,
+    "u11_with_p14": 131.3,
+    "held": 130
+   }
+  },
+  "driving 100 km/h, 45 C": {
+   "T4000": {
+    "plate": 253.5,
+    "u11": 131.8,
+    "u11_with_p14": 165.3,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 297.7,
+    "u11": 131.3,
+    "u11_with_p14": 164.8,
+    "held": 130
+   }
+  },
+  "driving 100 km/h, 50 C": {
+   "T4000": {
+    "plate": 208.4,
+    "u11": 122.4,
+    "u11_with_p14": 153.7,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 252.8,
+    "u11": 121.9,
+    "u11_with_p14": 153.2,
+    "held": 130
+   }
+  },
+  "driving 100 km/h, 55 C": {
+   "T4000": {
+    "plate": 163.1,
+    "u11": 112.9,
+    "u11_with_p14": 142.1,
+    "held": 90
+   },
+   "T5000": {
+    "plate": 207.8,
+    "u11": 112.5,
+    "u11_with_p14": 141.7,
+    "held": 130
+   }
+  }
+ },
+ "u11_estimate_from_drive_and_module_power": {
+  "T4000": {
+   "constant": -2.966,
+   "per_c_of_drive": 0.9525,
+   "per_w_of_module": 0.3941,
+   "largest_error_k": 1.423
+  },
+  "T5000": {
+   "constant": -2.676,
+   "per_c_of_drive": 0.9485,
+   "per_w_of_module": 0.3945,
+   "largest_error_k": 1.496
+  }
+ },
+ "changes": {
+  "as designed": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.88,
+    "margin_k": 6.122,
+    "module_w_at_limit": 139.7,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.0,
+    "rise_k": {
+     "intake": 2.683,
+     "fins_and_air": 11.19,
+     "spreading": 4.192,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.88,
+    "box_air_c": 71.6,
+    "box_air_max_c": 75.82,
+    "air_at_boards_c": {
+     "RK-CAR": 72.87,
+     "RK-NET": 72.33,
+     "RK-CAM4-A": 71.81,
+     "RK-CAM4-B": 71.96,
+     "RK-PWR": 72.59
+    },
+    "floor_c": 72.28,
+    "walls_c": [
+     70.69,
+     70.83,
+     71.08
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.17,
+     "heat_into_lid_w": 7.595,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.1
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.52,
+    "balance_error_w": -0.01532
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.95,
+    "margin_k": 6.049,
+    "module_w_at_limit": 179.1,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.7,
+    "rise_k": {
+     "intake": 2.845,
+     "fins_and_air": 13.67,
+     "spreading": 6.266,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.52,
+    "box_air_c": 74.37,
+    "box_air_max_c": 79.28,
+    "air_at_boards_c": {
+     "RK-CAR": 75.8,
+     "RK-NET": 75.21,
+     "RK-CAM4-A": 74.58,
+     "RK-CAM4-B": 74.69,
+     "RK-PWR": 75.61
+    },
+    "floor_c": 74.75,
+    "walls_c": [
+     72.91,
+     73.04,
+     73.26
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 76.94,
+     "heat_into_lid_w": 6.111,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.55
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.29,
+    "balance_error_w": -0.01622
+   }
+  },
+  "no cover sheet": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 78.05,
+    "margin_k": -3.049,
+    "module_w_at_limit": 73.9,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 151.4,
+    "rise_k": {
+     "intake": 2.515,
+     "fins_and_air": 19.23,
+     "spreading": 5.5,
+     "joint": 0.809
+    },
+    "lid_mean_c": 71.74,
+    "box_air_c": 78.19,
+    "box_air_max_c": 81.85,
+    "air_at_boards_c": {
+     "RK-CAR": 79.53,
+     "RK-NET": 79.04,
+     "RK-CAM4-A": 78.53,
+     "RK-CAM4-B": 78.5,
+     "RK-PWR": 79.02
+    },
+    "floor_c": 77.71,
+    "walls_c": [
+     76.01,
+     76.21,
+     76.4
+    ],
+    "dome_c": 58.93,
+    "lidar": {
+     "housing_c": 79.46,
+     "heat_into_lid_w": 3.943,
+     "post_w_per_k": 0.694,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 55.89
+    },
+    "air_flow_m3h": 97.74,
+    "fin_flow_m3h": 6.58,
+    "fin_velocity": 0.3333,
+    "fan_pressure_pa": 108.8,
+    "dp_grille_pa": 33.86,
+    "dp_intake_pa": 36.17,
+    "exhaust_c": 57.66,
+    "balance_error_w": -0.01418
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 85.74,
+    "margin_k": -5.737,
+    "module_w_at_limit": 99.71,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 186.3,
+    "rise_k": {
+     "intake": 2.634,
+     "fins_and_air": 23.82,
+     "spreading": 8.117,
+     "joint": 1.169
+    },
+    "lid_mean_c": 76.45,
+    "box_air_c": 82.7,
+    "box_air_max_c": 86.9,
+    "air_at_boards_c": {
+     "RK-CAR": 84.21,
+     "RK-NET": 83.71,
+     "RK-CAM4-A": 83.08,
+     "RK-CAM4-B": 82.94,
+     "RK-PWR": 83.74
+    },
+    "floor_c": 81.61,
+    "walls_c": [
+     79.62,
+     79.83,
+     79.99
+    ],
+    "dome_c": 59.15,
+    "lidar": {
+     "housing_c": 82.38,
+     "heat_into_lid_w": 1.501,
+     "post_w_per_k": 0.694,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.85
+    },
+    "air_flow_m3h": 97.74,
+    "fin_flow_m3h": 6.58,
+    "fin_velocity": 0.3333,
+    "fan_pressure_pa": 108.8,
+    "dp_grille_pa": 33.86,
+    "dp_intake_pa": 36.17,
+    "exhaust_c": 58.97,
+    "balance_error_w": -0.01484
+   }
+  },
+  "fin pitch 6 mm": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 71.26,
+    "margin_k": 3.737,
+    "module_w_at_limit": 116.7,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 159.8,
+    "rise_k": {
+     "intake": 2.625,
+     "fins_and_air": 13.47,
+     "spreading": 4.354,
+     "joint": 0.809
+    },
+    "lid_mean_c": 66.1,
+    "box_air_c": 73.53,
+    "box_air_max_c": 77.54,
+    "air_at_boards_c": {
+     "RK-CAR": 74.81,
+     "RK-NET": 74.24,
+     "RK-CAM4-A": 73.77,
+     "RK-CAM4-B": 73.91,
+     "RK-PWR": 74.43
+    },
+    "floor_c": 73.87,
+    "walls_c": [
+     72.23,
+     72.39,
+     72.62
+    ],
+    "dome_c": 59.88,
+    "lidar": {
+     "housing_c": 76.32,
+     "heat_into_lid_w": 6.618,
+     "post_w_per_k": 0.7171,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.08
+    },
+    "air_flow_m3h": 85.02,
+    "fin_flow_m3h": 85.02,
+    "fin_velocity": 3.994,
+    "fan_pressure_pa": 115.1,
+    "dp_grille_pa": 25.62,
+    "dp_intake_pa": 27.37,
+    "exhaust_c": 58.87,
+    "balance_error_w": -0.01505
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 76.98,
+    "margin_k": 3.018,
+    "module_w_at_limit": 151.5,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 197.4,
+    "rise_k": {
+     "intake": 2.772,
+     "fins_and_air": 16.53,
+     "spreading": 6.508,
+     "joint": 1.169
+    },
+    "lid_mean_c": 69.31,
+    "box_air_c": 76.79,
+    "box_air_max_c": 81.43,
+    "air_at_boards_c": {
+     "RK-CAR": 78.24,
+     "RK-NET": 77.61,
+     "RK-CAM4-A": 77.05,
+     "RK-CAM4-B": 77.13,
+     "RK-PWR": 77.93
+    },
+    "floor_c": 76.74,
+    "walls_c": [
+     74.84,
+     74.98,
+     75.19
+    ],
+    "dome_c": 60.16,
+    "lidar": {
+     "housing_c": 78.39,
+     "heat_into_lid_w": 4.877,
+     "post_w_per_k": 0.7171,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.55
+    },
+    "air_flow_m3h": 85.02,
+    "fin_flow_m3h": 85.02,
+    "fin_velocity": 3.994,
+    "fan_pressure_pa": 115.1,
+    "dp_grille_pa": 25.62,
+    "dp_intake_pa": 27.37,
+    "exhaust_c": 60.49,
+    "balance_error_w": -0.01588
+   }
+  },
+  "lid plate 7 mm": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 69.97,
+    "margin_k": 5.033,
+    "module_w_at_limit": 126.7,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 163.5,
+    "rise_k": {
+     "intake": 2.681,
+     "fins_and_air": 11.17,
+     "spreading": 5.304,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.85,
+    "box_air_c": 71.59,
+    "box_air_max_c": 75.88,
+    "air_at_boards_c": {
+     "RK-CAR": 72.87,
+     "RK-NET": 72.36,
+     "RK-CAM4-A": 71.8,
+     "RK-CAM4-B": 71.92,
+     "RK-PWR": 72.6
+    },
+    "floor_c": 72.37,
+    "walls_c": [
+     70.81,
+     70.97,
+     71.21
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.41,
+     "heat_into_lid_w": 7.387,
+     "post_w_per_k": 0.713,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.08
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.49,
+    "balance_error_w": -0.01541
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 75.55,
+    "margin_k": 4.452,
+    "module_w_at_limit": 162.5,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.4,
+    "rise_k": {
+     "intake": 2.843,
+     "fins_and_air": 13.58,
+     "spreading": 7.955,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.42,
+    "box_air_c": 74.26,
+    "box_air_max_c": 79.25,
+    "air_at_boards_c": {
+     "RK-CAR": 75.72,
+     "RK-NET": 75.17,
+     "RK-CAM4-A": 74.49,
+     "RK-CAM4-B": 74.55,
+     "RK-PWR": 75.54
+    },
+    "floor_c": 74.73,
+    "walls_c": [
+     72.92,
+     73.06,
+     73.29
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 77.28,
+     "heat_into_lid_w": 5.82,
+     "post_w_per_k": 0.713,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.52
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.28,
+    "balance_error_w": -0.01636
+   }
+  },
+  "lid plate 13 mm": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.18,
+    "margin_k": 6.816,
+    "module_w_at_limit": 149.6,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.2,
+    "rise_k": {
+     "intake": 2.684,
+     "fins_and_air": 11.22,
+     "spreading": 3.473,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.9,
+    "box_air_c": 71.62,
+    "box_air_max_c": 75.8,
+    "air_at_boards_c": {
+     "RK-CAR": 72.89,
+     "RK-NET": 72.32,
+     "RK-CAM4-A": 71.83,
+     "RK-CAM4-B": 72.01,
+     "RK-PWR": 72.59
+    },
+    "floor_c": 72.24,
+    "walls_c": [
+     70.63,
+     70.77,
+     71.02
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.01,
+     "heat_into_lid_w": 7.725,
+     "post_w_per_k": 0.7333,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.11
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.53,
+    "balance_error_w": -0.01528
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 72.94,
+    "margin_k": 7.064,
+    "module_w_at_limit": 191.8,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.9,
+    "rise_k": {
+     "intake": 2.845,
+     "fins_and_air": 13.74,
+     "spreading": 5.182,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.59,
+    "box_air_c": 74.46,
+    "box_air_max_c": 79.32,
+    "air_at_boards_c": {
+     "RK-CAR": 75.87,
+     "RK-NET": 75.25,
+     "RK-CAM4-A": 74.66,
+     "RK-CAM4-B": 74.8,
+     "RK-PWR": 75.68
+    },
+    "floor_c": 74.78,
+    "walls_c": [
+     72.92,
+     73.04,
+     73.27
+    ],
+    "dome_c": 60.21,
+    "lidar": {
+     "housing_c": 76.72,
+     "heat_into_lid_w": 6.294,
+     "post_w_per_k": 0.7333,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.58
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.3,
+    "balance_error_w": -0.01613
+   }
+  },
+  "slot 8 mm": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 69.46,
+    "margin_k": 5.535,
+    "module_w_at_limit": 133.8,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 162.8,
+    "rise_k": {
+     "intake": 2.754,
+     "fins_and_air": 11.66,
+     "spreading": 4.242,
+     "joint": 0.809
+    },
+    "lid_mean_c": 64.41,
+    "box_air_c": 72.07,
+    "box_air_max_c": 76.31,
+    "air_at_boards_c": {
+     "RK-CAR": 73.35,
+     "RK-NET": 72.81,
+     "RK-CAM4-A": 72.27,
+     "RK-CAM4-B": 72.42,
+     "RK-PWR": 73.08
+    },
+    "floor_c": 72.71,
+    "walls_c": [
+     71.12,
+     71.27,
+     71.51
+    ],
+    "dome_c": 60.08,
+    "lidar": {
+     "housing_c": 75.44,
+     "heat_into_lid_w": 7.377,
+     "post_w_per_k": 0.7241,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.49
+    },
+    "air_flow_m3h": 71.74,
+    "fin_flow_m3h": 71.74,
+    "fin_velocity": 3.634,
+    "fan_pressure_pa": 122.1,
+    "dp_grille_pa": 18.24,
+    "dp_intake_pa": 43.84,
+    "exhaust_c": 60.3,
+    "balance_error_w": -0.01562
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 74.68,
+    "margin_k": 5.317,
+    "module_w_at_limit": 172.1,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 201.3,
+    "rise_k": {
+     "intake": 2.933,
+     "fins_and_air": 14.25,
+     "spreading": 6.334,
+     "joint": 1.169
+    },
+    "lid_mean_c": 67.18,
+    "box_air_c": 74.95,
+    "box_air_max_c": 79.89,
+    "air_at_boards_c": {
+     "RK-CAR": 76.38,
+     "RK-NET": 75.81,
+     "RK-CAM4-A": 75.16,
+     "RK-CAM4-B": 75.25,
+     "RK-PWR": 76.22
+    },
+    "floor_c": 75.28,
+    "walls_c": [
+     73.44,
+     73.57,
+     73.79
+    ],
+    "dome_c": 60.39,
+    "lidar": {
+     "housing_c": 77.28,
+     "heat_into_lid_w": 5.84,
+     "post_w_per_k": 0.7241,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 57.02
+    },
+    "air_flow_m3h": 71.74,
+    "fin_flow_m3h": 71.74,
+    "fin_velocity": 3.634,
+    "fan_pressure_pa": 122.1,
+    "dp_grille_pa": 18.24,
+    "dp_intake_pa": 43.84,
+    "exhaust_c": 62.26,
+    "balance_error_w": -0.01655
+   }
+  },
+  "slot 16 mm": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.65,
+    "margin_k": 6.354,
+    "module_w_at_limit": 142.1,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.4,
+    "rise_k": {
+     "intake": 2.655,
+     "fins_and_air": 11.01,
+     "spreading": 4.172,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.66,
+    "box_air_c": 71.41,
+    "box_air_max_c": 75.63,
+    "air_at_boards_c": {
+     "RK-CAR": 72.69,
+     "RK-NET": 72.13,
+     "RK-CAM4-A": 71.62,
+     "RK-CAM4-B": 71.78,
+     "RK-PWR": 72.39
+    },
+    "floor_c": 72.11,
+    "walls_c": [
+     70.52,
+     70.66,
+     70.91
+    ],
+    "dome_c": 59.86,
+    "lidar": {
+     "housing_c": 75.06,
+     "heat_into_lid_w": 7.681,
+     "post_w_per_k": 0.7263,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 55.95
+    },
+    "air_flow_m3h": 83.39,
+    "fin_flow_m3h": 83.39,
+    "fin_velocity": 4.224,
+    "fan_pressure_pa": 116.0,
+    "dp_grille_pa": 24.64,
+    "dp_intake_pa": 14.81,
+    "exhaust_c": 59.21,
+    "balance_error_w": -0.0152
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.66,
+    "margin_k": 6.338,
+    "module_w_at_limit": 182.0,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 203.3,
+    "rise_k": {
+     "intake": 2.81,
+     "fins_and_air": 13.44,
+     "spreading": 6.239,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.25,
+    "box_air_c": 74.14,
+    "box_air_max_c": 79.04,
+    "air_at_boards_c": {
+     "RK-CAR": 75.57,
+     "RK-NET": 74.97,
+     "RK-CAM4-A": 74.36,
+     "RK-CAM4-B": 74.47,
+     "RK-PWR": 75.37
+    },
+    "floor_c": 74.54,
+    "walls_c": [
+     72.7,
+     72.82,
+     73.05
+    ],
+    "dome_c": 60.13,
+    "lidar": {
+     "housing_c": 76.8,
+     "heat_into_lid_w": 6.219,
+     "post_w_per_k": 0.7263,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.39
+    },
+    "air_flow_m3h": 83.39,
+    "fin_flow_m3h": 83.39,
+    "fin_velocity": 4.224,
+    "fan_pressure_pa": 116.0,
+    "dp_grille_pa": 24.64,
+    "dp_intake_pa": 14.81,
+    "exhaust_c": 60.91,
+    "balance_error_w": -0.01608
+   }
+  },
+  "open wire guard, 1.5 x free area": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.6,
+    "margin_k": 6.4,
+    "module_w_at_limit": 142.6,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.5,
+    "rise_k": {
+     "intake": 2.65,
+     "fins_and_air": 10.97,
+     "spreading": 4.168,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.62,
+    "box_air_c": 71.37,
+    "box_air_max_c": 75.59,
+    "air_at_boards_c": {
+     "RK-CAR": 72.65,
+     "RK-NET": 72.1,
+     "RK-CAM4-A": 71.59,
+     "RK-CAM4-B": 71.75,
+     "RK-PWR": 72.35
+    },
+    "floor_c": 72.07,
+    "walls_c": [
+     70.48,
+     70.63,
+     70.88
+    ],
+    "dome_c": 59.85,
+    "lidar": {
+     "housing_c": 75.04,
+     "heat_into_lid_w": 7.698,
+     "post_w_per_k": 0.7264,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 55.9
+    },
+    "air_flow_m3h": 84.14,
+    "fin_flow_m3h": 84.14,
+    "fin_velocity": 4.262,
+    "fan_pressure_pa": 115.6,
+    "dp_grille_pa": 11.15,
+    "dp_intake_pa": 26.8,
+    "exhaust_c": 59.15,
+    "balance_error_w": -0.0154
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.6,
+    "margin_k": 6.395,
+    "module_w_at_limit": 182.6,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 203.4,
+    "rise_k": {
+     "intake": 2.803,
+     "fins_and_air": 13.4,
+     "spreading": 6.234,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.2,
+    "box_air_c": 74.09,
+    "box_air_max_c": 78.99,
+    "air_at_boards_c": {
+     "RK-CAR": 75.53,
+     "RK-NET": 74.93,
+     "RK-CAM4-A": 74.31,
+     "RK-CAM4-B": 74.42,
+     "RK-PWR": 75.33
+    },
+    "floor_c": 74.49,
+    "walls_c": [
+     72.66,
+     72.78,
+     73.01
+    ],
+    "dome_c": 60.11,
+    "lidar": {
+     "housing_c": 76.77,
+     "heat_into_lid_w": 6.24,
+     "post_w_per_k": 0.7264,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.33
+    },
+    "air_flow_m3h": 84.14,
+    "fin_flow_m3h": 84.14,
+    "fin_velocity": 4.262,
+    "fan_pressure_pa": 115.6,
+    "dp_grille_pa": 11.15,
+    "dp_intake_pa": 26.8,
+    "exhaust_c": 60.84,
+    "balance_error_w": -0.01631
+   }
+  },
+  "80 x 38 mm fans": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.02,
+    "margin_k": 6.984,
+    "module_w_at_limit": 149.0,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 165.7,
+    "rise_k": {
+     "intake": 2.581,
+     "fins_and_air": 10.51,
+     "spreading": 4.117,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.09,
+    "box_air_c": 70.91,
+    "box_air_max_c": 75.1,
+    "air_at_boards_c": {
+     "RK-CAR": 72.18,
+     "RK-NET": 71.61,
+     "RK-CAM4-A": 71.13,
+     "RK-CAM4-B": 71.29,
+     "RK-PWR": 71.87
+    },
+    "floor_c": 71.65,
+    "walls_c": [
+     70.06,
+     70.2,
+     70.45
+    ],
+    "dome_c": 59.69,
+    "lidar": {
+     "housing_c": 74.76,
+     "heat_into_lid_w": 7.915,
+     "post_w_per_k": 0.728,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 55.5
+    },
+    "air_flow_m3h": 94.75,
+    "fin_flow_m3h": 94.75,
+    "fin_velocity": 4.8,
+    "fan_pressure_pa": 160.2,
+    "dp_grille_pa": 31.82,
+    "dp_intake_pa": 33.99,
+    "exhaust_c": 58.39,
+    "balance_error_w": -0.01556
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 72.88,
+    "margin_k": 7.124,
+    "module_w_at_limit": 190.2,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 204.8,
+    "rise_k": {
+     "intake": 2.718,
+     "fins_and_air": 12.82,
+     "spreading": 6.164,
+     "joint": 1.169
+    },
+    "lid_mean_c": 65.54,
+    "box_air_c": 73.52,
+    "box_air_max_c": 78.39,
+    "air_at_boards_c": {
+     "RK-CAR": 74.95,
+     "RK-NET": 74.33,
+     "RK-CAM4-A": 73.74,
+     "RK-CAM4-B": 73.86,
+     "RK-PWR": 74.73
+    },
+    "floor_c": 73.97,
+    "walls_c": [
+     72.13,
+     72.25,
+     72.48
+    ],
+    "dome_c": 59.93,
+    "lidar": {
+     "housing_c": 76.44,
+     "heat_into_lid_w": 6.509,
+     "post_w_per_k": 0.728,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 55.88
+    },
+    "air_flow_m3h": 94.75,
+    "fin_flow_m3h": 94.75,
+    "fin_velocity": 4.8,
+    "fan_pressure_pa": 160.2,
+    "dp_grille_pa": 31.82,
+    "dp_intake_pa": 33.99,
+    "exhaust_c": 59.9,
+    "balance_error_w": -0.0165
+   }
+  },
+  "heat pipes, 5 x conductivity in 200 x 200 mm": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 66.78,
+    "margin_k": 8.217,
+    "module_w_at_limit": 174.0,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 163.7,
+    "rise_k": {
+     "intake": 2.682,
+     "fins_and_air": 11.51,
+     "spreading": 0.8829,
+     "joint": 1.709
+    },
+    "lid_mean_c": 64.19,
+    "box_air_c": 72.07,
+    "box_air_max_c": 76.18,
+    "air_at_boards_c": {
+     "RK-CAR": 73.28,
+     "RK-NET": 72.62,
+     "RK-CAM4-A": 72.24,
+     "RK-CAM4-B": 72.5,
+     "RK-PWR": 73.0
+    },
+    "floor_c": 72.72,
+    "walls_c": [
+     71.1,
+     71.24,
+     71.48
+    ],
+    "dome_c": 59.94,
+    "lidar": {
+     "housing_c": 74.49,
+     "heat_into_lid_w": 8.168,
+     "post_w_per_k": 0.7553,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.17
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.5,
+    "balance_error_w": -0.01503
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 70.96,
+    "margin_k": 9.036,
+    "module_w_at_limit": 222.3,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.2,
+    "rise_k": {
+     "intake": 2.842,
+     "fins_and_air": 14.15,
+     "spreading": 1.505,
+     "joint": 2.469
+    },
+    "lid_mean_c": 66.99,
+    "box_air_c": 75.06,
+    "box_air_max_c": 79.83,
+    "air_at_boards_c": {
+     "RK-CAR": 76.4,
+     "RK-NET": 75.65,
+     "RK-CAM4-A": 75.21,
+     "RK-CAM4-B": 75.47,
+     "RK-PWR": 76.25
+    },
+    "floor_c": 75.43,
+    "walls_c": [
+     73.55,
+     73.67,
+     73.89
+    ],
+    "dome_c": 60.23,
+    "lidar": {
+     "housing_c": 76.02,
+     "heat_into_lid_w": 6.891,
+     "post_w_per_k": 0.7553,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.67
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.26,
+    "balance_error_w": -0.01577
+   }
+  },
+  "no gap pads, no inside fan": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 69.57,
+    "margin_k": 5.429,
+    "module_w_at_limit": 134.0,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 167.0,
+    "rise_k": {
+     "intake": 2.696,
+     "fins_and_air": 11.28,
+     "spreading": 4.786,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.98,
+    "box_air_c": 86.3,
+    "box_air_max_c": 119.8,
+    "air_at_boards_c": {
+     "RK-CAR": 99.53,
+     "RK-NET": 101.0,
+     "RK-CAM4-A": 85.96,
+     "RK-CAM4-B": 81.42,
+     "RK-PWR": 102.2
+    },
+    "floor_c": 69.44,
+    "walls_c": [
+     69.21,
+     69.48,
+     69.74
+    ],
+    "dome_c": 59.94,
+    "lidar": {
+     "housing_c": 75.37,
+     "heat_into_lid_w": 7.42,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.11
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.66,
+    "balance_error_w": -0.000588
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 74.71,
+    "margin_k": 5.292,
+    "module_w_at_limit": 172.9,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 206.2,
+    "rise_k": {
+     "intake": 2.859,
+     "fins_and_air": 13.77,
+     "spreading": 6.908,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.63,
+    "box_air_c": 90.47,
+    "box_air_max_c": 125.8,
+    "air_at_boards_c": {
+     "RK-CAR": 104.8,
+     "RK-NET": 105.8,
+     "RK-CAM4-A": 89.5,
+     "RK-CAM4-B": 84.67,
+     "RK-PWR": 109.2
+    },
+    "floor_c": 71.63,
+    "walls_c": [
+     71.28,
+     71.54,
+     71.78
+    ],
+    "dome_c": 60.22,
+    "lidar": {
+     "housing_c": 77.16,
+     "heat_into_lid_w": 5.92,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.57
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.45,
+    "balance_error_w": -0.0006893
+   }
+  },
+  "gap pads, no inside fan": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.83,
+    "margin_k": 6.171,
+    "module_w_at_limit": 140.1,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 163.1,
+    "rise_k": {
+     "intake": 2.679,
+     "fins_and_air": 11.11,
+     "spreading": 4.228,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.79,
+    "box_air_c": 72.25,
+    "box_air_max_c": 79.77,
+    "air_at_boards_c": {
+     "RK-CAR": 75.62,
+     "RK-NET": 75.93,
+     "RK-CAM4-A": 72.53,
+     "RK-CAM4-B": 71.13,
+     "RK-PWR": 75.96
+    },
+    "floor_c": 72.44,
+    "walls_c": [
+     70.75,
+     70.89,
+     71.13
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.13,
+     "heat_into_lid_w": 7.627,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.08
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.47,
+    "balance_error_w": -0.0005792
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.91,
+    "margin_k": 6.093,
+    "module_w_at_limit": 179.4,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 201.8,
+    "rise_k": {
+     "intake": 2.841,
+     "fins_and_air": 13.59,
+     "spreading": 6.309,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.43,
+    "box_air_c": 75.12,
+    "box_air_max_c": 83.31,
+    "air_at_boards_c": {
+     "RK-CAR": 78.87,
+     "RK-NET": 79.13,
+     "RK-CAM4-A": 75.4,
+     "RK-CAM4-B": 73.69,
+     "RK-PWR": 79.5
+    },
+    "floor_c": 74.91,
+    "walls_c": [
+     72.97,
+     73.08,
+     73.31
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 76.9,
+     "heat_into_lid_w": 6.142,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.54
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.25,
+    "balance_error_w": -0.0006796
+   }
+  },
+  "inside fan, no gap pads": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 69.5,
+    "margin_k": 5.5,
+    "module_w_at_limit": 134.7,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 167.5,
+    "rise_k": {
+     "intake": 2.698,
+     "fins_and_air": 11.39,
+     "spreading": 4.606,
+     "joint": 0.809
+    },
+    "lid_mean_c": 64.09,
+    "box_air_c": 81.7,
+    "box_air_max_c": 96.53,
+    "air_at_boards_c": {
+     "RK-CAR": 86.74,
+     "RK-NET": 85.05,
+     "RK-CAM4-A": 81.51,
+     "RK-CAM4-B": 82.0,
+     "RK-PWR": 87.35
+    },
+    "floor_c": 69.63,
+    "walls_c": [
+     69.35,
+     69.61,
+     69.87
+    ],
+    "dome_c": 59.94,
+    "lidar": {
+     "housing_c": 75.38,
+     "heat_into_lid_w": 7.413,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.12
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.68,
+    "balance_error_w": -0.03677
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 74.62,
+    "margin_k": 5.376,
+    "module_w_at_limit": 173.7,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 206.6,
+    "rise_k": {
+     "intake": 2.861,
+     "fins_and_air": 13.88,
+     "spreading": 6.711,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.74,
+    "box_air_c": 85.37,
+    "box_air_max_c": 103.2,
+    "air_at_boards_c": {
+     "RK-CAR": 90.88,
+     "RK-NET": 88.82,
+     "RK-CAM4-A": 85.02,
+     "RK-CAM4-B": 85.52,
+     "RK-PWR": 92.26
+    },
+    "floor_c": 71.86,
+    "walls_c": [
+     71.44,
+     71.7,
+     71.94
+    ],
+    "dome_c": 60.22,
+    "lidar": {
+     "housing_c": 77.17,
+     "heat_into_lid_w": 5.915,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.58
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.47,
+    "balance_error_w": -0.03879
+   }
+  },
+  "inside fan 30 %": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.85,
+    "margin_k": 6.155,
+    "module_w_at_limit": 140.0,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 163.4,
+    "rise_k": {
+     "intake": 2.681,
+     "fins_and_air": 11.15,
+     "spreading": 4.207,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.83,
+    "box_air_c": 71.49,
+    "box_air_max_c": 76.58,
+    "air_at_boards_c": {
+     "RK-CAR": 73.06,
+     "RK-NET": 72.63,
+     "RK-CAM4-A": 71.59,
+     "RK-CAM4-B": 71.73,
+     "RK-PWR": 73.03
+    },
+    "floor_c": 72.29,
+    "walls_c": [
+     70.67,
+     70.82,
+     71.06
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.15,
+     "heat_into_lid_w": 7.612,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.09
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.49,
+    "balance_error_w": -0.01185
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.92,
+    "margin_k": 6.08,
+    "module_w_at_limit": 179.4,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.2,
+    "rise_k": {
+     "intake": 2.842,
+     "fins_and_air": 13.63,
+     "spreading": 6.283,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.47,
+    "box_air_c": 74.28,
+    "box_air_max_c": 80.17,
+    "air_at_boards_c": {
+     "RK-CAR": 76.05,
+     "RK-NET": 75.58,
+     "RK-CAM4-A": 74.38,
+     "RK-CAM4-B": 74.45,
+     "RK-PWR": 76.17
+    },
+    "floor_c": 74.75,
+    "walls_c": [
+     72.89,
+     73.02,
+     73.24
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 76.92,
+     "heat_into_lid_w": 6.128,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.55
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.27,
+    "balance_error_w": -0.01249
+   }
+  },
+  "inside fan 70 %": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.94,
+    "margin_k": 6.055,
+    "module_w_at_limit": 139.2,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 165.0,
+    "rise_k": {
+     "intake": 2.688,
+     "fins_and_air": 11.28,
+     "spreading": 4.171,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.96,
+    "box_air_c": 72.1,
+    "box_air_max_c": 75.5,
+    "air_at_boards_c": {
+     "RK-CAR": 73.21,
+     "RK-NET": 72.56,
+     "RK-CAM4-A": 72.39,
+     "RK-CAM4-B": 72.56,
+     "RK-PWR": 72.67
+    },
+    "floor_c": 72.37,
+    "walls_c": [
+     70.78,
+     70.92,
+     71.17
+    ],
+    "dome_c": 59.93,
+    "lidar": {
+     "housing_c": 75.2,
+     "heat_into_lid_w": 7.564,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.11
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.56,
+    "balance_error_w": -0.01723
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 74.02,
+    "margin_k": 5.983,
+    "module_w_at_limit": 178.6,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 203.8,
+    "rise_k": {
+     "intake": 2.849,
+     "fins_and_air": 13.76,
+     "spreading": 6.244,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.6,
+    "box_air_c": 74.85,
+    "box_air_max_c": 78.86,
+    "air_at_boards_c": {
+     "RK-CAR": 76.1,
+     "RK-NET": 75.41,
+     "RK-CAM4-A": 75.15,
+     "RK-CAM4-B": 75.29,
+     "RK-PWR": 75.63
+    },
+    "floor_c": 74.84,
+    "walls_c": [
+     73.0,
+     73.13,
+     73.35
+    ],
+    "dome_c": 60.21,
+    "lidar": {
+     "housing_c": 76.97,
+     "heat_into_lid_w": 6.081,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.57
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.34,
+    "balance_error_w": -0.01832
+   }
+  },
+  "inside fan 100 %": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 69.14,
+    "margin_k": 5.86,
+    "module_w_at_limit": 137.6,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 168.0,
+    "rise_k": {
+     "intake": 2.7,
+     "fins_and_air": 11.51,
+     "spreading": 4.118,
+     "joint": 0.809
+    },
+    "lid_mean_c": 64.21,
+    "box_air_c": 73.71,
+    "box_air_max_c": 75.84,
+    "air_at_boards_c": {
+     "RK-CAR": 74.71,
+     "RK-NET": 73.85,
+     "RK-CAM4-A": 74.12,
+     "RK-CAM4-B": 74.37,
+     "RK-PWR": 73.7
+    },
+    "floor_c": 72.76,
+    "walls_c": [
+     71.11,
+     71.24,
+     71.49
+    ],
+    "dome_c": 59.95,
+    "lidar": {
+     "housing_c": 75.31,
+     "heat_into_lid_w": 7.479,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.15
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.7,
+    "balance_error_w": -0.0173
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 74.21,
+    "margin_k": 5.789,
+    "module_w_at_limit": 177.0,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 206.8,
+    "rise_k": {
+     "intake": 2.861,
+     "fins_and_air": 13.99,
+     "spreading": 6.189,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.85,
+    "box_air_c": 76.45,
+    "box_air_max_c": 79.08,
+    "air_at_boards_c": {
+     "RK-CAR": 77.56,
+     "RK-NET": 76.66,
+     "RK-CAM4-A": 76.88,
+     "RK-CAM4-B": 77.09,
+     "RK-PWR": 76.59
+    },
+    "floor_c": 75.24,
+    "walls_c": [
+     73.33,
+     73.45,
+     73.67
+    ],
+    "dome_c": 60.24,
+    "lidar": {
+     "housing_c": 77.08,
+     "heat_into_lid_w": 5.996,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.61
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.48,
+    "balance_error_w": -0.01862
+   }
+  },
+  "sheet between the fan and the rear part": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.88,
+    "margin_k": 6.123,
+    "module_w_at_limit": 139.8,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.1,
+    "rise_k": {
+     "intake": 2.684,
+     "fins_and_air": 11.22,
+     "spreading": 4.167,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.9,
+    "box_air_c": 71.28,
+    "box_air_max_c": 74.27,
+    "air_at_boards_c": {
+     "RK-CAR": 72.2,
+     "RK-NET": 71.75,
+     "RK-CAM4-A": 71.45,
+     "RK-CAM4-B": 71.58,
+     "RK-PWR": 71.82
+    },
+    "floor_c": 72.15,
+    "walls_c": [
+     70.63,
+     70.78,
+     71.03
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.17,
+     "heat_into_lid_w": 7.589,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.1
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.52,
+    "balance_error_w": -0.008782
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.95,
+    "margin_k": 6.053,
+    "module_w_at_limit": 179.2,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.9,
+    "rise_k": {
+     "intake": 2.845,
+     "fins_and_air": 13.7,
+     "spreading": 6.237,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.54,
+    "box_air_c": 74.02,
+    "box_air_max_c": 77.49,
+    "air_at_boards_c": {
+     "RK-CAR": 75.05,
+     "RK-NET": 74.58,
+     "RK-CAM4-A": 74.2,
+     "RK-CAM4-B": 74.29,
+     "RK-PWR": 74.71
+    },
+    "floor_c": 74.62,
+    "walls_c": [
+     72.86,
+     72.99,
+     73.22
+    ],
+    "dome_c": 60.21,
+    "lidar": {
+     "housing_c": 76.94,
+     "heat_into_lid_w": 6.106,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.56
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.3,
+    "balance_error_w": -0.006861
+   }
+  },
+  "ribs under the lid at the fan, 8.5 mm high": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.9,
+    "margin_k": 6.097,
+    "module_w_at_limit": 139.5,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.2,
+    "rise_k": {
+     "intake": 2.684,
+     "fins_and_air": 11.21,
+     "spreading": 4.203,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.89,
+    "box_air_c": 70.28,
+    "box_air_max_c": 75.26,
+    "air_at_boards_c": {
+     "RK-CAR": 71.55,
+     "RK-NET": 71.27,
+     "RK-CAM4-A": 70.35,
+     "RK-CAM4-B": 70.39,
+     "RK-PWR": 71.72
+    },
+    "floor_c": 72.11,
+    "walls_c": [
+     70.58,
+     70.73,
+     70.98
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.18,
+     "heat_into_lid_w": 7.585,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.1
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.53,
+    "balance_error_w": -0.01594
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.98,
+    "margin_k": 6.023,
+    "module_w_at_limit": 178.9,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 203.0,
+    "rise_k": {
+     "intake": 2.846,
+     "fins_and_air": 13.68,
+     "spreading": 6.278,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.53,
+    "box_air_c": 73.01,
+    "box_air_max_c": 78.7,
+    "air_at_boards_c": {
+     "RK-CAR": 74.44,
+     "RK-NET": 74.12,
+     "RK-CAM4-A": 73.08,
+     "RK-CAM4-B": 73.06,
+     "RK-PWR": 74.72
+    },
+    "floor_c": 74.58,
+    "walls_c": [
+     72.79,
+     72.93,
+     73.16
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 76.95,
+     "heat_into_lid_w": 6.101,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.56
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.3,
+    "balance_error_w": -0.01679
+   }
+  },
+  "ribs on the floor, area x 2": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.88,
+    "margin_k": 6.119,
+    "module_w_at_limit": 139.7,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 164.0,
+    "rise_k": {
+     "intake": 2.683,
+     "fins_and_air": 11.2,
+     "spreading": 4.193,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.88,
+    "box_air_c": 71.7,
+    "box_air_max_c": 75.96,
+    "air_at_boards_c": {
+     "RK-CAR": 73.04,
+     "RK-NET": 72.48,
+     "RK-CAM4-A": 71.91,
+     "RK-CAM4-B": 72.09,
+     "RK-PWR": 72.69
+    },
+    "floor_c": 72.25,
+    "walls_c": [
+     70.68,
+     70.83,
+     71.07
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.17,
+     "heat_into_lid_w": 7.593,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.1
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.52,
+    "balance_error_w": -0.0163
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.95,
+    "margin_k": 6.047,
+    "module_w_at_limit": 179.1,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.7,
+    "rise_k": {
+     "intake": 2.845,
+     "fins_and_air": 13.67,
+     "spreading": 6.267,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.52,
+    "box_air_c": 74.39,
+    "box_air_max_c": 79.32,
+    "air_at_boards_c": {
+     "RK-CAR": 75.89,
+     "RK-NET": 75.28,
+     "RK-CAM4-A": 74.6,
+     "RK-CAM4-B": 74.72,
+     "RK-PWR": 75.65
+    },
+    "floor_c": 74.72,
+    "walls_c": [
+     72.91,
+     73.04,
+     73.26
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 76.94,
+     "heat_into_lid_w": 6.11,
+     "post_w_per_k": 0.7257,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.56
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.29,
+    "balance_error_w": -0.01705
+   }
+  },
+  "ribs under the body, area x 1.7": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.62,
+    "margin_k": 6.383,
+    "module_w_at_limit": 142.2,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 159.6,
+    "rise_k": {
+     "intake": 2.665,
+     "fins_and_air": 10.84,
+     "spreading": 4.304,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.5,
+    "box_air_c": 70.78,
+    "box_air_max_c": 74.89,
+    "air_at_boards_c": {
+     "RK-CAR": 72.05,
+     "RK-NET": 71.51,
+     "RK-CAM4-A": 70.98,
+     "RK-CAM4-B": 71.12,
+     "RK-PWR": 71.77
+    },
+    "floor_c": 71.07,
+    "walls_c": [
+     69.73,
+     69.92,
+     70.18
+    ],
+    "dome_c": 59.89,
+    "lidar": {
+     "housing_c": 75.04,
+     "heat_into_lid_w": 7.703,
+     "post_w_per_k": 0.7261,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.03
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.31,
+    "balance_error_w": -0.01452
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.64,
+    "margin_k": 6.362,
+    "module_w_at_limit": 182.0,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 197.4,
+    "rise_k": {
+     "intake": 2.822,
+     "fins_and_air": 13.25,
+     "spreading": 6.401,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.07,
+    "box_air_c": 73.39,
+    "box_air_max_c": 78.16,
+    "air_at_boards_c": {
+     "RK-CAR": 74.81,
+     "RK-NET": 74.23,
+     "RK-CAM4-A": 73.6,
+     "RK-CAM4-B": 73.68,
+     "RK-PWR": 74.64
+    },
+    "floor_c": 73.3,
+    "walls_c": [
+     71.75,
+     71.94,
+     72.17
+    ],
+    "dome_c": 60.16,
+    "lidar": {
+     "housing_c": 76.78,
+     "heat_into_lid_w": 6.241,
+     "post_w_per_k": 0.7261,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.48
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.05,
+    "balance_error_w": -0.01527
+   }
+  },
+  "thermal paste in the lid joint": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 69.09,
+    "margin_k": 5.911,
+    "module_w_at_limit": 138.2,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 167.0,
+    "rise_k": {
+     "intake": 2.696,
+     "fins_and_air": 11.52,
+     "spreading": 4.064,
+     "joint": 0.809
+    },
+    "lid_mean_c": 64.22,
+    "box_air_c": 70.91,
+    "box_air_max_c": 74.99,
+    "air_at_boards_c": {
+     "RK-CAR": 72.18,
+     "RK-NET": 71.65,
+     "RK-CAM4-A": 71.1,
+     "RK-CAM4-B": 71.22,
+     "RK-PWR": 71.94
+    },
+    "floor_c": 70.73,
+    "walls_c": [
+     69.1,
+     69.21,
+     69.47
+    ],
+    "dome_c": 59.95,
+    "lidar": {
+     "housing_c": 75.27,
+     "heat_into_lid_w": 7.506,
+     "post_w_per_k": 0.7258,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.15
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.65,
+    "balance_error_w": -0.01402
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 74.16,
+    "margin_k": 5.844,
+    "module_w_at_limit": 177.6,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 205.7,
+    "rise_k": {
+     "intake": 2.857,
+     "fins_and_air": 13.99,
+     "spreading": 6.135,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.85,
+    "box_air_c": 73.69,
+    "box_air_max_c": 78.46,
+    "air_at_boards_c": {
+     "RK-CAR": 75.12,
+     "RK-NET": 74.55,
+     "RK-CAM4-A": 73.89,
+     "RK-CAM4-B": 73.96,
+     "RK-PWR": 74.98
+    },
+    "floor_c": 73.22,
+    "walls_c": [
+     71.34,
+     71.45,
+     71.69
+    ],
+    "dome_c": 60.23,
+    "lidar": {
+     "housing_c": 77.04,
+     "heat_into_lid_w": 6.023,
+     "post_w_per_k": 0.7258,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.61
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.43,
+    "balance_error_w": -0.01493
+   }
+  },
+  "flat gasket between lid and body, no metal contact": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 67.91,
+    "margin_k": 7.088,
+    "module_w_at_limit": 146.7,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 150.2,
+    "rise_k": {
+     "intake": 2.626,
+     "fins_and_air": 9.689,
+     "spreading": 4.788,
+     "joint": 0.809
+    },
+    "lid_mean_c": 62.31,
+    "box_air_c": 74.73,
+    "box_air_max_c": 79.67,
+    "air_at_boards_c": {
+     "RK-CAR": 76.03,
+     "RK-NET": 75.44,
+     "RK-CAM4-A": 75.04,
+     "RK-CAM4-B": 75.34,
+     "RK-PWR": 75.55
+    },
+    "floor_c": 79.35,
+    "walls_c": [
+     77.97,
+     78.23,
+     78.4
+    ],
+    "dome_c": 59.78,
+    "lidar": {
+     "housing_c": 74.68,
+     "heat_into_lid_w": 8.001,
+     "post_w_per_k": 0.7248,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 55.84
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 58.88,
+    "balance_error_w": -0.02118
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.01,
+    "margin_k": 6.993,
+    "module_w_at_limit": 186.0,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 189.1,
+    "rise_k": {
+     "intake": 2.788,
+     "fins_and_air": 12.18,
+     "spreading": 6.869,
+     "joint": 1.169
+    },
+    "lid_mean_c": 64.97,
+    "box_air_c": 77.46,
+    "box_air_max_c": 83.07,
+    "air_at_boards_c": {
+     "RK-CAR": 78.92,
+     "RK-NET": 78.27,
+     "RK-CAM4-A": 77.77,
+     "RK-CAM4-B": 78.03,
+     "RK-PWR": 78.54
+    },
+    "floor_c": 81.73,
+    "walls_c": [
+     80.09,
+     80.32,
+     80.47
+    ],
+    "dome_c": 60.06,
+    "lidar": {
+     "housing_c": 76.45,
+     "heat_into_lid_w": 6.514,
+     "post_w_per_k": 0.7248,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.3
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 60.67,
+    "balance_error_w": -0.022
+   }
+  },
+  "bare metal inside": {
+   "T4000": {
+    "module_w": 90.0,
+    "ttp_c": 68.86,
+    "margin_k": 6.145,
+    "module_w_at_limit": 139.9,
+    "heat_in_pod_w": 204.1,
+    "heat_to_air_stream_w": 163.4,
+    "rise_k": {
+     "intake": 2.681,
+     "fins_and_air": 11.16,
+     "spreading": 4.203,
+     "joint": 0.809
+    },
+    "lid_mean_c": 63.84,
+    "box_air_c": 73.72,
+    "box_air_max_c": 81.29,
+    "air_at_boards_c": {
+     "RK-CAR": 75.47,
+     "RK-NET": 74.75,
+     "RK-CAM4-A": 73.98,
+     "RK-CAM4-B": 74.11,
+     "RK-PWR": 76.09
+    },
+    "floor_c": 72.66,
+    "walls_c": [
+     70.94,
+     71.06,
+     71.3
+    ],
+    "dome_c": 59.92,
+    "lidar": {
+     "housing_c": 75.14,
+     "heat_into_lid_w": 7.613,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.09
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 59.49,
+    "balance_error_w": -0.01821
+   },
+   "T5000": {
+    "module_w": 130.0,
+    "ttp_c": 73.93,
+    "margin_k": 6.067,
+    "module_w_at_limit": 179.2,
+    "heat_in_pod_w": 248.9,
+    "heat_to_air_stream_w": 202.2,
+    "rise_k": {
+     "intake": 2.842,
+     "fins_and_air": 13.64,
+     "spreading": 6.282,
+     "joint": 1.169
+    },
+    "lid_mean_c": 66.48,
+    "box_air_c": 76.68,
+    "box_air_max_c": 85.46,
+    "air_at_boards_c": {
+     "RK-CAR": 78.62,
+     "RK-NET": 77.8,
+     "RK-CAM4-A": 76.91,
+     "RK-CAM4-B": 77.01,
+     "RK-PWR": 79.52
+    },
+    "floor_c": 75.13,
+    "walls_c": [
+     73.16,
+     73.26,
+     73.48
+    ],
+    "dome_c": 60.2,
+    "lidar": {
+     "housing_c": 76.92,
+     "heat_into_lid_w": 6.129,
+     "post_w_per_k": 0.7256,
+     "outside_w_per_k": 0.8098,
+     "neck_air_c": 56.54
+    },
+    "air_flow_m3h": 79.77,
+    "fin_flow_m3h": 79.77,
+    "fin_velocity": 4.041,
+    "fan_pressure_pa": 117.8,
+    "dp_grille_pa": 22.55,
+    "dp_intake_pa": 24.09,
+    "exhaust_c": 61.27,
+    "balance_error_w": -0.01925
+   }
+  }
+ },
+ "uncertainty": {
+  "single": {
+   "fin heat transfer -20 %": {
+    "T4000": {
+     "margin_k": -1.402,
+     "air_at_rk_car_k": 1.142
+    },
+    "T5000": {
+     "margin_k": -1.779,
+     "air_at_rk_car_k": 1.43
+    }
+   },
+   "lid 6061 instead of 6063, 167 W/mK": {
+    "T4000": {
+     "margin_k": -0.8385,
+     "air_at_rk_car_k": 0.06121
+    },
+    "T5000": {
+     "margin_k": -1.194,
+     "air_at_rk_car_k": 0.03816
+    }
+   },
+   "intake air 5 K instead of 2 K above ambient": {
+    "T4000": {
+     "margin_k": -2.519,
+     "air_at_rk_car_k": 2.207
+    },
+    "T5000": {
+     "margin_k": -2.519,
+     "air_at_rk_car_k": 2.207
+    }
+   },
+   "recirculation 30 % instead of 10 %": {
+    "T4000": {
+     "margin_k": -1.298,
+     "air_at_rk_car_k": 1.336
+    },
+    "T5000": {
+     "margin_k": -1.604,
+     "air_at_rk_car_k": 1.651
+    }
+   },
+   "fan bay loss x 2": {
+    "T4000": {
+     "margin_k": -0.4259,
+     "air_at_rk_car_k": 0.3417
+    },
+    "T5000": {
+     "margin_k": -0.531,
+     "air_at_rk_car_k": 0.4224
+    }
+   },
+   "slot and grille loss +50 %": {
+    "T4000": {
+     "margin_k": -0.4628,
+     "air_at_rk_car_k": 0.3715
+    },
+    "T5000": {
+     "margin_k": -0.5769,
+     "air_at_rk_car_k": 0.4591
+    }
+   },
+   "fan pressure -25 %": {
+    "T4000": {
+     "margin_k": -0.7713,
+     "air_at_rk_car_k": 0.6193
+    },
+    "T5000": {
+     "margin_k": -0.9615,
+     "air_at_rk_car_k": 0.7654
+    }
+   },
+   "body outside, half the heat transfer": {
+    "T4000": {
+     "margin_k": -0.7312,
+     "air_at_rk_car_k": 2.006
+    },
+    "T5000": {
+     "margin_k": -0.8302,
+     "air_at_rk_car_k": 2.283
+    }
+   },
+   "lid joint 500 W/m2K": {
+    "T4000": {
+     "margin_k": 0.4001,
+     "air_at_rk_car_k": 1.311
+    },
+    "T5000": {
+     "margin_k": 0.39,
+     "air_at_rk_car_k": 1.293
+    }
+   },
+   "all radar heat stays in the body": {
+    "T4000": {
+     "margin_k": -0.2623,
+     "air_at_rk_car_k": 0.6973
+    },
+    "T5000": {
+     "margin_k": -0.2623,
+     "air_at_rk_car_k": 0.6973
+    }
+   },
+   "inside heat transfer -30 %": {
+    "T4000": {
+     "margin_k": 0.006702,
+     "air_at_rk_car_k": 0.5666
+    },
+    "T5000": {
+     "margin_k": 0.004804,
+     "air_at_rk_car_k": 0.585
+    }
+   },
+   "inside air path, three times the loss": {
+    "T4000": {
+     "margin_k": 0.001709,
+     "air_at_rk_car_k": 0.4681
+    },
+    "T5000": {
+     "margin_k": 0.000598,
+     "air_at_rk_car_k": 0.5187
+    }
+   },
+   "air inside mixes 3 times less": {
+    "T4000": {
+     "margin_k": -0.0007225,
+     "air_at_rk_car_k": 0.2425
+    },
+    "T5000": {
+     "margin_k": -0.0009253,
+     "air_at_rk_car_k": 0.268
     }
    }
   },
-  "F": {
-   "description": "E + heat pipes in the lid + 38 mm deep fans, pod 12 mm longer",
-   "standing in the sun": {
+  "total": {
+   "margin_k": {
     "T4000": {
-     "ttp_c": 66.81,
-     "limit_c": 75,
-     "margin_k": 8.192,
-     "highest_ambient_c": 58.18,
-     "module_w_at_limit": 178.1,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 179.4,
-     "rise_k": {
-      "intake": 2.629,
-      "fins_and_air": 11.92,
-      "spreading": 0.5478,
-      "joint": 1.709
-     },
-     "lid_mean_c": 64.55,
-     "box_air_c": 81.96,
-     "body_c": 70.68,
-     "dome_c": 59.19,
-     "air_flow_m3h": 94.81,
-     "fin_flow_m3h": 94.81,
-     "fin_velocity": 4.803,
-     "fin_reynolds": 1669.0,
-     "fan_pressure_pa": 160.1,
-     "dp_grille_pa": 31.86,
-     "dp_intake_pa": 34.03,
-     "air_rise_k": 6.29,
-     "h_fin": 31.38,
-     "balance_error_w": -0.0007442
+     "at_random": 3.529,
+     "all_together": -8.303
     },
     "T5000": {
-     "ttp_c": 70.89,
-     "limit_c": 80,
-     "margin_k": 9.114,
-     "highest_ambient_c": 59.09,
-     "module_w_at_limit": 228.0,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 219.3,
-     "rise_k": {
-      "intake": 2.769,
-      "fins_and_air": 14.47,
-      "spreading": 1.178,
-      "joint": 2.469
-     },
-     "lid_mean_c": 67.24,
-     "box_air_c": 85.54,
-     "body_c": 73.16,
-     "dome_c": 59.3,
-     "air_flow_m3h": 94.81,
-     "fin_flow_m3h": 94.81,
-     "fin_velocity": 4.803,
-     "fin_reynolds": 1669.0,
-     "fan_pressure_pa": 160.1,
-     "dp_grille_pa": 31.86,
-     "dp_intake_pa": 34.03,
-     "air_rise_k": 7.688,
-     "h_fin": 31.38,
-     "balance_error_w": -0.0008666
+     "at_random": 3.994,
+     "all_together": -9.862
     }
    },
-   "driving 100 km/h": {
+   "air_at_rk_car_k": {
     "T4000": {
-     "ttp_c": 60.37,
-     "limit_c": 75,
-     "margin_k": 14.63,
-     "highest_ambient_c": 64.47,
-     "module_w_at_limit": 269.0,
-     "heat_in_pod_w": 213.1,
-     "heat_to_air_stream_w": 129.6,
-     "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 7.469,
-      "spreading": 1.196,
-      "joint": 1.709
-     },
-     "lid_mean_c": 57.47,
-     "box_air_c": 71.63,
-     "body_c": 58.63,
-     "dome_c": 53.49,
-     "air_flow_m3h": 118.2,
-     "fin_flow_m3h": 118.2,
-     "fin_velocity": 5.985,
-     "fin_reynolds": 2079.0,
-     "fan_pressure_pa": 146.7,
-     "dp_grille_pa": 49.48,
-     "dp_intake_pa": 148.6,
-     "air_rise_k": 3.498,
-     "h_fin": 33.63,
-     "balance_error_w": 0.0001628
+     "at_random": 3.928,
+     "all_together": 11.37
     },
     "T5000": {
-     "ttp_c": 63.76,
-     "limit_c": 80,
-     "margin_k": 16.24,
-     "highest_ambient_c": 66.03,
-     "module_w_at_limit": 328.7,
-     "heat_in_pod_w": 257.8,
-     "heat_to_air_stream_w": 164.5,
-     "rise_k": {
-      "intake": 0.0,
-      "fins_and_air": 9.4,
-      "spreading": 1.892,
-      "joint": 2.469
-     },
-     "lid_mean_c": 59.4,
-     "box_air_c": 74.1,
-     "body_c": 59.82,
-     "dome_c": 53.52,
-     "air_flow_m3h": 118.2,
-     "fin_flow_m3h": 118.2,
-     "fin_velocity": 5.985,
-     "fin_reynolds": 2079.0,
-     "fan_pressure_pa": 146.7,
-     "dp_grille_pa": 49.48,
-     "dp_intake_pa": 148.6,
-     "air_rise_k": 4.442,
-     "h_fin": 33.63,
-     "balance_error_w": 0.0001759
+     "at_random": 4.321,
+     "all_together": 12.62
+    }
+   }
+  }
+ },
+ "start_at_minus_20": {
+  "T4000": {
+   "plate_fans_off_c": {
+    "night": 60.73,
+    "sun": 71.5
+   },
+   "plate_fans_off_module_30w_c": {
+    "night": 26.75,
+    "sun": 37.5
+   },
+   "box_air_fans_off_c": 52.29,
+   "highest_ambient_fans_off_c": {
+    "night": -5.108,
+    "sun": -16.3
+   },
+   "minutes_until_lid_reaches_plus_5": 24.56,
+   "time_constant_min": 58.32
+  },
+  "T5000": {
+   "plate_fans_off_c": {
+    "night": 83.37,
+    "sun": 94.14
+   },
+   "plate_fans_off_module_30w_c": {
+    "night": 26.73,
+    "sun": 37.48
+   },
+   "box_air_fans_off_c": 69.52,
+   "highest_ambient_fans_off_c": {
+    "night": -23.53,
+    "sun": -35.02
+   },
+   "minutes_until_lid_reaches_plus_5": 19.19,
+   "time_constant_min": 60.42
+  }
+ },
+ "time_to_plate_limit_after_both_fans_stop": {
+  "T4000": {
+   "45": {
+    "minutes_lid_only": 4.972,
+    "minutes_lid_and_body": 11.04
+   },
+   "50": {
+    "minutes_lid_only": 2.751,
+    "minutes_lid_and_body": 6.111
+   }
+  },
+  "T5000": {
+   "45": {
+    "minutes_lid_only": 3.999,
+    "minutes_lid_and_body": 8.883
+   },
+   "50": {
+    "minutes_lid_only": 2.199,
+    "minutes_lid_and_body": 4.884
+   }
+  }
+ },
+ "hand_calculation": {
+  "45": {
+   "air_flow_m3h": 76.31,
+   "h_fin": 36.01,
+   "T4000": {
+    "plate_c": 63.97,
+    "lid_c": 57.75,
+    "floor_and_walls_c": 62.98,
+    "box_air_c": 64.08
+   },
+   "T5000": {
+    "plate_c": 69.26,
+    "lid_c": 60.27,
+    "floor_and_walls_c": 65.42,
+    "box_air_c": 66.85
+   }
+  },
+  "50": {
+   "air_flow_m3h": 76.31,
+   "h_fin": 36.01,
+   "T4000": {
+    "plate_c": 68.97,
+    "lid_c": 62.75,
+    "floor_and_walls_c": 67.98,
+    "box_air_c": 69.08
+   },
+   "T5000": {
+    "plate_c": 74.26,
+    "lid_c": 65.27,
+    "floor_and_walls_c": 70.42,
+    "box_air_c": 71.85
+   }
+  }
+ },
+ "run_seconds": 720.2,
+ "inside_fan": {
+  "flow_m3h": 34.68,
+  "pressure_pa": 4.871,
+  "power_w": 0.7177,
+  "flow_behind_carrier_m3h": 3.165,
+  "jet_m_s": 4.977
+ },
+ "designs": {
+  "E": {
+   "standing in the sun": {
+    "T4000": {
+     "module_w": 90.0,
+     "ttp_c": 68.88,
+     "margin_k": 6.122,
+     "module_w_at_limit": 139.7
+    },
+    "T5000": {
+     "module_w": 130.0,
+     "ttp_c": 73.95,
+     "margin_k": 6.049,
+     "module_w_at_limit": 179.1
     }
    }
   }
  },
  "cases_E": {
-  "standing in the sun": {
-   "T4000": {
-    "ttp_c": 69.63,
-    "limit_c": 75,
-    "margin_k": 5.371,
-    "highest_ambient_c": 55.37,
-    "module_w_at_limit": 133.7,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 178.5,
-    "rise_k": {
-     "intake": 2.743,
-     "fins_and_air": 12.48,
-     "spreading": 3.592,
-     "joint": 0.809
-    },
-    "lid_mean_c": 65.23,
-    "box_air_c": 82.4,
-    "body_c": 71.1,
-    "dome_c": 59.31,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 7.433,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0006127
-   },
-   "T5000": {
-    "ttp_c": 74.9,
-    "limit_c": 80,
-    "margin_k": 5.099,
-    "highest_ambient_c": 55.1,
-    "module_w_at_limit": 171.5,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 218.6,
-    "rise_k": {
-     "intake": 2.91,
-     "fins_and_air": 15.08,
-     "spreading": 5.745,
-     "joint": 1.169
-    },
-    "lid_mean_c": 67.99,
-    "box_air_c": 85.93,
-    "body_c": 73.51,
-    "dome_c": 59.44,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 9.1,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0007154
-   }
-  },
-  "standing, dirty dome (absorptance 0.6)": {
-   "T4000": {
-    "ttp_c": 70.3,
-    "limit_c": 75,
-    "margin_k": 4.698,
-    "highest_ambient_c": 54.7,
-    "module_w_at_limit": 128.2,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 193.0,
-    "rise_k": {
-     "intake": 2.804,
-     "fins_and_air": 13.04,
-     "spreading": 3.652,
-     "joint": 0.809
-    },
-    "lid_mean_c": 65.84,
-    "box_air_c": 82.95,
-    "body_c": 71.62,
-    "dome_c": 72.23,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 8.036,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0009079
-   },
-   "T5000": {
-    "ttp_c": 75.57,
-    "limit_c": 80,
-    "margin_k": 4.425,
-    "highest_ambient_c": 54.43,
-    "module_w_at_limit": 166.0,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 233.0,
-    "rise_k": {
-     "intake": 2.97,
-     "fins_and_air": 15.63,
-     "spreading": 5.805,
-     "joint": 1.169
-    },
-    "lid_mean_c": 68.6,
-    "box_air_c": 86.48,
-    "body_c": 74.03,
-    "dome_c": 72.35,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 9.703,
-    "h_fin": 30.75,
-    "balance_error_w": -0.001011
-   }
-  },
-  "standing at night": {
-   "T4000": {
-    "ttp_c": 66.4,
-    "limit_c": 75,
-    "margin_k": 8.597,
-    "highest_ambient_c": 58.6,
-    "module_w_at_limit": 160.0,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 155.3,
-    "rise_k": {
-     "intake": 0.6466,
-     "fins_and_air": 11.16,
-     "spreading": 3.789,
-     "joint": 0.809
-    },
-    "lid_mean_c": 61.8,
-    "box_air_c": 78.28,
-    "body_c": 66.61,
-    "dome_c": 45.69,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 6.466,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0003189
-   },
-   "T5000": {
-    "ttp_c": 71.68,
-    "limit_c": 80,
-    "margin_k": 8.324,
-    "highest_ambient_c": 58.32,
-    "module_w_at_limit": 197.8,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 195.3,
-    "rise_k": {
-     "intake": 0.8133,
-     "fins_and_air": 13.75,
-     "spreading": 5.943,
-     "joint": 1.169
-    },
-    "lid_mean_c": 64.56,
-    "box_air_c": 81.81,
-    "body_c": 69.02,
-    "dome_c": 45.82,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 8.133,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0004215
-   }
-  },
-  "driving 50 km/h": {
-   "T4000": {
-    "ttp_c": 69.03,
-    "limit_c": 75,
-    "margin_k": 5.97,
-    "highest_ambient_c": 55.97,
-    "module_w_at_limit": 139.7,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 179.3,
-    "rise_k": {
-     "intake": 2.665,
-     "fins_and_air": 12.05,
-     "spreading": 3.503,
-     "joint": 0.809
-    },
-    "lid_mean_c": 64.72,
-    "box_air_c": 81.95,
-    "body_c": 70.67,
-    "dome_c": 59.29,
-    "air_flow_m3h": 87.89,
-    "fin_flow_m3h": 87.89,
-    "fin_velocity": 4.452,
-    "fin_reynolds": 1547.0,
-    "fan_pressure_pa": 113.7,
-    "dp_grille_pa": 27.38,
-    "dp_intake_pa": 42.18,
-    "air_rise_k": 6.651,
-    "h_fin": 31.09,
-    "balance_error_w": -0.0002568
-   },
-   "T5000": {
-    "ttp_c": 74.17,
-    "limit_c": 80,
-    "margin_k": 5.835,
-    "highest_ambient_c": 55.83,
-    "module_w_at_limit": 178.6,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 219.5,
-    "rise_k": {
-     "intake": 2.814,
-     "fins_and_air": 14.55,
-     "spreading": 5.634,
-     "joint": 1.169
-    },
-    "lid_mean_c": 67.36,
-    "box_air_c": 85.37,
-    "body_c": 72.99,
-    "dome_c": 59.4,
-    "air_flow_m3h": 87.89,
-    "fin_flow_m3h": 87.89,
-    "fin_velocity": 4.452,
-    "fin_reynolds": 1547.0,
-    "fan_pressure_pa": 113.7,
-    "dp_grille_pa": 27.38,
-    "dp_intake_pa": 42.18,
-    "air_rise_k": 8.143,
-    "h_fin": 31.09,
-    "balance_error_w": -0.0003089
-   }
-  },
-  "driving 100 km/h": {
-   "T4000": {
-    "ttp_c": 63.11,
-    "limit_c": 75,
-    "margin_k": 11.89,
-    "highest_ambient_c": 61.89,
-    "module_w_at_limit": 196.6,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 129.7,
-    "rise_k": {
-     "intake": 0.0,
-     "fins_and_air": 7.751,
-     "spreading": 4.554,
-     "joint": 0.809
-    },
-    "lid_mean_c": 57.75,
-    "box_air_c": 71.63,
-    "body_c": 58.6,
-    "dome_c": 53.51,
-    "air_flow_m3h": 104.1,
-    "fin_flow_m3h": 104.1,
-    "fin_velocity": 5.274,
-    "fin_reynolds": 1832.0,
-    "fan_pressure_pa": 105.8,
-    "dp_grille_pa": 38.42,
-    "dp_intake_pa": 158.9,
-    "air_rise_k": 3.885,
-    "h_fin": 31.76,
-    "balance_error_w": 0.0002397
-   },
-   "T5000": {
-    "ttp_c": 67.68,
-    "limit_c": 80,
-    "margin_k": 12.32,
-    "highest_ambient_c": 62.32,
-    "module_w_at_limit": 240.5,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 165.2,
-    "rise_k": {
-     "intake": 0.0,
-     "fins_and_air": 9.72,
-     "spreading": 6.795,
-     "joint": 1.169
-    },
-    "lid_mean_c": 59.72,
-    "box_air_c": 74.04,
-    "body_c": 59.72,
-    "dome_c": 53.54,
-    "air_flow_m3h": 104.1,
-    "fin_flow_m3h": 104.1,
-    "fin_velocity": 5.274,
-    "fin_reynolds": 1832.0,
-    "fan_pressure_pa": 105.8,
-    "dp_grille_pa": 38.42,
-    "dp_intake_pa": 158.9,
-    "air_rise_k": 4.95,
-    "h_fin": 31.76,
-    "balance_error_w": 0.0002663
-   }
-  },
   "one fan stopped, standing": {
    "T4000": {
-    "ttp_c": 75.67,
-    "limit_c": 75,
-    "margin_k": -0.6664,
-    "highest_ambient_c": 49.33,
-    "module_w_at_limit": 85.59,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 168.9,
-    "rise_k": {
-     "intake": 3.451,
-     "fins_and_air": 17.2,
-     "spreading": 4.21,
-     "joint": 0.809
-    },
-    "lid_mean_c": 70.65,
-    "box_air_c": 87.26,
-    "body_c": 75.68,
-    "dome_c": 60.11,
-    "air_flow_m3h": 38.69,
-    "fin_flow_m3h": 38.69,
-    "fin_velocity": 1.96,
-    "fin_reynolds": 680.8,
-    "fan_pressure_pa": 93.55,
-    "dp_grille_pa": 64.62,
-    "dp_intake_pa": 5.667,
-    "air_rise_k": 14.51,
-    "h_fin": 28.98,
-    "balance_error_w": -0.0003035
+    "module_w": 90.0,
+    "ttp_c": 74.08,
+    "margin_k": 0.9203,
+    "module_w_at_limit": 96.06
    },
    "T5000": {
-    "ttp_c": 82.33,
-    "limit_c": 80,
-    "margin_k": -2.33,
-    "highest_ambient_c": 47.67,
-    "module_w_at_limit": 114.6,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 206.9,
-    "rise_k": {
-     "intake": 3.777,
-     "fins_and_air": 20.86,
-     "spreading": 6.527,
-     "joint": 1.169
-    },
-    "lid_mean_c": 74.63,
-    "box_air_c": 91.89,
-    "body_c": 79.12,
-    "dome_c": 60.37,
-    "air_flow_m3h": 38.69,
-    "fin_flow_m3h": 38.69,
-    "fin_velocity": 1.96,
-    "fin_reynolds": 680.8,
-    "fan_pressure_pa": 93.55,
-    "dp_grille_pa": 64.62,
-    "dp_intake_pa": 5.667,
-    "air_rise_k": 17.77,
-    "h_fin": 28.98,
-    "balance_error_w": -0.0003619
-   }
-  },
-  "both fans stopped, driving 100 km/h": {
-   "T4000": {
-    "ttp_c": 65.24,
-    "limit_c": 75,
-    "margin_k": 9.761,
-    "highest_ambient_c": 59.76,
-    "module_w_at_limit": 167.3,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 122.3,
-    "rise_k": {
-     "intake": 0.0,
-     "fins_and_air": 9.463,
-     "spreading": 4.967,
-     "joint": 0.809
-    },
-    "lid_mean_c": 59.46,
-    "box_air_c": 72.81,
-    "body_c": 59.5,
-    "dome_c": 53.52,
-    "air_flow_m3h": 56.03,
-    "fin_flow_m3h": 56.03,
-    "fin_velocity": 2.838,
-    "fin_reynolds": 986.1,
-    "fan_pressure_pa": -16.2,
-    "dp_grille_pa": 11.13,
-    "dp_intake_pa": 139.1,
-    "air_rise_k": 4.116,
-    "h_fin": 29.74,
-    "balance_error_w": 0.0007287
-   },
-   "T5000": {
-    "ttp_c": 70.43,
-    "limit_c": 80,
-    "margin_k": 9.573,
-    "highest_ambient_c": 59.57,
-    "module_w_at_limit": 205.8,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 155.7,
-    "rise_k": {
-     "intake": 0.0,
-     "fins_and_air": 11.92,
-     "spreading": 7.334,
-     "joint": 1.169
-    },
-    "lid_mean_c": 61.92,
-    "box_air_c": 75.55,
-    "body_c": 60.88,
-    "dome_c": 53.56,
-    "air_flow_m3h": 56.03,
-    "fin_flow_m3h": 56.03,
-    "fin_velocity": 2.838,
-    "fin_reynolds": 986.1,
-    "fan_pressure_pa": -16.2,
-    "dp_grille_pa": 11.13,
-    "dp_intake_pa": 139.1,
-    "air_rise_k": 5.24,
-    "h_fin": 29.74,
-    "balance_error_w": 0.0008705
-   }
-  },
-  "both fans stopped, driving 50 km/h": {
-   "T4000": {
-    "ttp_c": 79.76,
-    "limit_c": 75,
-    "margin_k": -4.76,
-    "highest_ambient_c": 45.24,
-    "module_w_at_limit": 63.15,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 162.2,
-    "rise_k": {
-     "intake": 3.112,
-     "fins_and_air": 21.12,
-     "spreading": 4.714,
-     "joint": 0.809
-    },
-    "lid_mean_c": 74.24,
-    "box_air_c": 90.4,
-    "body_c": 78.58,
-    "dome_c": 60.22,
-    "air_flow_m3h": 25.27,
-    "fin_flow_m3h": 25.27,
-    "fin_velocity": 1.28,
-    "fin_reynolds": 444.7,
-    "fan_pressure_pa": -3.257,
-    "dp_grille_pa": 2.263,
-    "dp_intake_pa": 33.51,
-    "air_rise_k": 11.12,
-    "h_fin": 28.4,
-    "balance_error_w": 0.0005762
-   },
-   "T5000": {
-    "ttp_c": 87.48,
-    "limit_c": 80,
-    "margin_k": -7.479,
-    "highest_ambient_c": 42.52,
-    "module_w_at_limit": 87.82,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 198.5,
-    "rise_k": {
-     "intake": 3.361,
-     "fins_and_air": 25.77,
-     "spreading": 7.182,
-     "joint": 1.169
-    },
-    "lid_mean_c": 79.13,
-    "box_air_c": 95.8,
-    "body_c": 82.75,
-    "dome_c": 60.53,
-    "air_flow_m3h": 25.27,
-    "fin_flow_m3h": 25.27,
-    "fin_velocity": 1.28,
-    "fin_reynolds": 444.7,
-    "fan_pressure_pa": -3.257,
-    "dp_grille_pa": 2.263,
-    "dp_intake_pa": 33.51,
-    "air_rise_k": 13.61,
-    "h_fin": 28.4,
-    "balance_error_w": 0.0006759
-   }
-  },
-  "both fans stopped, standing": {
-   "T4000": {
-    "ttp_c": 133.9,
-    "limit_c": 75,
-    "margin_k": -58.88,
-    "highest_ambient_c": -8.877,
-    "module_w_at_limit": 0.0,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 0.0,
-    "rise_k": {
-     "intake": 2.0,
-     "fins_and_air": 72.4,
-     "spreading": 8.672,
-     "joint": 0.809
-    },
-    "lid_mean_c": 124.4,
-    "box_air_c": 130.5,
-    "body_c": 113.5,
-    "dome_c": 71.22,
-    "air_flow_m3h": 0.0,
-    "fin_flow_m3h": 0,
-    "fin_velocity": 0,
-    "fin_reynolds": 0.0,
-    "fan_pressure_pa": 0,
-    "dp_grille_pa": 0,
-    "dp_intake_pa": 0,
-    "air_rise_k": 0,
-    "h_fin": 4.0,
-    "balance_error_w": 1.772e-10
-   },
-   "T5000": {
-    "ttp_c": 154.7,
-    "limit_c": 80,
-    "margin_k": -74.69,
-    "highest_ambient_c": -24.69,
-    "module_w_at_limit": 0.0,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 0.0,
-    "rise_k": {
-     "intake": 2.0,
-     "fins_and_air": 89.27,
-     "spreading": 12.26,
-     "joint": 1.169
-    },
-    "lid_mean_c": 141.3,
-    "box_air_c": 145.5,
-    "body_c": 126.0,
-    "dome_c": 73.77,
-    "air_flow_m3h": 0.0,
-    "fin_flow_m3h": 0,
-    "fin_velocity": 0,
-    "fin_reynolds": 0.0,
-    "fan_pressure_pa": 0,
-    "dp_grille_pa": 0,
-    "dp_intake_pa": 0,
-    "air_rise_k": 0,
-    "h_fin": 4.0,
-    "balance_error_w": 2.001e-10
-   }
-  },
-  "both fans stopped, standing, module off, all else on": {
-   "T4000": {
-    "ttp_c": 90.38,
-    "limit_c": 75,
-    "margin_k": -15.38,
-    "highest_ambient_c": 34.62,
-    "module_w_at_limit": 0.0,
-    "heat_in_pod_w": 123.1,
-    "heat_to_air_stream_w": 0.0,
-    "rise_k": {
-     "intake": 2.0,
-     "fins_and_air": 37.63,
-     "spreading": 0.7533,
-     "joint": 0.0
-    },
-    "lid_mean_c": 89.63,
-    "box_air_c": 102.2,
-    "body_c": 88.38,
-    "dome_c": 65.95,
-    "air_flow_m3h": 0.0,
-    "fin_flow_m3h": 0,
-    "fin_velocity": 0,
-    "fin_reynolds": 0.0,
-    "fan_pressure_pa": 0,
-    "dp_grille_pa": 0,
-    "dp_intake_pa": 0,
-    "air_rise_k": 0,
-    "h_fin": 4.0,
-    "balance_error_w": 1.305e-10
-   },
-   "T5000": {
-    "ttp_c": 91.81,
-    "limit_c": 80,
-    "margin_k": -11.81,
-    "highest_ambient_c": 38.19,
-    "module_w_at_limit": 0.0,
-    "heat_in_pod_w": 127.8,
-    "heat_to_air_stream_w": 0.0,
-    "rise_k": {
-     "intake": 2.0,
-     "fins_and_air": 39.05,
-     "spreading": 0.7582,
-     "joint": 0.0
-    },
-    "lid_mean_c": 91.05,
-    "box_air_c": 104.7,
-    "body_c": 89.78,
-    "dome_c": 66.16,
-    "air_flow_m3h": 0.0,
-    "fin_flow_m3h": 0,
-    "fin_velocity": 0,
-    "fin_reynolds": 0.0,
-    "fan_pressure_pa": 0,
-    "dp_grille_pa": 0,
-    "dp_intake_pa": 0,
-    "air_rise_k": 0,
-    "h_fin": 4.0,
-    "balance_error_w": 1.326e-10
-   }
-  },
-  "intake mesh fouled, loss x 4": {
-   "T4000": {
-    "ttp_c": 71.1,
-    "limit_c": 75,
-    "margin_k": 3.902,
-    "highest_ambient_c": 53.9,
-    "module_w_at_limit": 120.1,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 176.2,
-    "rise_k": {
-     "intake": 2.915,
-     "fins_and_air": 13.63,
-     "spreading": 3.74,
-     "joint": 0.809
-    },
-    "lid_mean_c": 66.55,
-    "box_air_c": 83.59,
-    "body_c": 72.21,
-    "dome_c": 59.52,
-    "air_flow_m3h": 63.95,
-    "fin_flow_m3h": 63.95,
-    "fin_velocity": 3.239,
-    "fin_reynolds": 1125.0,
-    "fan_pressure_pa": 126.3,
-    "dp_grille_pa": 14.49,
-    "dp_intake_pa": 61.93,
-    "air_rise_k": 9.155,
-    "h_fin": 30.08,
-    "balance_error_w": -0.001438
-   },
-   "T5000": {
-    "ttp_c": 76.72,
-    "limit_c": 80,
-    "margin_k": 3.284,
-    "highest_ambient_c": 53.28,
-    "module_w_at_limit": 155.3,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 215.7,
-    "rise_k": {
-     "intake": 3.121,
-     "fins_and_air": 16.49,
-     "spreading": 5.94,
-     "joint": 1.169
-    },
-    "lid_mean_c": 69.61,
-    "box_air_c": 87.38,
-    "body_c": 74.88,
-    "dome_c": 59.67,
-    "air_flow_m3h": 63.95,
-    "fin_flow_m3h": 63.95,
-    "fin_velocity": 3.239,
-    "fin_reynolds": 1125.0,
-    "fan_pressure_pa": 126.3,
-    "dp_grille_pa": 14.49,
-    "dp_intake_pa": 61.93,
-    "air_rise_k": 11.21,
-    "h_fin": 30.08,
-    "balance_error_w": -0.001665
-   }
-  },
-  "gap pads and an internal fan": {
-   "T4000": {
-    "ttp_c": 69.6,
-    "limit_c": 75,
-    "margin_k": 5.398,
-    "highest_ambient_c": 55.4,
-    "module_w_at_limit": 134.0,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 178.3,
-    "rise_k": {
-     "intake": 2.742,
-     "fins_and_air": 12.47,
-     "spreading": 3.58,
-     "joint": 0.809
-    },
-    "lid_mean_c": 65.21,
-    "box_air_c": 71.2,
-    "body_c": 71.22,
-    "dome_c": 59.31,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 7.423,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0006121
-   },
-   "T5000": {
-    "ttp_c": 74.86,
-    "limit_c": 80,
-    "margin_k": 5.14,
-    "highest_ambient_c": 55.14,
-    "module_w_at_limit": 171.9,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 218.2,
-    "rise_k": {
-     "intake": 2.909,
-     "fins_and_air": 15.06,
-     "spreading": 5.722,
-     "joint": 1.169
-    },
-    "lid_mean_c": 67.97,
-    "box_air_c": 73.88,
-    "body_c": 73.68,
-    "dome_c": 59.44,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 9.086,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0007145
-   }
-  },
-  "one fan stopped, flap behind each fan": {
-   "T4000": {
-    "ttp_c": 71.93,
-    "limit_c": 75,
-    "margin_k": 3.072,
-    "highest_ambient_c": 53.07,
-    "module_w_at_limit": 113.0,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 174.8,
-    "rise_k": {
-     "intake": 3.014,
-     "fins_and_air": 14.28,
-     "spreading": 3.823,
-     "joint": 0.809
-    },
-    "lid_mean_c": 67.3,
-    "box_air_c": 84.26,
-    "body_c": 72.85,
-    "dome_c": 59.63,
-    "air_flow_m3h": 57.32,
-    "fin_flow_m3h": 57.32,
-    "fin_velocity": 2.904,
-    "fin_reynolds": 1009.0,
-    "fan_pressure_pa": 101.1,
-    "dp_grille_pa": 46.58,
-    "dp_intake_pa": 12.44,
-    "air_rise_k": 10.14,
-    "h_fin": 29.79,
-    "balance_error_w": -0.0004362
-   },
-   "T5000": {
-    "ttp_c": 77.74,
-    "limit_c": 80,
-    "margin_k": 2.261,
-    "highest_ambient_c": 52.26,
-    "module_w_at_limit": 146.9,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 214.1,
-    "rise_k": {
-     "intake": 3.241,
-     "fins_and_air": 17.28,
-     "spreading": 6.049,
-     "joint": 1.169
-    },
-    "lid_mean_c": 70.52,
-    "box_air_c": 88.2,
-    "body_c": 75.65,
-    "dome_c": 59.8,
-    "air_flow_m3h": 57.32,
-    "fin_flow_m3h": 57.32,
-    "fin_velocity": 2.904,
-    "fin_reynolds": 1009.0,
-    "fan_pressure_pa": 101.1,
-    "dp_grille_pa": 46.58,
-    "dp_intake_pa": 12.44,
-    "air_rise_k": 12.41,
-    "h_fin": 29.79,
-    "balance_error_w": -0.0005143
-   }
-  },
-  "one fan stopped, flaps and open wire guard": {
-   "T4000": {
-    "ttp_c": 70.93,
-    "limit_c": 75,
-    "margin_k": 4.069,
-    "highest_ambient_c": 54.07,
-    "module_w_at_limit": 121.6,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 176.4,
-    "rise_k": {
-     "intake": 2.896,
-     "fins_and_air": 13.5,
-     "spreading": 3.723,
-     "joint": 0.809
-    },
-    "lid_mean_c": 66.4,
-    "box_air_c": 83.45,
-    "body_c": 72.09,
-    "dome_c": 59.49,
-    "air_flow_m3h": 65.46,
-    "fin_flow_m3h": 65.46,
-    "fin_velocity": 3.316,
-    "fin_reynolds": 1152.0,
-    "fan_pressure_pa": 95.02,
-    "dp_grille_pa": 27.01,
-    "dp_intake_pa": 16.23,
-    "air_rise_k": 8.957,
-    "h_fin": 30.14,
-    "balance_error_w": -0.0004982
-   },
-   "T5000": {
-    "ttp_c": 76.51,
-    "limit_c": 80,
-    "margin_k": 3.491,
-    "highest_ambient_c": 53.49,
-    "module_w_at_limit": 157.1,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 216.0,
-    "rise_k": {
-     "intake": 3.097,
-     "fins_and_air": 16.33,
-     "spreading": 5.918,
-     "joint": 1.169
-    },
-    "lid_mean_c": 69.42,
-    "box_air_c": 87.22,
-    "body_c": 74.72,
-    "dome_c": 59.65,
-    "air_flow_m3h": 65.46,
-    "fin_flow_m3h": 65.46,
-    "fin_velocity": 3.316,
-    "fin_reynolds": 1152.0,
-    "fan_pressure_pa": 95.02,
-    "dp_grille_pa": 27.01,
-    "dp_intake_pa": 16.23,
-    "air_rise_k": 10.97,
-    "h_fin": 30.14,
-    "balance_error_w": -0.0005851
-   }
-  },
-  "wind from behind, 36 km/h": {
-   "T4000": {
-    "ttp_c": 70.8,
-    "limit_c": 75,
-    "margin_k": 4.199,
-    "highest_ambient_c": 54.2,
-    "module_w_at_limit": 122.7,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 176.7,
-    "rise_k": {
-     "intake": 2.88,
-     "fins_and_air": 13.39,
-     "spreading": 3.723,
-     "joint": 0.809
-    },
-    "lid_mean_c": 66.27,
-    "box_air_c": 83.33,
-    "body_c": 71.97,
-    "dome_c": 59.44,
-    "air_flow_m3h": 66.79,
-    "fin_flow_m3h": 66.79,
-    "fin_velocity": 3.383,
-    "fin_reynolds": 1175.0,
-    "fan_pressure_pa": 124.8,
-    "dp_grille_pa": 15.81,
-    "dp_intake_pa": 18.34,
-    "air_rise_k": 8.795,
-    "h_fin": 30.2,
-    "balance_error_w": -0.001254
-   },
-   "T5000": {
-    "ttp_c": 76.35,
-    "limit_c": 80,
-    "margin_k": 3.653,
-    "highest_ambient_c": 53.65,
-    "module_w_at_limit": 158.5,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 216.4,
-    "rise_k": {
-     "intake": 3.077,
-     "fins_and_air": 16.19,
-     "spreading": 5.915,
-     "joint": 1.169
-    },
-    "lid_mean_c": 69.26,
-    "box_air_c": 87.07,
-    "body_c": 74.58,
-    "dome_c": 59.59,
-    "air_flow_m3h": 66.79,
-    "fin_flow_m3h": 66.79,
-    "fin_velocity": 3.383,
-    "fin_reynolds": 1175.0,
-    "fan_pressure_pa": 124.8,
-    "dp_grille_pa": 15.81,
-    "dp_intake_pa": 18.34,
-    "air_rise_k": 10.77,
-    "h_fin": 30.2,
-    "balance_error_w": -0.001455
-   }
-  },
-  "altitude 2000 m": {
-   "T4000": {
-    "ttp_c": 71.47,
-    "limit_c": 75,
-    "margin_k": 3.532,
-    "highest_ambient_c": 53.53,
-    "module_w_at_limit": 116.9,
-    "heat_in_pod_w": 213.1,
-    "heat_to_air_stream_w": 175.6,
-    "rise_k": {
-     "intake": 2.959,
-     "fins_and_air": 13.92,
-     "spreading": 3.777,
-     "joint": 0.809
-    },
-    "lid_mean_c": 66.88,
-    "box_air_c": 83.89,
-    "body_c": 72.5,
-    "dome_c": 59.57,
-    "air_flow_m3h": 77.53,
-    "fin_flow_m3h": 77.53,
-    "fin_velocity": 3.927,
-    "fin_reynolds": 1071.0,
-    "fan_pressure_pa": 93.38,
-    "dp_grille_pa": 16.71,
-    "dp_intake_pa": 17.86,
-    "air_rise_k": 9.592,
-    "h_fin": 29.94,
-    "balance_error_w": -0.0004627
-   },
-   "T5000": {
-    "ttp_c": 77.17,
-    "limit_c": 80,
-    "margin_k": 2.828,
-    "highest_ambient_c": 52.83,
-    "module_w_at_limit": 151.5,
-    "heat_in_pod_w": 257.8,
-    "heat_to_air_stream_w": 215.0,
-    "rise_k": {
-     "intake": 3.175,
-     "fins_and_air": 16.84,
-     "spreading": 5.989,
-     "joint": 1.169
-    },
-    "lid_mean_c": 70.01,
-    "box_air_c": 87.75,
-    "body_c": 75.22,
-    "dome_c": 59.73,
-    "air_flow_m3h": 77.53,
-    "fin_flow_m3h": 77.53,
-    "fin_velocity": 3.927,
-    "fin_reynolds": 1071.0,
-    "fan_pressure_pa": 93.38,
-    "dp_grille_pa": 16.71,
-    "dp_intake_pa": 17.86,
-    "air_rise_k": 11.75,
-    "h_fin": 29.94,
-    "balance_error_w": -0.0005445
-   }
-  },
-  "battery at 9.5 V": {
-   "T4000": {
-    "ttp_c": 69.85,
-    "limit_c": 75,
-    "margin_k": 5.155,
-    "highest_ambient_c": 55.15,
-    "module_w_at_limit": 132.0,
-    "heat_in_pod_w": 217.8,
-    "heat_to_air_stream_w": 182.0,
-    "rise_k": {
-     "intake": 2.758,
-     "fins_and_air": 12.77,
-     "spreading": 3.513,
-     "joint": 0.809
-    },
-    "lid_mean_c": 65.52,
-    "box_air_c": 83.92,
-    "body_c": 71.7,
-    "dome_c": 59.33,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 7.579,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0006227
-   },
-   "T5000": {
-    "ttp_c": 75.22,
-    "limit_c": 80,
-    "margin_k": 4.785,
-    "highest_ambient_c": 54.78,
-    "module_w_at_limit": 169.0,
-    "heat_in_pod_w": 264.6,
-    "heat_to_air_stream_w": 223.6,
-    "rise_k": {
-     "intake": 2.931,
-     "fins_and_air": 15.48,
-     "spreading": 5.631,
-     "joint": 1.169
-    },
-    "lid_mean_c": 68.42,
-    "box_air_c": 88.13,
-    "body_c": 74.38,
-    "dome_c": 59.46,
-    "air_flow_m3h": 79.82,
-    "fin_flow_m3h": 79.82,
-    "fin_velocity": 4.043,
-    "fin_reynolds": 1405.0,
-    "fan_pressure_pa": 117.8,
-    "dp_grille_pa": 22.58,
-    "dp_intake_pa": 24.12,
-    "air_rise_k": 9.311,
-    "h_fin": 30.75,
-    "balance_error_w": -0.0007298
+    "module_w": 130.0,
+    "ttp_c": 80.43,
+    "margin_k": -0.4336,
+    "module_w_at_limit": 127.1
    }
   }
- },
- "lidar_E": {
-  "12 mm posts": {
-   "T4000": {
-    "15 W": {
-     "housing_c": 79.37,
-     "heat_into_lid_w": 8.757,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.3906
-    },
-    "22 W": {
-     "housing_c": 86.3,
-     "heat_into_lid_w": 13.05,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.3906
-    }
-   },
-   "T5000": {
-    "15 W": {
-     "housing_c": 81.06,
-     "heat_into_lid_w": 8.096,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.3906
-    },
-    "22 W": {
-     "housing_c": 87.99,
-     "heat_into_lid_w": 12.39,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.3906
-    }
-   }
-  },
-  "20 mm posts": {
-   "T4000": {
-    "15 W": {
-     "housing_c": 71.99,
-     "heat_into_lid_w": 11.64,
-     "post_w_per_k": 1.72,
-     "outside_w_per_k": 0.3906
-    },
-    "22 W": {
-     "housing_c": 75.31,
-     "heat_into_lid_w": 17.34,
-     "post_w_per_k": 1.72,
-     "outside_w_per_k": 0.3906
-    }
-   },
-   "T5000": {
-    "15 W": {
-     "housing_c": 74.24,
-     "heat_into_lid_w": 10.76,
-     "post_w_per_k": 1.72,
-     "outside_w_per_k": 0.3906
-    },
-    "22 W": {
-     "housing_c": 77.56,
-     "heat_into_lid_w": 16.46,
-     "post_w_per_k": 1.72,
-     "outside_w_per_k": 0.3906
-    }
-   }
-  },
-  "12 mm posts and 300 cm2 of cooling surface in the open air": {
-   "T4000": {
-    "15 W": {
-     "housing_c": 70.36,
-     "heat_into_lid_w": 3.179,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.8374
-    },
-    "22 W": {
-     "housing_c": 75.17,
-     "heat_into_lid_w": 6.155,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.8374
-    }
-   },
-   "T5000": {
-    "15 W": {
-     "housing_c": 71.53,
-     "heat_into_lid_w": 2.196,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.8374
-    },
-    "22 W": {
-     "housing_c": 76.34,
-     "heat_into_lid_w": 5.172,
-     "post_w_per_k": 0.6193,
-     "outside_w_per_k": 0.8374
-    }
-   }
-  }
- },
- "single_changes_D": {
-  "fin height 24 mm": {
-   "gain_k": {
-    "T4000": -4.707,
-    "T5000": -5.914
-   },
-   "air_flow_m3h": 72.53
-  },
-  "fin height 30 mm": {
-   "gain_k": {
-    "T4000": -1.908,
-    "T5000": -2.401
-   },
-   "air_flow_m3h": 81.15
-  },
-  "fin height 42 mm": {
-   "gain_k": {
-    "T4000": 1.342,
-    "T5000": 1.698
-   },
-   "air_flow_m3h": 91.78
-  },
-  "fin pitch 4 mm": {
-   "gain_k": {
-    "T4000": 4.6,
-    "T5000": 5.946
-   },
-   "air_flow_m3h": 72.58
-  },
-  "fin pitch 5 mm": {
-   "gain_k": {
-    "T4000": 2.682,
-    "T5000": 3.436
-   },
-   "air_flow_m3h": 82.85
-  },
-  "fin pitch 8 mm": {
-   "gain_k": {
-    "T4000": -5.213,
-    "T5000": -6.591
-   },
-   "air_flow_m3h": 91.48
-  },
-  "lid plate 10 mm": {
-   "gain_k": {
-    "T4000": 0.9687,
-    "T5000": 1.524
-   },
-   "air_flow_m3h": 87.42
-  },
-  "lid plate 12 mm": {
-   "gain_k": {
-    "T4000": 1.4,
-    "T5000": 2.204
-   },
-   "air_flow_m3h": 87.37
-  },
-  "80 x 38 mm fans (Delta PFB0824UHEP6)": {
-   "gain_k": {
-    "T4000": 0.9414,
-    "T5000": 1.17
-   },
-   "air_flow_m3h": 103.2
-  },
-  "heat pipes, 5 x plate conductivity in 200 x 200 mm": {
-   "gain_k": {
-    "T4000": 2.471,
-    "T5000": 3.811
-   },
-   "air_flow_m3h": 87.47
-  },
-  "front slot 8 mm": {
-   "gain_k": {
-    "T4000": -0.7689,
-    "T5000": -0.946
-   },
-   "air_flow_m3h": 77.35
-  },
-  "front slot 16 mm": {
-   "gain_k": {
-    "T4000": 0.3131,
-    "T5000": 0.3889
-   },
-   "air_flow_m3h": 92.25
-  },
-  "open wire guard instead of the printed rear grille, 1.5 x free area": {
-   "gain_k": {
-    "T4000": 0.3694,
-    "T5000": 0.459
-   },
-   "air_flow_m3h": 93.16
-  },
-  "front slot 12 mm and side louvres open": {
-   "gain_k": {
-    "T4000": 0.4639,
-    "T5000": 0.586
-   },
-   "air_flow_m3h": 95.51
-  },
-  "gel 0.6 mm instead of phase change pad": {
-   "gain_k": {
-    "T4000": -0.5466,
-    "T5000": -0.7896
-   },
-   "air_flow_m3h": 87.47
-  },
-  "lidar on four 12 mm posts through the fins": {
-   "gain_k": {
-    "T4000": -1.668,
-    "T5000": -2.132
-   },
-   "air_flow_m3h": 85.13
-  },
-  "lidar mast of 110 mm diameter on the lid": {
-   "gain_k": {
-    "T4000": -7.373,
-    "T5000": -9.43
-   },
-   "air_flow_m3h": 72.29
-  }
- },
- "side_intake_stall_kmh": {
-  "-0.15": 161.3,
-  "-0.3": 114.0,
-  "-0.5": 88.33
- },
- "side_intake_at_stall_speed": {
-  "speed_kmh": 88.33,
-  "T4000": {
-   "ttp_c": 98.66,
-   "limit_c": 75,
-   "margin_k": -23.66,
-   "highest_ambient_c": 26.34,
-   "module_w_at_limit": 25.52,
-   "heat_in_pod_w": 213.1,
-   "heat_to_air_stream_w": 2.472,
-   "rise_k": {
-    "intake": 0.0,
-    "fins_and_air": 35.62,
-    "spreading": 12.23,
-    "joint": 0.809
-   },
-   "lid_mean_c": 85.62,
-   "box_air_c": 89.91,
-   "body_c": 72.03,
-   "dome_c": 56.02,
-   "air_flow_m3h": -0.4054,
-   "fin_flow_m3h": 0.4057,
-   "fin_velocity": 0.01906,
-   "fin_reynolds": 8.356,
-   "fan_pressure_pa": 164.3,
-   "dp_grille_pa": -0.0005823,
-   "dp_intake_pa": 0.0,
-   "air_rise_k": 20.15,
-   "h_fin": 20.41,
-   "balance_error_w": -0.01575
-  },
-  "T5000": {
-   "ttp_c": 114.0,
-   "limit_c": 80,
-   "margin_k": -33.96,
-   "highest_ambient_c": 16.04,
-   "module_w_at_limit": 37.46,
-   "heat_in_pod_w": 257.8,
-   "heat_to_air_stream_w": 3.077,
-   "rise_k": {
-    "intake": 0.0,
-    "fins_and_air": 45.57,
-    "spreading": 17.22,
-    "joint": 1.169
-   },
-   "lid_mean_c": 95.57,
-   "box_air_c": 97.47,
-   "body_c": 76.9,
-   "dome_c": 56.67,
-   "air_flow_m3h": -0.4054,
-   "fin_flow_m3h": 0.4057,
-   "fin_velocity": 0.01906,
-   "fin_reynolds": 8.356,
-   "fan_pressure_pa": 164.3,
-   "dp_grille_pa": -0.0005823,
-   "dp_intake_pa": 0.0,
-   "air_rise_k": 25.08,
-   "h_fin": 20.41,
-   "balance_error_w": -0.01983
-  }
- },
- "uncertainty_E": {
-  "single": {
-   "fin heat transfer -20 %": {
-    "T4000": -1.593,
-    "T5000": -1.999
-   },
-   "aluminium 167 instead of 200 W/mK (6061)": {
-    "T4000": -0.7921,
-    "T5000": -1.176
-   },
-   "intake air 5 K instead of 2 K above ambient": {
-    "T4000": -2.636,
-    "T5000": -2.636
-   },
-   "recirculation 30 % instead of 10 %": {
-    "T4000": -1.487,
-    "T5000": -1.82
-   },
-   "fan bay loss x 2": {
-    "T4000": -0.4876,
-    "T5000": -0.6021
-   },
-   "slot and grille loss +50 %": {
-    "T4000": -0.5298,
-    "T5000": -0.6542
-   },
-   "fan pressure -25 %": {
-    "T4000": -0.8826,
-    "T5000": -1.09
-   },
-   "bare metal body, half the outside heat transfer": {
-    "T4000": -0.7842,
-    "T5000": -0.8965
-   },
-   "all lidar heat goes into the lid": {
-    "T4000": -1.119,
-    "T5000": -1.119
-   },
-   "open space loss x 2": {
-    "T4000": -0.1214,
-    "T5000": -0.1474
-   },
-   "body to lid joint 20 W/K": {
-    "T4000": -0.2688,
-    "T5000": -0.2585
-   }
-  },
-  "root_sum_square_k": {
-   "T4000": 3.947,
-   "T5000": 4.445
-  },
-  "all_together_k": {
-   "T4000": -10.7,
-   "T5000": -12.4
-  }
- },
- "range_B_margin_k": {
-  "low": {
-   "T4000": -17.59,
-   "T5000": -23.91
-  },
-  "high": {
-   "T4000": -6.365,
-   "T5000": -9.942
-  }
- },
- "fans_off_and_cold_E": {
-  "T4000": {
-   "plate_at_minus25_fans_off_c": {
-    "night": 50.32,
-    "sun": 60.2
-   },
-   "highest_ambient_fans_off_c": {
-    "night": -0.1443,
-    "sun": -9.969
-   },
-   "minutes_from_minus25_to_plus5_at_full_power": 26.74,
-   "seconds_to_limit_after_both_fans_stop_at_50c": {
-    "lid_only": 102.3,
-    "lid_and_body": 256.9
-   }
-  },
-  "T5000": {
-   "plate_at_minus25_fans_off_c": {
-    "night": 71.19,
-    "sun": 81.07
-   },
-   "highest_ambient_fans_off_c": {
-    "night": -16.13,
-    "sun": -26.08
-   },
-   "minutes_from_minus25_to_plus5_at_full_power": 20.56,
-   "seconds_to_limit_after_both_fans_stop_at_50c": {
-    "lid_only": 79.35,
-    "lid_and_body": 199.2
-   }
-  }
- },
- "run_seconds": 103.7
+ }
 }

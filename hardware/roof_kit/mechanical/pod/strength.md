@@ -1,103 +1,168 @@
-# Strength of the compact pod: estimate
+# Strength of the pod: estimate
 
-Status: calculated with hand formulas and a beam model in [strength.py](strength.py), all values in [strength.json](strength.json). Nothing was built or tested. Run time about 15 s.
+Status: calculated with [strength.py](strength.py), all values in [strength.json](strength.json). Hand formulas, a small beam model of rails, crossbars and lidar posts, and block models (cubes of 1 to 1.5 mm cut from [pod.py](pod.py)) of single places. Nothing was built or tested. Run time about 8 minutes, `--quick` without the block models about 1.5 minutes.
 
 ## Answer
 
-**The shape works on the road. The rails, the lidar support and the hold-downs in the CAD do not.** The pod is small and light, so wind, braking and potholes load each hook and lever with 380 N or less. This holds for T4000 and T5000 alike: both modules have the same mass and need the same cooling changes ([cooling.md](cooling.md)). All values use 17 kg for the pod (CAD 13.4 kg).
+- **On the road the design holds, after one change: the rear toes are too weak.** As drawn, the leg of the toe (10 x 14 mm) carries 180 MPa from the lever preload alone, safety 1.3 against yield. With the other lever open it yields. A leg of 24 x 22 mm brings 3.9 and 2.6.
+- **The hooks 38 mm further in and the levers 33 mm further out cost little.** Worst driving pull 378 N per hook and 289 N per lever. The tubes twist by 1.5 mrad at 3.7 MPa.
+- **The lid has almost no land to sit on.** A 12 mm wide strip along the lid edge finds metal under only 8 % of its area: narrow steps in front and behind. Seal, screws and the heat path into the body need a rim all around.
+- **Shock test (500 m/s², 6 ms) with the pod on a fixture: the levers and toes do not carry it.** The fixture must hold the body itself.
+- **Drop of 100 mm onto the bare lugs: not survived.** The toes bend from about 30 mm on. The pod needs a transport cradle.
 
-**The shock level of the specification is not met with a safety of 3.** 500 m/s² for 6 ms is a level for small electronic units. The rails keep 1.5 against yield, and the levers would have to hold 8.6 kN each.
+All values use 17 kg for the pod. The CAD weighs 15.52 kg. Lugs, rim, bosses for the pads and the inside fan add about 0.7 kg (estimate). The required safety is 3 against yield in driving.
 
-| Change needed | Number that forces it |
-|---|---|
-| Rail 40 x 40 x 3 mm tube in 6061-T6 or 6082-T6 instead of the 30 x 16 mm slotted bar. About the same mass, 13 times the bending stiffness, pod 24 mm higher (287 mm above the bars) | With the CAD rail the pod bounces at 11 to 17 Hz, the wheels at 10 to 14 Hz. Vibration safety 0.5 to 1.3, required 3 |
-| Rail length 980 mm instead of 860 mm | 860 mm reaches bars up to 820 mm apart, the specification allows 940 mm |
-| Four 12 mm aluminium posts from the lid to a metal lidar plate (+0.25 kg), with cut-outs in the fins | The lidar stands on a 3 mm plastic dome: shock safety 2.0 cold, 1.3 in the sun, required 3. The gap between fins is 4.4 mm, so each post cuts three of them |
-| Dome edge fixed for 1,400 N, for example eight M4 screws | Suction 460 N at 160 km/h with gust and high coefficients. The CAD only lays the dome on a seam |
-| Lugs on the body for hooks and levers, and four pads | In the CAD the hooks cut into the body and a 2 mm gap stands in place of pads. Only 10.5 mm of metal lies under the corner radars |
-| Hooks with a 15° taper, a flat stop and side faces, lip 11 mm thick. Levers that pull down and forward | A lever that only pulls down leaves the front hooks loose. Friction does not hold the pod sideways in shock (2.7 kN per corner) |
-| Fixed rear stops with 0.5 mm gap at most | Without them a hit from behind (15 g) pulls each lever with 2.9 kN |
-| Hooks and lever blocks fixed to the side walls of the tube | On the 3 mm top wall alone the shock on a fixture gives 221 MPa, safety 1.1 |
-| Clamp feet with two M8 T-bolts per crossing, eight in total, nuts 60 mm long | The CAD shows no clamp. Four bolts at 4 Nm slip in a crash (safety 0.6). A 30 mm nut bends the slot lip with 156 MPa, a 60 mm nut with 85 MPa (2 mm lip assumed) |
-| Automatic catch at the rear and a tether | Both levers open: a pothole at 130 km/h lifts the rear by 23 mm, over the 9 mm rear stop |
+## Dimensions for the CAD
+
+Kit coordinates in mm. x forward, y left, z up from the top of the crossbars. Both sides are mirrored.
+
+| Item | Dimension | Number that forces it |
+|---|---|---|
+| **Rear toe, leg** | x -162 to -138, y 143 to 165 (24 x 22 mm instead of 10 x 14). Fillet R8 to the floor on the cam side for y 143 to 160, R8 in front over the full width. Foot and cam face stay | safety 1.3 as drawn, 3.9 with the change |
+| **Front lug** | x 166 to 180 (14 mm instead of 12). Fillet to the floor R3 in front (the hook top at z 39 leaves 3 mm), R5 behind | safety 2.9 as drawn, 3.6 with the change, one lever open |
+| Rear stop lug | no change, 12 x 26 mm | safety 7.9 in the crash |
+| **Sling lug, new** | x -206 to -182, y -56 to -44 (12 mm thick), z 12 to 42, hole Ø14 along y at x -194, z 29, edges R2 | 3.5 kN, safety 3.0 |
+| **Lid rim, new** | Along the whole lid edge, also along the four corner pockets: 16 mm wide from the lid edge inward, 5 mm deep (z 91 to 96). At each screw a boss Ø10, 10 mm deep, thread not drilled through. 0.34 kg | 8 % of the edge has land today, the rest a 0.6 mm gap |
+| Lid screws | 22 x M4 A2-70, spacing 68 mm at most, 2.0 Nm, 6 mm thread engagement at least, 8 mm where there is room. Outside the seal | clamps 5.1 times the load of the seal |
+| Lid seal | Silicone cord 3 mm in a groove in the lid, on the inner 5 mm of the rim. The outer 11 mm touch metal to metal and carry the screws, 6 mm from the lid edge | heat path, see [cooling.md](cooling.md) |
+| Vent | Pressure equalising membrane in the body. It is not in the CAD | sealed: 44 kPa at 2000 m and 85 °C, 4.9 kN on the lid, screw safety 3.5, lid bulges 0.3 mm |
+| Dome screws | 8 x M4 with washer Ø12, 0.5 Nm, hole Ø6 in the dome, 8 mm thread | 230 N per screw, dome grows by 0.9 mm on 200 mm |
+| Dome edge | no ninth post | moves 0.6 mm at most, slot is 12 mm |
+| Lever pin | Ø10 mm, class 10.9, instead of Ø9 | safety 2.35 with Ø9, 3.2 with Ø10 |
+| Hook and lever blocks on the rail | 4 x M6 each, two rows 22 mm apart, through both side walls of the tube, with sleeves | tube wall safety 3.1. Screws in one wall only were not checked again |
+| Clamp feet | 8 x M8 T-bolts at 4 Nm, nuts 60 mm long, no change | slip safety 7.7 driving, 1.2 in the crash |
+| Rear catch | 1,730 N design load instead of 1,300 N | 577 N in driving |
+| Connector wall | 4 mm stays. Hole Ø40, 4 x M3, 6 mm engagement in the bosses | safety 13 at 200 N on the cable |
+
+The proposed toes, front lugs, sling lug and rim were cut against every part of the CAD. Nothing overlaps. The rim is clear of all parts down to z 86.
+
+**Clash to solve:** the hole of the car connector (Ø40 at z 70) reaches z 90. A rim deeper than 5 mm would cut it. Keep the 10 mm screw bosses out of x -102 to -58 on the right side.
+
+**Thread in 6061-T6.** At the engagement in the table the screw yields before the thread strips:
+
+| Screw, engagement | Thread strips at (kN) | Screw yields at (kN) |
+|---|---:|---:|
+| M3, 6 mm | 5.9 | 2.3 |
+| M4, 8 mm (6 mm) | 10.5 (7.9) | 4.0 |
+| M5, 10 mm | 16.4 | 6.4 |
+| M6, 12 mm | 23.6 | 9.0 |
+| M8, 16 mm | 42.0 | 16.5 |
 
 ## Forces at the holding points
 
-Gust 20 m/s. Forces per corner, with a factor of 1.3 for uneven sharing. "High" means drag 1.2 and lift 0.8 instead of 0.8 and 0.4.
+Gust 20 m/s. Pull per corner, with a factor of 1.3 for uneven sharing. "High" means drag 1.2 and lift 0.8 instead of 0.8 and 0.4.
 
 | Load case | Hook (N) | Lever (N) | One lever open: hook, other lever (N) |
 |---|---:|---:|---:|
-| Braking 0.8 g; lateral 0.5 g with side gust | 0; 42 | 0; 20 | 47, 20 at most |
-| 160 km/h, head gust: drag 188 N, lift 229 N | 79 | 26 | 79, 49 |
-| Same, high: drag 283 N, lift 458 N | 185 | 106 | 216, 209 |
-| Pothole rebound, 3.6 g | 145 | 143 | 288, 277 |
-| **Worst driving case: 0.5 g acceleration, pothole, 160 km/h, gust, high** | **380** | **281** | **586, 553** |
-| Vibration of the specification, 3 sigma, 19 g | 1,014 | 1,001 | 2,014, 1,937 |
-| Shock of the specification, on crossbars 22 g | 1,172 | 1,157 | 2,328, 2,238 |
-| Shock of the specification, pod on a rigid fixture 84 g | 4,688 | 4,628 | not a use case |
-| City crash at 30 km/h, 15 g (not in the specification) | 0, plus 1,625 forward | 197 | 0, 390 |
+| Braking 0.8 g | 0 | 0 | 0, 0 |
+| Lateral 0.5 g, 130 km/h, side gust | 41 | 23 | 45, 23 |
+| 160 km/h, head gust: drag 210 N, lift 229 N | 78 | 16 | 78, 28 |
+| Same, high: drag 316 N, lift 458 N | 186 | 98 | 264, 195 |
+| Pothole rebound, 3.6 g | 136 | 151 | 390, 296 |
+| Braking, lateral, pothole, 160 km/h, side gust | 225 | 266 | 630, 409 |
+| **Worst driving case: 0.5 g acceleration, pothole, 160 km/h, head gust, high** | **378** | **289** | **789, 575** |
+| City crash, 15 g forward | 0, plus 1,625 forward | 248 | 0, 493 |
+| Fixture: vibration of the specification, 3 sigma, 15 g | 754 | 834 | not a use case |
+| Fixture: shock of the specification, 84 g at the pod | 4,408 | 4,872 | not a use case |
 
-Without a gust, drag is 59 N at 130 km/h and 90 N at 160 km/h. Lift is 72 and 109 N, less than the weight.
+**Preload:** each lever pulls 1,200 N down and 840 N forward, 1,465 N along its line at 35° from vertical. That is 4.2 times the worst driving pull with both levers closed and 2.1 times with the other lever open. Holding capacity of the lever: 2.1 kN.
 
-## Rails, crossbars and first mode
+**Both levers open:** the pod lifts off at 189 km/h without gust, 117 km/h with it, 62 km/h with high coefficients. The rear opens by 6 mm in a pothole, 17 mm at 130 km/h and 30 mm with a gust. The rear catch holds it (577 N, design 1,730 N).
 
-Smallest safety of the three axes, CAD rail 6063-T6 (170 MPa), new rail 6061-T6 (240 MPa).
+**Sling:** 687 N steady when a loose pod turns its large face into the wind at 160 km/h with a gust. The snatch depends on the slack: 3.5 kN at 20 mm, 5.0 kN at 50 mm, 6.8 kN at 100 mm. The 20 kN sling keeps a safety of 5.7, 4.0 and 2.9. The sling lug is designed for 3.5 kN, so 20 mm slack is a hard limit.
 
-| Crossbar distance (mm) | First mode, CAD and new rail (Hz) | Stress in driving, CAD and new rail (MPa) | Vibration safety, CAD and new rail | Shock safety, new rail, on crossbars and on rigid bars |
+## Rails and first mode
+
+| Crossbar distance (mm) | First mode on wing bars (Hz) | On rigid bars (Hz) | Rail stress in driving (MPa) | Safety, 6061-T6 |
 |---:|---:|---:|---:|---:|
-| 600 | 17, 19 | 31, 11 | 1.3, 5.3 | 2.6, 2.1 |
-| 760 | 13, 18 | 51, 14 | 0.7, 4.3 | 1.8, 1.6 |
-| 900 | 11, 18 (CAD rail too short) | 69, 17 | 0.5, 3.7 | 1.6, 1.5 |
+| 600 | 19 | 71 | 12 | 20 |
+| 760 | 18 | 45 | 15 | 16 |
+| 900 | 17 | 33 | 18 | 13 |
+| 940 | 17 | 31 | 19 | 13 |
 
-- The sideways shock governs the new rail. A 50 x 50 x 3 mm tube brings 1.9 at 900 mm, still not 3.
-- The CAD rail carries normal driving up to 760 mm (safety 3.3). At 12 Hz a pothole pulls the pod up with 3.6 g, at 18 Hz with 2.1 g.
-- **The 25 Hz of the specification cannot be reached on a normal bar.** The pod sits in the middle of the crossbar, and the bar is the soft spring. It would take 89,000 mm⁴, a wing bar has about 40,000 mm⁴. Proposed value: 16 Hz.
-- The 60 Hz on rigid bars is met only up to 692 mm. Apply it to the lidar support, not to the rails.
-- **Do not run the vibration and shock levels on a car rack.** They put 145 to 170 MPa into the crossbars, with cracks after about half an hour of the 8 h (rough fatigue estimate). The new rail lasts up to 760 mm (damage 0.6), not at 900 mm (1.5). Test the pod alone on a fixture.
-- Eight clamp bolts at 4 Nm hold driving loads with a slip safety of 8.5 along the car and 14 sideways. In the crash friction gives 1.2, then the bolts bear against the bar slot.
+- The 16 Hz of the specification needs a crossbar of 29,400 mm⁴ or more. A wing bar has about 40,000 mm⁴ (assumed). With 25,000 mm⁴ the mode falls to 15 Hz.
+- In the crash the rails carry 13 MPa and the crossbars 55 MPa.
+- **The levers outside and hooks inside the tube twist it** with 30 Nm: 3.7 MPa and 1.5 mrad. The pod tilts by 0.03° in pitch and 0.04° in roll in driving.
+- Roof load: 21.3 kg on the crossbars, 29.9 kg with 8 kg of rack and the cable. That leaves 20 kg at a 50 kg limit, 45 kg at 75 kg, 4 kg at 34 kg.
 
-## Levers and second retention
+## Lidar on its posts
 
-**Lever:** 1,200 N down and 830 N forward on each side, 1.5 kN at 35° from vertical. That is twice the driving pull with one lever open.
+Four posts Ø13 x 110 mm, plate with lidar and RK-NAV.
 
-**Holding capacity** along the lever: 2.0 kN for driving (three times the pull with one lever open), 2.9 kN with a hit from behind and no rear stop. Latches in search excerpts reach about 3.2 kN and are enough for the road. The shock test needs 5.7 kN, 8.6 kN with a margin of 1.5. Agree on a lower shock level for the whole pod, or clamp the rear with bolts in that test.
+| | Along | Sideways |
+|---|---:|---:|
+| First mode (Hz), required 60 | 226 | 235 |
+| Safety, vibration 3 sigma | 25 | 27 |
+| Safety, shock on the fixture (76 g at the plate) | 3.9 | 4.3 |
 
-**One lever open:** the pod stays on. The other lever and the hook across from it carry up to twice the force. The calibration is lost.
+The tilt from wind and braking is 0.003°. A post pulls with 1.3 kN and 13 Nm at its foot in the shock. One M5 or M6 screw per post with the engagement above is enough.
 
-**Both levers open:** the pod can leave the car. The rear rises over its stop and drag pulls the pod out of the hooks. A loose pod flies at 175 km/h, with a 20 m/s gust at 103 km/h, with high coefficients at 52 km/h. So it needs:
+## Body around the lugs
 
-1. A spring catch in the middle of the rear edge that snaps in by itself and has its own release. It sees 430 N in driving. Design it for 1,300 N.
-2. A tether from the pod body to a crossbar, not to a rail. A loose pod can turn its large face into the wind (690 N). A 25 mm polyester sling, 0.5 m long with 20 mm slack at most, then sees 3.5 kN and breaks at about 20 kN. A 4 mm steel rope has a safety of only 1.6, a 6 mm rope 2.5. The specification asks for steel and has to change. Protect the sling from sun and edges.
-3. A sign that shows an open lever, for example a switch. The right lever hits the mated cable plug only after about 20°. An over-centre lever has let go by then, so this is no interlock. Turn the lever outward, or let the plug block it from the first degree.
+The block models give one stress for a peak cube in a sharp corner and one that 0.1 % of the cubes pass. The table uses the second.
 
-## Lidar and roof load
+| Place and load | As drawn: MPa, safety | Proposal: MPa, safety |
+|---|---:|---:|
+| Front lug, preload and one lever open, 1,989 N | 84, 2.9 | 67, 3.6 |
+| Front lug, crash, 1,625 N on the tip | 60, 4.0 | 43, 5.6 |
+| Front lug, shock on the fixture, 4,408 N | 186, 1.3 | 149, 1.6 |
+| **Rear toe, preload, 1,465 N along the lever** | **180, 1.3** | **62, 3.9** |
+| Rear toe, preload and other lever open, 2,167 N | 267, 0.9 | 91, 2.6 |
+| Rear toe, shock on the fixture, 5,948 N | 731, 0.3 | 251, 1.0 |
+| Body floor above the toe, preload | 87, 2.8 | 36, 6.6 |
+| Rear stop lug, hit from behind, 1,625 N | 30, 7.9 | no change |
+| Wall at the car connector, 200 N on the cable | | 18, 13 |
 
-| Lidar support | First mode (Hz) | Tilt, 160 km/h with gust and braking | Safety in shock |
+- The proposed toe keeps less than 3 with the other lever open. This is a fault, the pod stays on, and the driver has to stop. A thicker leg does not help much, because the thin floor above the toe then takes the load.
+- The connector wall moves 0.07 mm. The screws pull with 260 N each. Only 2.4 mm of metal stay between the hole and a boss.
+- The sling lug was calculated by hand: 79 MPa when the sling pulls sideways, 53 MPa under the hole.
+
+## Dome over the intake
+
+The dome edge spans 192 mm between two posts, 12 mm above the lid frame. Load: 3,660 Pa, 160 km/h with a 20 m/s head gust.
+
+| | As drawn | With a ninth screw at y = 0 |
+|---|---:|---:|
+| Movement of the edge, net pressure coefficient 2 (mm) | 0.6 | 0.03 |
+| Stress (MPa), safety cold | 4, 11 | 2, 23 |
+| First mode of the edge (Hz) | 362 | 421 |
+| Pressure at which the edge folds up by itself, divided by the load, cold and at 80 °C | 33 and 16 | 646 and 323 |
+| Reduced speed U / (f c), cold and at 80 °C | 3.6 and 5.0 | 3.1 and 4.3 |
+
+**The edge is stiff enough and does not diverge.** Flutter cannot be excluded by a hand formula. The reduced speed is low, and plates usually need more than about 6 (general knowledge, weak). Check it on the first dome with a leaf blower or on the road. The ninth screw is the remedy if the edge hums.
+
+Suction on the whole dome: 472 N, design load 1,417 N, 230 N per screw. Under the washer 2.6 MPa, against about 22 MPa for hot ASA.
+
+## Drop and shock
+
+| Pod falls 100 mm onto its toes, rigid floor | Force per toe | Load on the pod | Toe, safety |
 |---|---:|---:|---:|
-| Plastic dome at 23 °C | 52 | 0.14° | 2.0 |
-| Plastic dome at about 80 °C | 37 | 0.27° | 1.3 |
-| Plastic dome thinned to 2 mm by forming, 23 °C | 28 | 0.46° | 1.5 |
-| Four posts | 202 | 0.004° | 3.8 |
+| On both toes | 29 kN | 345 g | 0.56 |
+| On one toe | 41 kN | 244 g | 0.40 |
 
-0.27° is 0.48 m at 100 m. In a bend with side gust the CAD rails add 0.22° of roll, the new rails 0.03°. In shock the lidar sees 79 g. Its datasheet excerpt allows 100 g for 11 ms.
+The toe yields from a drop height of about 30 mm. No lug size changes that. A cradle with 4 mm of working travel brings the load to 50 g, which takes about 10 mm of foam (estimate). **Proposal: the pod always stands in a foam cradle that carries the body, not the lugs.** The lidar allows 100 g for 11 ms (search excerpt).
 
-The kit weighs 15.4 kg in the CAD and 21 kg with the changes. With 8 kg of crossbars and 0.6 kg of cable the roof carries 30 kg. That leaves 20 kg at a 50 kg limit and 45 kg at 75 kg. At 34 kg (an old RAV4) 4 kg are left.
+**Shock on the test fixture:** the body answers with 84 g, because its first mode is near the 6 ms pulse. This would take 5.9 kN per lever. The fixture has to clamp the body at the front lugs and at the side walls. How is open.
 
-## Assumptions and how far off this can be
+## Assumptions and error
 
 | Assumption | Basis | Possible error |
 |---|---|---|
-| Drag 0.8, lift 0.4, side 1.0, air 1.2 times faster over the roof, gust included | assumed, as in [structure.py](../../analysis/structure.py) | wind forces half to double |
-| Crossbar 40,000 mm⁴, feet 1.0 m apart | assumed for an 80 x 30 mm wing bar | first mode 15 to 22 Hz for 25,000 to 60,000 mm⁴ |
-| Pothole 60 mm deep, 600 mm long, 20 to 100 km/h, quarter car, damping 5 % | general knowledge | factor 2, more likely too high |
-| Vibration 27.1 m/s² rms, shock 500 m/s² for 6 ms | specification, spectrum from a search excerpt | 30 % through the damping |
-| Crash 10 g, times 1.5 for the peak, same from behind | magazine test (search excerpt), factor assumed | factor 1.5 |
-| 6063-T6 170 MPa, 6061-T6 240 MPa, ASA 45 MPa, half when hot | general knowledge | 6063-T6 for the new rail lowers its safety by 30 % |
-| Fatigue: 56 MPa stress range at 2 million cycles, slope 4 | general knowledge, class for members with holes | life by a factor of 5 |
-| Friction 0.2, rope and sling strength, rack 8 kg, 2 kg for cooling changes | assumed | 30 % |
-| Dome as a flat plate, clamped at the shoulder | hand formula, the real curve is stiffer | factor 1.5 to 2 |
-| Roof limits of 34 kg (2005 RAV4), 50 kg (Seat Mii, Skoda Citigo, Opel Adam), 68 to 75 kg (Tesla), rack included | search excerpts | check each car |
+| Drag 0.8, lift 0.4, side 1.0, air 1.2 times faster over the roof, gust included | assumed | wind forces half to double |
+| Crossbar 40,000 mm⁴, feet 1.0 m apart | assumed, 80 x 30 mm wing bar | first mode 15 to 21 Hz |
+| Pothole 60 mm deep, 600 mm long, 20 to 100 km/h, quarter car | general knowledge | factor 2, more likely too high |
+| Crash 10 g x 1.5 | search excerpt, factor assumed | factor 1.5 |
+| Yield 240 MPa for 6061-T6, 450 MPa for A2-70, 900 MPa for class 10.9, 45 MPa for ASA, half when hot | general knowledge | 10 % |
+| Seal cord 3 N/mm, friction 0.2, corner stiffness 5 kN/mm, resonance gain 10 | assumed | 30 to 50 % |
+| Stress in inside corners | cubes of 1 to 1.5 mm | 20 % |
 
-The decision for the road does not hang on these errors. With twice the driving loads and one lever open the other lever still does not lift off (1,107 N against 1,200 N), and the new rail keeps a safety of 7. The CAD rail stays between 12 and 15 Hz at 760 mm in every variant.
+With twice the driving loads and one lever open, the other lever pulls 1,150 N against 1,200 N of preload.
 
-Check of the model: sag 0.653 mm by hand, 0.654 mm in the model. Mode 19.5 Hz by hand without the rail mass, 18.6 Hz in the model. The pothole and the shock response were also recalculated with separate code and agree within 3 %. Not covered: stress in the body around the lugs, holes in the tube, lid screws, flutter of the dome, boards and sensors inside the pod, and a pod that is not centred between the bars.
+**Checks**
+
+- Rear toe as drawn, by hand: 1,200 N down and 840 N forward at (-173.8, 15.9) bend the leg at the floor with 42 Nm. On 10 x 14 mm that gives 180 MPa, plus 9 MPa pressure, together 189 MPa. The block model gives 180 MPa.
+- Dome edge, by hand as a flat strip 192 x 60 x 3 mm with fixed ends: 4.8 mm and 125 Hz. The block model gives 0.6 mm and 362 Hz. Both differ by the same factor of 8 in stiffness, which is the curve and the skirt of the dome.
+- Sag of rails and crossbars 0.0606 mm by hand, 0.0608 mm in the beam model. The vibration spectrum adds up to 27.1 m/s².
+- Block solver on known cases: cantilever 0.126 mm against 0.128 mm by hand, clamped plate 0.0308 against 0.0305 mm.
+
+**Not covered:** fatigue of the lugs and of the lidar posts, the hook on the rail, the lever itself (bought or own part), screws in one tube wall, loads on boards and sensors inside the pod, a pod that is not centred between the bars, wind noise, hail.

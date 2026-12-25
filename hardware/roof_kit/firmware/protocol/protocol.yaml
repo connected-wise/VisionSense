@@ -1,0 +1,583 @@
+# SPDX-License-Identifier: Apache-2.0
+# One definition of every message between the module (host) and the boards RK-PWR and RK-NAV.
+# gen_protocol.py turns it into c/rk_proto.h, python/rk_proto.py and PROTOCOL.md. Edit this file, never the results.
+#
+# Field:   [name, type, unit, text]   types: u8 u16 u32 u64 i8 i16 i32 i64 f32 f64, with [n] for a fixed array
+# Repeat:  {repeat: name, count: n or [field, max], fields: [...]}
+# Tail:    {bytes: name, max: n, text: ...} as last field, takes the rest of the payload
+# dir:     up is board to host, down is host to board
+# rate:    messages per second on each link. "on: event" adds the text to the table, it does not count in the load
+# can:     for down messages. always: accepted from the service CAN bus at any time. service: only in service mode. never: only from the UART
+version: 1
+start_note: >-
+  Started from software-integration.md, section 7. The boards decide where they differ from it, see "Changes" below.
+
+frame:
+  header: 12        # type u8, version and flags u8, seq u16, time u64
+  crc: 4
+  payload_max: 240
+  flags:
+    - [TIME_LOCKED, 0, The header time is TAI and the time base is locked to GNSS]
+    - [TIME_HOLDOVER, 1, The header time is TAI in holdover]
+
+links:
+  uart:
+    name: UART
+    baud: 921600
+    bits_per_byte: 10
+    text: 8N1, no flow control. RK-PWR J12 to RK-NET J12 (module UART5) at 3.3 V. RK-NAV J1 to RK-NET J7 (module UART2) at RS-422 levels
+  can:
+    name: Service CAN FD
+    nominal: 500000
+    data: 2000000
+    text: RK-PWR J11 pins 3 and 4, 120 ohm fitted. It goes to the connector of the pod. No board connects it to the module
+
+boards: {NAV: 1, PWR: 2, CAB: 3}
+
+enums:
+  board: {text: Board number, values: {NAV: 1, PWR: 2, CAB: 3}}
+  reset_cause:
+    text: Why the microcontroller started
+    values: {UNKNOWN: 0, POWER: 1, PIN: 2, SOFTWARE: 3, WATCHDOG: 4, BROWN_OUT: 5, LOW_POWER: 6, OPTION_BYTES: 7, CRASH: 8, UPDATE: 9}
+  slot: {text: Where the running image came from, values: {NO_LOADER: 0, SLOT_RUN: 1, SLOT_TRIAL: 2, SLOT_PREVIOUS: 3}}
+  result: {text: Answer to a command, values: {OK: 0, UNKNOWN: 1, BAD_VALUE: 2, NOT_NOW: 3, BUSY: 4, FAILED: 5, NOT_ALLOWED: 6}}
+  level: {text: Severity of log lines and events, values: {DEBUG: 0, INFO: 1, WARN: 2, ERROR: 3, FATAL: 4}}
+  value_type: {text: How the 4 value bytes of a parameter are read, values: {U32: 0, I32: 1, F32: 2}}
+  fw_action: {text: Action in FW_END, values: {ABORT: 0, VERIFY_AND_USE: 1}}
+  fw_state: {text: State of a firmware update, values: {IDLE: 0, ERASING: 1, RECEIVING: 2, VERIFYING: 3, READY: 4, FAILED: 5}}
+  fw_error: {text: Why an update failed, values: {NONE: 0, WRONG_TARGET: 1, TOO_LARGE: 2, FLASH: 3, OFFSET: 4, HASH: 5, SIGNATURE: 6, TIMEOUT: 7}}
+  reset_mode: {text: Mode in RESET, values: {NORMAL: 1, BOOT_LOADER: 2, FACTORY_PARAMETERS: 3}}
+  log_action: {text: Action in EVENT_LOG_REQ, values: {READ: 0, CLEAR: 1}}
+  time_state: {text: State of the time base of RK-NAV, values: {FREE_RUN: 0, ACQUIRING: 1, LOCKED: 2, HOLDOVER: 3}}
+  fix: {text: GNSS position type, values: {NO_FIX: 0, FIX_2D: 1, SINGLE: 2, DGNSS: 3, SBAS: 4, RTK_FLOAT: 5, RTK_FIXED: 6}}
+  heading_mode: {text: Heading solution, values: {NO_HEADING: 0, FLOAT: 1, FIXED: 2}}
+  power_state: {text: State of the power sequence, values: {OFF: 0, STANDBY: 1, STARTING: 2, RUNNING: 3, STOPPING: 4, FAULT: 5}}
+  power_reason:
+    text: Why the power state changed last
+    values: {NONE: 0, BATTERY_CONNECTED: 1, PWR_EN_HIGH: 2, IGNITION_ON: 3, PWR_EN_LOW: 4, IGNITION_OFF: 5, BATTERY_LOW: 6, HOST_REQUEST: 7, OVER_TEMPERATURE: 8,
+             FANS_STOPPED: 9, BUS_FAULT: 10, OVER_VOLTAGE: 11, CARRIER_FAULT: 12, HOST_SILENT: 13, SEQUENCE_TIMEOUT: 14}
+  channel:
+    text: Switched outputs of RK-PWR
+    values: {LIDAR_A: 0, LIDAR_B: 1, LIDAR_C: 2, RADAR_0: 3, RADAR_1: 4, RADAR_2: 5, RADAR_3: 6, RADAR_4: 7, CAMERA_A: 8, CAMERA_B: 9, CARRIER: 10, FAN_0: 11, FAN_1: 12}
+  channel_status: {text: State of one output, values: {OFF: 0, ON: 1, TRIPPED: 2, RETRY: 3, LOCKED_OFF: 4, NOT_FITTED: 5}}
+  channel_action: {text: Action in CHANNEL_SET, values: {OFF: 0, ON: 1, CLEAR_TRIP: 2}}
+  limit_request: {text: What RK-PWR asks of the module, values: {NORMAL: 0, REDUCE: 1, SHUT_DOWN: 2}}
+  host_state: {text: State of the software on the module, values: {STARTING: 0, READY: 1, RECORDING: 2, STOPPING: 3}}
+  module_type: {text: Fitted module, values: {UNKNOWN: 0, T4000: 1, T5000: 2}}
+  shutdown_action: {text: Action in SHUTDOWN, values: {POWER_OFF: 1, POWER_CYCLE: 2, CANCEL: 3}}
+  event:
+    text: Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends
+    values: {START: 0x0001, CRASH: 0x0002, WATCHDOG: 0x0003, PARAMETER_STORED: 0x0004, UPDATE: 0x0005, LOG_CLEARED: 0x0006, SERVICE_MODE: 0x0007, CLOCK_FALLBACK: 0x0008,
+             STATE: 0x0010, CARRIER_RESTART: 0x0011, CHANNEL_TRIP: 0x0012, CHANNEL_SET: 0x0013, STOP_PRESSED: 0x0014, STOP_RELEASED: 0x0015, SHUTDOWN_REQUEST: 0x0016,
+             TIME_STATE: 0x0020, PPS_REJECTED: 0x0021, GNSS_RESET: 0x0022, TIME_STEP: 0x0023, FAULT_SET: 0x0100, FAULT_CLEARED: 0x0200}
+
+bits:
+  power_inputs:
+    text: Bits of PWR_STATE.inputs
+    values: {PWR_EN: 0, IGNITION: 1, LOOP_CLOSED: 2, MOTION_PERMITTED: 3, CABIN_UNIT: 4, HOST_ALIVE: 5, LOOP_SEEN: 6, IGNITION_SEEN: 7, FE_PG: 8, PG_A: 9, PG_B: 10, PG_12V: 11,
+             CAR_PG: 12, OVP: 13, FRONT_END_FAULT: 14, SERVICE_MODE: 15}
+  power_faults:
+    text: Fault bits of RK-PWR
+    values: {BATTERY_LOW: 0, BATTERY_HIGH: 1, BATTERY_CURRENT: 2, FRONT_END: 3, BUS_LOW: 4, BUS_HIGH: 5, PHASE_SHARING: 6, PHASE_A: 7, PHASE_B: 8, CAMERA_BUS: 9,
+             CARRIER_CURRENT: 10, CARRIER_PG: 11, CARRIER_NO_LOAD: 12, HOST_SILENT: 13, CARRIER_LOCKED: 14, CHANNEL_TRIP: 15, STANDBY_5V: 16, FAN_0: 17, FAN_1: 18,
+             HOT: 19, TOO_HOT: 20, THERMISTOR: 21, EXPANDER: 22, ADC: 23, CLOCK: 24, SETTINGS: 25, EVENT_LOG: 26, CAN_BUS: 27, SEQUENCE: 28, LOOP: 29, FLASH: 30, SELF_TEST: 31}
+  nav_faults:
+    text: Fault bits of RK-NAV
+    values: {INPUT_VOLTAGE: 0, RAIL_3V3A: 1, GNSS_SILENT: 2, GNSS_CONFIG: 3, GNSS_ERROR: 4, PPS_MISSING: 5, PPS_JITTER: 6, HOLDOVER_EXPIRED: 7, IMU_SILENT: 8, IMU_ID: 9,
+             IMU_RANGE: 10, HOT: 11, TEMP_SENSOR: 12, ANTENNA_MAIN: 13, ANTENNA_HEADING: 14, INTERFERENCE: 15, SPOOFING: 16, HOST_SILENT: 17, TRIGGER_LATE: 18, CLOCK: 24,
+             SETTINGS: 25, EVENT_LOG: 26, FLASH: 30, SELF_TEST: 31}
+  thermal_flags: {text: Bits of PWR_THERMAL.flags, values: {SENSOR_A_BAD: 0, SENSOR_B_BAD: 1, SENSOR_FE_BAD: 2, FAN_0_STOPPED: 3, FAN_1_STOPPED: 4, FANS_FULL: 5, HOST_TEMPERATURE_USED: 6}}
+  host_flags: {text: Bits of HOST_STATE.flags, values: {TIME_LOCKED: 0, HOST_FAULT: 1, PERMIT_MOTION: 2, UPDATE_RUNNING: 3}}
+  event_flags: {text: Bits of EVENT.flags, values: {REPLAY: 0, TIME_IS_TAI: 1}}
+  pvt_flags: {text: Bits of GNSS_PVT.flags, values: {VELOCITY_VALID: 0, COVARIANCE_VALID: 1, CORRECTIONS_USED: 2, TIME_VALID: 3, HEIGHT_VALID: 4}}
+  trig_flags: {text: Bits of CAM_TRIG.flags, values: {EVENT_TIME_VALID: 0, LATE: 1, HOLDOVER: 2, EDGE_SKIPPED: 3}}
+  time_flags: {text: Bits of TIME_STATUS.flags, values: {OWN_PPS_ON_CABLE: 0, LEAP_KNOWN: 1, EVENT_CHECK_VALID: 2}}
+  nav_status: {text: Bits of NAV_HEALTH.status, values: {RAIL_3V3A_GOOD: 0, GNSS_CONFIGURED: 1, IMU_RUNNING: 2, TRIGGER_ON: 3, CORRECTIONS_FLOWING: 4, RAW_ON: 5, SERVICE_MODE: 6}}
+  imu_status: {text: Bits of IMU.status, values: {SAMPLE_LOST: 0, RANGE_ACCEL: 1, RANGE_GYRO: 2, BIAS_APPLIED: 3}}
+
+messages:
+  # ------------------------------------------------------------------ both boards
+  - id: 0x01
+    name: INFO
+    dir: up
+    rate: {uart: 0.1, can: 0.1}
+    on: at start, on a frame with another protocol version (at most once per second), on GET
+    text: The first 8 bytes and this message number stay the same in all protocol versions
+    fields:
+      - [board, u8, "", "enum board"]
+      - [hw_rev, u8, "", "board revision as a letter, 65 is A"]
+      - [reset_cause, u8, "", "enum reset_cause"]
+      - [slot, u8, "", "enum slot"]
+      - [fw_major, u8, "", ""]
+      - [fw_minor, u8, "", ""]
+      - [fw_patch, u16, "", ""]
+      - [build_id, u32, "", "first 8 hex digits of the source revision, 0 if unknown"]
+      - [uid, "u8[12]", "", "unique number of the microcontroller"]
+      - [uptime_s, u32, s, ""]
+      - [schema, u32, "", "RKP_SCHEMA of the sender. A different value means another protocol.yaml"]
+  - id: 0x02
+    name: ACK
+    dir: both
+    on: answer to every message marked with ACK, within 100 ms
+    fields:
+      - [acked_type, u8, "", ""]
+      - [result, u8, "", "enum result"]
+      - [acked_seq, u16, "", ""]
+  - id: 0x03
+    name: LOG
+    dir: up
+    on: event
+    load: {uart: [1, 80]}
+    fields:
+      - [level, u8, "", "enum level"]
+      - {bytes: text, max: 239, text: "UTF-8, no closing zero"}
+  - id: 0x04
+    name: TIME_REQ
+    dir: down
+    rate: {uart: 1}
+    can: always
+    fields:
+      - [t1, u64, ns, "host time TAI"]
+  - id: 0x05
+    name: TIME_RESP
+    dir: up
+    rate: {uart: 1}
+    fields:
+      - [t1, u64, ns, "copied from TIME_REQ"]
+      - [t2, u64, ns, "board time when the closing zero arrived"]
+      - [t3, u64, ns, "board time when the answer left"]
+  - id: 0x06
+    name: GET
+    dir: down
+    on: request
+    can: always
+    text: The board sends the wanted message once. A message or parameter it does not have gives ACK with UNKNOWN
+    fields:
+      - [type, u8, "", "message to send once"]
+      - [reserved, u8, "", ""]
+      - [param_id, u16, "", "for PARAM_VALUE, else 0"]
+  - id: 0x07
+    name: PARAM_SET
+    dir: down
+    ack: true
+    can: service
+    fields:
+      - [param_id, u16, "", "table of parameters"]
+      - [value_type, u8, "", "enum value_type"]
+      - [store, u8, "", "1 also writes the flash"]
+      - [value, u32, "", "the 4 bytes of the value"]
+  - id: 0x08
+    name: PARAM_VALUE
+    dir: up
+    on: GET
+    fields:
+      - [param_id, u16, "", ""]
+      - [value_type, u8, "", "enum value_type"]
+      - [stored, u8, "", "1 if the value in flash is the same"]
+      - [value, u32, "", ""]
+  - id: 0x09
+    name: FW_BEGIN
+    dir: down
+    ack: true
+    can: never
+    text: The board erases the download slot and reports with FW_STATUS
+    fields:
+      - [target, u8, "", "enum board. The board refuses an image for another board"]
+      - [reserved, "u8[3]", "", ""]
+      - [image_size, u32, byte, ""]
+      - [sha256, "u8[32]", "", "over the image"]
+      - [signature, "u8[64]", "", "Ed25519 over the image hash. Checked by the boot loader"]
+  - id: 0x0A
+    name: FW_DATA
+    dir: down
+    ack: true
+    can: never
+    fields:
+      - [offset, u32, byte, "must be next_offset of FW_STATUS, a multiple of 8"]
+      - {bytes: data, max: 232, text: "multiple of 8 bytes, except the last piece"}
+  - id: 0x0B
+    name: FW_END
+    dir: down
+    ack: true
+    can: never
+    fields:
+      - [action, u8, "", "enum fw_action"]
+  - id: 0x0C
+    name: RESET
+    dir: down
+    ack: true
+    can: service
+    text: RK-PWR refuses with NOT_NOW while the carrier is on, except for an update that keeps the outputs
+    fields:
+      - [mode, u8, "", "enum reset_mode"]
+  - id: 0x0D
+    name: HEARTBEAT
+    dir: up
+    rate: {uart: 1, can: 1}
+    text: The board lives. A host that misses three of them treats the board as lost
+    fields:
+      - [uptime_ms, u32, ms, "wraps after 49.7 days"]
+      - [faults, u32, "", "bits power_faults or nav_faults"]
+      - [rx_frames, u32, "", "good frames received"]
+      - [rx_damaged, u32, "", "frames with a COBS, length or CRC error"]
+      - [tx_dropped, u32, "", "frames not sent because the buffer was full"]
+      - [rx_lost, u16, "", "gaps in the sequence number"]
+      - [rx_version, u16, "", "frames with another protocol version"]
+      - [cpu_load, u8, "%", ""]
+      - [reserved, u8, "", ""]
+      - [stack_free, u16, byte, "never used part of the stack"]
+  - id: 0x0E
+    name: FW_STATUS
+    dir: up
+    on: change of state, GET
+    fields:
+      - [state, u8, "", "enum fw_state"]
+      - [error, u8, "", "enum fw_error"]
+      - [reserved, u16, "", ""]
+      - [next_offset, u32, byte, "the host continues here after a break"]
+      - [image_size, u32, byte, ""]
+  - id: 0x0F
+    name: SERVICE
+    dir: down
+    ack: true
+    can: always
+    text: Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off
+    fields:
+      - [mode, u8, "", "0 off, 1 on"]
+      - [reserved, u8, "", ""]
+      - [timeout_s, u16, s, "1 to 3600"]
+      - [key, u32, "", "0x4B523153. Protects against accidents, not against people"]
+
+  # ------------------------------------------------------------------ RK-NAV
+  - id: 0x10
+    name: IMU
+    dir: up
+    boards: [NAV]
+    rate: {uart: 200}
+    text: The header time is the capture of the data ready edge. Axes of imu_link, x forward, y left, z up. At rest z reads about +9.81
+    fields:
+      - [gyro, "f32[3]", rad/s, ""]
+      - [accel, "f32[3]", m/s2, ""]
+      - [temperature, i16, 0.01 C, "of the sensor"]
+      - [status, u16, "", "bits imu_status"]
+      - [sample, u32, "", "counts every data ready edge"]
+  - id: 0x11
+    name: GNSS_PVT
+    dir: up
+    boards: [NAV]
+    rate: {uart: 20}
+    text: The header time is the time of the position
+    fields:
+      - [fix, u8, "", "enum fix"]
+      - [satellites, u8, "", ""]
+      - [flags, u16, "", "bits pvt_flags"]
+      - [latitude, f64, deg, ""]
+      - [longitude, f64, deg, ""]
+      - [height, i32, mm, "above the ellipsoid"]
+      - [velocity, "f32[3]", m/s, "east, north, up"]
+      - [position_cov, "f32[6]", m2, "ee, nn, uu, en, eu, nu"]
+      - [velocity_cov, "f32[6]", m2/s2, "same order"]
+      - [correction_age, u16, 0.01 s, ""]
+      - [latency, u16, ms, "from the header time to sending"]
+  - id: 0x12
+    name: GNSS_HEADING
+    dir: up
+    boards: [NAV]
+    rate: {uart: 20}
+    fields:
+      - [mode, u8, "", "enum heading_mode"]
+      - [satellites, u8, "", ""]
+      - [flags, u16, "", "0"]
+      - [heading, f32, rad, "clockwise from true north. ROS yaw is pi/2 minus this"]
+      - [pitch, f32, rad, "nose up is positive. The antennas are in line with the vehicle, so there is no roll here"]
+      - [heading_sd, f32, rad, "one sigma"]
+      - [pitch_sd, f32, rad, "one sigma"]
+      - [baseline, f32, m, "measured distance of the antennas, 0.236 m in the pod"]
+  - id: 0x13
+    name: TIME_STATUS
+    dir: up
+    boards: [NAV]
+    rate: {uart: 1}
+    on: within 50 ms after each PPS
+    text: The header time is the PPS edge
+    fields:
+      - [state, u8, "", "enum time_state"]
+      - [flags, u8, "", "bits time_flags"]
+      - [tai_minus_utc, i8, s, ""]
+      - [leap_pending, i8, s, "+1 or -1 at the end of the UTC day"]
+      - [pps_count, u32, "", ""]
+      - [pps_error, f32, ns, "last PPS against the filtered time base"]
+      - [oscillator_offset, f32, ppb, ""]
+      - [holdover_s, u32, s, ""]
+      - [phase_error, i32, ns, "EVENTB stamp of the receiver minus the plan"]
+  - id: 0x14
+    name: CAM_TRIG
+    dir: up
+    boards: [NAV]
+    rate: {uart: 30}
+    text: The header time is the planned edge
+    fields:
+      - [frame, u32, "", "counts every edge since the trigger was started"]
+      - [event_time, u64, ns, "TAI, EVENTA stamp of the receiver, 0 if none"]
+      - [width, u16, us, ""]
+      - [flags, u16, "", "bits trig_flags"]
+  - id: 0x15
+    name: NAV_HEALTH
+    dir: up
+    boards: [NAV]
+    rate: {uart: 1}
+    fields:
+      - [input, u16, mV, "after fuse and diode"]
+      - [board_temperature, i16, 0.01 C, "TMP102"]
+      - [imu_temperature, i16, 0.01 C, ""]
+      - [chip_temperature, i16, 0.01 C, "microcontroller"]
+      - [cn0_main, u8, dBHz, "mean"]
+      - [cn0_heading, u8, dBHz, "mean"]
+      - [rf_flags, u16, "", "bit 0 interference, bit 1 spoofing"]
+      - [status, u16, "", "bits nav_status"]
+      - [gnss_crc_errors, u32, "", "damaged blocks from the receiver"]
+      - [pps_rejected, u16, "", ""]
+      - [gnss_resets, u16, "", ""]
+      - [receiver_cpu, u8, "%", ""]
+      - [receiver_error, u8, "", ""]
+      - [receiver_temperature, i16, 0.01 C, "0x7fff if unknown"]
+  - id: 0x16
+    name: GNSS_RAW
+    dir: up
+    boards: [NAV]
+    on: only when parameter NAV_RAW_OUTPUT is on
+    load: {uart: [33, 240]}
+    text: Unchanged receiver output in pieces
+    fields:
+      - {bytes: data, max: 240, text: ""}
+  - id: 0x20
+    name: RTCM
+    dir: down
+    boards: [NAV]
+    on: correction stream
+    load: {uart: [4, 240]}
+    text: Passed to the receiver
+    fields:
+      - {bytes: data, max: 240, text: ""}
+  - id: 0x21
+    name: TRIG_SET
+    dir: down
+    boards: [NAV]
+    ack: true
+    fields:
+      - [enable, u8, "", ""]
+      - [rate, u8, Hz, "10, 15, 20 or 30"]
+      - [width, u16, us, "100 to 5000"]
+      - [phase, i32, ns, "after the PPS"]
+  - id: 0x22
+    name: GNSS_TEXT
+    dir: down
+    boards: [NAV]
+    ack: true
+    text: Command line for the receiver. Only in service mode
+    fields:
+      - {bytes: text, max: 240, text: ""}
+
+  # ------------------------------------------------------------------ RK-PWR
+  - id: 0x30
+    name: PWR_STATE
+    dir: up
+    boards: [PWR]
+    rate: {uart: 2, can: 1}
+    on: every change
+    text: STOPPING with a running timer is the request to the module to shut down
+    fields:
+      - [state, u8, "", "enum power_state"]
+      - [reason, u8, "", "enum power_reason"]
+      - [inputs, u16, "", "bits power_inputs"]
+      - [faults, u32, "", "bits power_faults, now"]
+      - [faults_latched, u32, "", "since the start or the last FAULT_CLEAR"]
+      - [timer, u16, s, "until the power goes off, 0xffff if no stop is planned"]
+      - [step, u8, "", "step of the sequence, for service"]
+      - [carrier_restarts, u8, "", "in a row"]
+  - id: 0x31
+    name: PWR_RAILS
+    dir: up
+    boards: [PWR]
+    rate: {uart: 5, can: 1}
+    fields:
+      - [battery, u16, 10 mV, "J1"]
+      - [battery_current, u16, mA, "65535 is 65.5 A or more"]
+      - [input, u16, 10 mV, "after the surge stopper"]
+      - [bus, u16, mV, "23.5 V main bus"]
+      - [phase_a, u16, mA, ""]
+      - [phase_b, u16, mA, ""]
+      - [camera_bus, u16, mV, "12 V bus"]
+      - [ignition, u16, 10 mV, "J11 pin 8"]
+      - [stop_loop, u16, mV, "J11 pin 6"]
+      - [vdda, u16, mV, "supply of the microcontroller"]
+      - [energy, f32, Wh, "from the battery since the start"]
+  - id: 0x32
+    name: PWR_CHANNELS
+    dir: up
+    boards: [PWR]
+    rate: {uart: 2, can: 1}
+    fields:
+      - {repeat: channel, count: 13, text: "index is enum channel", fields: [[current, u16, mA, ""], [status, u8, "", "enum channel_status"]]}
+      - [standby_5v, u8, "", "enum channel_status of the 5 V output on J11"]
+  - id: 0x33
+    name: PWR_THERMAL
+    dir: up
+    boards: [PWR]
+    rate: {uart: 1, can: 1}
+    fields:
+      - [phase_a, i16, 0.01 C, "0x7fff if unknown, also below"]
+      - [phase_b, i16, 0.01 C, ""]
+      - [front_end, i16, 0.01 C, ""]
+      - [chip, i16, 0.01 C, "microcontroller"]
+      - [fan_speed, "u16[2]", rpm, ""]
+      - [fan_duty, "u8[2]", "%", ""]
+      - [flags, u16, "", "bits thermal_flags"]
+  - id: 0x38
+    name: PWR_LIMIT
+    dir: up
+    boards: [PWR]
+    rate: {uart: 1, can: 1}
+    on: every change
+    text: REDUCE comes when one fan stops or a converter is hot. SHUT_DOWN comes when both fans stop and the vehicle stands
+    fields:
+      - [request, u8, "", "enum limit_request"]
+      - [reason, u8, "", "enum power_reason"]
+      - [module_power, u16, 0.1 W, "0xffff if there is no limit"]
+  - id: 0x50
+    name: HOST_STATE
+    dir: down
+    rate: {uart: 1}
+    can: never
+    text: Heartbeat of the host, for both boards. RK-NAV uses only state and flags
+    fields:
+      - [state, u8, "", "enum host_state"]
+      - [flags, u8, "", "bits host_flags"]
+      - [module_type, u8, "", "enum module_type"]
+      - [fan_request, u8, "%", "255 is automatic. The board can always go higher"]
+      - [module_temperature, i16, 0.01 C, "0x7fff if unknown"]
+      - [module_power, u16, 0.1 W, "0xffff if unknown"]
+      - [vehicle_speed, u16, cm/s, "0xffff if unknown, then the board takes it as standing"]
+      - [reserved, u16, "", ""]
+  - id: 0x51
+    name: CHANNEL_SET
+    dir: down
+    boards: [PWR]
+    ack: true
+    can: service
+    text: The host cannot switch the carrier and the fans
+    fields:
+      - [channel, u8, "", "enum channel, 0 to 9"]
+      - [action, u8, "", "enum channel_action"]
+  - id: 0x52
+    name: SHUTDOWN
+    dir: down
+    boards: [PWR]
+    ack: true
+    can: service
+    text: The host sends it when it stops, also as the answer to STOPPING
+    fields:
+      - [action, u8, "", "enum shutdown_action"]
+      - [reserved, u8, "", ""]
+      - [timeout, u16, s, "longest wait for the end of the operating system, 5 to 300"]
+  - id: 0x54
+    name: FAULT_CLEAR
+    dir: down
+    boards: [PWR]
+    ack: true
+    can: service
+    text: Clears latched faults and lets the carrier restart again. A fault that is still there comes back
+    fields:
+      - [mask, u32, "", "bits power_faults"]
+
+  # ------------------------------------------------------------------ event log of both boards
+  - id: 0x70
+    name: EVENT
+    dir: up
+    on: event, or on EVENT_LOG_REQ
+    load: {uart: [1, 20], can: [1, 20]}
+    text: The header time is the time of the event, also in a replay
+    fields:
+      - [index, u32, "", "counts all events of the board, survives a restart"]
+      - [start, u16, "", "number of the start of the board"]
+      - [code, u16, "", "enum event"]
+      - [source, u8, "", "channel or fan, 255 if none"]
+      - [severity, u8, "", "enum level"]
+      - [flags, u8, "", "bits event_flags"]
+      - [reserved, u8, "", ""]
+      - [value, i32, "", "depends on the code"]
+      - [uptime_ms, u32, ms, "of that start"]
+  - id: 0x71
+    name: EVENT_LOG_REQ
+    dir: down
+    ack: true
+    can: always
+    text: Clearing needs the UART or service mode. Entries come as EVENT with REPLAY set, at most 50 per second
+    fields:
+      - [first, u32, "", "index to start with"]
+      - [count, u16, "", "0 is all"]
+      - [action, u8, "", "enum log_action"]
+      - [reserved, u8, "", ""]
+  - id: 0x72
+    name: EVENT_LOG_INFO
+    dir: up
+    on: GET, end of a replay
+    fields:
+      - [oldest, u32, "", "first index still stored"]
+      - [next, u32, "", "index of the next event"]
+      - [starts, u16, "", "number of starts of the board"]
+      - [capacity, u16, "", ""]
+
+reserved_ids:
+  - [0x34, PWR_EVENT of the draft. EVENT 0x70 took its place for both boards]
+  - [0x35, VEHICLE_CAN. The cabin unit that would send it is on hold]
+  - [0x36, CAB_STATUS. Same]
+  - [0x37, MARKER. Same]
+  - [0x53, CAN_CONFIG. Same]
+
+parameters:
+  NAV:
+    - [0x0001, IMU_RATE, u32, 200, 50, 200, Hz, IMU messages per second]
+    - [0x0002, PPS_DELAY, i32, 0, -100000, 100000, ns, "Delay of cable and buffers, set at the board test"]
+    - [0x0003, RAW_OUTPUT, u32, 0, 0, 1, "", Send GNSS_RAW]
+    - [0x0004, TRIGGER_RATE, u32, 30, 0, 30, Hz, "Camera trigger after a start, 0 is off. Allowed 0, 10, 15, 20, 30"]
+    - [0x0005, TRIGGER_WIDTH, u32, 1000, 100, 5000, us, ""]
+    - [0x0006, TRIGGER_PHASE, i32, 0, 0, 100000000, ns, After the PPS]
+    - [0x0007, HOLDOVER_LIMIT, u32, 155, 1, 3600, s, "Time until the state goes to FREE_RUN. 155 s is the camera limit of the timing analysis"]
+    - [0x0010, GYRO_BIAS_X, f32, 0.0, -0.2, 0.2, rad/s, Subtracted from the reading]
+    - [0x0011, GYRO_BIAS_Y, f32, 0.0, -0.2, 0.2, rad/s, ""]
+    - [0x0012, GYRO_BIAS_Z, f32, 0.0, -0.2, 0.2, rad/s, ""]
+    - [0x0013, ACCEL_BIAS_X, f32, 0.0, -2.0, 2.0, m/s2, ""]
+    - [0x0014, ACCEL_BIAS_Y, f32, 0.0, -2.0, 2.0, m/s2, ""]
+    - [0x0015, ACCEL_BIAS_Z, f32, 0.0, -2.0, 2.0, m/s2, ""]
+  PWR:
+    - [0x0101, IGNITION_OFF_DELAY, u32, 60, 0, 3600, s, From ignition off to the stop]
+    - [0x0102, BATTERY_STOP, u32, 11500, 9000, 15000, mV, Stop below this]
+    - [0x0103, CHANNELS_AT_START, u32, 0x7F9, 0, 0x7FF, "", "Bit mask of enum channel: lidar A, five radars, both camera boards, carrier"]
+    - [0x0104, BATTERY_STOP_DELAY, u32, 60, 1, 600, s, Time below BATTERY_STOP]
+    - [0x0105, BATTERY_START, u32, 12800, 9000, 15000, mV, Start again above this]
+    - [0x0106, IGNITION_THRESHOLD, u32, 8000, 3000, 15000, mV, Ignition counts as on above this]
+    - [0x0107, HOST_TIMEOUT, u32, 10, 3, 60, s, Host counts as silent after this]
+    - [0x0108, HOST_START_LIMIT, u32, 180, 30, 900, s, Restart the carrier when the host is silent this long after a start]
+    - [0x0109, HOST_RESTARTS, u32, 3, 0, 10, "", Restarts in a row]
+    - [0x010A, SHUTDOWN_TIMEOUT, u32, 60, 5, 300, s, Longest wait for the shutdown of the module]
+    - [0x010B, CARRIER_CURRENT_LIMIT, u32, 12500, 1000, 20000, mA, Carrier off above this for 100 ms]
+    - [0x010C, TEMPERATURE_REDUCE, i32, 9500, 5000, 11000, 0.01 C, Ask for less power above this]
+    - [0x010D, TEMPERATURE_OFF, i32, 11000, 6000, 12000, 0.01 C, Shut down above this]
+    - [0x010E, LIMIT_T4000, u32, 860, 100, 2000, 0.1 W, Module power with one fan]
+    - [0x010F, LIMIT_T5000, u32, 1150, 100, 2000, 0.1 W, Module power with one fan]
+    - [0x0110, STOP_LOOP_THRESHOLD, u32, 1500, 500, 4000, mV, Loop counts as closed above this at J11 pin 6]
+    - {each: [LIDAR_A, LIDAR_B, LIDAR_C, RADAR_0, RADAR_1, RADAR_2, RADAR_3, RADAR_4, CAMERA_A, CAMERA_B, CARRIER, FAN_0, FAN_1, PHASE_A, PHASE_B, BATTERY], first: 0x0120, name: GAIN,
+       type: f32, default: 1.0, min: 0.8, max: 1.25, unit: "", text: "Correction of the current monitor, set at the end of line test"}
+
+changes:
+  - "GNSS_HEADING: roll is now pitch. The antennas are in line with the vehicle (rk-nav/DESIGN.md, 12.3), so the receiver cannot give roll."
+  - "INFO has the new field schema at the end. HEARTBEAT, FW_STATUS and SERVICE are new."
+  - "PWR_EVENT 0x34 became EVENT 0x70 for both boards. EVENT_LOG_REQ and EVENT_LOG_INFO are new."
+  - "PWR_STATE has latched faults, step and restart count. PWR_RAILS has ignition, stop loop and the supply of the microcontroller."
+  - "PWR_LIMIT is new. It carries the request for less module power when a fan stops."
+  - "HOST_STATE goes to both boards. It has the type of the module, the vehicle speed and the request for the motion contact. The buzzer is gone with the cabin unit."
+  - "FAULT_CLEAR is new. VEHICLE_CAN, CAB_STATUS, MARKER and CAN_CONFIG are reserved while the cabin unit is on hold."
+  - "FW_DATA carries at most 232 bytes, because the flash is written in steps of 8 bytes."
+  - "The defaults for ignition off (60 s) and low battery (11.5 V for 60 s) follow rk-pwr/DESIGN.md, 12.4. The draft had 300 s and 10.0 V for 10 s."
+  - "The longest frame on the wire has 259 bytes with the closing zero. The draft said 258."
