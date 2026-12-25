@@ -1,24 +1,22 @@
-"""The six boards. A STEP export of the finished board is used when there is one, else a block model with the main parts."""
+"""The boards in the pod. A STEP export of the finished board is used when there is one, else a block model with the main parts."""
 import json
-import math
 
 import cadquery as cq
 
 import params as P
-from util import add, bx, comp, cyl, fuse, put, rbx, wp
+from util import add, bx, comp, cyl, rbx, wp
 
-JS = P.HERE / 'boards.json'          # written by extract_boards.py from the KiCad files
-BD = json.loads(JS.read_text()) if JS.exists() else {}
+BD = json.loads((P.HERE / 'boards.json').read_text(encoding='utf-8'))      # written by extract_boards.py from the KiCad files
 
 
 class Acc:
     """Collects solids by colour for one board, in board coordinates: x right, y down, z up from the top copper."""
 
-    def __init__(self):
-        self.c = {}
+    def __init__(self, t=P.PCB_T):
+        self.c, self.t = {}, t
 
     def b(self, col, x0, x1, y0, y1, h, z0=0.0, bottom=False, r=0):
-        z0, z1 = (z0, z0 + h) if not bottom else (-P.PCB_T - z0 - h, -P.PCB_T - z0)
+        z0, z1 = (z0, z0 + h) if not bottom else (-self.t - z0 - h, -self.t - z0)
         s = bx(x0, x1, -y1, -y0, z0, z1)
         if r:
             s = s.edges('|Z').fillet(r)
@@ -28,8 +26,8 @@ class Acc:
         self.c.setdefault(col, []).append(s)
 
 
-def pcb(w, h, holes=(), r=2.0, d=3.2):
-    s = bx(0, w, -h, 0, -P.PCB_T, 0).edges('|Z').fillet(r)
+def pcb(w, h, holes=(), r=2.0, d=3.2, t=P.PCB_T):
+    s = bx(0, w, -h, 0, -t, 0).edges('|Z').fillet(r)
     if holes:
         s = s.cut(cq.Workplane('XY').workplane(offset=-3).pushPoints([(x, -y) for x, y in holes]).circle(d / 2).extrude(6))
     return s
@@ -40,16 +38,12 @@ def chips(a, lst, col='black', bottom=False):
         a.b(col, x - w / 2, x + w / 2, y - h / 2, y + h / 2, t, bottom=bottom)
 
 
-def nanofit(a, x0, x1, y0, y1, h=11.0):
-    a.b('black', x0, x1, y0, y1, h)
-
-
 def rk_car():
     """Outline and main parts after the Antmicro Jetson AGX Thor baseboard 1.1.3, own drawing coordinates."""
     ox, oy = P.LAYOUT['RK-CAR']['x'][0], P.LAYOUT['RK-CAR']['y'][0]
-    a = Acc()
+    a = Acc(P.CAR_T)
     q = lambda x, y: (x - ox, y - oy)
-    a.s('pcb', pcb(180.1, 100.1, [q(*h) for h in P.HOLES['RK-CAR']] + [q(x, y) for x in (76.93, 155.93) for y in (57.71, 149.71)], r=2, d=3.4))
+    a.s('pcb', pcb(*P.SPEC['boards']['RK-CAR']['size'], [q(*h) for h in P.HOLES['RK-CAR']] + [q(x, y) for x in (76.93, 155.93) for y in (57.71, 149.71)], r=2, d=3.4, t=P.CAR_T))
     X, Y = q(*P.MODULE_C)
     a.b('black', X - 48, X + 48, Y - 5 - 26, Y - 5 - 14, 4.0)                                     # module connector
     x, y = q(228.03, 59.49); a.b('grey', x - 8.5, x + 8.5, y - 5.0, y + 8.0, 13.0)
@@ -65,7 +59,7 @@ def rk_car():
     chips(a, [(*q(66, 80), 5, 24, 1.8), (*q(206, 57), 24, 5, 1.8)], 'black', bottom=True)
     for x, y in (q(76.93, 57.71), q(76.93, 149.71), q(155.93, 57.71), q(155.93, 149.71)):
         a.s('steel', cyl((x, -y, 0), (0, 0, 1), 3.0, 4.0))
-    return a, (ox, oy), P.CAR_TOP
+    return a
 
 
 def module():
@@ -78,70 +72,55 @@ def module():
     return s, t
 
 
+def turned(which):
+    return P.LAYOUT[f'RK-CAM4-{which}']['turned_deg'] == 90
+
+
 def rk_cam4(which):
-    L = P.LAYOUT[f'RK-CAM4-{which}']
+    """Board with the mated camera plugs. A turned board is turned by 90 degrees clockwise, seen from the top."""
     a = Acc()
-    a.s('pcb', pcb(75.1, 60.1, P.HOLES['CAM4'], r=2, d=3.2))
+    a.s('pcb', pcb(P.CAM_W, P.CAM_H, P.HOLES['CAM4'], r=2, d=P.CAM_HOLE_D))
     for x in (13.84, 25.33, 36.83, 48.33):
         a.b('steel', x - 4.6, x + 4.6, -2, 9, 8.6, z0=-.8)
         a.s('black', cyl((x, 13.4, 3.4), (0, -1, 0), 4.4, 12))
         a.s('black', bx(x - 5.7, x + 5.7, 14.0, 27.0, -2.3, 9.1).edges('|Y').fillet(1.5).cut(cyl((x, 13, 3.4), (0, 1, 0), 4.6, 6)))      # mated plug
     chips(a, [(30, 32, 9, 9, 1), (52, 34, 5, 5, 1), (15, 34, 3, 3, 1), (45, 44, 3, 3, 1)])
     chips(a, [(16, 46, 5, 5, 2), (58, 24, 4, 4, 2)], 'grey')
-    nanofit(a, 57, 64, .5, 9.5)
-    a.b('black', 68.6, 74.6, 20, 48, 2.0)
-    return a, (L['x'][0], L['y'][0]), P.CAM_TOP
+    a.b('black', 57, 64, .5, 9.5, 11.0)                                                               # 12 V input, Nano-Fit
+    a.b('black', 68.6, 74.6, 20, 48, 2.0)                                                             # flat cable connector
+    if turned(which):
+        z0, z1 = cq.Vector(0, 0, 0), cq.Vector(0, 0, 1)
+        a.c = {k: [comp(v).rotate(z0, z1, -90).translate(cq.Vector(P.CAM_H, 0, 0))] for k, v in a.c.items()}
+    return a
 
 
-def generic(name, dx, dy):
+def cam_holes(which):
+    """Mounting holes of a camera board in the kit frame."""
+    ox, oy = P.LAYOUT[f'RK-CAM4-{which}']['x'][0], P.LAYOUT[f'RK-CAM4-{which}']['y'][0]
+    return [P.c2k(*((ox + P.CAM_H - y, oy + x) if turned(which) else (ox + x, oy + y))) for x, y in P.HOLES['CAM4']]
+
+
+# Heights by footprint, first match counts. MP_Terminal: M5 stud with two ring lugs, assumed. SMA: 9.6 mm jack
+HEIGHTS = [('XAL10', 10, 'grey'), ('XAL15', 10, 'grey'), ('MP_Terminal', 14, 'steel'), ('SMA_', 9.6, 'gold'), ('CP_Elec_10x12.6', 12.8, 'steel'), ('CP_Elec', 10.7, 'steel'),
+           ('ASP-184329', 5.5, 'black'), ('TO-2', 4.6, 'black'), ('HX5120', 2.1, 'black'), ('XFL4020', 2.1, 'grey'), ('SRP', 2.0, 'grey'), ('mosaic', 2.4, 'steel'),
+           ('Mini-Fit', 13, 'grey'), ('Micro-Fit', 11, 'black'), ('Nano-Fit', 11, 'black'), ('ix_', 10, 'steel'), ('JST', 4.3, 'grey'), ('PinHeader', 5, 'black'),
+           ('L_', 5, 'grey'), ('LQFP', 1.5, 'black')]
+
+
+def generic(name):
     """Block model from the KiCad placement: every large part becomes a box with a height by type."""
-    a, d = Acc(), BD.get(name)
-    if not d or not d['size'][0]:
-        return None
-    a.s('pcb', pcb(d['size'][0], d['size'][1], [(h[0], h[1]) for h in d['holes']], d=d['holes'][0][2] if d['holes'] else 3.2))
+    a, d = Acc(), BD[name]
+    a.s('pcb', pcb(*d['size'], [(h[0], h[1]) for h in d['holes']], d=d['holes'][0][2]))
     for p in d['parts']:
-        n = p['fp'] + ' ' + p['val']
-        x0, x1, y0, y1 = p['x0'] + .3, p['x1'] - .3, p['y0'] + .3, p['y1'] - .3
-        h, col = 1.4, 'black'
-        for key, hh, c in HEIGHTS:
-            if key in n:
-                h, col = hh, c
-                break
-        if x1 - x0 > .4 and y1 - y0 > .4 and 'olderJumper' not in n and 'TestPoint' not in n:
-            a.b(col, x0, x1, y0, y1, h, bottom=p['side'] == 'B')
+        h, col = next(((h, c) for key, h, c in HEIGHTS if key in p['fp']), (1.4, 'black'))
+        a.b(col, p['x0'] + .3, p['x1'] - .3, p['y0'] + .3, p['y1'] - .3, h, bottom=p['side'] == 'B')
     return a
 
 
-HEIGHTS = [('Mini-Fit', 13, 'grey'), ('Micro-Fit', 11, 'black'), ('Nano-Fit', 11, 'black'), ('SMA_', 6, 'gold'), ('MSTBA', 8.5, 'green'), ('PhoenixContact', 7.5, 'green'),
-           ('ASP-184330', 5.5, 'black'), ('FMC', 5.5, 'black'), ('ix', 10, 'steel'), ('IX', 10, 'steel'), ('JST', 4.3, 'grey'), ('USB', 3.3, 'steel'), ('Buzzer', 4, 'black'), ('SW_', 6, 'grey'),
-           ('PinHeader', 5, 'black'), ('CP_', 10, 'steel'), ('L_', 5, 'grey'), ('Inductor', 6, 'grey'), ('SOIC', 2.6, 'black'), ('Fuse', 2, 'steel'), ('TO-', 4, 'black'), ('LQFP', 1.5, 'black')]
+STEP_MIN = 2.0                      # solids below this volume in mm3 are left out to keep the assembly file small
 
 
-def rk_net_block():
-    a = Acc()
-    n = P.LAYOUT['RK-NET']
-    a.s('pcb', pcb(64, 150, [(x - n['x'][0], y - n['y'][0]) for x, y in P.HOLES['RK-NET']], d=3.2))
-    a.b('black', 8.7, 54.7, 25.7, 37.7, 5.5)
-    for i in range(4):
-        a.b('steel', 4 + i * 14.5, 16 + i * 14.5, 132, 150, 10)
-    nanofit(a, 6, 20, 100, 108); nanofit(a, 26, 40, 100, 108)
-    chips(a, [(16, 60, 9, 9, 1), (32, 60, 9, 9, 1), (48, 60, 9, 9, 1), (24, 80, 13, 13, 1.6), (46, 84, 7, 7, 1), (50, 104, 5, 5, 1), (56, 116, 9, 7, 1.6)])
-    return a
-
-
-def rk_pwr_block():
-    a = Acc()
-    p = P.LAYOUT['RK-PWR']
-    a.s('pcb', pcb(160, 90, [(x - p['x'][0], y - p['y'][0]) for x, y in P.HOLES['RK-PWR']], d=3.2))
-    a.b('grey', 2, 18, 30, 52, 13); a.b('grey', 142, 158, 30, 44, 13)
-    chips(a, [(60, 40, 22, 22, 12), (90, 40, 22, 22, 12)], 'grey')
-    chips(a, [(40, 20, 10, 10, 1.6), (70, 66, 7, 7, 1), (100, 66, 5, 5, 1), (120, 24, 10, 10, 4), (120, 40, 10, 10, 4)])
-    for i in range(5):
-        a.s('steel', cyl((36 + i * 12, -78, 0), (0, 0, 1), 5, 11))
-    return a
-
-
-def step_board(name, w, h):
+def step_board(name):
     """Import a KiCad STEP: split into board and parts. Returns None if there is no file."""
     f = P.KIGEN / name.lower() / f'{name.lower()}.step'
     if not f.exists():
@@ -163,53 +142,28 @@ def step_board(name, w, h):
     return a
 
 
-STEP_MIN = 2.0                      # solids below this volume in mm3 are left out to keep the assembly file small
-MASS = {'RK-CAR': .165, 'RK-CAM4-A': .045, 'RK-CAM4-B': .045, 'RK-NET': .110, 'RK-PWR': .230, 'RK-NAV': .040, 'RK-CAB': .070}     # estimates
+def place(a, x, y, z):
+    """Turn a board so that its x axis points to kit -y and its page top points forward, corner at x, y, top copper at z."""
+    return {col: comp(l).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).translate(cq.Vector(x, y, z)) for col, l in a.c.items()}
 
 
-def place(a, x0, y0, ztop, R=None):
-    """Board coordinates to kit frame for boards drawn in carrier coordinates."""
-    out = {}
-    for col, l in a.c.items():
-        c = comp(l)
-        c = c.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)          # x right -> +y ; then the page top is forward
-        # carrier: x_kit = X0 - yc, y_kit = Y0 - xc. Board point (x, -y) turned by 90 degrees gives (y, x); mirror through the origin
-        out[col] = c.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).translate(cq.Vector(P.CARRIER_X0 - y0, P.CARRIER_Y0 - x0, ztop))
-    return out
-
-
-def reg(name, d, group='boards'):
-    tot = MASS[name]
+def reg(name, d):
+    m = P.SPEC['boards'][name[:7] if name.startswith('RK-CAM4') else name]['mass_kg']      # estimate
     for col, c in d.items():
-        k = 'pcb' if col == 'pcb' else col
         n = name.lower().replace('-', '_') + ('' if col == 'pcb' else f'_parts_{col}')
-        add(n, group, c, k, mass=tot * (.45 if col == 'pcb' else .55 / max(1, len(d) - 1)), note='board')
+        add(n, 'boards', c, col, mass=m * (.45 if col == 'pcb' else .55 / max(1, len(d) - 1)), note='board')
 
 
 def build():
-    a, (ox, oy), z = rk_car()
-    a = step_board('RK-CAR', 180.1, 100.1) or a
-    reg('RK-CAR', place(a, ox, oy, z))
-    s, t = module()
-    add('jetson_module', 'boards', s, 'black', mass=.200, note='Jetson T4000 or T5000 module')
-    add('jetson_transfer_plate', 'boards', t, 'alu', mass=.150)
-    for w in 'AB':
-        b, (ox, oy), z = rk_cam4(w)
-        reg(f'RK-CAM4-{w}', place(b, ox, oy, z))
-    n = P.LAYOUT['RK-NET']
-    a = step_board('RK-NET', 64, 150) or generic('RK-NET', 0, 0) or rk_net_block()
-    reg('RK-NET', place(a, n['x'][0], n['y'][0], P.NET_TOP))
-    p = P.LAYOUT['RK-PWR']
-    a = step_board('RK-PWR', 160, 90) or generic('RK-PWR', 0, 0) or rk_pwr_block()
-    reg('RK-PWR', place(a, p['x'][0], p['y'][0], P.PWR_TOP))
-    a = step_board('RK-NAV', 60, 60) or generic('RK-NAV', 0, 0)
-    if a is None:
-        a = Acc(); a.s('pcb', pcb(60, 60, P.NAV_HOLES))
-    reg('RK-NAV', nav_place(a))
-    sma = [cyl((P.nav2k(xb, 0)[0] + 9.5, P.nav2k(xb, 0)[1], P.NAV_TOP - .8), (1, 0, 0), 4.2, 8.5).union(cyl((P.nav2k(xb, 0)[0] + 13.7, P.nav2k(xb, 0)[1], P.NAV_TOP - 1), (0, 0, -1), 3.2, 10)) for xb in (32, 46)]
-    add('nav_sma_plugs', 'boards', comp(sma), 'gold', mass=.010, note='right angle SMA plugs')
-
-
-def nav_place(a):
-    x, y = P.nav2k(0, 0)
-    return {col: comp(l).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).translate(cq.Vector(x, y, P.NAV_TOP)) for col, l in a.c.items()}
+    model = {'RK-CAR': rk_car, 'RK-CAM4-A': lambda: rk_cam4('A'), 'RK-CAM4-B': lambda: rk_cam4('B')}
+    for n in ('RK-CAR', 'RK-CAM4-A', 'RK-CAM4-B', 'RK-NET', 'RK-PWR'):
+        l = P.LAYOUT[n]
+        a = (None if 'CAM4' in n else step_board(n)) or model.get(n, lambda: generic(n))()
+        reg(n, place(a, *P.c2k(l['x'][0], l['y'][0]), l['top_z']))
+        if n == 'RK-CAR':
+            s, t = module()
+            add('jetson_module', 'boards', s, 'black', mass=P.SPEC['compute']['module_mass_kg'] - .150, note='Jetson T4000 or T5000 module')
+            add('jetson_transfer_plate', 'boards', t, 'alu', mass=.150)
+    reg('RK-NAV', place(step_board('RK-NAV') or generic('RK-NAV'), *P.nav2k(0, 0), P.NAV_TOP))
+    sma = [cyl((*P.nav2k(xb, 5.7), P.NAV_TOP - P.PCB_T - 9.7), (0, 0, -1), 4.6, 20) for xb in (33.1, 44.9)]      # on the two jacks on the underside
+    add('nav_sma_plugs', 'boards', comp(sma), 'gold', mass=.010, note='straight SMA plugs, 20 mm assumed')

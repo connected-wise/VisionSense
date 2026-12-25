@@ -48,12 +48,10 @@ check('RK-NET terminates TX, PPS and FSYNC with 120 ohm', all(re.match(r'120(R|\
 
 # fit in the neck of the pod: cable connectors on the underside, inside the outline, cover on top
 from kigen.fpgeom import xform  # noqa: E402
-pod = open(os.path.join(HERE, '../../mechanical/pod/pod.py'), encoding='utf-8').read()
-lidar_z = float(re.search(r'^LIDAR_Z = ([\d.]+)', pod, re.M)[1])
-neck_z = lidar_z - float(re.search(r'^NECK_Z = LIDAR_Z - ([\d.]+)', pod, re.M)[1])
-top_z = neck_z - float(re.search(r'^P\.NAV_TOP = NECK_Z - ([\d.]+)', pod, re.M)[1])
-fin_z = float(re.search(r"^FINS = .*?z1=([\d.]+)", pod, re.M)[1])
-ant_x = float(re.search(r'^ANT = ([\d.]+)', pod, re.M)[1])
+neck_z = spec['pod']['lidar_support']['plate_top_z']
+top_z = spec['boards']['RK-NAV']['top_z']
+fin_z = spec['pod']['lid_z'][1] + spec['thermal']['heatsink']['fin_height']
+ant_x = abs(spec['sensors']['gnss_antennas'][0]['pos'][0])
 above, below = neck_z - 6 - top_z, top_z - 1.6 - fin_z
 for ref in ('J1', 'J2', 'J3'):
     p = part[ref]

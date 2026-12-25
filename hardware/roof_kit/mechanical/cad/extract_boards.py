@@ -1,11 +1,14 @@
-"""Read outline, mounting holes and connector positions from the KiCad boards. Run with the KiCad Python:
+"""Read outline, holes and large parts of the finished boards from the KiCad files into boards.json. Run with the Python of KiCad 10:
 
-    python3 extract_boards.py OUT.json RK-PWR=path.kicad_pcb RK-NET=path.kicad_pcb ...
+    python3 extract_boards.py boards.json RK-PWR=../../electronics/rk-pwr/rk-pwr.kicad_pcb RK-NET=... RK-NAV=...
 
-Positions are relative to the upper left corner of the board outline, x right, y down, seen from the top side.
+Positions are in mm from the upper left corner of the board outline, x right, y down, seen from the top side. Outlines of parts are
+rounded to 1 mm. Parts that the list of materials beside the board (fab/<board>-bom.csv) marks as not fitted are left out.
 """
+import csv
 import json
 import sys
+from pathlib import Path
 
 import pcbnew
 
@@ -13,8 +16,18 @@ pcbnew.SwigPyIterator.next = pcbnew.SwigPyIterator.__next__
 F = 1e-6
 
 
+def mm(v):
+    return round(round(v, 2))
+
+
+def unfitted(path):
+    p = Path(path)
+    with open(p.parent / 'fab' / f'{p.stem}-bom.csv', encoding='utf-8') as f:
+        return {r for row in csv.DictReader(f) if row['Fitted'].strip().lower() == 'no' for r in row['References'].split()}
+
+
 def read(path):
-    b = pcbnew.LoadBoard(path)
+    b, skip = pcbnew.LoadBoard(str(path)), unfitted(path)
     xs, ys = [], []
     for d in b.GetDrawings():
         if d.GetLayer() == pcbnew.Edge_Cuts:
@@ -31,14 +44,16 @@ def read(path):
         npth = len(list(fp.Pads())) <= 10 and big and ('ole' in n or 'pacer' in n or 'MH' in r or r.startswith('H') or 'tandoff' in n)
         if npth:
             for p in big[:1]:
-                q = p.GetPosition(); holes.append([round(q.x * F - x0, 2), round(q.y * F - y0, 2), round(p.GetDrillSize().x * F, 2), r, n])
+                q = p.GetPosition(); holes.append([round(q.x * F - x0, 2), round(q.y * F - y0, 2), round(p.GetDrillSize().x * F, 2)])
         side = 'T' if fp.GetLayer() == pcbnew.F_Cu else 'B'
         c = fp.GetCourtyard(fp.GetLayer())
         bb = c.BBox() if c.OutlineCount() else fp.GetBoundingBox(False)
         w, h = bb.GetWidth() * F, bb.GetHeight() * F
+        if r in skip or r.startswith('JP') or 'Cover_Land' in n:                  # jumpers and bare copper are flat
+            continue
         if r[0] in 'JLK' or w * h > 60 or r[:2] in ('SW', 'BT', 'PS'):
-            parts.append(dict(ref=r, val=fp.GetValue()[:40], fp=n, side=side, x0=round(bb.GetLeft() * F - x0, 2), y0=round(bb.GetTop() * F - y0, 2),
-                              x1=round(bb.GetRight() * F - x0, 2), y1=round(bb.GetBottom() * F - y0, 2), rot=fp.GetOrientationDegrees()))
+            parts.append(dict(ref=r, fp=n, side=side, x0=mm(bb.GetLeft() * F - x0), y0=mm(bb.GetTop() * F - y0),
+                              x1=mm(bb.GetRight() * F - x0), y1=mm(bb.GetBottom() * F - y0)))
     return dict(size=[round(x1 - x0, 2), round(y1 - y0, 2)], holes=holes, parts=parts)
 
 
@@ -46,8 +61,7 @@ if __name__ == '__main__':
     out = {}
     for a in sys.argv[2:]:
         k, p = a.split('=')
-        try:
-            out[k] = read(p)
-        except Exception as e:          # a board that is not there yet keeps its block model
-            print(k, 'skipped:', e)
-    json.dump(out, open(sys.argv[1], 'w'), indent=1)
+        out[k] = read(p)
+    text = ',\n'.join(f' "{k}": {{"size": {json.dumps(v["size"])}, "holes": {json.dumps(v["holes"])}, "parts": [\n  '
+                      + ',\n  '.join(json.dumps(p) for p in v['parts']) + ']}' for k, v in out.items())
+    Path(sys.argv[1]).write_text('{\n' + text + '\n}\n', encoding='utf-8')

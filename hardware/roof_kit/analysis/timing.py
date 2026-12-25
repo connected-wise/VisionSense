@@ -20,10 +20,12 @@ out = {}
 F_TIM = 170e6                 # Hz, STM32G474 timer clock on RK-NAV
 XTAL_PPM = 10.0               # ppm, crystal tolerance on RK-NAV (rk_nav.py)
 XTAL_SLOPE = 0.05             # ppm/s, fast warm-up drift, assumed
-PPS_RMS = 20e-9               # s, PPS to UTC, 20 ns rms (research G13, same class of receiver)
+PPS_RMS = 20e-9               # s, PPS to UTC, 20 ns rms, value of a receiver of the same class
 LINE_US = 20.8                # us, ISX031 line time at 30 fps: 1 / (30 * 1,600 lines), the 64 blanking lines are assumed
 EXPOSURE_MS = (0.1, 11.0)     # ms, exposure span; 11 ms is what a 90 Hz LED lamp needs for one full period
-LIDAR_HZ = 10
+LIDAR_HZ = int(spec['sensors']['lidar']['units'][0]['mode'].split('x')[1])
+IMU_DELAY_US = 1000.0         # us, delay of the digital filter in the IMU, assumed. Read the real value in the datasheet for the chosen bandwidth
+IMU_CLOCK = 0.01              # relative error of the clock inside the IMU, assumed: the filter delay moves with it
 
 
 # ---------------------------------------------------------------- FSYNC made by a timer that is captured against PPS
@@ -67,20 +69,27 @@ FRAME_US = (_l['255']['list_ms'] - _l['128']['list_ms']) / 32 * 1e3          # 1
 FS = 3 * fsync['corrected_rms_ns'] * 1e-3
 CHAIN = {
     'lidar': [
-        ('GNSS PPS against UTC', .06, 'error', '3 sigma of 20 ns rms (G13)'),
+        ('GNSS PPS against UTC', .06, 'error', '3 sigma of 20 ns rms'),
         ('Multiplexer, RS-422 driver, cable, receiver', .02, 'error', 'about 60 ns constant, 20 ns spread, estimate'),
-        ('I210 time stamp and ts2phc servo', .025, 'error', '8 ns step, 5 to 25 ns reported (T08)'),
+        ('I210 time stamp and ts2phc servo', .025, 'error', '8 ns step, 5 to 25 ns reported'),
         ('PTP through the RK-NET switch', .2, 'error', 'estimate; needs the transparent clock of the switch'),
-        ('Clock inside the lidar', 1.0, 'error', '1 us or better quoted for lidars of this class (T14)'),
+        ('Clock inside the lidar', 1.0, 'error', '1 us or better quoted for lidars of this class'),
         ('Column time stamp', .2, 'error', 'estimate, the firing time inside a column'),
     ],
     'camera': [
-        ('GNSS PPS against UTC', .06, 'error', '3 sigma of 20 ns rms (G13)'),
+        ('GNSS PPS against UTC', .06, 'error', '3 sigma of 20 ns rms'),
         ('FSYNC timer on RK-NAV', FS, 'error', 'simulate_fsync, 3 sigma, rate corrected every second'),
         ('RS-422 and board buffers', .05, 'error', 'about 100 ns constant, 50 ns spread, estimate'),
-        ('GMSL2 trigger forwarding', 15.0, 'known', '15 us in compensated mode, 7 ns skew (T11)'),
+        ('GMSL2 trigger forwarding', 15.0, 'known', '15 us in compensated mode, 7 ns skew'),
         ('Start of exposure waits for the next line', LINE_US, 'error', 'one line time, sensor behaviour assumed'),
         ('Camera trigger input to imager', 1.0, 'error', 'estimate'),
+    ],
+    'imu': [
+        ('GNSS PPS against UTC', .06, 'error', '3 sigma of 20 ns rms'),
+        ('Timer capture of the data-ready edge', FS, 'error', 'same timer and rate correction as FSYNC'),
+        ('Filter in the IMU', IMU_DELAY_US, 'known', 'assumed, constant for one bandwidth'),
+        ('Filter delay moves with the clock in the IMU', IMU_DELAY_US * IMU_CLOCK, 'error', '1 % of the filter delay, assumed'),
+        ('Sample inside the output period', 5.0, 'error', 'estimate'),
     ],
     'radar': [
         ('Host clock from PTP hardware clock', 5.0, 'error', 'phc2sys over PCIe, estimate'),
@@ -144,7 +153,7 @@ def holdover_time(limit_us, slope_ppm_per_k, k_per_min=.5):
     return math.sqrt(2 * limit_us * 1e-6 / r)
 
 
-out['holdover_s'] = {n: {k: holdover_time(BUD[f'{k}_to_utc'], sl) for k in ('lidar', 'camera', 'radar')}
+out['holdover_s'] = {n: {k: holdover_time(BUD[f'{k}_to_utc'], sl) for k in ('lidar', 'camera', 'imu', 'radar')}
                      for n, sl in (('crystal on RK-NAV, 0.5 ppm/K', .5), ('TCXO, 0.05 ppm/K', .05))}
 
 # ---------------------------------------------------------------- latency, ms
@@ -154,7 +163,7 @@ LAT = {   # stage: (typical, worst)
                'Processing in the sensor': (1.0, period), 'Driver, copy, format': (3.0, 8.0), 'Message': (.5, 3.0)},
     'Lidar, full turn': {'Exposure or scan': (500 / LIDAR_HZ, 1000 / LIDAR_HZ), 'Readout or transfer': (.8, 1.6),
                          'Processing in the sensor': (1.0, 5.0), 'Driver, copy, format': (3.0, 8.0), 'Message': (.5, 3.0)},
-    'Lidar, 36 deg slices': {'Exposure or scan': (50 / LIDAR_HZ, 100 / LIDAR_HZ), 'Readout or transfer': (.8, 1.6),
+    'Lidar, 36° slices': {'Exposure or scan': (50 / LIDAR_HZ, 100 / LIDAR_HZ), 'Readout or transfer': (.8, 1.6),
                              'Processing in the sensor': (1.0, 5.0), 'Driver, copy, format': (1.0, 3.0), 'Message': (.3, 2.0)},
     'Radar': {'Exposure or scan': (10.0, 20.0), 'Readout or transfer': (list_ms['64']['list_ms'], list_ms['255']['list_ms']),
               'Processing in the sensor': (30.0, 55.0), 'Driver, copy, format': (1.0, 3.0), 'Message': (.3, 2.0)},
@@ -172,27 +181,11 @@ out['reaction_chain'] = dict(perception_ms=PERCEPTION, planning_ms=PLANNING, bra
 out['assumptions'] = dict(speed_kmh=130, timer_hz=F_TIM, crystal_ppm=XTAL_PPM, line_us=LINE_US, yaw_rate_deg_s=30, warmup_ppm_per_s=XTAL_SLOPE)
 
 # ---------------------------------------------------------------- figures
-fig, axs = plt.subplots(1, 2, figsize=(11, 4.1))
-for ax, t, e, u, ttl in ((axs[0], t_raw, e_raw * 1e6, 'µs', 'Timer restarted by PPS, no rate correction'),
-                         (axs[1], t_cor, e_cor * 1e9, 'ns', 'Rate taken from the last PPS intervals')):
-    ax.plot(t, e, color=c.BLUE, lw=1.3 if u == 'µs' else 1.0)
-    ax.set_title(ttl)
-    ax.set_xlabel('Time (s)')
-    ax.set_ylabel(f'FSYNC edge error against UTC ({u})')
-    ax.set_xlim(t[0], t[-1])
-c.refline(axs[0], 0, '', where=.01)
-axs[0].set_ylim(-13, 1)
-m = np.abs(e_cor * 1e9).max() * 1.35
-axs[1].set_ylim(-m, m)
-axs[1].text(.98, .96, f"rms {fsync['corrected_rms_ns']:.0f} ns", transform=axs[1].transAxes, ha='right', va='top', color=c.INK2)
-axs[0].text(.98, .05, f"peak {fsync['uncorrected_peak_us']:.1f} µs", transform=axs[0].transAxes, ha='right', va='bottom', color=c.INK2)
-c.save(fig, 'timing_fsync')
-
-fig, ax = plt.subplots(figsize=(10, 7.2))
-y, ticks, col = 0, [], dict(lidar=c.BLUE, camera=c.AQUA, radar=c.ORANGE)
-for s in ('lidar', 'camera', 'radar'):
+fig, ax = plt.subplots(figsize=(10.4, 8.6))
+y, ticks, col = 0, [], dict(lidar=c.BLUE, camera=c.AQUA, imu=c.VIOLET, radar=c.ORANGE)
+for s in ('lidar', 'camera', 'imu', 'radar'):
     b = budget[s]
-    ax.text(.0035, y - .15, f"{s.capitalize()}: sum {b['sum_us']:,.{0 if b['sum_us'] > 100 else 1}f} µs, limit {b['limit_us']:,} µs", fontsize=11, fontweight='medium', va='center')
+    ax.text(.0035, y - .15, f"{'IMU' if s == 'imu' else s.capitalize()}: sum {b['sum_us']:,.{0 if b['sum_us'] > 100 else 1}f} µs, limit {b['limit_us']:,} µs", fontsize=11, fontweight='medium', va='center')
     y += 1
     y0 = y
     for r in b['chain']:
@@ -218,7 +211,7 @@ fig.legend(loc='outside upper left', ncols=2)
 ax.set_xlabel('Peak time error')
 c.save(fig, 'timing_budget')
 
-fig, ax = plt.subplots(figsize=(10, 4.6))
+fig, ax = plt.subplots(figsize=(10.4, 4.6))
 stages = list(LAT['Camera'])
 cols = [c.BLUE, c.ORANGE, c.AQUA, c.YELLOW, c.PINK]
 pos, lab = [], []

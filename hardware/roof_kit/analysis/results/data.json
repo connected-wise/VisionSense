@@ -1,15 +1,15 @@
 {
  "camera": {
-  "count": 7,
+  "count": 6,
   "pixels": 2949120,
   "gbps_each_yuv422": 1.41558,
-  "total_gbps_yuv422": 9.90904,
-  "total_gbps_nv12": 7.43178,
-  "total_mpixel_s": 619.315,
-  "encoder_load_4kp60": 1.24444,
+  "total_gbps_yuv422": 8.49347,
+  "total_gbps_nv12": 6.3701,
+  "total_mpixel_s": 530.842,
+  "encoder_load_4kp60": 1.06667,
   "h265_mbps": {
-   "review quality": 61.9315,
-   "training quality": 154.829
+   "review quality": 53.0842,
+   "training quality": 132.71
   },
   "gmsl_3g_load_pct": 55.5342,
   "csi_ports": {
@@ -35,11 +35,11 @@
     "load_pct_at_2p5": 37.5718
    },
    "board B port 2": {
-    "cameras": 1,
-    "active_gbps": 1.41558,
-    "active_gbps_per_lane": 0.353894,
-    "load_pct_at_1p5": 28.2378,
-    "load_pct_at_2p5": 18.7859
+    "cameras": 0,
+    "active_gbps": 0.0,
+    "active_gbps_per_lane": 0.0,
+    "load_pct_at_1p5": 0.0,
+    "load_pct_at_2p5": 0.0
    }
   },
   "csi_what_if": {
@@ -80,11 +80,6 @@
    "points_s": 2621440,
    "mbps_single_return": 254.28,
    "mbps_largest_profile": 590.0
-  },
-  "2048x20": {
-   "points_s": 5242880,
-   "mbps_single_return": 508.559,
-   "mbps_largest_profile": 1180.0
   }
  },
  "can": {
@@ -145,37 +140,17 @@
  },
  "rk_net_uplink": {
   "scenarios": {
-   "L0 at 1024 x 10 Hz": {
+   "1024 x 10 Hz": {
     "mbps": 132.734,
     "load_pct": 13.2734
    },
-   "L0 at 2048 x 10 Hz": {
+   "2048 x 10 Hz, default": {
     "mbps": 265.468,
     "load_pct": 26.5468
    },
-   "L0 at 2048 x 10 Hz and near pair": {
-    "mbps": 333.888,
-    "load_pct": 33.3888
-   },
-   "L0 at 2048 x 20 Hz and near pair": {
-    "mbps": 599.356,
-    "load_pct": 59.9356
-   },
-   "OS1 Max, 256 channels at 2048 x 10 Hz": {
-    "mbps": 528.199,
-    "load_pct": 52.8199
-   },
-   "L0 at 2048 x 10 Hz, largest profile": {
+   "2048 x 10 Hz, largest data format": {
     "mbps": 615.96,
     "load_pct": 61.596
-   },
-   "L0 at 2048 x 10 Hz and near pair, largest profile": {
-    "mbps": 769.95,
-    "load_pct": 76.995
-   },
-   "L0 at 2048 x 20 Hz, largest profile": {
-    "mbps": 1231.92,
-    "load_pct": 123.192
    }
   },
   "pcie_c2_x1_usable_mbps": 1700.0
@@ -222,35 +197,35 @@
  },
  "recording": {
   "all raw, YUV422": {
-   "gbps": 10.1683,
-   "mbytes_s": 1271.04,
-   "hours_on_4tb": 0.812985
+   "gbps": 8.75271,
+   "mbytes_s": 1094.09,
+   "hours_on_4tb": 0.944469
   },
   "all raw, NV12": {
-   "gbps": 7.69103,
-   "mbytes_s": 961.379,
-   "hours_on_4tb": 1.07485
+   "gbps": 6.62935,
+   "mbytes_s": 828.668,
+   "hours_on_4tb": 1.24698
   },
   "raw at 10 frames per second": {
-   "gbps": 3.56226,
-   "mbytes_s": 445.283,
-   "hours_on_4tb": 2.32062
+   "gbps": 3.0904,
+   "mbytes_s": 386.3,
+   "hours_on_4tb": 2.67495
   },
   "H.265 training quality": {
-   "gbps": 0.414076,
-   "mbytes_s": 51.7595,
-   "hours_on_4tb": 19.9641
+   "gbps": 0.391957,
+   "mbytes_s": 48.9947,
+   "hours_on_4tb": 21.0907
   },
   "H.265 review quality": {
-   "gbps": 0.321178,
-   "mbytes_s": 40.1473,
-   "hours_on_4tb": 25.7385
+   "gbps": 0.312331,
+   "mbytes_s": 39.0414,
+   "hours_on_4tb": 26.4676
   }
  },
  "uplink_10g": {
   "usable_gbps": 9.4,
-  "raw_yuv422_load_pct": 108.173,
-  "raw_nv12_load_pct": 81.8195
+  "raw_yuv422_load_pct": 93.114,
+  "raw_nv12_load_pct": 70.525
  },
  "assumptions": {
   "bpp": 16,

@@ -1,4 +1,7 @@
-"""Run every analysis script, then rebuild README.md. Usage: python run_all.py [name ...]"""
+"""Run every analysis script, then rebuild README.md. Usage: python run_all.py [name ...]
+
+Heat and strength are not here: ../mechanical/pod/cooling.py and ../mechanical/pod/strength.py.
+"""
 import os
 import subprocess
 import sys
@@ -6,7 +9,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ORDER = ['coverage', 'data', 'power', 'thermal', 'structure', 'timing', 'calibration', 'report']     # thermal reads power, timing reads data
+ORDER = ['coverage', 'data', 'power', 'timing', 'calibration', 'report']     # timing reads data, report reads all results
 pick = sys.argv[1:] or ORDER
 unknown = [p for p in pick if p not in ORDER]
 if unknown:

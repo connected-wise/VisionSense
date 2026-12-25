@@ -22,7 +22,7 @@
      "name": "GNSS PPS against UTC",
      "us": 0.06,
      "kind": "error",
-     "basis": "3 sigma of 20 ns rms (G13)"
+     "basis": "3 sigma of 20 ns rms"
     },
     {
      "name": "Multiplexer, RS-422 driver, cable, receiver",
@@ -34,7 +34,7 @@
      "name": "I210 time stamp and ts2phc servo",
      "us": 0.025,
      "kind": "error",
-     "basis": "8 ns step, 5 to 25 ns reported (T08)"
+     "basis": "8 ns step, 5 to 25 ns reported"
     },
     {
      "name": "PTP through the RK-NET switch",
@@ -46,7 +46,7 @@
      "name": "Clock inside the lidar",
      "us": 1.0,
      "kind": "error",
-     "basis": "1 us or better quoted for lidars of this class (T14)"
+     "basis": "1 us or better quoted for lidars of this class"
     },
     {
      "name": "Column time stamp",
@@ -70,7 +70,7 @@
      "name": "GNSS PPS against UTC",
      "us": 0.06,
      "kind": "error",
-     "basis": "3 sigma of 20 ns rms (G13)"
+     "basis": "3 sigma of 20 ns rms"
     },
     {
      "name": "FSYNC timer on RK-NAV",
@@ -88,7 +88,7 @@
      "name": "GMSL2 trigger forwarding",
      "us": 15.0,
      "kind": "known",
-     "basis": "15 us in compensated mode, 7 ns skew (T11)"
+     "basis": "15 us in compensated mode, 7 ns skew"
     },
     {
      "name": "Start of exposure waits for the next line",
@@ -99,6 +99,48 @@
     {
      "name": "Camera trigger input to imager",
      "us": 1.0,
+     "kind": "error",
+     "basis": "estimate"
+    }
+   ]
+  },
+  "imu": {
+   "limit_us": 100,
+   "sum_us": 15.2058,
+   "rss_us": 11.1815,
+   "constant_us": 1000.0,
+   "sum_without_correction_us": 1015.21,
+   "margin_us": 84.7942,
+   "meets": true,
+   "meets_without_correction": false,
+   "chain": [
+    {
+     "name": "GNSS PPS against UTC",
+     "us": 0.06,
+     "kind": "error",
+     "basis": "3 sigma of 20 ns rms"
+    },
+    {
+     "name": "Timer capture of the data-ready edge",
+     "us": 0.145751,
+     "kind": "error",
+     "basis": "same timer and rate correction as FSYNC"
+    },
+    {
+     "name": "Filter in the IMU",
+     "us": 1000.0,
+     "kind": "known",
+     "basis": "assumed, constant for one bandwidth"
+    },
+    {
+     "name": "Filter delay moves with the clock in the IMU",
+     "us": 10.0,
+     "kind": "error",
+     "basis": "1 % of the filter delay, assumed"
+    },
+    {
+     "name": "Sample inside the output period",
+     "us": 5.0,
      "kind": "error",
      "basis": "estimate"
     }
@@ -241,9 +283,8 @@
    "C1": 0.0,
    "C2": 8.33333,
    "C3": 8.33333,
-   "C4": 8.88889,
-   "C5": 8.88889,
-   "C6": 16.6667
+   "C4": 16.6667,
+   "C5": 16.6667
   },
   "worst_possible_ms": 16.6667,
   "worst_travel_m": 0.601852
@@ -252,11 +293,13 @@
   "crystal on RK-NAV, 0.5 ppm/K": {
    "lidar": 69.282,
    "camera": 154.919,
+   "imu": 219.089,
    "radar": 1549.19
   },
   "TCXO, 0.05 ppm/K": {
    "lidar": 219.089,
    "camera": 489.898,
+   "imu": 692.82,
    "radar": 4898.98
   }
  },
@@ -317,7 +360,7 @@
    "travel_typical_m": 1.99694,
    "travel_worst_m": 4.24667
   },
-  "Lidar, 36 deg slices": {
+  "Lidar, 36\u00b0 slices": {
    "stages_ms": {
     "Exposure or scan": [
      5.0,

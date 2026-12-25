@@ -1,387 +1,70 @@
 {
- "RK-CAB": {
-  "size": [
-   100.0,
-   70.0
-  ],
-  "holes": [
-   [
-    96.0,
-    4.0,
-    3.2,
-    "H2",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ],
-   [
-    4.0,
-    4.0,
-    3.2,
-    "H1",
-    "MountingHole_3.2mm_M3"
-   ],
-   [
-    80.74,
-    4.88,
-    3.0,
-    "J1",
-    "Conn_Molex_Micro-Fit_2x4_430450801"
-   ],
-   [
-    96.0,
-    66.0,
-    3.2,
-    "H4",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ],
-   [
-    4.0,
-    66.0,
-    3.2,
-    "H3",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ]
-  ],
-  "parts": [
-   {
-    "ref": "J7",
-    "val": "SWD 2x5 1.27",
-    "fp": "PinHeader_2x05_P1.27mm_Vertical_SMD",
-    "side": "T",
-    "x0": 36.78,
-    "y0": 44.27,
-    "x1": 44.22,
-    "y1": 52.93,
-    "rot": 90.0
-   },
-   {
-    "ref": "C39",
-    "val": "1n Y1 760VAC",
-    "fp": "C_Disc_D9.0mm_W5.0mm_P10.00mm",
-    "side": "T",
-    "x0": 21.0,
-    "y0": 12.91,
-    "x1": 33.59,
-    "y1": 18.49,
-    "rot": 0.0
-   },
-   {
-    "ref": "SW1",
-    "val": "MARKER",
-    "fp": "SW_SPST_Omron_B3F-40xx",
-    "side": "T",
-    "x0": 68.05,
-    "y0": 47.7,
-    "x1": 83.64,
-    "y1": 62.29,
-    "rot": 0.0
-   },
-   {
-    "ref": "U4",
-    "val": "STM32G474CET6",
-    "fp": "LQFP-48_7x7mm_P0.5mm",
-    "side": "T",
-    "x0": 41.81,
-    "y0": 29.8,
-    "x1": 52.19,
-    "y1": 40.19,
-    "rot": 180.0
-   },
-   {
-    "ref": "SW3",
-    "val": "MUTE",
-    "fp": "PCM12SMTR",
-    "side": "T",
-    "x0": 80.94,
-    "y0": 65.45,
-    "x1": 89.84,
-    "y1": 71.32,
-    "rot": 0.0
-   },
-   {
-    "ref": "J1",
-    "val": "CONTROL Micro-Fit 2x4",
-    "fp": "Conn_Molex_Micro-Fit_2x4_430450801",
-    "side": "T",
-    "x0": 74.57,
-    "y0": -0.21,
-    "x1": 91.62,
-    "y1": 13.09,
-    "rot": 0.0
-   },
-   {
-    "ref": "J4",
-    "val": "POWER SWITCH",
-    "fp": "PhoenixContact_MC_1,5_2-G-3.81_1x02_P3.81mm_Horizontal",
-    "side": "T",
-    "x0": 62.94,
-    "y0": -0.15,
-    "x1": 73.16,
-    "y1": 10.74,
-    "rot": 180.0
-   },
-   {
-    "ref": "BZ1",
-    "val": "CMT-8504-100",
-    "fp": "MagneticBuzzer_CUI_CMT-8504-100-SMT",
-    "side": "T",
-    "x0": 86.45,
-    "y0": 50.95,
-    "x1": 96.54,
-    "y1": 61.04,
-    "rot": 0.0
-   },
-   {
-    "ref": "JP1",
-    "val": "CAN TX ENABLE (open)",
-    "fp": "SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm",
-    "side": "T",
-    "x0": 12.91,
-    "y0": 42.3,
-    "x1": 16.3,
-    "y1": 44.89,
-    "rot": 180.0
-   },
-   {
-    "ref": "SW2",
-    "val": "BOOT",
-    "fp": "SW_SPST_PTS645Sx43SMTR92",
-    "side": "T",
-    "x0": 22.41,
-    "y0": 45.16,
-    "x1": 32.59,
-    "y1": 52.05,
-    "rot": 0.0
-   },
-   {
-    "ref": "J6",
-    "val": "USB4105-GF-A",
-    "fp": "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
-    "side": "T",
-    "x0": -0.53,
-    "y0": 45.23,
-    "x1": 8.5,
-    "y1": 55.96,
-    "rot": -90.0
-   },
-   {
-    "ref": "T1",
-    "val": "DR331-513AE 51uH",
-    "fp": "L_CommonMode_Bourns_DR331",
-    "side": "T",
-    "x0": 9.2,
-    "y0": 12.7,
-    "x1": 15.19,
-    "y1": 23.3,
-    "rot": 90.0
-   },
-   {
-    "ref": "J2",
-    "val": "VEHICLE CAN",
-    "fp": "PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal",
-    "side": "T",
-    "x0": 8.23,
-    "y0": -0.15,
-    "x1": 22.25,
-    "y1": 10.74,
-    "rot": 180.0
-   },
-   {
-    "ref": "J3",
-    "val": "STOP BUTTON",
-    "fp": "PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal",
-    "side": "T",
-    "x0": 44.72,
-    "y0": -0.15,
-    "x1": 62.56,
-    "y1": 10.74,
-    "rot": 180.0
-   },
-   {
-    "ref": "JP2",
-    "val": "120R TERM (no shunt)",
-    "fp": "PinHeader_1x02_P2.54mm_Vertical",
-    "side": "T",
-    "x0": 1.38,
-    "y0": 11.58,
-    "x1": 5.02,
-    "y1": 17.77,
-    "rot": 0.0
-   },
-   {
-    "ref": "J5",
-    "val": "IGNITION 12V",
-    "fp": "PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal",
-    "side": "T",
-    "x0": 31.22,
-    "y0": -0.15,
-    "x1": 44.48,
-    "y1": 12.94,
-    "rot": 180.0
-   },
-   {
-    "ref": "U6",
-    "val": "ISOW1044DFMR",
-    "fp": "SOIC-20W_7.5x12.8mm_P1.27mm",
-    "side": "T",
-    "x0": 9.3,
-    "y0": 25.02,
-    "x1": 22.69,
-    "y1": 36.97,
-    "rot": 90.0
-   }
-  ]
- },
- "RK-NAV": {
-  "size": [
-   60.0,
-   60.0
-  ],
-  "holes": [
-   [
-    55.0,
-    5.0,
-    3.2,
-    "H2",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ],
-   [
-    55.0,
-    55.0,
-    3.2,
-    "H4",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ],
-   [
-    5.0,
-    55.0,
-    3.2,
-    "H3",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ],
-   [
-    5.0,
-    5.0,
-    3.2,
-    "H1",
-    "MountingHole_3.2mm_M3_Pad_Via"
-   ]
-  ],
-  "parts": [
-   {
-    "ref": "L1",
-    "val": "2u2 4A",
-    "fp": "L_Bourns-SRP3212A",
-    "side": "T",
-    "x0": 12.85,
-    "y0": 49.5,
-    "x1": 17.14,
-    "y1": 52.89,
-    "rot": 0.0
-   },
-   {
-    "ref": "J3",
-    "val": "SMA HEADING",
-    "fp": "SMA_Amphenol_132289_EdgeMount_pullback",
-    "side": "T",
-    "x0": 26.38,
-    "y0": -11.98,
-    "x1": 37.62,
-    "y1": 5.62,
-    "rot": 90.0
-   },
-   {
-    "ref": "U6",
-    "val": "STM32G474CET6",
-    "fp": "LQFP-48_7x7mm_P0.5mm",
-    "side": "T",
-    "x0": 22.8,
-    "y0": 37.5,
-    "x1": 33.19,
-    "y1": 47.89,
-    "rot": -90.0
-   },
-   {
-    "ref": "J4",
-    "val": "SWD",
-    "fp": "PinHeader_2x05_P1.27mm_Vertical_SMD",
-    "side": "T",
-    "x0": 49.26,
-    "y0": 27.67,
-    "x1": 57.94,
-    "y1": 35.12,
-    "rot": 0.0
-   },
-   {
-    "ref": "J1",
-    "val": "NAV",
-    "fp": "Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical",
-    "side": "T",
-    "x0": 33.73,
-    "y0": 49.21,
-    "x1": 48.26,
-    "y1": 59.14,
-    "rot": 90.0
-   },
-   {
-    "ref": "U4",
-    "val": "mosaic-G5 P3H",
-    "fp": "Septentrio_mosaic-G5_22.8x16.4mm",
-    "side": "T",
-    "x0": 21.85,
-    "y0": 11.25,
-    "x1": 45.34,
-    "y1": 28.34,
-    "rot": 0.0
-   },
-   {
-    "ref": "JP1",
-    "val": "BOOT",
-    "fp": "SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-    "side": "T",
-    "x0": 33.7,
-    "y0": 35.1,
-    "x1": 37.09,
-    "y1": 37.69,
-    "rot": 0.0
-   },
-   {
-    "ref": "L2",
-    "val": "3u3 3.5A",
-    "fp": "L_Bourns-SRP4020TA",
-    "side": "T",
-    "x0": 10.25,
-    "y0": 35.07,
-    "x1": 16.55,
-    "y1": 39.72,
-    "rot": 0.0
-   },
-   {
-    "ref": "J2",
-    "val": "SMA MAIN",
-    "fp": "SMA_Amphenol_132289_EdgeMount_pullback",
-    "side": "T",
-    "x0": 40.38,
-    "y0": -11.98,
-    "x1": 51.62,
-    "y1": 5.62,
-    "rot": 90.0
-   }
-  ]
- },
- "RK-PWR": {
-  "size": [
-   0.0,
-   0.0
-  ],
-  "holes": [],
-  "parts": []
- },
- "RK-NET": {
-  "size": [
-   0.0,
-   0.0
-  ],
-  "holes": [],
-  "parts": []
- }
+ "RK-PWR": {"size": [160.0, 90.0], "holes": [[4.0, 86.0, 3.2], [49.6, 85.9, 3.2], [27.0, 7.4, 3.0], [141.0, 5.48, 3.0], [154.12, 15.36, 3.0], [102.4, 4.4, 3.2], [4.0, 4.0, 3.2], [156.0, 4.0, 3.2], [49.6, 4.4, 3.2], [102.4, 85.9, 3.2], [156.0, 86.0, 3.2]], "parts": [
+  {"ref": "J10", "fp": "Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal", "side": "T", "x0": 37, "y0": 75, "x1": 44, "y1": 90},
+  {"ref": "J1", "fp": "MP_Terminal_M5_SMD_7466005R", "side": "T", "x0": 147, "y0": 39, "x1": 158, "y1": 49},
+  {"ref": "L3", "fp": "L_Coilcraft_XAL1510-472", "side": "T", "x0": 68, "y0": 70, "x1": 84, "y1": 87},
+  {"ref": "J8", "fp": "Molex_Nano-Fit_105314-xx10_2x05_P2.50mm_Horizontal", "side": "T", "x0": 1, "y0": 51, "x1": 16, "y1": 65},
+  {"ref": "U29", "fp": "TSSOP-24_4.4x7.8mm_P0.65mm", "side": "T", "x0": 11, "y0": 39, "x1": 18, "y1": 47},
+  {"ref": "C51", "fp": "CP_Elec_10x10.5", "side": "T", "x0": 97, "y0": 68, "x1": 108, "y1": 81},
+  {"ref": "C22", "fp": "CP_Elec_10x10.5", "side": "T", "x0": 86, "y0": 27, "x1": 97, "y1": 41},
+  {"ref": "J4", "fp": "Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal", "side": "T", "x0": 16, "y0": 0, "x1": 23, "y1": 13},
+  {"ref": "J2", "fp": "Molex_Mini-Fit_Jr_5569-06A2_2x03_P4.20mm_Horizontal", "side": "T", "x0": 24, "y0": 0, "x1": 39, "y1": 23},
+  {"ref": "L4", "fp": "L_Coilcraft_XAL5050-XXX", "side": "T", "x0": 132, "y0": 77, "x1": 138, "y1": 83},
+  {"ref": "U28", "fp": "TSSOP-24_4.4x7.8mm_P0.65mm", "side": "T", "x0": 2, "y0": 39, "x1": 10, "y1": 47},
+  {"ref": "J3", "fp": "Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal", "side": "T", "x0": 8, "y0": 0, "x1": 15, "y1": 13},
+  {"ref": "J5", "fp": "Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal", "side": "T", "x0": 8, "y0": 77, "x1": 15, "y1": 90},
+  {"ref": "J12", "fp": "JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "side": "T", "x0": 127, "y0": 0, "x1": 134, "y1": 7},
+  {"ref": "Q1", "fp": "TO-263-3_TabPin2", "side": "T", "x0": 129, "y0": 38, "x1": 146, "y1": 50},
+  {"ref": "C52", "fp": "CP_Elec_10x12.6", "side": "T", "x0": 55, "y0": 71, "x1": 66, "y1": 85},
+  {"ref": "Q19", "fp": "TO-263-3_TabPin2", "side": "T", "x0": 21, "y0": 23, "x1": 38, "y1": 35},
+  {"ref": "J9", "fp": "Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal", "side": "T", "x0": 30, "y0": 75, "x1": 37, "y1": 90},
+  {"ref": "Q2", "fp": "TO-263-3_TabPin2", "side": "T", "x0": 129, "y0": 50, "x1": 146, "y1": 62},
+  {"ref": "J14", "fp": "Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal", "side": "T", "x0": 137, "y0": 0, "x1": 145, "y1": 14},
+  {"ref": "C53", "fp": "CP_Elec_10x12.6", "side": "T", "x0": 44, "y0": 68, "x1": 55, "y1": 81},
+  {"ref": "J101", "fp": "MP_Terminal_M5_SMD_7466005R", "side": "T", "x0": 147, "y0": 56, "x1": 158, "y1": 67},
+  {"ref": "Q3", "fp": "TO-263-3_TabPin2", "side": "T", "x0": 110, "y0": 44, "x1": 127, "y1": 56},
+  {"ref": "L1", "fp": "L_Coilcraft_XAL1010-XXX", "side": "T", "x0": 90, "y0": 44, "x1": 101, "y1": 56},
+  {"ref": "C23", "fp": "CP_Elec_10x10.5", "side": "T", "x0": 97, "y0": 24, "x1": 108, "y1": 37},
+  {"ref": "J11", "fp": "Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal", "side": "T", "x0": 146, "y0": 9, "x1": 159, "y1": 26},
+  {"ref": "L2", "fp": "L_Coilcraft_XAL1510-472", "side": "T", "x0": 68, "y0": 26, "x1": 84, "y1": 43},
+  {"ref": "D102", "fp": "D_SMC", "side": "T", "x0": 138, "y0": 66, "x1": 147, "y1": 72},
+  {"ref": "C25", "fp": "CP_Elec_10x12.6", "side": "T", "x0": 44, "y0": 24, "x1": 55, "y1": 37},
+  {"ref": "Q15", "fp": "TO-252-2", "side": "T", "x0": 113, "y0": 68, "x1": 124, "y1": 75},
+  {"ref": "C24", "fp": "CP_Elec_10x12.6", "side": "T", "x0": 55, "y0": 27, "x1": 66, "y1": 41},
+  {"ref": "D101", "fp": "D_SMC", "side": "T", "x0": 127, "y0": 66, "x1": 137, "y1": 72},
+  {"ref": "L5", "fp": "L_Coilcraft_XAL1010-XXX", "side": "T", "x0": 1, "y0": 24, "x1": 12, "y1": 37},
+  {"ref": "C50", "fp": "CP_Elec_10x10.5", "side": "T", "x0": 86, "y0": 71, "x1": 97, "y1": 85},
+  {"ref": "J13", "fp": "PinHeader_2x05_P1.27mm_Vertical_SMD", "side": "T", "x0": 111, "y0": 10, "x1": 120, "y1": 18},
+  {"ref": "U3", "fp": "HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias", "side": "T", "x0": 71, "y0": 7, "x1": 81, "y1": 14},
+  {"ref": "U33", "fp": "LQFP-48_7x7mm_P0.5mm", "side": "T", "x0": 120, "y0": 15, "x1": 130, "y1": 25},
+  {"ref": "U4", "fp": "HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias", "side": "T", "x0": 71, "y0": 51, "x1": 81, "y1": 58}]},
+ "RK-NET": {"size": [64.0, 150.0], "holes": [[3.3, 3.3, 2.7], [29.8, 63.21, 2.7], [60.9, 146.8, 2.7], [60.7, 3.3, 2.7], [3.1, 146.8, 2.7]], "parts": [
+  {"ref": "L12", "fp": "Choke_ACT1210D-TL00", "side": "T", "x0": 8, "y0": 62, "x1": 11, "y1": 67},
+  {"ref": "J6", "fp": "Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical", "side": "T", "x0": 1, "y0": 83, "x1": 11, "y1": 97},
+  {"ref": "L1", "fp": "L_Coilcraft-XFL4020", "side": "T", "x0": 49, "y0": 10, "x1": 54, "y1": 15},
+  {"ref": "L14", "fp": "Choke_ACT1210D-TL00", "side": "T", "x0": 14, "y0": 62, "x1": 18, "y1": 67},
+  {"ref": "T1", "fp": "Trans_PulseElectronics-HX5120NLT", "side": "T", "x0": 1, "y0": 102, "x1": 18, "y1": 113},
+  {"ref": "L10", "fp": "Choke_ACT1210D-TL00", "side": "T", "x0": 1, "y0": 62, "x1": 4, "y1": 67},
+  {"ref": "J12", "fp": "JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical", "side": "T", "x0": 58, "y0": 91, "x1": 64, "y1": 99},
+  {"ref": "J9", "fp": "JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical", "side": "T", "x0": 58, "y0": 83, "x1": 64, "y1": 91},
+  {"ref": "J8", "fp": "JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical", "side": "T", "x0": 38, "y0": 94, "x1": 46, "y1": 99},
+  {"ref": "L13", "fp": "Choke_ACT1210D-TL00", "side": "T", "x0": 11, "y0": 62, "x1": 14, "y1": 67},
+  {"ref": "U2", "fp": "TQFP-128_14x14mm_P0.4mm", "side": "T", "x0": 34, "y0": 75, "x1": 52, "y1": 93},
+  {"ref": "L11", "fp": "Choke_ACT1210D-TL00", "side": "T", "x0": 4, "y0": 62, "x1": 7, "y1": 67},
+  {"ref": "J1", "fp": "ASP-184329-01", "side": "T", "x0": 22, "y0": 3, "x1": 41, "y1": 61},
+  {"ref": "L3", "fp": "L_Coilcraft-XFL4020", "side": "T", "x0": 36, "y0": 63, "x1": 41, "y1": 68},
+  {"ref": "U1", "fp": "QFN-64-1EP_9x9mm_P0.5mm_EP3.4x3.4mm", "side": "T", "x0": 44, "y0": 43, "x1": 54, "y1": 53},
+  {"ref": "T5", "fp": "Trans_PulseElectronics-HX5120NLT", "side": "T", "x0": 46, "y0": 60, "x1": 64, "y1": 72},
+  {"ref": "J2", "fp": "ix_Industrial_Harting-09452812561", "side": "T", "x0": 6, "y0": 139, "x1": 19, "y1": 153},
+  {"ref": "J7", "fp": "Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical", "side": "T", "x0": 11, "y0": 83, "x1": 21, "y1": 97},
+  {"ref": "L2", "fp": "L_Coilcraft-XFL4020", "side": "T", "x0": 10, "y0": 52, "x1": 15, "y1": 57}]},
+ "RK-NAV": {"size": [60.0, 60.0], "holes": [[5.0, 5.0, 3.2], [55.0, 55.0, 3.2], [5.0, 55.0, 3.2], [55.0, 5.0, 3.2]], "parts": [
+  {"ref": "L1", "fp": "L_Bourns-SRP3212A", "side": "T", "x0": 13, "y0": 50, "x1": 17, "y1": 53},
+  {"ref": "J4", "fp": "PinHeader_2x05_P1.27mm_Vertical_SMD", "side": "T", "x0": 49, "y0": 28, "x1": 58, "y1": 35},
+  {"ref": "U6", "fp": "LQFP-48_7x7mm_P0.5mm", "side": "T", "x0": 23, "y0": 38, "x1": 33, "y1": 48},
+  {"ref": "U4", "fp": "Septentrio_mosaic-G5_22.8x16.4mm", "side": "T", "x0": 22, "y0": 11, "x1": 45, "y1": 28},
+  {"ref": "L2", "fp": "L_Bourns-SRP4020TA", "side": "T", "x0": 10, "y0": 35, "x1": 17, "y1": 40},
+  {"ref": "J2", "fp": "SMA_Amphenol_132134_Vertical_model11", "side": "B", "x0": 41, "y0": 1, "x1": 49, "y1": 10},
+  {"ref": "J3", "fp": "SMA_Amphenol_132134_Vertical_model11", "side": "B", "x0": 29, "y0": 1, "x1": 37, "y1": 10},
+  {"ref": "J1", "fp": "Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical", "side": "B", "x0": 34, "y0": 46, "x1": 48, "y1": 56}]}
 }
