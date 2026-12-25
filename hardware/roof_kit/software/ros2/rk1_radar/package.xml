@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<package format="3">
+  <name>rk1_radar</name>
+  <version>0.1.0</version>
+  <description>Checks, stamps and watches the target lists of the five radars of the RK1 roof kit. The decoding is done by umrr_ros2_driver</description>
+  <maintainer email="maintainer@example.com">RK1 maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>diagnostic_updater</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>sensor_msgs</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <test_depend>rk1_hw</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

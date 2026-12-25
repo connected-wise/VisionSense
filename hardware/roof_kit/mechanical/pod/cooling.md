@@ -1,15 +1,16 @@
 # Cooling of the pod: estimate
 
-Status: calculated with [cooling.py](cooling.py), all values in [cooling.json](cooling.json). Nothing was built or measured. The script reads the geometry from [pod.py](pod.py), the pads and part losses from [board_temperatures.py](board_temperatures.py), and runs in about 11 minutes. The air model is a flow network, not CFD. Values are given for T4000 / T5000 (90 / 130 W).
+Status: calculated with [cooling.py](cooling.py), all values in [cooling.json](cooling.json). Nothing was built or measured. The script reads the geometry from [pod.py](pod.py), the pads and part losses from [board_temperatures.py](board_temperatures.py), and runs in about 12 minutes. The air model is a flow network, not CFD. Values are given for T4000 / T5000 (90 / 130 W). **T5000 is limited to 100 W until U11 has been measured.** The 130 W columns show what the cooling can do later.
 
 ## Answer
 
-- **The module plate is safe.** Standing in the sun it reaches 64 / 69 °C at 45 °C ambient and 69 / 74 °C at 50 °C. The limits are 75 / 80 °C (search excerpt). That leaves 11 K at 45 °C and 6 K at 50 °C, with an estimated error of ±4 K.
+- **The module plate is safe.** Standing in the sun it reaches 64 / 70 °C at 45 °C ambient and 69 / 75 °C at 50 °C. The limits are 75 / 80 °C (search excerpt). That leaves 10 K at 45 °C and 5 K at 50 °C, with an estimated error of ±4 K.
+- **T5000 at 100 W** has 14 K at 45 °C and 9 K at 50 °C at the plate.
 - **The air inside meets the 70 °C target at 45 °C:** 66.6 / 69.4 °C. It needs all gap pads and one inside fan. Without both it is about 15 K hotter.
-- **RK-CAR sets the ambient limit, not the plate.** With all pads and the new parts from [board-temperatures.md](board-temperatures.md), T4000 holds full power up to about 49 °C. T5000 holds it up to 45 °C with almost nothing left.
-- **T5000 needs a pad on top of converter U11 (P14).** Without it U11 reaches 138 °C at 45 °C, limit 125 °C, and the module may take only 106 W. With it 123 °C and 135 W. The resistance inside the chip is assumed (20 K/W). The board check gives up to 14 K error for U11, so this must be measured first.
+- **RK-CAR sets the ambient limit, not the plate.** With all pads and the new parts from [board-temperatures.md](board-temperatures.md), T4000 holds full power up to about 49 °C. T5000 at 100 W holds up to about 48 °C, at 130 W only up to 45 °C with almost nothing left.
+- **Converter U11 on RK-CAR limits T5000. It needs pad P14 on its top, for both modules.** At 130 W and 45 °C it reaches 137 °C without the pad and 122 °C with it, limit 125 °C. A second, finer model from the board audit gives about 8 K more. At 100 W and 50 °C the two models give 114 and 119 °C with the pad, 126 and 132 °C without it. So 100 W holds with P14, also with one main fan stopped (118 and 123 °C). Measure U11 before the limit is lifted.
 - **The drive also ends at 45 °C.** At 50 °C and 8 W of recording load its controller passes 85 °C by 1 / 4 K. The firmware has to lower the recording rate there.
-- **One main fan stopped:** the pod keeps running at 86 / 115 W. **Both stopped and the car stands:** orderly shutdown of the whole kit. Stopping the module alone is not enough.
+- **One main fan stopped:** the pod keeps running at 86 W (T4000) and 100 W (T5000, 115 W later). **Both stopped and the car stands:** orderly shutdown of the whole kit. Stopping the module alone is not enough.
 
 ## Load cases
 
@@ -17,22 +18,22 @@ Module at full power, sun 1000 W/m², car standing, unless the row says otherwis
 
 | Case | Air (m³/h) | Plate, 45 °C | Box air, 45 °C | Plate, 50 °C | Margin, 50 °C (K) | Box air, 50 °C | Held, 50 °C (W) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Standing** | 80 | 64 / 69 | 67 / 69 | 69 / 74 | 6.1 / 6.0 | 72 / 74 | 140 / 179 |
-| Dirty dome, absorptance 0.6 | 80 | 65 / 70 | 67 / 70 | 70 / 75 | 5.5 / 5.4 | 72 / 75 | 134 / 174 |
-| Dirty intake mesh, four times the loss | 64 | 65 / 71 | 68 / 71 | 70 / 76 | 4.8 / 4.5 | 73 / 76 | 127 / 164 |
-| Wind from behind, 36 km/h | 67 | 65 / 70 | 67 / 70 | 70 / 75 | 5.1 / 4.8 | 72 / 75 | 130 / 167 |
-| Altitude 2000 m | 78 | 66 / 71 | 68 / 71 | 71 / 76 | 4.5 / 4.1 | 73 / 76 | 124 / 161 |
-| Battery at 9.5 V | 80 | 64 / 69 | 67 / 70 | 69 / 74 | 5.9 / 5.8 | 72 / 75 | 138 / 177 |
-| Driving 100 km/h | 104 | 57 / 61 | 56 / 58 | 62 / 66 | 13 / 14 | 61 / 63 | 206 / 251 |
-| Inside fan stopped | 80 | 64 / 69 | 67 / 70 | 69 / 74 | 6.2 / 6.1 | 72 / 75 | 140 / 179 |
-| **One main fan stopped, 86 / 115 W** | 39 | 68 / 73 | 70 / 73 | 73 / 78 | 1.6 / 2.0 | 75 / 78 | 96 / 128 |
-| One main fan stopped, full power | 39 | 69 / 75 | 71 / 75 | 74 / 80 | 0.9 / -0.4 | 76 / 80 | 96 / 127 |
-| Both stopped, driving 100 km/h | 56 | 59 / 64 | 57 / 59 | 64 / 69 | 11 / 11 | 62 / 64 | 179 / 219 |
-| Both stopped, driving 50 km/h | 25 | 72 / 80 | 73 / 78 | 77 / 85 | -2.4 / -4.7 | 78 / 83 | 77 / 103 |
-| **Both stopped, standing** | 0 | 132 / 155 | 125 / 141 | 137 / 159 | -62 / -79 | 129 / 146 | 0 / 2 |
-| Both stopped, standing, module off, the rest on | 0 | 83 / 83 | 87 / 87 | 88 / 88 | | 91 / 91 | 0 / 0 |
+| **Standing** | 80 | 64 / 70 | 67 / 69 | 69 / 75 | 5.6 / 5.3 | 72 / 74 | 133 / 171 |
+| Dirty dome, absorptance 0.6 | 80 | 65 / 70 | 67 / 70 | 70 / 75 | 4.9 / 4.6 | 72 / 75 | 128 / 166 |
+| Dirty intake mesh, four times the loss | 64 | 66 / 71 | 68 / 71 | 71 / 76 | 4.3 / 3.7 | 73 / 76 | 122 / 157 |
+| Wind from behind, 36 km/h | 67 | 65 / 71 | 67 / 70 | 70 / 76 | 4.6 / 4.0 | 72 / 75 | 124 / 160 |
+| Altitude 2000 m | 78 | 66 / 72 | 68 / 71 | 71 / 77 | 4.0 / 3.3 | 73 / 76 | 119 / 154 |
+| Battery at 9.5 V | 80 | 65 / 70 | 67 / 70 | 70 / 75 | 5.4 / 5.0 | 72 / 75 | 132 / 169 |
+| Driving 100 km/h | 104 | 57 / 62 | 56 / 58 | 62 / 67 | 13 / 13 | 61 / 63 | 196 / 238 |
+| Inside fan stopped | 80 | 64 / 70 | 67 / 70 | 69 / 75 | 5.6 / 5.3 | 72 / 75 | 134 / 171 |
+| **One main fan stopped, 86 / 115 W** | 39 | 69 / 74 | 70 / 73 | 74 / 79 | 1.0 / 1.3 | 75 / 78 | 93 / 123 |
+| One main fan stopped, full power | 39 | 70 / 76 | 71 / 74 | 75 / 81 | 0.4 / -1.2 | 76 / 80 | 92 / 122 |
+| Both stopped, driving 100 km/h | 56 | 59 / 64 | 57 / 59 | 64 / 69 | 11 / 11 | 62 / 64 | 171 / 209 |
+| Both stopped, driving 50 km/h | 25 | 73 / 80 | 73 / 78 | 78 / 86 | -2.9 / -5.5 | 78 / 83 | 74 / 100 |
+| **Both stopped, standing** | 0 | 133 / 155 | 124 / 141 | 138 / 160 | -63 / -80 | 129 / 146 | 0 / 2 |
+| Both stopped, standing, module off, the rest on | 0 | 83 / 83 | 86 / 86 | 88 / 87 |  | 91 / 91 | 0 / 0 |
 
-- After both fans stop, the plate reaches its limit in 5.0 / 4.0 minutes at 45 °C and in 2.8 / 2.2 minutes at 50 °C. This counts the heat stored in the lid only. With lid and body it takes about twice as long.
+- After both fans stop, the plate reaches its limit in 4.7 / 3.7 minutes at 45 °C and in 2.5 / 1.9 minutes at 50 °C. This counts the heat stored in the lid only. With lid and body it takes about twice as long.
 - Heat in the pod: 204 / 249 W. The module gives 90 / 130 W, the boards 43 / 48 W, the drive 8 W, the radars 23 W, the lidar 22 W, the cameras 14 W, RK-NAV 3 W.
 
 ## Start at -20 °C
@@ -41,9 +42,9 @@ The main fans are rated from -20 °C (search excerpt). Below that they stay off.
 
 | Main fans off, -20 °C | T4000 | T5000 |
 |---|---:|---:|
-| Plate at full power, night / sun | 61 / 72 °C | 83 / 94 °C |
+| Plate at full power (90 / 130 W), night / sun | 61 / 72 °C | 84 / 95 °C |
 | Plate with the module at 30 W, night / sun | 27 / 38 °C | 27 / 37 °C |
-| Highest ambient at full power without fans, night / sun | -5 / -16 °C | -24 / -35 °C |
+| Highest ambient at full power without fans, night / sun | -6 / -17 °C | -24 / -36 °C |
 | Lid passes +5 °C after | 25 min | 19 min |
 
 A T5000 with stopped fans must stay at 90 W. It then reaches about 72 °C in the sun, the same as T4000. The model covers the settled state and one time constant (about 1 h), not ice in the fins.
@@ -66,13 +67,13 @@ A T5000 with stopped fans must stay at 90 W. It then reaches about 72 °C in the
 | RK-CAM4 B | 67 / 70 | 72 / 75 | 71 / 74 | 76 / 78 | 76 |
 | RK-PWR | 68 / 71 | 73 / 76 | 76 / 80 | 77 / 80 | 78 / 77 |
 
-The last column needs all pads and the new parts of the board check. RK-CAR is limited by its M.2 sockets (80 °C rating) and load switches, T5000 with P14. **At 50 °C RK-CAR is 1 / 5 K over.** The other boards keep 1 to 5 K. A stopped inside fan or main fan costs 3 to 4 K. T5000 then passes the RK-CAR value by 3 K already at 45 °C, and at 50 °C two to three more boards pass theirs.
+The last column needs all pads and the new parts of the board check. RK-CAR is limited by its M.2 sockets (80 °C rating) and load switches, T5000 with P14. **At 50 °C RK-CAR is 1 / 5 K over**, T5000 at 100 W 2 to 3 K. The other boards keep 1 to 5 K. A stopped inside fan or main fan costs 3 to 4 K. T5000 then passes the RK-CAR value by 3 K already at 45 °C, and at 50 °C two to three more boards pass theirs.
 
 | Part, standing (°C) | 45 °C | 50 °C | Limit |
 |---|---:|---:|---:|
-| RK-CAR U11 without P14 | 116 / 138 | 121 / 143 | 125 |
-| **RK-CAR U11 with P14** | **104 / 123** | **109 / 128** | 125 |
-| RK-CAR U13 | 95 / 99 | 100 / 104 | 125 |
+| RK-CAR U11 without P14 | 115 / 137 | 120 / 142 | 125 |
+| **RK-CAR U11 with P14** | **104 / 122** | **109 / 127** | 125 |
+| RK-CAR U13 | 95 / 98 | 100 / 103 | 125 |
 | RK-NET U2 | 87 / 90 | 92 / 95 | 125 |
 | RK-CAM4 U7 | 88 / 90 | 93 / 95 | 125 |
 | RK-PWR Q6 | 87 / 93 | 92 / 98 | 150 |
@@ -85,36 +86,47 @@ The last column needs all pads and the new parts of the board check. RK-CAR is l
 
 ## Module power held
 
-Standing in the sun. The smaller of plate limit and U11 limit counts.
+Standing in the sun. The smaller of plate limit and U11 limit counts, and 100 W for T5000 until U11 has been measured.
 
-| Ambient (°C) | U11 without P14 (W) | U11 with P14 (W) | Plate (W) | Held, T4000 / T5000 with P14 (W) |
-|---:|---:|---:|---:|---:|
-| 35 | 124 | 156 | 256 / 296 | 90 / 130 |
-| 40 | 115 | 146 | 217 / 256 | 90 / 130 |
-| 45 | 106 | 135 | 178 / 217 | 90 / 130 |
-| 50 | 97 | 124 | 138 / 178 | 90 / 124 |
-| 55 | 88 | 113 | 99 / 138 | 90 / 113 |
-| 45, one main fan | 99 | 124 | 128 / 159 | 86 / 115 |
-| 50, one main fan | 90 | 114 | 96 / 127 | 86 / 114 |
-| 45, altitude 2000 m | 104 | 131 | 160 / 196 | 90 / 130 |
+| Ambient (°C) | U11 without P14 (W) | U11 with P14 (W) | Plate (W) | **Allowed now, with P14 (W)** | T5000 later, if the test confirms the model (W) |
+|---:|---:|---:|---:|---:|---:|
+| 35 | 126 | 159 | 245 / 282 | 90 / 100 | 130 |
+| 40 | 117 | 148 | 207 / 245 | 90 / 100 | 130 |
+| 45 | 108 | 136 | 170 / 207 | 90 / 100 | 130 |
+| 50 | 99 | 125 | 132 / 170 | 90 / 100 | 125 |
+| 55 | 90 | 114 | 94 / 132 | 90 / 100 | 114 |
+| 45, one main fan | 101 | 126 | 123 / 154 | 86 / 100 | 115 |
+| 50, one main fan | 92 | 115 | 92 / 123 | 86 / 100 | 115 |
+| 45, altitude 2000 m | 106 | 133 | 153 / 188 | 90 / 100 | 130 |
+
+**Second model for U11.** The board audit used a finer copper model with no shared code. It gives 146 °C as built and 129 °C with a pad on top, at 70 °C air and 5.7 W. Scaled to this air:
+
+| T5000 at 100 W, with P14 | Plate, margin | Air at RK-CAR | Drive | U11, this model | U11, audit model |
+|---|---:|---:|---:|---:|---:|
+| 45 °C, standing | 66 °C, 14 K | 69 °C | 77 °C | 109 °C | 114 °C |
+| 50 °C, standing | 71 °C, 9 K | 74 °C | 82 °C | 114 °C | 119 °C |
+| 50 °C, one main fan stopped | 76 °C, 4 K | 78 °C | 86 °C | 118 °C | 123 °C |
+
+In the audit model U11 reaches 125 °C with P14 at 124 W (45 °C) and 114 W (50 °C). Without P14 it is 97 and 89 W.
 
 ## What the firmware has to do
 
 No sensor sits on the lid, in the ambient air or at U11. The firmware can read the drive, the module power, three thermistors on RK-PWR, the TMP102 on RK-NAV and the three fan tachos. U11 follows from two of them, as a straight line through eight cases of the model, largest error 1.5 K against the model:
 
-**U11 (with P14) = 0.95 x drive temperature + 0.394 x module power - 3 °C**
+**U11 (with P14) = 0.95 x drive temperature + 0.387 x module power - 3 °C**
 
 | Reading | Action |
 |---|---|
-| U11 estimate above 122 °C | Lower the module power in steps of 5 W until it is below 118 °C. For T5000 at 45 °C this starts at about 128 W |
-| P14 not fitted, T5000 | Fixed power limit of 95 W |
+| T5000, always | Power limit of 100 W until U11 has been measured |
+| U11 estimate above 119 °C | Lower the module power in steps of 5 W until it is below 115 °C. The threshold leaves 6 K, because the audit model gives 5 K more at 100 W |
+| P14 not fitted, T5000 | Do not run it. For a bench test: 90 W, up to 45 °C |
 | Drive above 79 °C | Halve the recording rate, then lower the module power by 10 W. Above 82 °C stop recording and close the files. The controller is about 5 K hotter than the mean surface. It is assumed that the sensor of the drive shows the mean surface |
 | RK-PWR thermistor above 95 °C, above 110 °C | Lower the module power, switch the bus off (limits from its DESIGN.md) |
 | RK-NAV TMP102 above 82 °C | Set the lidar to standby (mode from general knowledge). Above 85 °C switch it off |
-| Tacho of one main fan lost | Module to 86 / 115 W at once, warning to the driver |
+| Tacho of one main fan lost | Module to 86 W (T4000) or 100 W (T5000) at once, warning to the driver |
 | Tacho of both main fans lost | Module to 30 W at once. Start the orderly shutdown of the whole kit within 2 minutes when the car stands. Above 50 km/h it may drive on at 60 / 80 W |
 | Tacho of the inside fan lost | Warning, service. Boards get 3 K hotter. The U11 rule does the rest |
-| TMP102 below -18 °C at power-on | Main fans off, module at 90 W at most. Main fans on when the drive reaches 60 °C, or the TMP102 0 °C. No tacho signal then: stop, warn, retry after 5 minutes |
+| TMP102 below -18 °C at power-on | Main fans off, module at 90 W at most, with either type. Main fans on when the drive reaches 60 °C, or the TMP102 0 °C. No tacho signal then: stop, warn, retry after 5 minutes |
 | Always | Inside fan at 50 % from power-on, also in the cold |
 
 The module and the drive also protect themselves. Those limits were not looked up for this page. **A 10 kOhm thermistor beside U11 on the next RK-CAR board would replace the estimate.**
@@ -125,21 +137,22 @@ One thing changed at 50 °C, standing. This is why the air path looks as it does
 
 | Change | Margin of the plate (K) | Air at RK-CAR (K) |
 |---|---:|---:|
-| As designed | 6.1 / 6.0 | 73 / 76 °C |
-| No cover sheet over the fins, the air goes over the tips | -9.1 / -11.7 | +7 / +8 |
+| As designed | 5.6 / 5.3 | 73 / 76 °C |
+| No cover sheet over the fins, the air goes over the tips | -9.2 / -11.8 | +7 / +8 |
 | Fin pitch 6 mm instead of 5 mm | -2.4 / -3.0 | +1.9 / +2.4 |
-| Lid plate 7 mm instead of 10 mm | -1.1 / -1.5 | 0 |
-| Intake slot 8 mm, 16 mm instead of 12 mm | -0.6, +0.3 | +0.5, -0.2 |
-| Open wire guard instead of the grille | +0.4 | -0.3 |
-| Main fans 80 x 80 x 38 mm | +1.0 / +1.1 | -0.8 |
+| Lid plate 7 mm instead of 10 mm | -1.1 / -1.6 | 0 |
+| Intake slot 8 mm, 16 mm instead of 12 mm | -0.7, +0.3 | +0.6, -0.2 |
+| Open wire guard instead of the grille | +0.3 | -0.3 |
+| Main fans 80 x 80 x 38 mm | +0.9 / +1.1 | -0.8 |
 | Heat pipes in the lid, 200 x 200 mm | +2.1 / +3.0 | +0.4 / +0.6 |
 | No gap pads and no inside fan | -0.7 | +27 / +29 |
 | Gap pads, no inside fan | 0 | +2.7 / +3.1 |
 | Inside fan, no gap pads | -0.6 | +14 / +15 |
 | Ribs under the lid around the fan, 8.5 mm high | 0 | -1.3 / -1.4 |
 | Ribs on the floor inside, area doubled | 0 | 0 |
-| Ribs under the body outside, area x 1.7 | +0.3 / +0.4 | -0.9 / -1.0 |
+| Ribs under the body outside, area x 1.7 | +0.3 | -0.9 / -1.0 |
 | **Flat gasket between lid and body, no metal contact** | +1.0 | **+3.1** |
+| Phase change pad under pressure instead of gel on the module | +0.5 / +0.8 | 0 |
 | Bare metal inside instead of anodised or painted | 0 | +2.6 / +2.8 |
 
 **No ribs are needed.** Ribs under the lid are the reserve if the test shows more than 70 °C.
@@ -151,9 +164,13 @@ One thing changed at 50 °C, standing. This is why the air path looks as it does
 | Item | Dimension | Number that forces it |
 |---|---|---|
 | Inside fan | 60 x 60 x 25 mm, centre (84, 36), z 55 to 80, blowing up. Four posts from the floor (z 46) to z 55, hole pitch 50 mm (general knowledge), M4. Keep 9 mm below and 16 mm above free | 3 K at RK-CAR |
-| Pads P1 to P13 | As in [board-temperatures.md](board-temperatures.md), no change | 27 K at RK-CAR together with the fan |
-| Pad P14 | Top of U11, 4 x 4 x 1 mm, 6 W/mK. Lid boss x 4.5 to 8.5, y -24.7 to -20.7, 27 mm long down from z 96. Better: a boss of 12 x 12 mm that steps down to 4 x 4 mm over the last 8 mm (below z 77, beside choke L3), or one stepped boss with P5. By hand that brings another 2 K | U11 138 to 123 °C, T5000 |
-| Pad under the drive | 22 x 70 x 2 mm, 6 W/mK, as in the board check | controller 84 °C at 45 °C for T5000, limit 85 °C |
+| Pads P2 to P9, P13 | As in [board-temperatures.md](board-temperatures.md) | 27 K at RK-CAR together with the fan |
+| Pad P1 | To y 93 on the board: x 4 to 31, y -36 to -10, 27 x 26 x 1.5 mm, 6 W/mK. **The boss below it ends at x 5**, so the pad hangs over by 1 mm. The drive ends at x 3.5 and must not touch the boss | copper of U11 ends at y 92.75. U11 up to 0.8 K colder at 130 W |
+| Pads P10 to P12 with their raised floors | 8 mm to the right, together with RK-PWR. P10: x -145 to -65, y -73 to -13. P11: x -122 to -98, y -109 to -73. P12: x -103.5 to -88.5, y 11 to 35 | the board moves, temperatures change by 0.1 K |
+| Pad P14, part of the design | Top of U11, 4 x 4 x 1 mm, 6 W/mK. Lid boss x 4.5 to 8.5, y -24.7 to -20.7, 27 mm long down from z 96. Better: x 0.5 to 12.5, y -28.7 to -16.7 from z 96 to z 77, then 4 x 4 mm down to z 69.4 (beside choke L3), or one stepped boss with P5. Both are clear of all parts in the CAD. By hand the step brings another 2 K | U11 137 to 122 °C at 130 W |
+| Pad under the drive | 22 x 70 x 2 mm, 6 W/mK, as in the board check: x -18.5 to 3.5, y -42 to 28. Foam on the back of the drive. **The CAD draws the drive 21.5 mm too far forward** (boards.py: carrier y 72 to 94, board file: 93.5 to 115.5) | controller 84 °C at 45 °C for T5000, limit 85 °C |
+| Softness of all pads, foam, floor post | See [strength.md](strength.md) | boards bend |
+| Module joint | Dispensed gel, 7.5 W/mK, in the 0.6 mm gap of the CAD | a pad under pressure would bring 0.5 / 0.8 K, but RK-CAR does not carry the pressure |
 | Lid joint | Metal to metal, at least 6 mm wide all around, flat within 0.1 mm (assumed). The screws sit in this land, the cord in a groove on its inner side. No flat gasket | 3 K box air, 7 K floor |
 | Rim under the lid edge | The CAD has almost no land for the lid, only a 0.6 mm gap to the wall over 9 tenths of the outline. The numbers on this page assume 6 mm of land. Dimensions of the rim in [strength.md](strength.md) | as above, and the seal |
 | Surface inside | Anodised or painted, also the lid. Joint faces bare or conversion coated | 2.6 / 2.8 K at the boards |
@@ -172,6 +189,7 @@ Change at 50 °C when one assumption is wrong:
 | Main fan 9WPA0824P4G001, 139 m³/h, 210 Pa, less 10 %. Another 25 % less pressure | search excerpt | -0.8 / -1.0 | +0.6 / +0.8 |
 | Body outside 10 W/m²K at the sides, 6 below. Half | general knowledge | -0.7 / -0.8 | +2.0 / +2.3 |
 | Loss of slot and grille. 50 % more | general knowledge | -0.5 / -0.6 | +0.4 / +0.5 |
+| Gel 0.8 K cm²/W. 50 % thicker (0.9 mm) | general knowledge, change by hand | -0.4 / -0.6 | 0 |
 | Lid joint 1500 W/m²K over 6 mm. 500 | assumed | +0.4 | +1.3 |
 | Radars give 30 to 60 % of their heat straight to the outside. Nothing | assumed | -0.3 | +0.7 |
 | Heat transfer inside. 30 % less | assumed | 0 | +0.6 |
@@ -182,9 +200,10 @@ Change at 50 °C when one assumption is wrong:
 
 - The energy balance closes within 0.02 W in every case.
 - A 5 mm grid instead of 8 mm (`cooling.py --check`) moves plate, box air and the air at RK-CAR by 0.2 K or less.
-- U11 of T5000 at 45 °C by hand. Without P14 it sits 67 K above its air at 5.7 W, so 11.8 K/W. The new path has 20 K/W in the chip, 10 K/W in the pad and 10 K/W in a boss of 4 x 4 x 27 mm, together 41 K/W to a lid of about 62 °C. That gives 121 °C, the model 123 °C.
-- Hand calculation with one lid temperature and one metal temperature, no code shared with the model: plate 64.0 / 69.3 °C at 45 °C, the model gives 63.9 / 69.0 °C. Air 76 m³/h against 80. Box air 64.1 / 66.9 °C against 66.6 / 69.4 °C. Floor 63 / 65 °C against 67 / 70 °C. The hand calculation takes the metal as one piece, so it is too cold at the floor. Both share the assumptions above.
+- U11 of T5000 at 130 W and 45 °C by hand. Without P14 it sits 66 K above its air at 5.7 W, so 11.6 K/W. The new path has 20 K/W in the chip, 10 K/W in the pad and 10 K/W in a boss of 4 x 4 x 27 mm, together 41 K/W to a lid of about 62 °C. That gives 120 °C, the model 122 °C.
+- Hand calculation with one lid temperature and one metal temperature, no code shared with the model: plate 64.5 / 70.1 °C at 45 °C, the model gives 64.4 / 69.7 °C. Air 76 m³/h against 80. Box air 64.1 / 66.8 °C against 66.6 / 69.4 °C. Floor 63 / 65 °C against 67 / 70 °C. The hand calculation takes the metal as one piece, so it is too cold at the floor. Both share the assumptions above.
+- RK-PWR moved by 8 mm and P1 made longer, one run at 45 °C: no temperature of plate, air or lidar changes by more than 0.1 K.
 
 **Not covered:** noise, ice, leaves and salt in the fins, uneven flow at the front fin edge, hot spots inside the module, tolerance of the pad gaps, solar load on the lidar.
 
-**First test:** lid with fins, cover sheet, grille and both fans on a 98 x 84 mm heater at 90 and 130 W, with both fans and with one. **Second test:** RK-CAR with the drive, pads P1 to P5 and P14 on a plate held at 75 °C, converter U11 loaded with 130 W, thermocouple on U11.
+**First test:** lid with fins, cover sheet, grille and both fans on a 98 x 84 mm heater at 90 and 130 W, with both fans and with one. **Second test:** RK-CAR with the drive, pads P1 to P5 and P14 on a plate held at 75 °C, converter U11 loaded with 100 W and then 130 W, thermocouple on U11. Only this test may lift the 100 W limit.

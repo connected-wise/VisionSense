@@ -1,0 +1,264 @@
+# Software of the RK1 kit
+
+ROS 2 packages, sensor list and transforms for the roof kit. The Linux part (kernel drivers, device tree, network, time, power service) has its own page in [linux/README.md](linux/README.md). The microcontroller firmware and the serial protocol are in [../firmware](../firmware).
+
+**State: nothing here has run on hardware.** No kit exists yet. The packages build on a PC for ROS 2 Jazzy, and their logic was tested there against simulated boards and sensors. The section [Not tried](#not-tried) lists what is open.
+
+## Folders
+
+| Path | Content |
+|---|---|
+| [sensors.yaml](sensors.yaml), [rk1.urdf](rk1.urdf) | Sensors, topics, frames and nominal intrinsics. Generated from `spec/spec.yaml` by [generate.py](generate.py), not edited by hand |
+| [ros2/rk1_msgs](ros2/rk1_msgs) | Messages and services for power, thermal, time, faults, camera frames, health and recording |
+| [ros2/rk1_hw](ros2/rk1_hw) | `power_node` for RK-PWR, `nav_node` for RK-NAV, simulated boards |
+| [ros2/rk1_camera](ros2/rk1_camera) | `camera_node`, one process per camera |
+| [ros2/rk1_radar](ros2/rk1_radar) | `radar_guard_node` behind the vendor driver, `radar_sim_node` |
+| [ros2/rk1_bringup](ros2/rk1_bringup) | Launch files, parameters, health monitor, recorder, bridge to the VisionSense nodes |
+| [linux/](linux) | Kernel modules, device tree, host services |
+
+## Build
+
+```bash
+mkdir -p ~/rk1_ws/src
+ln -s <repository>/hardware/roof_kit/software/ros2/rk1_* ~/rk1_ws/src/
+cd ~/rk1_ws
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths src --ignore-src -y
+colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+```
+
+`rk1_hw` generates its protocol code from `../firmware/protocol` during the build. If the packages are copied and not linked, give the path with `-DRK1_KIT_DIR=<repository>/hardware/roof_kit`.
+
+The kit also needs two packages that are not in this repository:
+
+| Package | Version | Note |
+|---|---|---|
+| `ouster_ros` | 0.15.3 | Lidar driver |
+| `umrr_ros2_driver` | commit 12c8707 | Radar driver. Its installation downloads a closed library from the maker |
+
+The simulation needs neither of them. The code uses no call that Humble lacks, as far as we know. It was built for Jazzy only.
+
+## Start
+
+```bash
+# Everything simulated, on any computer
+ros2 launch rk1_bringup kit.launch.py sim:=true
+
+# The kit
+ros2 launch rk1_bringup kit.launch.py
+
+# The kit, a recorder that waits for its service, and the VisionSense perception nodes
+ros2 launch rk1_bringup kit.launch.py record:=half visionsense:=true
+```
+
+`kit.launch.py --show-args` lists the arguments. Every part also starts alone:
+
+| Launch file | Starts |
+|---|---|
+| `hw.launch.py` | `/rk1/rk_pwr` and `/rk1/rk_nav` |
+| `cameras.launch.py cameras:=front_wide,rear_wide` | One node per camera |
+| `lidar.launch.py` | Ouster driver and a node that configures and activates it, also after a crash |
+| `radars.launch.py` | Radar driver and guard |
+| `description.launch.py` | Transforms from `rk1.urdf` |
+| `health.launch.py` | Health monitor |
+| `recording.launch.py profile:=sensors` | Recorder |
+| `visionsense_bridge.launch.py` | Perception nodes of this repository on the topics of the kit |
+
+The first four take `sim:=true`. A node that dies is started again.
+
+The simulation plays both boards on pseudo terminals from the same protocol file as the firmware. The cameras show moving colour bars, or raw frames from a file with `sim.file`. The simulated car drives a circle to the left. In the simulation the command for the power off is replaced, so a test never switches off the computer.
+
+## Topics
+
+Types without a package are from `rk1_msgs`. `<c>` is one of front_wide, front_tele, left_cross, right_cross, rear_wide, rear_tele. `<r>` is one of front, front_left, front_right, rear_left, rear_right.
+
+| Topic | Type | Rate | Frame |
+|---|---|---|---|
+| `/rk1/camera/<c>/image_raw` | sensor_msgs/Image, uyvy 1920 x 1536 | 30 Hz | `camera_<c>_optical` |
+| `/rk1/camera/<c>/image_half` | sensor_msgs/Image, rgb8 960 x 768 | 30 Hz | same |
+| `/rk1/camera/<c>/camera_info`, `camera_info_half` | sensor_msgs/CameraInfo | 30 Hz | same |
+| `/rk1/camera/<c>/frame` | CameraFrame: trigger number, latency, counters | 30 Hz | same |
+| `/rk1/camera/trigger` | CameraTrigger | 30 Hz | |
+| `/rk1/lidar/top/points` | sensor_msgs/PointCloud2 | 10 Hz | `lidar_top_base_link` |
+| `/rk1/radar/<r>/targets` | sensor_msgs/PointCloud2 | about 18 Hz | `radar_<r>_link` |
+| `/rk1/nav/imu/data_raw` | sensor_msgs/Imu, no orientation | 200 Hz | `imu_link` |
+| `/rk1/nav/fix` | sensor_msgs/NavSatFix, height above the ellipsoid | 20 Hz | `gps_link` |
+| `/rk1/nav/velocity` | geometry_msgs/TwistStamped, east north up | 20 Hz | `gps_link` |
+| `/rk1/nav/heading` | sensor_msgs/Imu, only the yaw is valid | 20 Hz | `rk1_kit_link` |
+| `/rk1/nav/status`, `nav/health` | GnssStatus, NavHealth | 20 Hz, 1 Hz | |
+| `/rk1/nav/gnss_raw`, `nav/corrections` | SerialData, from and to the receiver | as they come | |
+| `/rk1/time/status` | TimeStatus | 1 Hz | |
+| `/rk1/power/state`, `power/channels`, `power/limit` | PowerState, PowerChannels, PowerLimit | latched | |
+| `/rk1/power/rails`, `/rk1/thermal` | PowerRails, ThermalStatus | 5 Hz, 1 Hz | |
+| `/rk1/power/shutdown_request` | ShutdownRequest | latched | |
+| `/rk1/faults`, `/rk1/events` | FaultStatus (latched), KitEvent | on change | |
+| `/rk1/power/board`, `/rk1/nav/board` | BoardStatus: firmware, link counters | 1 Hz | |
+| `/rk1/recording/status` | RecordingStatus | latched | |
+| `/rk1/health` | KitHealth | 1 Hz | |
+
+Images and clouds are only made while somebody subscribes. Images are best effort with depth 1, like the topics that the VisionSense nodes read. IMU, fix and velocity are reliable.
+
+| Service | Type | Does |
+|---|---|---|
+| `/rk1/power/set_output` | SetOutput | Switches one output on or off, or clears its trip |
+| `/rk1/power/clear_faults` | ClearFaults | Clears stored faults |
+| `/rk1/power/shutdown` | Shutdown | Power off, power cycle or cancel |
+| `/rk1/power/permit_motion` | std_srvs/SetBool | The host allows motion. RK-PWR has the last word |
+| `/rk1/nav/set_trigger` | SetTrigger | Rate, pulse width and phase of the camera trigger |
+| `/rk1/power/parameter`, `/rk1/nav/parameter` | BoardParameter | Reads or writes a parameter of a board |
+| `/rk1/power/read_event_log`, `/rk1/nav/read_event_log` | ReadEventLog | Sends the stored events again |
+| `/rk1/power/service_mode`, `/rk1/nav/service_mode` | std_srvs/SetBool | Service mode of the board |
+| `/rk1/recording/set_active` | std_srvs/SetBool | Starts and stops a recording |
+
+## Time stamps
+
+All stamps are UTC. The boards and PTP use TAI, the drivers convert it.
+
+| Source | Rule |
+|---|---|
+| RK-NAV | The board stamps with the time of the receiver. The leap seconds come from the receiver, before that from `tai_minus_utc` |
+| RK-NAV without time, RK-PWR | The board only knows its uptime. The node measures the offset to the host clock and converts |
+| Cameras | The stamp is the trigger edge that RK-NAV measured, not the arrival of the frame. The hardware stamp of the capture driver only selects the edge, within 5 ms |
+| Lidar | PTP time minus 37 s. The next leap second needs a change in `ouster.yaml` |
+| Radars | Stamp of the driver. A stamp in the future or older than 0.2 s is replaced by the arrival, and the diagnostics say so |
+
+A camera frame without its edge is dropped and counted, because its time would be a guess. All six cameras get the same edge, so frames of one moment have equal stamps and equal `trigger_frame`. `CameraFrame` counts frames lost by the capture driver, edges without a frame, damaged frames and order errors.
+
+`sensor_delay` is the time from the edge to the start of the frame. It is 0 until somebody measures it. The clock of the V4L2 buffers is found at the start by comparing the stamps with the host clocks. If none fits, no image goes out.
+
+`nav_node` serves RMC sentences on 127.0.0.1:10110, so that `ts2phc` knows the number of each second.
+
+## Which driver, and why
+
+**GNSS: `rk1_hw`, not the Septentrio ROS driver.** The serial ports of the receiver go to the microcontroller of RK-NAV. The module has no connection to the receiver, so a host driver has nothing to open. `nav_node` gives the position, velocity, heading and quality that RK-NAV forwards. Raw receiver data goes through `nav/gnss_raw`, corrections through `nav/corrections`. There is no NTRIP client in these packages.
+
+**Lidar: `ouster_ros`** with the parameters in [ouster.yaml](ros2/rk1_bringup/config/ouster.yaml). The names were compared with the parameter file of release 0.15.3. The driver was not built here.
+
+**Radars: `umrr_ros2_driver`** with the parameters in [radar.yaml](ros2/rk1_bringup/config/radar.yaml). The layout of the CAN messages is only in the closed library, so this repository has no decoder of its own. Points that are open:
+
+- The header of the library has `CAN_MAX_DATA_BYTES 8`, and the driver has one setting `baudrate`. We found no sign of CAN FD in it. The kit has CAN FD. Ask the maker before you order.
+- The library stamps in microseconds. What the zero is was not found out. `radar_guard_node` catches impossible stamps.
+- The driver writes configuration files into its own install folder at the start. The user that starts it needs the right to do so.
+
+`radar_guard_node` adds what the driver does not do: frames of the URDF, a check of stamps and rates, and the state and errors of the CAN interfaces.
+
+## Power and shutdown
+
+On the kit the service `rk1-powerd` (folder `linux/`) owns the serial port. It keeps RK-PWR informed when ROS does not run, and it sets the power mode of the module. `power_node` opens the shared port `/dev/rk_pwr`.
+
+When the ignition goes off:
+
+1. RK-PWR reports the stop. `power_node` publishes `power/shutdown_request`.
+2. The recorder closes its files and publishes `active: false`.
+3. After that, or after `shutdown_grace` (15 s), `power_node` tells RK-PWR and runs `poweroff_command`.
+4. If ROS fails to do this, `rk1-powerd` does it. RK-PWR cuts the power after its own limit in any case.
+
+If the ignition comes back before step 3, the stop is cancelled and the recording goes on in a new folder.
+
+RK-PWR gives the cameras power only after the host says READY. If the cameras stay dark, look at `/rk1/power/channels` first.
+
+## Health
+
+`/rk1/health` has one level for the kit and one entry per watched topic with rate, age and silence. The list is in [health.yaml](ros2/rk1_bringup/config/health.yaml). The monitor also reads `/diagnostics` of all nodes. It watches `frame` and `scan` and not the images and clouds, because each subscriber of a large topic costs a copy.
+
+Before a calibration all cameras report "not calibrated", so the level stays at WARN. Without a file the `K` in `camera_info` is zero, which ROS defines as uncalibrated. The nominal values of `sensors.yaml` are not published as if they were measured. Put the files as `/etc/rk1/calibration/<camera>.yaml` in the format of `camera_calibration`.
+
+## Recording
+
+The recorder starts `ros2 bag record` with MCAP files of 60 s. `ros2 bag` needs a few seconds to find all topics. In the tests the last one came up to 6 s after the start, so start early. Each recording is a folder with the bag, `sensors.yaml`, `rk1.urdf`, the calibration files and the versions of the packages.
+
+| Profile | Adds to position, power, radar and lidar packets | Images, calculated |
+|---|---|---|
+| `sensors` | nothing | 0 |
+| `front` | Half size images of the two front cameras | 133 MB/s |
+| `half` | Half size images of all cameras | 398 MB/s |
+| `raw10` | Full size at 10 Hz | 354 MB/s |
+| `raw` | Full size at 30 Hz | 1062 MB/s |
+
+The profiles with H.265 from the system design are missing, because the encoder node is not written. Nobody measured whether ROS and the drive keep up with `raw`.
+
+## Transport
+
+Set this in every shell that reads images of the kit:
+
+```bash
+export FASTRTPS_DEFAULT_PROFILES_FILE=$(ros2 pkg prefix rk1_bringup)/share/rk1_bringup/config/fastdds_rk1.xml
+```
+
+The launch files set it for their own nodes, unless one of the Fast DDS variables is already set. The profile gives each process 64 MB of shared memory and keeps UDP for other computers. The two usual settings lose most images of six cameras. Rates at one C++ subscriber on the test PC, with the simulated cameras at 30 Hz and the lidar at 10 Hz:
+
+| Images, all six cameras | Default of Fast DDS | `LARGE_DATA` | Profile of the kit |
+|---|---|---|---|
+| Half size | 11 to 17 Hz, lidar 2 Hz | 9 to 17 Hz, lidar 7 Hz | 30 Hz, lidar 10 Hz |
+| Full size | 4 to 8 Hz, lidar 2 Hz | 2 to 6 Hz, lidar 8 Hz | 30 Hz, lidar 10 Hz |
+| Both | not measured again | not measured again | 29 to 30 Hz, lidar 10 Hz |
+
+The PC had 4 cores and other work to do. Measure again on the module. Do not start the kit through `launch_visionsense.sh`: that script belongs to the old cameras and sets a profile of its own.
+
+Programs that were killed leave files in `/dev/shm/fastrtps_*`. If topics stay silent, stop everything that uses ROS and delete these files.
+
+## Bridge to the VisionSense nodes
+
+`visionsense_bridge.launch.py` starts `detect`, `classify`, `lanedet`, `adas`, `bev`, `gui` and `dashboard` with the half size image of `front_wide`. `camera:=` selects another one. It does not start `camera_stereo`, `stereo_depth_ffs` and `imu_gps`, because the kit replaces them. `driver_monitor` needs a cabin camera and is off.
+
+Two inputs of `bev` do not follow the ROS conventions, so a small node adapts them:
+
+- `bev` counts a turn to the right as positive. It gets the IMU in the frame `imu_link_frd`, with y and z negated.
+- `bev` takes `linear.x` of the velocity as the speed. It gets the speed over ground there.
+
+Limits of the bridge:
+
+- There is no stereo depth. `bev` takes distances from the camera height over a flat road, and the 3D boxes are off. The camera height comes from the URDF with the roof at its nominal height.
+- `bev` assumes a pinhole camera. `front_wide` is a fisheye, so positions near the edge of the image are wrong. `front_tele` fits better but sees less.
+- `crop_ratio` of `lanedet` and the thresholds belong to the old camera. Tune them on recordings.
+- The models were trained on other images. Nobody tested them on these cameras.
+
+## Settings for a real kit
+
+1. `module: T4000` or `T5000` for `/rk1/rk_pwr` in [rk1_hw.yaml](ros2/rk1_hw/config/rk1_hw.yaml). Without it RK-PWR uses the lower power limit.
+2. Calibration files of the cameras, and `sensor_delay` of the camera modules.
+3. `heading_offset_deg`: argument `calibrated_heading_deg` of `hw.launch.py`.
+4. Phase of the lidar: `phase_lock_offset` in `ouster.yaml`.
+5. Noise of the IMU from an Allan plot. The present values are from memory.
+6. `/data` on its own partition.
+
+## Tests
+
+```bash
+colcon test --packages-select rk1_msgs rk1_hw rk1_camera rk1_radar rk1_bringup --parallel-workers 1 --retest-until-pass 2
+colcon test-result --all
+```
+
+Use one worker, because the launch tests measure rates.
+
+| Package | Tests |
+|---|---|
+| `rk1_hw` | Clock conversion, message conversion, RMC, shutdown sequence, link. Both nodes against the simulated boards: telemetry, commands, lost answers, lost and damaged frames, pulled plug, silent board, restart, firmware with another protocol, orderly shutdown. `power_node` behind the real `rk1-powerd` program with replaced system calls |
+| `rk1_camera` | Buffer clocks, trigger matching, counters, image conversion, calibration. The V4L2 code against a played driver. The node with lost, missed and damaged frames |
+| `rk1_radar` | Checks of clouds and stamps, state of CAN interfaces from a copied sysfs, the node with silent and wrong sensors |
+| `rk1_bringup` | Health logic, configuration, the whole kit simulated with topics, types, rates, frames, QoS and transforms, a killed node, recordings, launch files of both sensor drivers and of the bridge |
+
+Result of the last run on the test PC (Ubuntu, ROS 2 Jazzy from a conda channel, not the packages of Ubuntu 24.04):
+
+```text
+Summary: 151 tests, 0 errors, 0 failures, 0 skipped
+```
+
+`colcon` counts the 18 test programs in addition to the 133 test cases. The tests need free disk space of about 1 GB, which they give back.
+
+## Not tried
+
+- **Everything on the module**: UARTs, cameras, CAN, PTP, PPS, load of the processor, temperature.
+- **V4L2 with a real driver.** The test plays the driver behind the system calls. The clock and the meaning of the buffer stamp on this module are not proven. Exposure and gain are not reported, because `rk_isx031` has no such control yet.
+- **CAN.** The test PC has no CAN sockets. The reader of error frames was not run.
+- **`ouster_ros` and `umrr_ros2_driver`.** Neither could be built here. The launch files were tested with stand-ins that have the same names.
+- **`visionconnect`.** It needs CUDA. The bridge was tested with stand-ins that have the topics and QoS from `src/node_*.cpp`. The perception itself did not run.
+- **Real satellites and corrections.** The receiver is simulated.
+- **Humble**, `raw` recording at full rate, and runs longer than a minute.
+
+## Known fault: a node that does not end
+
+Now and then a node does not stop after Ctrl-C. The launch system kills it after 15 s. A debugger showed the process in a busy loop in `DomainParticipant::set_listener` of Fast DDS 2.14.7, called by `rmw_fastrtps` while it destroys the node. A stress test with six small publishers that stop at the same time had 2 such cases in 312 stops. The fault is outside of these packages. No recording is lost, because the recorder closes the bag before that point.
+
+The launch tests check the exit codes strictly, so this fault can fail a test. `--retest-until-pass 2` repeats such a test.

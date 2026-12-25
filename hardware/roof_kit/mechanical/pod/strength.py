@@ -605,7 +605,7 @@ inner_kg = KG('pod_lid', 'pod_fins', 'pod_lid_cover', 'lidar_plate') + ml + sum(
 dp_hot = 101.3 * (85 - 20) / 293                                                   # kPa, sealed at 20 C, air inside at 85 C
 dp_alt = dp_hot + 101.3 - 79.5
 SEAL = 3.0                                                                         # N/mm, silicone cord of 3 mm, 50 Shore, squeezed by 20 to 25 % (A)
-lid_need = dict(seal_n=SEAL * lid_line, pressure_no_vent_n=dp_alt * lid_area / 1e3, shock_n=inner_kg * G * G_FIX, module_springs_n=300.)
+lid_need = dict(seal_n=SEAL * lid_line, pressure_no_vent_n=dp_alt * lid_area / 1e3, shock_n=inner_kg * G * G_FIX, gel_n=60.)
 M4 = dict(area=8.78, root=3.24)
 
 
@@ -616,7 +616,7 @@ def screws(n, torque, load, k=.2, d=4., area=M4['area'], fy=FY['A2-70 screw']):
 
 N_LID = 22
 lid_screw = dict(edge_length_mm=lid_line, area_m2=lid_area / 1e6, spacing_mm=lid_line / N_LID, demand_n=lid_need, moving_with_the_lid_kg=inner_kg, pressure_kpa=dict(hot=dp_hot, hot_at_2000_m=dp_alt),
-                 with_vent=screws(N_LID, 2.0, lid_need['seal_n'] + lid_need['shock_n'] + lid_need['module_springs_n']), without_vent=screws(N_LID, 2.0, sum(lid_need.values())),
+                 with_vent=screws(N_LID, 2.0, lid_need['seal_n'] + lid_need['shock_n'] + lid_need['gel_n']), without_vent=screws(N_LID, 2.0, sum(lid_need.values())),
                  plate_bulge_without_vent_mm=.0040 * dp_alt / 1e3 * 330 ** 4 / (69e3 * 10 ** 3 / 12 / (1 - NU ** 2)))
 strip = lambda d, le, tau: math.pi * d * .75 * le * tau                            # N, thread in the body: 75 % of the cylinder carries (A)
 thread = {f'M{d:.0f}, {le:.0f} mm in 6061-T6': dict(strips_at_n=strip(d, le, .58 * 240), screw_yields_at_n=450. * a) for d, le, a in ((3, 6, 5.03), (4, 8, 8.78), (5, 10, 14.2), (6, 12, 20.1), (8, 16, 36.6))}
@@ -629,6 +629,182 @@ dome_need['design_n'] = 3 * dome_need['with_pothole_n']
 dome_screw = dict(demand_n=dome_need, per_screw_design_n=dome_need['design_n'] / 8 * UNEQUAL, per_screw_shock_n=dome_need['fixture_shock_n'] / 8 * UNEQUAL,
                   washer_mm=12., bearing_mpa=dome_need['design_n'] / 8 * UNEQUAL / (math.pi / 4 * (12 ** 2 - 5.5 ** 2)), shear_through_dome_mpa=dome_need['design_n'] / 8 * UNEQUAL / (math.pi * 12 * 3), asa_hot_yield_mpa=FY_ASA / 2,
                   heat_growth_mm=(95e-6 - 23e-6) * 60 * 200)
+
+
+# ---------------------------------------------------------------- insulation between pod and rails, and the cam on the toe
+SHOE = dict(steel=3.0, plastic=2.0, width=14.0)                                    # mm, proposal: hard steel cap on a glass fibre laminate plate, let into the face of the toe
+SUNK = SHOE['steel'] + SHOE['plastic']
+
+
+def line_contact(n, r, width, *pair):
+    """Largest pressure under a cylinder of radius r mm on a flat, MPa. pair: modulus in GPa and Poisson's ratio of both sides."""
+    e = 1 / sum((1 - nu ** 2) / (E * 1e3) for E, nu in pair)
+    return math.sqrt(n / width * e / (math.pi * r))
+
+
+def insulation():
+    """The pod must not touch the metal of the car. Pressure on the plastic between pod and rail at every holding point, and what plastic below the clamp feet would do."""
+    al, st = (69., .33), (200., .30)
+    loads = {'preload': line_n, 'other lever open': (PRE + FL1) / math.cos(lean)}
+    cam = {k: {n: dict(mpa=q, yields_below_the_surface_at_mpa=1.67 * fy, safety=1.67 * fy / q) for n, r, pair, fy in (('nose 5 mm, aluminium on aluminium, as drawn', 5., (al, al), 240.), ('nose 16 mm, aluminium on aluminium', 16., (al, al), 240.), ('nose 5 mm, steel on steel cap, yield 1,000 MPa', 5., (st, st), 1000.))
+               for q in [line_contact(v, r, SHOE['width'], *pair)]} for k, v in loads.items()}
+    # foot of the toe with the shoe let in: section at the leg, x = -162
+    x0, z0 = D.CAMP[0] + D.CAMR * math.sin(lean), D.CAMP[1] - D.CAMR * math.cos(lean)
+    top = z0 + (-162. - x0) * math.tan(lean) - SUNK / math.cos(lean)
+    foot = {k: dict(mpa=m / (14. * h ** 2 / 6), safety=240. * 14. * h ** 2 / 6 / m) for k, v in loads.items() for h in [top - 3.] for m in [v * math.cos(lean) * (-162. - x0) + v * math.sin(lean) * (z0 - 3. - h / 2)]}
+    taper = 26. * 20. / math.cos(math.radians(TAPER))
+    p = {'hook, tapered face, preload and one lever open': (PRE + FH1, taper), 'hook, flat stop, crash': (crash_n, 26. * 10.6), 'rear stop, hit from behind': (crash_n, 26. * 16.5),
+         'toe shoe below the steel cap, preload': (line_n, SHOE['width'] * 2 * SHOE['steel']), 'toe shoe below the steel cap, other lever open': (loads['other lever open'], SHOE['width'] * 2 * SHOE['steel']),
+         'rear catch, design load': (catch['design_n'], 22. * 5.5)}
+    out = dict(cam_contact=cam, toe_foot_behind_the_shoe=foot, foot_height_at_the_leg_mm=top - 3., pressure={n: dict(load_n=f, area_mm2=a, mpa=f / a) for n, (f, a) in p.items()})
+    keep = .75                                                                     # A  share of the bolt preload that is left after creep of a plastic washer
+    out['plastic below the clamp feet'] = {f'{t:.0f} Nm': dict(washer_mpa=t / (.20 * 8e-3) / (math.pi / 4 * (20 ** 2 - 9 ** 2)), slip_safety_in_the_crash=MU * (8 * keep * t / (.20 * 8e-3) - net_up) / need['crash']) for t in (4., 6.)}
+    return out
+
+
+# ---------------------------------------------------------------- pads and pedestal press on the boards
+PAD_E = {'soft pads, 0.2 MPa': .2, 'ultra soft pads or gel, 0.06 MPa': .06}        # modulus. G, both kinds are sold with 3 W/mK
+PAD_TOL = {'rk-pwr': .15}                                                          # mm, height tolerance that presses the pads more (A): RK-PWR stands on the machined floor, all others get .3
+FREE = {1.0: 1.5, 1.5: 2.0, 2.0: 2.5, 3.0: 4.0, 4.0: 5.0}                          # mm, pressed thickness: thickness to buy
+E_FR4, NU_FR4, STRAIN_OK = 22e3, .15, 500e-6                                       # MPa, and strain on the surface that ceramic capacitors and solder balls take for years (G, usual limit for assembly)
+SCREWS = {'rk-car': [(80.43, 63.71), (216.93, 63.71), (222.43, 143.71), (152.43, 63.71), (152.43, 143.71)], 'rk-net': [(3.3, 3.3), (60.7, 3.3), (3.1, 146.8), (60.9, 146.8)], 'rk-pwr': [(x, y) for x in (4., 49.6, 102.4, 156.) for y in (4.2, 86.)],
+          'rk-cam4': [(68.88, 53.91), (68.88, 6.91), (5., 5.), (7.88, 53.91)]}       # board coordinates of board_temperatures.py, read from the board files
+MIDDLE = {'rk-car': (75.80, 135.21), 'rk-net': (29.8, 63.21)}                      # 10 mm standoff between RK-CAR and RK-NET. Held if a post from the floor stands below it
+MEZZ = {'rk-car': (54.7, 100.7, 97.7, 109.7), 'rk-net': (8.7, 54.7, 25.7, 37.7)}   # connector between both boards, x0, x1, y0, y1
+MODULE = [(76.93, 57.71), (76.93, 149.71), (155.93, 57.71), (155.93, 149.71)]      # spacers of the module. Module and plate are one stiff body, the pedestal of the lid presses on its middle
+
+
+class Sheet:
+    """Thin plate of rectangular elements with 12 degrees of freedom, on point supports and on soft pads that push but do not pull."""
+
+    def __init__(s, box, t, step=2.5):
+        x0, x1, y0, y1 = s.box = box
+        nx, ny = round((x1 - x0) / step), round((y1 - y0) / step)
+        s.t, s.hx, s.hy = t, (x1 - x0) / nx, (y1 - y0) / ny
+        s.x, s.y = (v.ravel() for v in np.meshgrid(np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1), indexing='ij'))
+        a = (np.arange(nx)[:, None] * (ny + 1) + np.arange(ny)).ravel()
+        s.con = np.c_[a, a + ny + 1, a + ny + 2, a + 1]
+        px = lambda x, y: np.array([1, x, y, x * x, x * y, y * y, x ** 3, x * x * y, x * y * y, y ** 3, x ** 3 * y, x * y ** 3])
+        dx = lambda x, y: np.array([0, 1, 0, 2 * x, y, 0, 3 * x * x, 2 * x * y, y * y, 0, 3 * x * x * y, y ** 3])
+        dy = lambda x, y: np.array([0, 0, 1, 0, x, 2 * y, 0, x * x, 2 * x * y, 3 * y * y, x ** 3, 3 * x * y * y])
+        cu = lambda x, y: np.array([[0, 0, 0, 2, 0, 0, 6 * x, 2 * y, 0, 0, 6 * x * y, 0], [0, 0, 0, 0, 0, 2, 0, 0, 2 * x, 6 * y, 0, 6 * x * y], [0, 0, 0, 0, 2, 0, 0, 4 * x, 4 * y, 0, 6 * x * x, 6 * y * y]])
+        A_ = np.array([f(x, y) for x, y in ((0, 0), (s.hx, 0), (s.hx, s.hy), (0, s.hy)) for f in (px, dx, dy)], float)
+        inv = np.linalg.inv(A_)
+        D_ = E_FR4 * t ** 3 / 12 / (1 - NU_FR4 ** 2) * np.array([[1, NU_FR4, 0], [NU_FR4, 1, 0], [0, 0, (1 - NU_FR4) / 2]])
+        g, k = np.array([-1, 0, 1]) * math.sqrt(.6) / 2 + .5, np.zeros((12, 12))
+        for u, wu in zip(g, (5, 8, 5)):
+            for v, wv in zip(g, (5, 8, 5)):
+                q = cu(u * s.hx, v * s.hy) @ inv
+                k += q.T @ D_ @ q * wu * wv / 324 * s.hx * s.hy
+        s.mid = cu(s.hx / 2, s.hy / 2) @ inv
+        e = (3 * s.con[:, :, None] + np.arange(3)).reshape(len(s.con), 12)
+        s.K = csr_matrix((np.tile(k.ravel(), len(e)), (np.repeat(e, 12, 1).ravel(), np.tile(e, 12).ravel())), shape=(3 * len(s.x),) * 2)
+        s.e, s.held, s.f, s.pads, s.stiff = e, {}, np.zeros(3 * len(s.x)), [], []
+
+    def near(s, x, y):
+        return int(np.argmin((s.x - x) ** 2 + (s.y - y) ** 2))
+
+    def pad(s, name, box, free, pressed, e, sign):
+        """sign: +1 pushes the board up (away from the floor), -1 down."""
+        x0, x1, y0, y1 = box
+        cx, cy = s.x[s.con].mean(1), s.y[s.con].mean(1)
+        m = (cx > x0) & (cx < x1) & (cy > y0) & (cy < y1)
+        if not m.any():
+            m[np.argmin((cx - (x0 + x1) / 2) ** 2 + (cy - (y0 + y1) / 2) ** 2)] = True
+        a = np.zeros(len(s.x))
+        np.add.at(a, s.con[m].ravel(), (x1 - x0) * (y1 - y0) / m.sum() / 4)
+        s.pads.append((name, a * e / free, free - pressed, sign))
+
+    def body(s, points, load):
+        """Stiff body on the given points, pushed down in its middle: keeps the points in one plane."""
+        q = s.stiff = [s.near(*p) for p in points]
+        x, y = s.x[q] - s.x[q].mean(), s.y[q] - s.y[q].mean()
+        T = np.eye(len(q)) - (M := np.c_[np.ones(len(q)), x, y]) @ np.linalg.pinv(M)      # part of the movement that is not a plane
+        i = 3 * np.array(q)
+        s.K = s.K + csr_matrix((1e4 * T.ravel(), (np.repeat(i, len(q)), np.tile(i, len(q)))), shape=s.K.shape)
+        s.f[i] -= load / len(q)
+
+    def solve(s):
+        n = 3 * len(s.x)
+        ok = np.ones(n, bool)
+        ok[list(s.held)] = False
+        on = [np.ones(len(s.x), bool) for _ in s.pads]
+        for _ in range(20):
+            d, f = np.zeros(n), s.f.copy()
+            for (_, k, c, g), o in zip(s.pads, on):
+                d[::3] += k * o
+                f[::3] += g * k * o * c
+            M = (s.K + csr_matrix((d, (np.arange(n), np.arange(n))), shape=(n, n)))[ok][:, ok].tocsc()
+            u = np.zeros(n)
+            u[ok] = splu(M).solve(f[ok])
+            new = [c - g * u[::3] > 0 for _, _, c, g in s.pads]
+            if all((a == b).all() for a, b in zip(new, on)):
+                break
+            on = new
+        w = u[::3]
+        kx, ky, kxy = s.mid @ u[s.e].T
+        eps = s.t / 2 * (np.abs(kx + ky) / 2 + np.hypot((kx - ky) / 2, kxy / 2))
+        cx, cy = s.x[s.con].mean(1), s.y[s.con].mean(1)
+        far = np.ones(len(cx), bool)
+        for q in [*(q // 3 for q in s.held), *s.stiff]:                            # below the flange of a spacer the plate model says nothing
+            far &= np.hypot(cx - s.x[q], cy - s.y[q]) > 5.
+        i = int(np.argmax(np.where(far, eps, 0)))
+        s.back = {q: float((s.K @ u - f + d * u)[q]) for q in s.held}                # force of each support on the board, N
+        return dict(board_moves_mm=float(w[np.argmax(np.abs(w))]), strain_1e_6=float(eps[i] * 1e6), at_mm=[float(cx[i]), float(cy[i])], safety=STRAIN_OK / max(float(eps[i]), 1e-9),
+                    pads={n_: dict(force_n=float((k * o * (c - g * w)).sum()), pressed_mm=float(((c - g * w) * k).sum() / k.sum())) for (n_, k, c, g), o in zip(s.pads, on)})
+
+
+def pads_on_boards():
+    """Bending of the boards by gap pads, bosses and module. All height tolerances press the pads more."""
+    import board_temperatures as BT
+    out = {}
+    pads = BT.PADS + [dict(n='P14', b='rk-car', at=(177.7, 181.7, 88.5, 92.5), side='T', t=1.0)]
+
+    def board(b, e, post=False, lid_n=0., lift=0., foam=0.):                       # post: from the floor to the middle standoff below RK-NET, not in the CAD
+        s = Sheet(BT.B[b]['box'], BT.B[b]['t'])
+        for x, y in SCREWS[b] + ([MIDDLE[b]] if b == 'rk-net' or b in MIDDLE and post else []):
+            s.held[3 * s.near(x, y)] = 0
+        m = MEZZ.get(b)
+        inside = np.flatnonzero((s.x > m[0]) & (s.x < m[1]) & (s.y > m[2]) & (s.y < m[3])) if m else []
+        if b == 'rk-net':                                                          # the connector passes the push of the pads on to RK-CAR
+            s.held.update({3 * int(i): 0 for i in inside})
+        if b == 'rk-car':
+            s.body(MODULE, lid_n)
+            s.f[3 * np.array(inside)] += lift / len(inside)
+            q = np.flatnonzero((s.x > 125) & (s.x < 196) & (s.y > 93) & (s.y < 116))      # above the NVMe drive
+            s.f[3 * q] += foam / len(q)
+        for p in pads:
+            if p['b'] == b:
+                s.pad(p['n'], p['at'], FREE[p['t']], p['t'] - PAD_TOL.get(b, .3), e, 1 if p['side'] == 'B' else -1)
+        r = s.solve()
+        return r, -sum(s.back[3 * int(i)] for i in inside) if b == 'rk-net' else 0.
+    for name, e in PAD_E.items():
+        out[name] = o = {}
+        for b in ('rk-net', 'rk-cam4', 'rk-pwr'):
+            o[b], q = board(b, e)
+            lift = q if b == 'rk-net' else lift
+        o['rk-net']['push_on_rk_car_n'] = lift
+        o['rk-car, no foam above the drive'] = board('rk-car', e, lift=lift)[0]
+        for back in (False, True):                                                 # NVMe drive 80 x 22 x 0.8 mm: socket at one end, one screw at the other
+            s = Sheet((0., 80., 0., 22.), .8, 2.)
+            for i in range(len(s.x)):
+                if s.x[i] < 4.1 or (s.x[i] > 79 and abs(s.y[i] - 11) < 3):
+                    s.held[3 * i] = 0
+            s.pad('drive', (6., 76., 0., 22.), FREE[2.0], 2.0 - .3, e, 1)
+            if back:
+                s.pad('foam on top', (6., 76., 0., 22.), FREE[2.0], 2.0, e, -1)
+            o['NVMe drive' + (', foam between drive and RK-CAR' if back else '')] = s.solve()
+        foam = o['NVMe drive, foam between drive and RK-CAR']['pads']['foam on top']['force_n']
+        for n, q in (('', 0.), (', pedestal pushes with 300 N', 300.)):
+            for post in (False, True):
+                o['rk-car' + (', floor post below RK-NET' if post else '') + n] = board('rk-car', e, post, q, lift, foam)[0]
+        over = lambda f: board('rk-car', e, post, f, lift, foam)[0]['strain_1e_6'] - STRAIN_OK * 1e6
+        out['largest push of the pedestal on the module, N, ' + name] = {}
+        for post in (False, True):
+            out['largest push of the pedestal on the module, N, ' + name]['with floor post' if post else 'as drawn'] = brentq(over, 0., 300., xtol=.5) if over(0.) < 0 else 0.
+    v, h, half = 1.7e-6, .6e-3, 5e-3                                               # m/s (0.1 mm per minute), m, and half the width of one bead when it is pressed flat
+    out['gel being pressed, 0.1 mm per minute, N'] = {'one patch': 1.5 * math.pi * 300. * .051 ** 4 / h ** 3 * v, 'beads that end 10 mm wide': 300. * v / h ** 3 * (2 * half) ** 2 * .098 * .084}      # 300 Pa s (A), slow flow between two plates
+    return out
 
 
 # ---------------------------------------------------------------- roof load
@@ -767,7 +943,10 @@ def proposed(body):
     """Body with the front lug and the rear toe of the proposal."""
     f, t = LUGS['front'], LUGS['toe']
     s = body.union(bx(*f['x'], 69, 95, 12, Z0 + 1)).union(inside_fillet(f['x'][1], Z0, f['r_front'], 1, 69, 95)).union(inside_fillet(f['x'][0], Z0, f['r_rear'], -1, 69, 95))
-    return s.union(bx(*t['x'], *t['y'], 3, Z0 + 1)).union(inside_fillet(t['x'][0], Z0, t['r_cam'], -1, t['y'][0], 160.)).union(inside_fillet(t['x'][1], Z0, t['r_front'], 1, *t['y']))
+    s = s.union(bx(*t['x'], *t['y'], 3, Z0 + 1)).union(inside_fillet(t['x'][0], Z0, t['r_cam'], -1, t['y'][0], 160.)).union(inside_fillet(t['x'][1], Z0, t['r_front'], 1, *t['y']))
+    f_ = lambda x: TOE[2] * 1e3 + (x - TOE[0] * 1e3) * math.tan(lean)                   # face of the toe
+    dz = SUNK / math.cos(lean)
+    return s.cut(cq.Workplane('XZ').workplane(offset=-160.5).polyline([(-176, f_(-176) - dz), (-162, f_(-162) - dz), (-162, f_(-162)), (-176, f_(-176))]).close().extrude(17.5))
 
 
 def grab(solid, box):
@@ -795,8 +974,9 @@ def blocks():
     b = (-210, -102, 92, 200, 3, 111)                  # large enough for the thin floor under the corner radar
     x0 = TOE[0] * 1e3
     fz = lambda x: TOE[2] * 1e3 + (x - x0) * math.tan(lean)
-    face = lambda x, y, z: (x < x0 + 3) & (x > -175.6) & (abs(z - fz(x)) < 1.6) & (y > 145.4) & (y < 160.6)
-    for n, solid in (('rear toe as drawn, leg 10 x 14 mm', body), (TOE_NEW, new)):
+    for n, solid, dz in (('rear toe as drawn, leg 10 x 14 mm', body, 0.), (TOE_NEW, new, SUNK / math.cos(lean))):
+        a_, b_ = (x0 + SUNK * math.sin(lean) - 3, x0 + SUNK * math.sin(lean) + 3) if dz else (-175.6, x0 + 3)      # below the shoe the load has moved along its line
+        face = lambda x, y, z: (x < b_) & (x > a_) & (abs(z + dz - fz(x)) < 1.6) & (y > 145.4) & (y < 160.6)
         c = Cubes(grab(solid, b), b, 1.5)
         c.fix(lambda x, y, z: (x > -102.1) | (y < 92.1) | (z > 110.9))
         c.solve([(face, (1000 * math.sin(lean), 0, -1000 * math.cos(lean)))])
@@ -924,14 +1104,14 @@ def main():
                                 yield_mpa=FY, asa_yield_mpa=FY_ASA, asa_e_mpa=E_ASA, car=CARP, pothole=HOLE, crash_g=CRASH, seal_n_per_mm=SEAL),
                cad=CAD, contact_points_m=dict(hook=HOOK, toe=TOE, pads=PADS), rail_section=RSEC, wind=WIND, modes=modes, mode_sensitivity_760mm_vertical_hz=sens, bar_i_for_required_mode_mm4=bar_min, road_response_by_mode_hz=curve,
                shock_top=dict(g=G_FIX, hz=HZ_FIX), vibration_3_sigma_g=VIB, holding_forces=forces, crash_per_side_n=crash_n, levers=levers, lift_off_kmh=lift_off, both_levers_open_gap_mm=gap, rear_catch=catch, rail_stress=rail, pod_tilt_deg=pointing, rail_twist=rail_twist,
-               hook_block=fix_hook, lever_block=fix_lever, lever_pin=pin, rail_clamp=clamp, lidar=dict(lidar, crash_moment_nm=crash_li), sling=tether, sling_lug=lug, lid_screws=lid_screw, thread=thread, dome_screws=dome_screw, roof=roof)
+               hook_block=fix_hook, lever_block=fix_lever, lever_pin=pin, rail_clamp=clamp, lidar=dict(lidar, crash_moment_nm=crash_li), sling=tether, sling_lug=lug, lid_screws=lid_screw, thread=thread, dome_screws=dome_screw, insulation=insulation(), pads_on_boards=pads_on_boards(), roof=roof)
     print(f"CAD {CAD['pod_kg']:.2f} kg, rails {CAD['rails_kg']:.2f} kg. Sag {check['sag_hand_mm']:.4f} mm by hand, {check['sag_model_mm']:.4f} mm in the model, PSD {check['psd_rms_m_s2']:.1f} m/s2 rms")
     print('\nWind (N)', {n: [round(w[k]) for k in ('drag_n', 'lift_n', 'side_n')] for n, w in WIND.items()})
     print('First mode, rigid and wing bars (Hz)', {n: [round(r[k]['first_hz']) for k in ('rigid bars', 'wing bars')] for n, r in modes.items()}, '| crossbar for the required mode, mm4:', round(bar_min), '|', tidy(sens))
     print('\nPull that the loads ask for, N, factor 1.3 included        hook  lever | one lever open: hook  lever | net up  forward  side')
     for n, v in forces.items():
         print(f"  {n:64s}{v['hook_n']:6.0f} {v['lever_n']:6.0f} |{v['one_open_hook_n']:7.0f} {v['one_open_lever_n']:6.0f} |{v['net_up_n']:7.0f} {v['forward_n']:7.0f} {v['sideways_n']:6.0f}")
-    for n in ('levers', 'lift_off_kmh', 'both_levers_open_gap_mm', 'rear_catch', 'rail_stress', 'pod_tilt_deg', 'rail_twist', 'hook_block', 'lever_block', 'lever_pin', 'rail_clamp', 'lidar', 'sling', 'sling_lug', 'lid_screws', 'thread', 'dome_screws', 'roof'):
+    for n in ('levers', 'lift_off_kmh', 'both_levers_open_gap_mm', 'rear_catch', 'rail_stress', 'pod_tilt_deg', 'rail_twist', 'hook_block', 'lever_block', 'lever_pin', 'rail_clamp', 'lidar', 'sling', 'sling_lug', 'lid_screws', 'thread', 'dome_screws', 'insulation', 'pads_on_boards', 'roof'):
         print(f'\n{n}')
         for k, v in out[n].items():
             print('   ', k, json.dumps(tidy(v)))

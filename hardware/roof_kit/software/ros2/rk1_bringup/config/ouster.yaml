@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Parameters of os_driver from ouster_ros 0.15.3 for the lidar L0. Names and values were checked against driver_params.yaml of
+# that release. Mode, frame and namespace come from sensors.yaml. Not tried: no lidar and no build of the driver here.
+/**:
+  ros__parameters:
+    sensor_hostname: 192.168.60.10       # fixed address of the lidar on port sens0
+    udp_dest: 192.168.60.1               # the module on port sens0
+    lidar_port: 7502                     # fixed, so that a firewall can name it
+    imu_port: 7503
+    timestamp_mode: TIME_FROM_PTP_1588   # RK-NET is the PTP master
+    ptp_utc_tai_offset: -37.0            # PTP time is TAI, ROS time is UTC. Change it with the next leap second
+    phase_lock_enable: true
+    phase_lock_offset: 0                 # millidegrees at the start of the second. To be measured on the car
+    proc_mask: PCL|SCAN|RAW|TLM          # points, one ring for the health monitor, packets for the recorder
+    scan_ring: 64
+    pub_static_tf: false                 # the transforms come from rk1.urdf
+    # The lidar frame of the maker is turned by 180 degrees against the housing. rk1.urdf has no such frame, so nothing may use it.
+    # The points are in the frame of the housing, lidar_top_base_link.
+    lidar_frame: lidar_top_maker_frame
+    imu_frame: lidar_top_maker_imu
+    use_system_default_qos: true         # reliable, so that the recorder gets every packet
+    attempt_reconnect: true              # RK-PWR can switch the lidar on after the driver has started
+    dormant_period_between_reconnects: 2.0

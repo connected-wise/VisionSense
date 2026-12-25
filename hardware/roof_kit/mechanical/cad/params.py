@@ -42,9 +42,22 @@ def antennas():
 
 
 SENS = {s['id']: s for s in sensors() + antennas()}
+# Values that the CAD has already and spec.yaml not yet: (name in the spec, value there, new value, reason). Remove an entry when the spec has the new value.
+PENDING = []
+
+
+def pending(name, holder, key, value, why):
+    if holder[key] != value:
+        PENDING.append((name, holder[key], value, why))
+        holder[key] = value
+
+
+for _k, _y in (('C4', 97.5), ('C5', -97.5)):               # SENS holds copies, the spec itself stays as it is
+    pending(f'sensors.camera.{_k}.pos', SENS[_k], 'pos', [-205, _y, 120], 'a wall fits between the camera, the corner radar and the fan bay')
 
 # --------------------------------------------------------------------------- boards
-LAYOUT = SPEC['board_layout_in_carrier_coords']
+LAYOUT = {k: dict(v) for k, v in SPEC['board_layout_in_carrier_coords'].items()}
+pending('board_layout_in_carrier_coords.RK-PWR.x', LAYOUT['RK-PWR'], 'x', [120, 280], '8 mm to the right of the car, room for the plug on J8 beside RK-NET')
 CARRIER_X0, CARRIER_Y0 = (float(SPEC['carrier_to_kit'][k]) for k in ('x0', 'y0'))
 
 

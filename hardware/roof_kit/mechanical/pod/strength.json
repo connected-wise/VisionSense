@@ -728,7 +728,7 @@
    "seal_n": 4478.0,
    "pressure_no_vent_n": 4898.0,
    "shock_n": 5975.0,
-   "module_springs_n": 300.0
+   "gel_n": 60.0
   },
   "moving_with_the_lid_kg": 7.236,
   "pressure_kpa": {
@@ -740,16 +740,16 @@
    "torque_nm": 2.0,
    "preload_each_n": 2500.0,
    "preload_stress_share": 0.6328,
-   "load_each_n": 488.8,
-   "clamp_safety": 5.115
+   "load_each_n": 477.9,
+   "clamp_safety": 5.232
   },
   "without_vent": {
    "count": 22,
    "torque_nm": 2.0,
    "preload_each_n": 2500.0,
    "preload_stress_share": 0.6328,
-   "load_each_n": 711.4,
-   "clamp_safety": 3.514
+   "load_each_n": 700.5,
+   "clamp_safety": 3.569
   },
   "plate_bulge_without_vent_mm": 0.3255
  },
@@ -789,6 +789,657 @@
   "shear_through_dome_mpa": 2.036,
   "asa_hot_yield_mpa": 22.5,
   "heat_growth_mm": 0.864
+ },
+ "insulation": {
+  "cam_contact": {
+   "preload": {
+    "nose 5 mm, aluminium on aluminium, as drawn": {
+     "mpa": 507.8,
+     "yields_below_the_surface_at_mpa": 400.8,
+     "safety": 0.7892
+    },
+    "nose 16 mm, aluminium on aluminium": {
+     "mpa": 283.9,
+     "yields_below_the_surface_at_mpa": 400.8,
+     "safety": 1.412
+    },
+    "nose 5 mm, steel on steel cap, yield 1,000 MPa": {
+     "mpa": 855.6,
+     "yields_below_the_surface_at_mpa": 1670.0,
+     "safety": 1.952
+    }
+   },
+   "other lever open": {
+    "nose 5 mm, aluminium on aluminium, as drawn": {
+     "mpa": 617.7,
+     "yields_below_the_surface_at_mpa": 400.8,
+     "safety": 0.6488
+    },
+    "nose 16 mm, aluminium on aluminium": {
+     "mpa": 345.3,
+     "yields_below_the_surface_at_mpa": 400.8,
+     "safety": 1.161
+    },
+    "nose 5 mm, steel on steel cap, yield 1,000 MPa": {
+     "mpa": 1041.0,
+     "yields_below_the_surface_at_mpa": 1670.0,
+     "safety": 1.605
+    }
+   }
+  },
+  "toe_foot_behind_the_shoe": {
+   "preload": {
+    "mpa": 35.28,
+    "safety": 6.803
+   },
+   "other lever open": {
+    "mpa": 52.2,
+    "safety": 4.598
+   }
+  },
+  "foot_height_at_the_leg_mm": 15.07,
+  "pressure": {
+   "hook, tapered face, preload and one lever open": {
+    "load_n": 1989.0,
+    "area_mm2": 538.3,
+    "mpa": 3.695
+   },
+   "hook, flat stop, crash": {
+    "load_n": 1625.0,
+    "area_mm2": 275.6,
+    "mpa": 5.898
+   },
+   "rear stop, hit from behind": {
+    "load_n": 1625.0,
+    "area_mm2": 429.0,
+    "mpa": 3.789
+   },
+   "toe shoe below the steel cap, preload": {
+    "load_n": 1465.0,
+    "area_mm2": 84.0,
+    "mpa": 17.44
+   },
+   "toe shoe below the steel cap, other lever open": {
+    "load_n": 2167.0,
+    "area_mm2": 84.0,
+    "mpa": 25.8
+   },
+   "rear catch, design load": {
+    "load_n": 1732.0,
+    "area_mm2": 121.0,
+    "mpa": 14.31
+   }
+  },
+  "plastic below the clamp feet": {
+   "4 Nm": {
+    "washer_mpa": 9.978,
+    "slip_safety_in_the_crash": 0.9025
+   },
+   "6 Nm": {
+    "washer_mpa": 14.97,
+    "slip_safety_in_the_crash": 1.382
+   }
+  }
+ },
+ "pads_on_boards": {
+  "soft pads, 0.2 MPa": {
+   "rk-net": {
+    "board_moves_mm": 0.6144,
+    "strain_1e_6": 966.0,
+    "at_mm": [
+     33.23,
+     58.75
+    ],
+    "safety": 0.5176,
+    "pads": {
+     "P6": {
+      "force_n": 31.84,
+      "pressed_mm": 0.9422
+     },
+     "P7": {
+      "force_n": 38.4,
+      "pressed_mm": 1.231
+     },
+     "P8": {
+      "force_n": 32.77,
+      "pressed_mm": 0.7899
+     }
+    },
+    "push_on_rk_car_n": 44.68
+   },
+   "rk-cam4": {
+    "board_moves_mm": 0.2572,
+    "strain_1e_6": 577.9,
+    "at_mm": [
+     33.75,
+     58.75
+    ],
+    "safety": 0.8652,
+    "pads": {
+     "P9": {
+      "force_n": 20.07,
+      "pressed_mm": 1.072
+     }
+    }
+   },
+   "rk-pwr": {
+    "board_moves_mm": 0.6274,
+    "strain_1e_6": 655.3,
+    "at_mm": [
+     111.2,
+     48.75
+    ],
+    "safety": 0.763,
+    "pads": {
+     "P10": {
+      "force_n": 90.99,
+      "pressed_mm": 0.2369
+     },
+     "P11": {
+      "force_n": 12.11,
+      "pressed_mm": 0.1752
+     },
+     "P12": {
+      "force_n": 7.668,
+      "pressed_mm": 0.2663
+     }
+    }
+   },
+   "rk-car, no foam above the drive": {
+    "board_moves_mm": 1.135,
+    "strain_1e_6": 1400.0,
+    "at_mm": [
+     61.15,
+     104.9
+    ],
+    "safety": 0.3571,
+    "pads": {
+     "P1": {
+      "force_n": 31.42,
+      "pressed_mm": 0.4475
+     },
+     "P2": {
+      "force_n": 25.62,
+      "pressed_mm": 0.9462
+     },
+     "P3": {
+      "force_n": 14.87,
+      "pressed_mm": 0.6097
+     },
+     "P4": {
+      "force_n": 26.1,
+      "pressed_mm": 0.8474
+     },
+     "P5": {
+      "force_n": 5.052,
+      "pressed_mm": 1.253
+     },
+     "P14": {
+      "force_n": 2.642,
+      "pressed_mm": 1.239
+     }
+    }
+   },
+   "NVMe drive": {
+    "board_moves_mm": 1.031,
+    "strain_1e_6": 1293.0,
+    "at_mm": [
+     9.0,
+     1.0
+    ],
+    "safety": 0.3867,
+    "pads": {
+     "drive": {
+      "force_n": 22.46,
+      "pressed_mm": 0.1133
+     }
+    }
+   },
+   "NVMe drive, foam between drive and RK-CAR": {
+    "board_moves_mm": 0.1654,
+    "strain_1e_6": 248.1,
+    "at_mm": [
+     9.0,
+     21.0
+    ],
+    "safety": 2.016,
+    "pads": {
+     "drive": {
+      "force_n": 83.51,
+      "pressed_mm": 0.6779
+     },
+     "foam on top": {
+      "force_n": 76.65,
+      "pressed_mm": 0.6221
+     }
+    }
+   },
+   "rk-car": {
+    "board_moves_mm": 1.24,
+    "strain_1e_6": 1625.0,
+    "at_mm": [
+     61.15,
+     104.9
+    ],
+    "safety": 0.3076,
+    "pads": {
+     "P1": {
+      "force_n": 14.72,
+      "pressed_mm": 0.2042
+     },
+     "P2": {
+      "force_n": 19.29,
+      "pressed_mm": 0.7125
+     },
+     "P3": {
+      "force_n": 14.38,
+      "pressed_mm": 0.5897
+     },
+     "P4": {
+      "force_n": 26.44,
+      "pressed_mm": 0.8583
+     },
+     "P5": {
+      "force_n": 6.872,
+      "pressed_mm": 1.704
+     },
+     "P14": {
+      "force_n": 3.486,
+      "pressed_mm": 1.634
+     }
+    }
+   },
+   "rk-car, floor post below RK-NET": {
+    "board_moves_mm": 0.93,
+    "strain_1e_6": 1409.0,
+    "at_mm": [
+     61.15,
+     102.4
+    ],
+    "safety": 0.3548,
+    "pads": {
+     "P1": {
+      "force_n": 15.2,
+      "pressed_mm": 0.2138
+     },
+     "P2": {
+      "force_n": 19.57,
+      "pressed_mm": 0.7229
+     },
+     "P3": {
+      "force_n": 15.28,
+      "pressed_mm": 0.6266
+     },
+     "P4": {
+      "force_n": 26.29,
+      "pressed_mm": 0.8537
+     },
+     "P5": {
+      "force_n": 6.788,
+      "pressed_mm": 1.684
+     },
+     "P14": {
+      "force_n": 3.442,
+      "pressed_mm": 1.613
+     }
+    }
+   },
+   "rk-car, pedestal pushes with 300 N": {
+    "board_moves_mm": 1.457,
+    "strain_1e_6": 2292.0,
+    "at_mm": [
+     61.15,
+     102.4
+    ],
+    "safety": 0.2181,
+    "pads": {
+     "P1": {
+      "force_n": 12.32,
+      "pressed_mm": 0.1308
+     },
+     "P2": {
+      "force_n": 17.53,
+      "pressed_mm": 0.6473
+     },
+     "P3": {
+      "force_n": 17.95,
+      "pressed_mm": 0.7364
+     },
+     "P4": {
+      "force_n": 25.87,
+      "pressed_mm": 0.8399
+     },
+     "P5": {
+      "force_n": 7.565,
+      "pressed_mm": 1.876
+     },
+     "P14": {
+      "force_n": 3.796,
+      "pressed_mm": 1.779
+     }
+    }
+   },
+   "rk-car, floor post below RK-NET, pedestal pushes with 300 N": {
+    "board_moves_mm": 1.272,
+    "strain_1e_6": 2193.0,
+    "at_mm": [
+     76.15,
+     67.45
+    ],
+    "safety": 0.228,
+    "pads": {
+     "P1": {
+      "force_n": 12.44,
+      "pressed_mm": 0.1373
+     },
+     "P2": {
+      "force_n": 17.7,
+      "pressed_mm": 0.6538
+     },
+     "P3": {
+      "force_n": 18.46,
+      "pressed_mm": 0.7572
+     },
+     "P4": {
+      "force_n": 25.79,
+      "pressed_mm": 0.8372
+     },
+     "P5": {
+      "force_n": 7.512,
+      "pressed_mm": 1.863
+     },
+     "P14": {
+      "force_n": 3.768,
+      "pressed_mm": 1.766
+     }
+    }
+   }
+  },
+  "largest push of the pedestal on the module, N, soft pads, 0.2 MPa": {
+   "as drawn": 0.0,
+   "with floor post": 0.0
+  },
+  "ultra soft pads or gel, 0.06 MPa": {
+   "rk-net": {
+    "board_moves_mm": 0.2303,
+    "strain_1e_6": 356.9,
+    "at_mm": [
+     33.23,
+     58.75
+    ],
+    "safety": 1.401,
+    "pads": {
+     "P6": {
+      "force_n": 11.83,
+      "pressed_mm": 1.167
+     },
+     "P7": {
+      "force_n": 11.94,
+      "pressed_mm": 1.275
+     },
+     "P8": {
+      "force_n": 9.917,
+      "pressed_mm": 0.7969
+     }
+    },
+    "push_on_rk_car_n": 12.85
+   },
+   "rk-cam4": {
+    "board_moves_mm": 0.08822,
+    "strain_1e_6": 198.3,
+    "at_mm": [
+     33.75,
+     58.75
+    ],
+    "safety": 2.521,
+    "pads": {
+     "P9": {
+      "force_n": 6.862,
+      "pressed_mm": 1.222
+     }
+    }
+   },
+   "rk-pwr": {
+    "board_moves_mm": 0.3972,
+    "strain_1e_6": 433.2,
+    "at_mm": [
+     106.2,
+     46.25
+    ],
+    "safety": 1.154,
+    "pads": {
+     "P10": {
+      "force_n": 45.58,
+      "pressed_mm": 0.3957
+     },
+     "P11": {
+      "force_n": 7.29,
+      "pressed_mm": 0.3516
+     },
+     "P12": {
+      "force_n": 3.701,
+      "pressed_mm": 0.4283
+     }
+    }
+   },
+   "rk-car, no foam above the drive": {
+    "board_moves_mm": 0.3394,
+    "strain_1e_6": 408.5,
+    "at_mm": [
+     61.15,
+     104.9
+    ],
+    "safety": 1.224,
+    "pads": {
+     "P1": {
+      "force_n": 13.58,
+      "pressed_mm": 0.645
+     },
+     "P2": {
+      "force_n": 9.337,
+      "pressed_mm": 1.15
+     },
+     "P3": {
+      "force_n": 5.272,
+      "pressed_mm": 0.7209
+     },
+     "P4": {
+      "force_n": 7.59,
+      "pressed_mm": 0.8214
+     },
+     "P5": {
+      "force_n": 1.207,
+      "pressed_mm": 0.9977
+     },
+     "P14": {
+      "force_n": 0.635,
+      "pressed_mm": 0.9922
+     }
+    }
+   },
+   "NVMe drive": {
+    "board_moves_mm": 0.7913,
+    "strain_1e_6": 933.8,
+    "at_mm": [
+     9.0,
+     21.0
+    ],
+    "safety": 0.5355,
+    "pads": {
+     "drive": {
+      "force_n": 10.72,
+      "pressed_mm": 0.29
+     }
+    }
+   },
+   "NVMe drive, foam between drive and RK-CAR": {
+    "board_moves_mm": 0.1625,
+    "strain_1e_6": 206.9,
+    "at_mm": [
+     9.0,
+     21.0
+    ],
+    "safety": 2.417,
+    "pads": {
+     "drive": {
+      "force_n": 25.57,
+      "pressed_mm": 0.6918
+     },
+     "foam on top": {
+      "force_n": 22.48,
+      "pressed_mm": 0.6082
+     }
+    }
+   },
+   "rk-car": {
+    "board_moves_mm": 0.3828,
+    "strain_1e_6": 479.3,
+    "at_mm": [
+     61.15,
+     104.9
+    ],
+    "safety": 1.043,
+    "pads": {
+     "P1": {
+      "force_n": 11.38,
+      "pressed_mm": 0.5402
+     },
+     "P2": {
+      "force_n": 8.549,
+      "pressed_mm": 1.053
+     },
+     "P3": {
+      "force_n": 5.157,
+      "pressed_mm": 0.7051
+     },
+     "P4": {
+      "force_n": 7.652,
+      "pressed_mm": 0.8281
+     },
+     "P5": {
+      "force_n": 1.419,
+      "pressed_mm": 1.173
+     },
+     "P14": {
+      "force_n": 0.7364,
+      "pressed_mm": 1.151
+     }
+    }
+   },
+   "rk-car, floor post below RK-NET": {
+    "board_moves_mm": 0.3752,
+    "strain_1e_6": 441.3,
+    "at_mm": [
+     151.2,
+     102.4
+    ],
+    "safety": 1.133,
+    "pads": {
+     "P1": {
+      "force_n": 11.46,
+      "pressed_mm": 0.5443
+     },
+     "P2": {
+      "force_n": 8.59,
+      "pressed_mm": 1.058
+     },
+     "P3": {
+      "force_n": 5.252,
+      "pressed_mm": 0.7181
+     },
+     "P4": {
+      "force_n": 7.634,
+      "pressed_mm": 0.8262
+     },
+     "P5": {
+      "force_n": 1.41,
+      "pressed_mm": 1.165
+     },
+     "P14": {
+      "force_n": 0.7314,
+      "pressed_mm": 1.143
+     }
+    }
+   },
+   "rk-car, pedestal pushes with 300 N": {
+    "board_moves_mm": -0.8009,
+    "strain_1e_6": 2037.0,
+    "at_mm": [
+     76.15,
+     67.45
+    ],
+    "safety": 0.2454,
+    "pads": {
+     "P1": {
+      "force_n": 9.54,
+      "pressed_mm": 0.453
+     },
+     "P2": {
+      "force_n": 7.962,
+      "pressed_mm": 0.9803
+     },
+     "P3": {
+      "force_n": 6.336,
+      "pressed_mm": 0.8662
+     },
+     "P4": {
+      "force_n": 7.456,
+      "pressed_mm": 0.8069
+     },
+     "P5": {
+      "force_n": 1.649,
+      "pressed_mm": 1.363
+     },
+     "P14": {
+      "force_n": 0.8409,
+      "pressed_mm": 1.314
+     }
+    }
+   },
+   "rk-car, floor post below RK-NET, pedestal pushes with 300 N": {
+    "board_moves_mm": -0.7819,
+    "strain_1e_6": 1956.0,
+    "at_mm": [
+     76.15,
+     67.45
+    ],
+    "safety": 0.2557,
+    "pads": {
+     "P1": {
+      "force_n": 9.5,
+      "pressed_mm": 0.4511
+     },
+     "P2": {
+      "force_n": 7.944,
+      "pressed_mm": 0.978
+     },
+     "P3": {
+      "force_n": 6.292,
+      "pressed_mm": 0.8603
+     },
+     "P4": {
+      "force_n": 7.464,
+      "pressed_mm": 0.8077
+     },
+     "P5": {
+      "force_n": 1.653,
+      "pressed_mm": 1.367
+     },
+     "P14": {
+      "force_n": 0.8432,
+      "pressed_mm": 1.318
+     }
+    }
+   }
+  },
+  "largest push of the pedestal on the module, N, ultra soft pads or gel, 0.06 MPa": {
+   "as drawn": 9.676,
+   "with floor post": 33.67
+  },
+  "gel being pressed, 0.1 mm per minute, N": {
+   "one patch": 75.27,
+   "beads that end 10 mm wide": 1.944
+  }
  },
  "roof": {
   "pod_cad_kg": 15.52,
@@ -953,68 +1604,68 @@
   "rear toe, proposal": {
    "preload, 1465 N along the lever": {
     "leg": {
-     "peak_mpa": 82.48,
+     "peak_mpa": 81.36,
      "at_mm": [
       -165.8,
       143.8,
       41.25
      ],
-     "upper_mpa": 61.74,
-     "safety": 3.887
+     "upper_mpa": 60.95,
+     "safety": 3.938
     },
     "body_above": {
-     "peak_mpa": 57.34,
+     "peak_mpa": 56.57,
      "at_mm": [
       -167.2,
       143.8,
       42.75
      ],
-     "upper_mpa": 36.3,
-     "safety": 6.612
+     "upper_mpa": 35.75,
+     "safety": 6.713
     }
    },
    "preload and other lever open, 2167 N along the lever": {
     "leg": {
-     "peak_mpa": 122.0,
+     "peak_mpa": 120.4,
      "at_mm": [
       -165.8,
       143.8,
       41.25
      ],
-     "upper_mpa": 91.34,
-     "safety": 2.627
+     "upper_mpa": 90.17,
+     "safety": 2.662
     },
     "body_above": {
-     "peak_mpa": 84.83,
+     "peak_mpa": 83.69,
      "at_mm": [
       -167.2,
       143.8,
       42.75
      ],
-     "upper_mpa": 53.7,
-     "safety": 4.469
+     "upper_mpa": 52.89,
+     "safety": 4.537
     }
    },
    "fixture shock up, 5948 N along the lever": {
     "leg": {
-     "peak_mpa": 334.9,
+     "peak_mpa": 330.3,
      "at_mm": [
       -165.8,
       143.8,
       41.25
      ],
-     "upper_mpa": 250.7,
-     "safety": 0.9574
+     "upper_mpa": 247.5,
+     "safety": 0.9698
     },
     "body_above": {
-     "peak_mpa": 232.8,
+     "peak_mpa": 229.7,
      "at_mm": [
       -167.2,
       143.8,
       42.75
      ],
-     "upper_mpa": 147.4,
-     "safety": 1.629
+     "upper_mpa": 145.2,
+     "safety": 1.653
     }
    },
    "pushed up from below, 1 kN": {
@@ -1024,9 +1675,9 @@
      191.8,
      54.75
     ],
-    "upper_mpa": 14.86,
-    "safety": 16.15,
-    "deflection_mm": 0.0202
+    "upper_mpa": 14.85,
+    "safety": 16.16,
+    "deflection_mm": 0.02044
    }
   },
   "rear stop lug": {
@@ -1081,20 +1732,20 @@
  },
  "drop_100_mm": {
   "energy_j": 16.67,
-  "toe_stiffness_n_per_m": 49500000.0,
+  "toe_stiffness_n_per_m": 48930000.0,
   "flat, all on the two toes": {
-   "force_per_toe_n": 28730.0,
-   "g": 344.6,
-   "toe_mpa": 426.8,
-   "safety": 0.5623
+   "force_per_toe_n": 28560.0,
+   "g": 342.6,
+   "toe_mpa": 424.3,
+   "safety": 0.5657
   },
   "on one toe": {
-   "force_per_toe_n": 40630.0,
-   "g": 243.7,
-   "toe_mpa": 603.6,
-   "safety": 0.3976
+   "force_per_toe_n": 40390.0,
+   "g": 242.3,
+   "toe_mpa": 600.0,
+   "safety": 0.4
   },
-  "height_that_reaches_yield_mm": 31.62,
+  "height_that_reaches_yield_mm": 32.0,
   "travel for 50 g mm": 4.0,
   "travel for 100 g mm": 2.0
  },
@@ -1183,7 +1834,7 @@
    ]
   }
  },
- "run_seconds": 1108.0,
+ "run_seconds": 578.8,
  "corner_forces": {
   "braking 0.8 g": {
    "group": "service",
