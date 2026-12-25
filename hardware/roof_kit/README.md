@@ -1,0 +1,78 @@
+# VisionSense RK1 roof pod
+
+This folder holds the complete design of a compact roof pod for testing automated driving. One sealed aluminium box of 420 x 400 mm sits on the crossbars of a car. It holds a lidar, six cameras, five radars, GNSS and a Jetson T4000 or T5000 module. Setup: pod on, two levers, sling, one cable.
+
+**State, December 2026: design on paper. Nothing has been built, measured or certified.** Boards, housing and cable exist as files. The firmware and the software ran only on a PC. A trained driver must stay in control of the car. No kit goes into a car before the tests in the [hardware audit](docs/hardware-audit.md) have passed.
+
+Start with the [system design](docs/system-design.md). It has the main numbers, the reasons, the limits, the risks and the open decisions.
+
+## Where to find what
+
+| Question | File |
+|---|---|
+| How does the pod work, what are its limits? | [docs/system-design.md](docs/system-design.md) |
+| Which number counts? | [spec/spec.yaml](spec/spec.yaml), the source for CAD, scripts and software. For a board its own document comes first. The masses are older than the CAD, see [mechanical/README.md](mechanical/README.md) |
+| What was wrong on the boards, what is still open? | [docs/hardware-audit.md](docs/hardware-audit.md) |
+| Boards | [RK-CAR](electronics/rk-car/DESIGN.md) computer carrier, [RK-NET](electronics/rk-net/DESIGN.md) network and clock, [RK-PWR](electronics/rk-pwr/DESIGN.md) supply, [RK-CAM4](electronics/rk-cam4/DESIGN.md) cameras, [RK-NAV](electronics/rk-nav/DESIGN.md) position and time |
+| Housing, rails, assembly, parts | [mechanical/README.md](mechanical/README.md), [parts list](mechanical/pod/parts.csv) |
+| Heat and strength | [cooling.md](mechanical/pod/cooling.md), [strength.md](mechanical/pod/strength.md) |
+| Car connector, car cable, inside wiring | [mechanical/cable/README.md](mechanical/cable/README.md) |
+| View, range, data, power, timing | [analysis/README.md](analysis/README.md) |
+| Programs of the two microcontrollers | [firmware/README.md](firmware/README.md) |
+| Linux and ROS 2 | [software/README.md](software/README.md), [software/linux/README.md](software/linux/README.md). [docs/software-integration.md](docs/software-integration.md) is the plan from before the software was written. Where it differs, the two READMEs count |
+| What to buy, and when | [bom/README.md](bom/README.md) |
+| How to order the boards | [electronics/ordering.md](electronics/ordering.md) |
+| How to build and test a kit | [docs/manufacturing-and-test.md](docs/manufacturing-and-test.md) |
+| How to put it on a car | [docs/installation-guide.md](docs/installation-guide.md) |
+| Rules and safety | [docs/compliance-and-safety.md](docs/compliance-and-safety.md) |
+| Where the outside facts come from | [docs/source-register.csv](docs/source-register.csv) has most of them. The rest are linked in the documents |
+
+The pictures of the pod are being made again. Those in `renders/concept` show an earlier shape with the connector at the rear.
+
+## Send to a board maker
+
+Send these files from the `fab` folder of each board:
+
+| File | To |
+|---|---|
+| `rk-*-gerbers.zip` and `rk-*-order-notes.txt` | board maker and assembler |
+| `rk-*-bom.csv` and `rk-*-placement.csv` | assembler |
+
+Do not send the KiCad files as order data. If the order notes and a data file disagree, the notes count. [ordering.md](electronics/ordering.md) has the order form, the questions to the maker and the checks before you pay.
+
+Order RK-CAR and RK-NET first. More RK-NET and all other boards wait until step 8 of the [bring-up of RK-NET](electronics/rk-net/DESIGN.md) has passed. Only RK-PWR may be pulled forward.
+
+## Do not order yet
+
+In the lists of [bom](bom/README.md), buy only lines with `now` in the column `release`. These parts must wait:
+
+| Part | Waits for |
+|---|---|
+| All bare boards | The connector pair between RK-CAR and RK-NET mated by hand, long lead parts secured, answers of the board maker |
+| RK-NET, RK-NAV and RK-PWR in addition | Maker drawings of their Nano-Fit headers |
+| Metal housing, rails and other machined parts | Released drawings, hole patterns of the sensors, fit of the printed model |
+| Milled housing for the road, formed dome, coated windows | Heat, water and vibration checks of the workshop pod |
+| Contacts and wire of the car cable | Maker drawing of insert 25-17 |
+| More than one sensor of each kind | First tests on the bench |
+
+## Run the checks
+
+All commands start in this folder. They calculate and compare files. They do not replace a test on hardware.
+
+| Check | Command | Time |
+|---|---|---|
+| Wiring between boards and cables | `python3 electronics/tests/system_netlist.py` | 3 s |
+| Order files of the boards | `python3 electronics/tests/fab_check.py` | 40 s |
+| Fast signals | `python3 electronics/tests/signal_integrity.py` | 5 min |
+| Cable list against the boards | `python3 mechanical/cable/check_wires.py` | seconds |
+| Model of the pod: gaps, views, water, screws | `python3 mechanical/pod/check.py` | 4 min |
+| View, data, power, timing | `python3 analysis/run_all.py` | 2 min |
+| Firmware, common part and protocol | `make -C firmware/common` | |
+| Linux part | `make -C software/linux check` | |
+| Buying lists | `python3 bom/build_bom.py` | seconds |
+
+`analysis/run_all.py` and `build_bom.py` write their results into the folder again. The Python scripts need PyYAML, numpy, scipy, shapely, matplotlib and Pillow, the CAD scripts also CadQuery. The page of each folder has the details.
+
+## Licence of the boards
+
+RK-CAR and RK-CAM4 are changed copies of open designs by Antmicro under Apache-2.0. Keep [LICENSE](electronics/rk-car/LICENSE) and [NOTICE](electronics/rk-car/NOTICE) with the files.

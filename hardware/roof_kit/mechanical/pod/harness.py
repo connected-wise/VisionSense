@@ -2,7 +2,7 @@
 import body as Q
 import mounts as M
 import top as W
-from hold import CLAMP_X
+from hold import CLAMP_X, CLAMP_Z
 from hardware import CORE
 from shape import *
 
@@ -168,7 +168,7 @@ def plug():
 
 def cable():
     a = np.array(BACK) - np.array((CONN[0], CONN[1] - 52, CONN[2]))
-    p = [BACK, (-160, -250, 14), (-265, -206, 8), (-302, -179.6, 11.4), (-390, -179.5, 11.6), (-465, -179.5, 11.4), (-498, -180.5, 5), (-530, -187, -20), (-548, -200, -66)]
+    p = [BACK, (-160, -250, 14), (-262, -208, 10.5), (-300, -180.2, 13.2), (-322, -179.5, 13.5), (-390, -179.5, 13.5), (-458, -179.5, 13.5), (-498, -180.5, 5), (-530, -187, -20), (-548, -200, -66)]
     return pipe([tuple(np.array(q, float)) for q in p], 10.5, tan=[cq.Vector(*(a / np.linalg.norm(a))), cq.Vector(-.3, -.3, -1)])
 
 
@@ -179,7 +179,7 @@ def cable_clamps():
     out = []
     y0 = -(RAIL['y'] + RAIL['w'] / 2)
     for x in CLAMP_X:
-        s = bx(x - 10, x + 10, y0 - 1.5, y0, 6, 36).union(bx(x - 10, x + 10, y0 - 40, y0, 24.2, 25.7))
-        s = s.union(ring((x - 6, -179.5, 11.6), (1, 0, 0), 14.2, 12.6, 12))
-        out.append(s.cut(comp([cyl((x, y0 - 3, 30.8), (0, 1, 0), 2.7, 5)])))
+        s = bx(x - 10, x + 10, y0 - 1.5, y0, 6, 39).union(bx(x - 10, x + 10, y0 - 40, y0, 26.1, 27.6))
+        s = s.union(ring((x - 6, -179.5, CLAMP_Z[0]), (1, 0, 0), 14.2, 12.6, 12))
+        out.append(s.cut(comp([cyl((x, y0 - 3, CLAMP_Z[1]), (0, 1, 0), 2.7, 5)])))
     return comp(out)

@@ -1,5 +1,5 @@
 """What holds the pod on the car: rails, clamp feet, hooks, stops, cam levers, rear catch, sling. Left side (y > 0), the right side is the mirror image."""
-from body import SHOE, TOE_X, TOE_Y, toe_z
+from body import SHOE, TOE_X, TOE_Y, toe_end, toe_z
 from hardware import CORE
 from shape import *
 
@@ -11,6 +11,7 @@ FOOT_X = [sx * P.SPREAD / 2 for sx in (1, -1)]
 FOOT_B, FOOT_Z = 18.0, 22.0             # bolts that hold a pair of clamp feet on the rail
 TIE_B = [(-165.5, 30.0), (-152.0, 30.0)]                 # bolts of the rear tie in rivet nuts
 CLAMP_X = (-322.0, -458.0)              # cable clamps
+CLAMP_Z = (13.5, 33.0)                  # middle of the cable, bolts of the clamps
 LINER = 1.0
 SLEEVE = 5.0                            # radius of the sleeves in the tube
 
@@ -29,7 +30,7 @@ def rail():
     c += [cyl((x, Y0 - 1, z), (0, 1, 0), 4.5, 6) for x, z in TIE_B]                      # rivet nuts M6
     c += [cyl((CAMP[0], Y1 + 1, CAMP[1]), (0, -1, 0), 8.2, 6)]                            # head of the lever pin
     c += [cyl((x, Y0 + 20, -1), (0, 0, 1), 3, 6) for x in (-470, 0, 470)]                 # drains
-    c += [cyl((x, Y1 + 1, 30.8), (0, -1, 0), 3.5, 6) for x in CLAMP_X]                    # rivet nuts M5 for the cable clamps, in both rails
+    c += [cyl((x, Y1 + 1, CLAMP_Z[1]), (0, -1, 0), 3.5, 6) for x in CLAMP_X]              # rivet nuts M5 for the cable clamps, in both rails
     return s.cut(comp(c))
 
 
@@ -46,10 +47,25 @@ def foot(x, s):
 
 
 def t_bolt(x, s):
-    """M8 with a 60 mm long nut in the slot of the crossbar, washer and lock nut above the foot."""
+    """M8 with a 60 mm long nut in the slot of the crossbar, washer and lock nut above the foot. The slot runs along y."""
     y = (Y1 if s > 0 else Y0) + s * 14
-    q = rbx(x - 30, x + 30, y - 6, y + 6, -9, -4, 1.5).union(cyl((x, y, -5), (0, 0, 1), 3.95, 22)).union(ring((x, y, 5), (0, 0, 1), 8, 4.2, 1.6))
+    q = rbx(x - 14, x + 14, y - 30, y + 30, -8.5, -3.52, 1.5).union(cyl((x, y, -5), (0, 0, 1), 3.95, 22)).union(ring((x, y, 5), (0, 0, 1), 8, 4.2, 1.6))
     return q.union(wp(hexa((x, y, 6.6), (0, 0, 1), 13, 8).val()).cut(cyl((x, y, 0), (0, 0, 1), 3.9, 30)))
+
+
+BAR = dict(half=28.0, z=16.0, a=40.0, b=15.0, slot=(11.0, 3.5), room=(15.5, 11.5))      # crossbar as in the renderings: a box and an ellipse, T-slot on top. The bar of the car decides
+
+
+def bar_profile():
+    """Outline of a crossbar in x, z about its middle, without the slot."""
+    t = np.linspace(0, 2 * math.pi, 73)[:-1]
+    return unary_union([Polygon([(BAR['a'] * math.cos(v), BAR['b'] * (math.sin(v) - 1)) for v in t]), box(-BAR['half'], -BAR['z'], BAR['half'], 0)])
+
+
+def crossbar(x):
+    s = poly_xz([(x + a, b) for a, b in bar_profile().exterior.coords[:-1]], -635, 635)
+    (w, t), (w1, t1) = BAR['slot'], BAR['room']
+    return s.cut(bx(x - w, x + w, -640, 640, -t - 1, 1)).cut(bx(x - w1, x + w1, -640, 640, -t1, -t))
 
 
 def _lip(d):
@@ -91,7 +107,7 @@ def stop_liner():
 
 # ------------------------------------------------------------------ cam lever
 OVER = 8.0                              # degrees behind the dead centre when closed
-OPEN = 105.0                            # the lever opens upward
+OPEN = 60.0                             # the lever opens upward until its heel lies on the stop pin. Further up it would stand in the way of the pod, which goes back by 22 mm
 NOSE, ARM_R = 5.0, CAMR - 5.0           # radius of the nose, distance of its centre from the pivot
 STOP_PIN = (-205.0, 20.0)               # the closed lever lies on it, the catch hooks below it
 CATCH_P = (-207.0, 30.0)                # pivot of the lever catch
@@ -111,10 +127,10 @@ def lever_base():
 
 
 def lever_pins():
-    """RK1-208 with the stop pin: dia 10 mm, class 10.9, with a flat head behind the plate. Circlip in front."""
+    """RK1-208 with the stop pin: dia 10 mm, class 10.9, with a flat head behind the plate. Circlip in front, wave washer below it: its friction holds the open lever up."""
     x, z = CAMP
     s = cyl((x, Y1 - 3, z), (0, 1, 0), 8, 3).union(cyl((x, Y1 - .5, z), (0, 1, 0), 5, 34.5))
-    s = s.union(ring((x, Y1 + 31.2, z), (0, 1, 0), 8, 4.8, 1))
+    s = s.union(ring((x, Y1 + 31.2, z), (0, 1, 0), 8, 4.8, 1)).union(ring((x, Y1 + 30.05, z), (0, 1, 0), 8, 4.8, 1.15))
     return s, cyl((STOP_PIN[0], Y1, STOP_PIN[1]), (0, 1, 0), 3, 35)
 
 
@@ -123,19 +139,30 @@ def cam():
     x, z = CAMP
     s = cyl((x, 147.2, z), (0, 1, 0), 9, 12.6).union(cyl((x, 147.2, z - ARM_R), (0, 1, 0), NOSE, 12.6)).union(bx(x - NOSE, x + NOSE, 147.2, 159.8, z - ARM_R, z))
     s = turn(s, OVER_ANGLE)
+    s = s.cut(turn(bx(x + HUB, x + 20, 147, 159.75, z - 20, z + 20), -OPEN))              # the toe passes here when the lever is open
     s = s.union(bx(x - 7, x + 7, 159.7, 166, z - 7, z + 7))
     return s.cut(cyl((x, 140, z), (0, 1, 0), 5.05, 40))
 
 
 OVER_ANGLE = -math.degrees(PULL) - OVER # nose straight down at 0
+HUB = 5.0                               # flat on the cam, distance from the pivot. It opens the bore a little, on the side without load
 
 
 def lever():
     """RK1-210: lever arm, 6061 with orange coating. It sits on the square of the cam, the retaining ring on the pin holds it."""
     x, z = CAMP
-    s = cyl((x, 160, z), (0, 1, 0), 12, 10).union(rbx(x - 82, x, 162, 170, z - 6, z + 6, 3, 'Y')).union(rbx(x - 82, x - 50, 160, 179, z - 6, z + 6, 4, 'Z'))
+    s = cyl((x, 160.2, z), (0, 1, 0), 12, 9.8).union(heel()).union(rbx(x - 82, x, 162, 170, z - 6, z + 6, 3, 'Y')).union(rbx(x - 82, x - 50, 160, 179, z - 6, z + 6, 4, 'Z'))
     s = s.cut(bx(x - 7.05, x + 7.05, 158, 166.05, z - 7.05, z + 7.05)).cut(cyl((x, 150, z), (0, 1, 0), 5.6, 30))
     return s.cut(cyl((CATCH_P[0], 150, CATCH_P[1]), (0, 1, 0), CORE['M4'] / 2, 30))
+
+
+def heel():
+    """Stop of the open lever. It meets the stop pin from below at OPEN."""
+    x, z = CAMP
+    a, b = STOP_PIN[0] - x, STOP_PIN[1] - z
+    w = 3.5
+    th = math.degrees(math.atan2(b, a)) + math.degrees(math.asin((w + 3.0) / math.hypot(a, b))) + OPEN      # direction of the heel when the lever is closed
+    return wp(rbx(x + 6, x + 24.5, 160.2, 168.5, z - w, z + w, 1.5, 'Y').val().rotate(cq.Vector(x, 0, z), cq.Vector(x, 1, z), -th))
 
 
 def lever_catch():
@@ -149,7 +176,7 @@ def lever_catch():
 
 def shoe():
     """RK1-212 and 213 on the toe of the housing: 3 mm steel cap on 2 mm laminate, glued. Shims below it set the preload."""
-    p = lambda a, b: poly_xz([(TOE_X[0], toe_z(TOE_X[0], a)), (TOE_X[1], toe_z(TOE_X[1], a)), (TOE_X[1], toe_z(TOE_X[1], b)), (TOE_X[0], toe_z(TOE_X[0], b))], *TOE_Y)
+    p = lambda a, b: poly_xz([(TOE_X[0], toe_z(TOE_X[0], a)), (TOE_X[1], toe_z(TOE_X[1], a)), (TOE_X[1], toe_z(TOE_X[1], b)), (TOE_X[0], toe_z(TOE_X[0], b))], *TOE_Y).cut(toe_end())
     e = 1 - math.cos(math.radians(OVER))
     return p(SHOE, 3.0 + ARM_R * e), p(3.0 + ARM_R * e, ARM_R * -e + 2 * ARM_R * e)
 
@@ -196,8 +223,11 @@ def catch_spring():
     return comp([cyl((CP[0], -5.5, CP[1]), (0, 1, 0), 4.6, 11).cut(cyl((CP[0], -7, CP[1]), (0, 1, 0), 3.4, 14)), cyl((CP[0], -13.5, CP[1]), (0, 1, 0), 2.95, 27)])
 
 
+PAD_X = (163.0, -175.0)                 # the front pair ends behind the front lugs, so that the pod turns freely when its rear is lifted
+
+
 def pads():
-    return comp([bx(x - 16, x + 16, RAIL['y'] - 14, RAIL['y'] + 14, RAIL['h'], Z0) for x in (175, -175)])
+    return comp([bx(x - 16, x + 16, RAIL['y'] - 14, RAIL['y'] + 14, RAIL['h'], Z0) for x in PAD_X])
 
 
 def rail_caps():
@@ -209,8 +239,9 @@ def rail_caps():
 def sling():
     """Webbing 25 mm with a snap hook in the lug and a loop round the rear crossbar. At most 20 mm slack."""
     bar = -P.SPREAD / 2
-    loop = cq.Workplane('XZ').workplane(offset=37.5).center(bar, -15).ellipse(43, 18.5).ellipse(40.6, 16.1).extrude(25)
-    a, b = (-227.0, 20.0), (bar + 30, 0.2)
+    h = bar_profile().convex_hull
+    loop = poly_xz([(bar + u, v) for u, v in h.buffer(2.7).exterior.coords[:-1]], -62.5, -37.5).cut(poly_xz([(bar + u, v) for u, v in h.buffer(.3).exterior.coords[:-1]], -63, -37))
+    a, b = (-227.0, 20.0), (bar + 25, 3.9)
     k = math.hypot(a[0] - b[0], a[1] - b[1])
     n = ((a[1] - b[1]) / k * 1.2, (b[0] - a[0]) / k * 1.2)
     web = poly_xz([(a[0] - n[0], a[1] - n[1]), (a[0] + n[0], a[1] + n[1]), (b[0] + n[0], b[1] + n[1]), (b[0] - n[0], b[1] - n[1])], -62.5, -37.5)
@@ -220,5 +251,5 @@ def sling():
 
 def rivet_nuts(sy=1):
     """M6 for the rear tie, M5 for the cable clamps."""
-    s = [ring((x, Y0 - .01, z), (0, 1, 0), 4.45, 2.5, 14) for x, z in TIE_B] + [ring((x, Y1 + .01, 30.8), (0, -1, 0), 3.45, 2.1, 11) for x in CLAMP_X]
+    s = [ring((x, Y0 - .01, z), (0, 1, 0), 4.45, 2.5, 14) for x, z in TIE_B] + [ring((x, Y1 + .01, CLAMP_Z[1]), (0, -1, 0), 3.45, 2.1, 11) for x in CLAMP_X]
     return comp(s)

@@ -5,7 +5,7 @@
     python check.py            all checks
 
 dims.py numbers and plan views | body.py housing | top.py lid, dome, lidar support | mounts.py cameras, radars, fans | inside.py shelves, pads
-hold.py rails, hooks, levers, catch | harness.py connector and cables | hardware.py screws | catalog.py part list
+hold.py rails, hooks, levers, catch | harness.py connector and cables | hardware.py screws | catalog.py part list | stepfiles.py STEP files
 Kit frame: x forward, y left, z up, origin on the crossbar top plane, below the lidar axis. Millimetres.
 """
 import re
@@ -34,14 +34,14 @@ from shape import *                     # noqa: F401
 from top import COLLAR, PROFILE, antenna_plate, cover, dome, dome_solid, intake_mesh, lid, lidar_plate, nav_cover      # noqa: F401
 
 STAGE = [  # steps of the assembly: number, what happens, pattern of the parts that go in
-    (0, 'rails on the car', r'rail_.*|foot_.*|t_bolt_\d|hook_.*|rear_stop_.*|stop_liner_\d|clamp_.*|lever_.*|cam_\d|stop_pin_\d|rear_tie.*|tie_plate_.*|rear_catch.*|pads_\d|rivet_nuts_\d|cable_clamp.*|foot_screws'),
-    (1, 'housing with windows, connector, cable glands, membrane, inserts, shoes', r'pod_body|window_.*|bezel_.*|connector.*|pod_gland_.*|pod_vent|pod_shoe.*|ground_stud|type_plate|wordmark_.*|pod_seam|camera_pins'),
+    (0, 'rails on the car', r'crossbar_\d|rail_.*|foot_.*|t_bolt_\d|hook_.*|rear_stop_.*|stop_liner_\d|clamp_.*|lever_.*|cam_\d|stop_pin_\d|rear_tie.*|tie_plate_.*|rear_catch.*|pads_\d|rivet_nuts_\d|cable_clamp.*|foot_screws'),
+    (1, 'housing with windows, connector, cable glands, membrane, inserts, shoes', r'pod_body|window_.*|bezel_.*|connector.*|pod_gland_.*|pod_vent|pod_shoe.*|ground_stud|type_plate|wordmark_.*|pod_seam|camera_pins|tie_base.*'),
     (2, 'RK-PWR and its pads, slid in below the land', r'rk_pwr.*|pad_p1[012]'),
     (3, 'RK-NET, its pads and its spacer', r'rk_net.*|pad_p[678]'),
     (4, 'pads and drive, RK-CAR without the module', r'rk_car.*|pad_p[123]|pad_drive.*'),
     (5, 'module on RK-CAR', r'jetson.*'),
     (6, 'shelves of the camera boards, inside fan', r'cam_shelf.*|fan_inside.*|pad_p9.*'),
-    (7, 'camera boards, bases for cable ties', r'rk_cam4.*|tie_base.*'),
+    (7, 'camera boards', r'rk_cam4.*'),
     (8, 'flat cables, wires, coax down to the wells', r'ffc_.*|coax_.*'),
     (9, 'cameras in their holders, from above', r'camera_.*'),
     (10, 'lid with seal, gel and pads', r'pod_lid|pod_fins|pod_lid_seal|pod_lid_screws|gel_module|pad_p4|pad_p5|pad_p14|pod_lid_gland.*'),
@@ -101,6 +101,7 @@ def build(ctx=True):
         add(f'pod_lid_gland_{i}', 'box', M.gland((*p, ZL - 8.5), (0, 0, 1), 16, 20, 9), 'black', 'pa12', 'bought')
     for u in ANT:
         add(f'gnss_plate_{u["id"].lower()}', 'box', antenna_plate(u['pos'][0]), 'alu', '5052', 'sheet')
+        add(f'gnss_tape_{u["id"].lower()}', 'box', W.antenna_tape(u['pos'][0]), 'black', 'epdm', 'cut')
     for i, p in enumerate(POSTS):
         add(f'lidar_post_{i}', 'box', W.lidar_post(p), 'alu', '6061', 'turned')
     add('lidar_plate', 'box', lidar_plate(), 'white', '6061', 'turned')
@@ -123,6 +124,7 @@ def build(ctx=True):
         add(f'fan_{n}_rotor', 'box', M.rotor(sy * FAN_Y), 'black', mass=0)
     add('fan_shroud', 'box', M.shroud(), 'black', 'pa12', 'printed')
     add('fan_inserts', 'box', M.fan_inserts(), 'gold', 'steel', 'bought')
+    add('fan_foam', 'box', M.fan_foam(), 'black', 'epdm', 'cut', mass=.002)
     for i, q in enumerate(M.fan_plugs()):
         add(f'fan_plug_{i}', 'box', q, 'black', 'pa12', 'bought')
     # cameras and radars
@@ -140,6 +142,7 @@ def build(ctx=True):
     add('camera_pins', 'mounts', comp([cyl((*spot(q, -8.0), LEDGE - 5), (0, 0, 1), 1.5, 8) for q in CAM]), 'steel', 'stainless', 'bought')
     for q in RAD:
         add(f'radar_carrier_{q.lower()}', 'mounts', M.radar_carrier(q), 'alu', '5052', 'sheet')
+        add(f'radar_pad_{q.lower()}', 'mounts', M.radar_pad(q), 'rubber', 'epdm', 'cut', mass=.0004)
     # connector and cables
     c, g = N.connector()
     add('connector', 'box', c, 'steel', mass=.09)
@@ -161,6 +164,7 @@ def build(ctx=True):
     add('rk_net_spacer', 'box', I.net_spacer(), 'gold', 'steel', 'bought')
     add('rk_car_spacers', 'box', I.car_spacers(), 'steel', 'steel', 'bought')
     add('rk_car_pin', 'box', I.car_pin(), 'steel', 'stainless', 'bought')
+    add('rk_pwr_post', 'box', I.pwr_post(), 'gold', 'steel', 'bought')
     add('fan_inside', 'box', I.inside_fan(), 'black', mass=.09)
     add('tie_bases', 'box', I.tie_bases(), 'black', 'pa12', 'bought')
     sensors_cad.build()
@@ -205,9 +209,7 @@ def build(ctx=True):
         add(s.name, s.group, hardware.solid(s), 'steel', mass=round(hardware.steel_mass(s), 5))
     if ctx:
         for i, x in enumerate((P.SPREAD / 2, -P.SPREAD / 2)):
-            prof = cq.Workplane('XZ').workplane(offset=-635).center(x, -15).ellipse(40, 15).extrude(1270)
-            prof = prof.union(bx(x - 28, x + 28, -635, 635, -16, 0))
-            add(f'crossbar_{i}', 'crossbars', prof, 'black')
+            add(f'crossbar_{i}', 'crossbars', H.crossbar(x), 'black')
     for p in REG:
         p.pid = catalog.find(p.name)
     return REG
@@ -246,8 +248,9 @@ if __name__ == '__main__':
         if abs(a - b) > d:
             print(f'  {n}: {b} -> {a:.2f}')
     if '--step' in sys.argv:
-        import step
-        step.write_all(ps)
+        import stepfiles
+        for n, b in stepfiles.write_all(ps):
+            print(f'  step/{n}: {b / 1e6:.2f} MB')
         catalog.write(ps, HERE / 'parts.csv')
     for a in sys.argv[1:]:
         if a.endswith('.glb'):

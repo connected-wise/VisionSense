@@ -136,6 +136,15 @@ def well_plan(sid, grow=0.0):
     return frame(sid, WELL_X[0] - grow, WELL_X[1] + (20 if grow > 0 else grow), -WELL_W[sid] - grow, WELL_W[sid] + grow)
 
 
+MOUTH = .05                             # front of the upper part of a well. The lens passes there when the camera comes out
+
+
+def mouth_plan(sid, grow=0.0):
+    """Camera well above the height of the lens, wider in front for the lens. The cap and its seal follow this line."""
+    g = unary_union([rnd(well_plan(sid), convex=WELL_R), rnd(frame(sid, -14, MOUTH, -11, 11), convex=4.0)])
+    return rnd(g, concave=4.0).buffer(grow, 24)
+
+
 def bay_plan(grow=0.0):
     return box(-A - 5, -BAY - grow, XR - 4 + grow, BAY + grow)
 

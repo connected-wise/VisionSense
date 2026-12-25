@@ -5,6 +5,7 @@ from shape import *
 
 # ------------------------------------------------------------------ cameras. Upright frame of a camera: x along the view, origin at the front of the lens
 TILT = {q: P.SENS[q]['rpy'][1] for q in CAM}
+BACK_OFF = 1.3                          # a camera moves back by this much before it comes up
 
 
 def tilted(s, q):
@@ -13,7 +14,8 @@ def tilted(s, q):
 
 
 def holder(q):
-    """RK1-116 (4 degrees), 117 (0 degrees), 118 (12 degrees): foot on the ledge of the well, tray below the camera, frame against its front face. The tilt is milled into it."""
+    """RK1-116 (4 degrees), 117 (0 degrees), 118 (12 degrees): foot on the ledge of the well, tray below the camera, frame against its front face. The tilt is milled into it.
+    Its slot lies with the rear end against the pin of the ledge: push it forward, then tighten. To take it out, pull it back by 1.3 mm and lift."""
     w = 12.7
     z = LEDGE - P.SENS[q]['pos'][2]
     tray = tilted(bx(-34, -13.2, -12.7, 12.7, -15.0, -12.6).union(bx(-13.8, -11.2, -12.7, 12.7, -15.0, 8.0).cut(cyl((-20, 0, 0), (1, 0, 0), 9.4, 20)))
@@ -22,7 +24,7 @@ def holder(q):
     web = bx(FOOT_X, -11.3, -w + .4, w - .4, z + 2, 3.0).cut(cyl((-20, 0, 0), (1, 0, 0), 9.6, 20))
     s = foot.union(web).union(tray)
     s = s.cut(tilted(bx(-32.9, -13.8, -12.55, 12.55, -12.6, 14), q))
-    s = s.cut(comp([cyl((x, y, z - 1), (0, 0, 1), 1.4, 6) for x, y in Q.HOLD_X] + [cyl((-8.0, 0, z - 1), (0, 0, 1), 1.53, 6)]))
+    s = s.cut(comp([cyl((x, y, z - 1), (0, 0, 1), 1.4, 6) for x, y in Q.HOLD_X])).cut(cyl((-8.0, 0, z - 1), (0, 0, 1), 1.53, 6).union(cyl((-8.0 + BACK_OFF + .2, 0, z - 1), (0, 0, 1), 1.53, 6)).union(bx(-8.0, -8.0 + BACK_OFF + .2, -1.53, 1.53, z - 1, z + 5)))
     s = s.cut(fuse([cyl((x, y, z + 3.0), (0, 0, 1), 2.7, 20) for x, y in Q.HOLD_X]))
     return yaw(s, q)
 
@@ -35,11 +37,9 @@ def foam(q):
 
 
 def baffle(q):
-    """Black foam ring between lens and window, keeps light from inside off the lens."""
-    s = cyl((-3.0, 0, 0), (1, 0, 0), 11.2, 4.9).cut(wp(cq.Solid.makeCone(8.3, 10.6, 5.2, cq.Vector(-3.1, 0, 0), cq.Vector(1, 0, 0))))
-    if TILT[q]:
-        s = s.intersect(tilted(bx(-6.9, 10, -20, 20, -20, 20), q))
-    return yaw(s, q)
+    """Black foam ring on the inside of the window, round the front of the lens. It keeps light from inside off the lens and stays in place when the camera comes out."""
+    x1 = WIN['seat'] + WIN['glue']
+    return yaw(cyl((.25, 0, 0), (1, 0, 0), 11.6, x1 - .26).cut(wp(cq.Solid.makeCone(8.8, 10.8, x1, cq.Vector(.2, 0, 0), cq.Vector(1, 0, 0)))), q)
 
 
 def window(q):
@@ -70,13 +70,11 @@ def cap(q):
     """RK1-121 to 123: cover of a camera well with a radial cord seal. The front and rear ones carry a dome post."""
     from top import dome_seats
     w = WELL_W[q]
-    c = lambda a, b: rnd(well_plan(q, a), convex=b)
     s = prism(rnd(frame(q, WELL_X[0] - WELL_T, CAP_X1, -w - WELL_T, w + WELL_T), convex=2.0), WELL_TOP, WELL_TOP + CAP_T)
-    s = s.union(prism(c(-.15, WELL_R - .15).difference(c(-3.0, WELL_R - 3)), WELL_TOP - 3.5, WELL_TOP + .5))
-    s = s.cut(prism(c(1, WELL_R + 1).difference(c(-1.3, WELL_R - 1.3)), WELL_TOP - 2.7, WELL_TOP - .7))
+    s = s.union(prism(mouth_plan(q, -.15).difference(mouth_plan(q, -3.0)), WELL_TOP - 3.5, WELL_TOP + .5))
+    s = s.cut(prism(mouth_plan(q, 1.0).difference(mouth_plan(q, -1.3)), WELL_TOP - 2.7, WELL_TOP - .7))
     if q in ('C2', 'C3'):
         s = s.cut(prism(rnd(frame(q, -40, -12, -13.5, 13.5), convex=3.0), WELL_TOP - 4, WELL_TOP + 1.2))
-    s = s.cut(prism(frame(q, -2.6, 2, -9.5, 9.5), WELL_TOP - 4, WELL_TOP))                                     # clear of the way for the lens
     i = dict(C0=4, C1=5, C4=6, C5=7).get(q)
     z1 = WELL_TOP + CAP_T
     if i is not None:
@@ -87,29 +85,33 @@ def cap(q):
 
 
 def cap_seal(q):
-    c = lambda a, b: rnd(well_plan(q, a), convex=b)
-    return prism(c(-.02, WELL_R).difference(c(-1.3, WELL_R - 1.3)), WELL_TOP - 2.6, WELL_TOP - .8)
+    return prism(mouth_plan(q, -.02).difference(mouth_plan(q, -1.3)), WELL_TOP - 2.6, WELL_TOP - .8)
 
 
 def camera_plug(q):
-    """Angled coax jack, size estimated: 13.5 mm behind the seat of the plug, 14 mm wide, cable goes down."""
-    s = tilted(cyl((-46.8, 0, 0), (1, 0, 0), 5.6, 5.2).cut(cyl((-47.5, 0, 0), (1, 0, 0), 4.7, 8)).union(bx(-59.0, -47.05, -6.0, 6.0, -11, 6.0).edges('|Y').fillet(1.5)), q)
+    """Angled coax jack, size estimated: 13 mm behind the seat of the plug, 14 mm wide, cable goes down."""
+    s = tilted(cyl((-46.8, 0, 0), (1, 0, 0), 5.6, 5.2).cut(cyl((-47.5, 0, 0), (1, 0, 0), 4.7, 8)).union(bx(-58.5, -47.05, -6.0, 6.0, -11, 6.0).edges('|Y').fillet(1.5)), q)
     return yaw(s, q)
 
 
 # ------------------------------------------------------------------ radars. Frame of a radar: x along the view, origin on its front face
 def radar_carrier(q):
-    """RK1-126, 127: sheet behind the radar. Its flange hangs on two M4 screws through the roof of the pocket, its tongue stands in the slot of the floor.
+    """RK1-126, 127: sheet behind the radar. Its flange hangs on two M4 screws through the roof of the pocket, a rubber pad below the radar takes the vibration.
+    After the two screws the radar comes straight out to the front.
     The holes for the radar follow its drawing, which is not at hand."""
     d, w, h = P.SENS[q]['size'][2], max(P.SENS[q]['size'][:2]) / 2, min(P.SENS[q]['size'][:2]) / 2
     b, f = (33.4, 28.7) if q != 'R0' else (65.0, 64.0)
-    s = bx(-d - 2, -d, -b, b, -h + 1, h + PAD).edges('|X').fillet(4.5).cut(rbx(-d - 5, -d + 5, -b + 12, b - 12, -h + 14, h - 14, 6, 'X'))
-    s = s.union(bx(-d - 12, -d, -f, f, h + PAD - 2, h + PAD)).union(bx(-d - 2, -d, -12.5, 12.5, -h - PAD - 2.5, -h + 2))
+    s = bx(-d - 2, -d, -b, b, -h + 2.2, h + PAD).edges('|X').fillet(4.5).cut(rbx(-d - 5, -d + 5, -b + 12, b - 12, -h + 14, h - 14, 6, 'X'))
+    s = s.union(bx(-d - 12, -d, -f, f, h + PAD - 2, h + PAD))
     for y in Q.RAD_X[q]:                                 # press nuts
         s = s.union(cyl((-d - 7, y, h + PAD - 5.0), (0, 0, 1), 3.9, 4.0)).cut(cyl((-d - 7, y, h + PAD - 9), (0, 0, 1), CORE['M4'] / 2, 12))
-    if q != 'R0':                                        # clear of the drain slots at the lid level
-        s = s.cut(fuse([bx(-d - 1.9, -d + 1, y - 7, y + 7, ZL - ZRAD - 1, ZL - ZRAD + 8) for y in (26.0, -26.0)]))
     return wp(at(s, q))
+
+
+def radar_pad(q):
+    """RK1-145: sponge rubber on the floor of the pocket, 4 mm pressed to 3 mm. Water passes on both sides of it."""
+    d, h = P.SENS[q]['size'][2], min(P.SENS[q]['size'][:2]) / 2
+    return wp(at(bx(-d + 1, -9, -13, 13, -h - PAD + .01, -h + 1.99), q))
 
 
 def gland(p, d, m, af, head):
@@ -148,16 +150,20 @@ def fan_screws():
 
 
 def shroud():
-    """RK1-128: seals the fan frames to the bay. Bosses for the fans, tongue into the trough."""
+    """RK1-128: seals the fan frames to the bay, with bosses for the fans. Foam closes the trough below it."""
     xb, x1 = Q.SHROUD
     s = bx(xb, x1, -BAY + .3, BAY - .3, FAN_Z - 41.8, COVER[0] - .1)
     for sy in (1, -1):
         s = s.cut(cyl((xb - 1, sy * FAN_Y, FAN_Z), (1, 0, 0), 38, 5))
-    s = s.union(bx(xb, x1, 41.6, 63.4, ZF + .3, FAN_Z - 41)).union(bx(xb, x1, -63.4, -24.6, ZF + .3, FAN_Z - 41))
     s = s.union(fuse([cyl((xb, y, z), (1, 0, 0), 4.5, 8.4) for y, z, _ in fan_screws()]).intersect(bx(-A, 0, -BAY + .3, BAY - .3, FAN_Z - 41.8, 200)))
     s = s.cut(comp([cyl((xb - 1, y, z), (1, 0, 0), 2.8, 12) for y, z, _ in fan_screws()]))
-    s = s.cut(comp([csink((xb, y, z), (1, 0, 0), 2.25, 6, 4.0) for y, z in Q.SHROUD_X]))
-    return s.cut(rbx(xb - 1, x1 + 1, 47, 53, ZF - 5, ZF + 6, 2.9, 'X'))                      # both fan cables, with a rubber strip
+    return s.cut(comp([csink((xb, y, z), (1, 0, 0), 2.25, 6, 4.0) for y, z in Q.SHROUD_X]))
+
+
+def fan_foam():
+    """RK1-146: closes the two openings of the trough below the shroud, so that the fans do not draw their own air. The cables of the fans lie in a slit."""
+    a = rbx(-180, -167, 41.2, 63.8, ZF + .01, FAN_Z - 42.01, 5).cut(rbx(-181, -166, 47, 53, ZF - 5, ZF + 6, 2.9, 'X'))
+    return comp([a, rbx(-180, -167, -63.8, -24.2, ZF + .01, FAN_Z - 42.01, 5)])
 
 
 def fan_inserts():

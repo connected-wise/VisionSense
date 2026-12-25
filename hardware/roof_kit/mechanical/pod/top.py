@@ -45,7 +45,7 @@ def lid():
     c += [cyl((*p, ZS - 1), (0, 0, 1), 7.35, 14) for p in LID_GL]
     s = s.cut(comp(c))
     f = FINS
-    keep = [prism(well_plan(q, WELL_T + 1), ZL - 1, 160) for q in CAM] + [cyl((*p, ZL - 1), (0, 0, 1), POST_D / 2 + 1, 60) for p in POSTS] + [cyl((*p, ZL - 1), (0, 0, 1), 5, 60) for p in PILLARS]
+    keep = [prism(well_plan(q, WELL_T + 1), ZL - 1, 160) for q in CAM] + [cyl((*p, ZL - 1), (0, 0, 1), POST_D / 2 + 2, 60) for p in POSTS] + [cyl((*p, ZL - 1), (0, 0, 1), 5.5, 60) for p in PILLARS]
     keep += [cyl((*p, ZL - 1), (0, 0, 1), 5, 60) for p in Q.LID_X if f['x0'] - 6 < p[0] < f['x1'] + 6 and f['y0'] - 6 < p[1] < f['y1'] + 6]
     fins = [bx(f['x0'], f['x1'], y - f['t'] / 2, y + f['t'] / 2, ZL, f['z1']) for y in (f['y0'] + i * f['p'] for i in range(NFIN))]
     return s, wp(comp(fins).cut(fuse(keep).val()))
@@ -88,7 +88,7 @@ def pillar_low(p):
 
 
 ANT_T = 2.0                             # antenna plate
-ANT_PAD = 1.0                           # rubber sheet between plate and antenna
+ANT_PAD = 1.0                           # acrylic foam tape between plate and antenna
 
 
 def pillar_high(p):
@@ -105,6 +105,12 @@ def antenna_plate(x):
         if abs(p[0] - x) < 60:
             s = s.cut(csink((*p, z1), (0, 0, -1), 1.7, 5, 3.3))
     return s
+
+
+def antenna_tape(x):
+    """RK1-147: four strips of acrylic foam tape hold an antenna on its plate. The screws of the plate stay free."""
+    z1 = ANT_Z - ANT_PAD
+    return comp([bx(x - 34, x + 34, y - 8, y + 8, z1 + .001, ANT_Z - .001) for y in (-28, -9.5, 9.5, 28)])
 
 
 # ------------------------------------------------------------------ lidar support
@@ -169,7 +175,7 @@ def nav_cup():
     x, y = NAV_C
     a, w, z0, z1 = CUP['half'], CUP['wall'], CUP['z0'], CUP['z1']
     s = rbx(x - a, x + a, y - a, y + a, z0, z1, 5)
-    s = s.union(fuse([bx(min(q[0], x), max(q[0], x), -4.5, 4.5, z1 - 5, z1).union(cyl((*q, z1 - 5), (0, 0, 1), 4.5, 5)) for q in CUP_X]))
+    s = s.union(fuse([bx(min(q[0], x), max(q[0], x), -4.5, 4.5, z1 - 4, z1).union(cyl((*q, z1 - 4), (0, 0, 1), 4.5, 4)) for q in CUP_X]))
     s = s.cut(rbx(x - a + w, x + a - w, y - a + w, y + a - w, z0 + w, z1 + 1, 3))
     s = s.cut(comp([cyl((*q, z1 - 9), (0, 0, 1), 1.7, 20) for q in CUP_X] + [cyl(move(p, d, -4), d, 6.1, 12) for p, d in CUP_GL]))
     return s.cut(cyl((x, 20, z0 - 1), (0, 0, 1), 1.5, 4))                                   # breathes through a glued membrane
@@ -183,24 +189,74 @@ BEAM = math.tan(math.radians(-P.SENS['L0']['fov_v'][0]))     # lowest lidar beam
 CLEAR = 3.0                             # mm between the dome and the lowest beam
 
 
+def dome_loops():
+    """Outside of the dome as rings of points, each at one height. The lowest lidar beam trims the shoulders at the corners."""
+    th, out = np.arange(144) * math.pi / 72, []
+    for z, off, k, rc in PROFILE:
+        cone = (LIDAR_Z - CLEAR - z) / BEAM
+        r = np.array([rc if k == 1 else (1 - k) * ray(t, off) + k * rc for t in th])
+        out.append((z, np.minimum(r, cone) - np.maximum(0.0, 4 - abs(r - cone)) ** 2 / 16))                  # smooth minimum
+    return th, out
+
+
+def loft(th, loops):
+    """Smooth body through the rings, with the skirt below: 2 degrees of draft."""
+    d = loops[0][1] - np.array([ray(t, PROFILE[0][1]) for t in th])
+    ws = _rings(th, loops)
+    low = _rings(th, [(ZR + SEAM, np.array([ray(t, .25) for t in th]) + d)])
+    return wp(cq.Solid.makeLoft(ws, False).fuse(cq.Solid.makeLoft(low + ws[:1], True), tol=1e-3))
+
+
 @lru_cache
 def dome_solid(d=0.0):
-    """Outside of the dome for d = 0, inside for d = wall thickness. The lowest lidar beam trims the shoulders at the corners. Skirt with 2 degrees of draft."""
-    ws, N = [], 144
+    """Outside of the dome for d = 0, inside for d = wall thickness: every ring moves square to the surface, then back to one height."""
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.gp import gp_Pnt, gp_Vec
+    th, loops = dome_loops()
+    out = loft(th, loops)
+    if not d:
+        return out
+    f = next(q for q in cq.Solid.makeLoft(_rings(th, loops), False).Faces() if q.geomType() != 'PLANE')
+    g = BRepAdaptor_Surface(f.wrapped)
+    p, du, dv = gp_Pnt(), gp_Vec(), gp_Vec()
+    U, V = np.linspace(g.FirstUParameter(), g.LastUParameter(), 400, endpoint=False), np.linspace(g.FirstVParameter(), g.LastVParameter(), 260)
+    R, Z, ZO, RO = (np.empty((len(V), len(th))) for _ in range(4))
+    for i, v in enumerate(V):
+        q = []
+        for u in U:
+            g.D1(u, v, p, du, dv)
+            n = np.cross((du.X(), du.Y(), du.Z()), (dv.X(), dv.Y(), dv.Z()))
+            n *= np.sign(n @ (p.X(), p.Y(), 60.0)) / np.linalg.norm(n)
+            q.append((p.X() - d * n[0], p.Y() - d * n[1], p.Z() - d * n[2], p.Z(), math.hypot(p.X(), p.Y())))
+        q = np.array(q)
+        t = np.arctan2(q[:, 1], q[:, 0]) % (2 * math.pi)
+        o = np.argsort(t)
+        for a, b in ((R, np.hypot(q[:, 0], q[:, 1])), (Z, q[:, 2]), (ZO, q[:, 3]), (RO, q[:, 4])):
+            a[i] = np.interp(th, t[o], b[o], period=2 * math.pi)
+    at = [int(np.argmin(abs(ZO.mean(1) - z) + abs(RO.mean(1) - r.mean()))) for z, r in loops]      # row of every ring
+    inner = []
+    for j, k in enumerate(at):
+        z = loops[0][0] if j == 0 else Z[k].mean()
+        a, b = at[max(0, j - 1)], at[min(len(at) - 1, j + 1)]
+        if loops[j][0] - z > .9 * d:                                    # nearly level: the ring keeps its place on the surface
+            inner.append((z, R[k]))
+            continue
+        r = []
+        for i in range(len(th)):
+            c = Z[a:b + 1, i] - z
+            x = np.nonzero(c[:-1] * c[1:] <= 0)[0]
+            if len(x):
+                m = x[np.argmin(abs(x + a - k))]
+                w = c[m] / (c[m] - c[m + 1] + 1e-12)
+                r.append(R[a + m, i] * (1 - w) + R[a + m + 1, i] * w)
+            else:
+                r.append(R[a + int(np.argmin(abs(c))), i])
+        inner.append((z, np.array(r)))
+    return loft(th, inner)
 
-    def loop(z, off, k, rc):
-        pts = []
-        cone = (LIDAR_Z - CLEAR - z) / BEAM
-        for i in range(N):
-            th = 2 * math.pi * i / N
-            r = rc if k == 1 else (1 - k) * ray(th, off) + k * rc
-            r = min(r, cone) - max(0.0, 4 - abs(r - cone)) ** 2 / 16                      # smooth minimum
-            r -= d
-            pts.append(cq.Vector(r * math.cos(th), r * math.sin(th), z - (d if k > 0 or off > 8 else 0)))
-        return cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)])
-    ws = [loop(*p) for p in PROFILE]
-    skirt = cq.Solid.makeLoft([loop(ZR + SEAM, .25, 0, 0), ws[0]], True)
-    return wp(cq.Solid.makeLoft(ws, False)).union(wp(skirt))
+
+def _rings(th, loops):
+    return [cq.Wire.assembleEdges([cq.Edge.makeSpline([cq.Vector(a * math.cos(t), a * math.sin(t), z) for a, t in zip(r, th)], periodic=True)]) for z, r in loops]
 
 
 @lru_cache
@@ -242,7 +298,7 @@ def dome():
     """RK1-110. Eight dimples take the screws, caps close them flush."""
     t = DOME['wall']
     out, inn = dome_solid(), dome_solid(t)
-    s = out.cut(inn).union(fuse([cyl((x, y, z - t), (0, 0, 1), 11, 40) for x, y, z in dome_seats()]).intersect(out))
+    s = out.cut(inn, tol=1e-3).union(fuse([cyl((x, y, z - t), (0, 0, 1), 11, 40) for x, y, z in dome_seats()]).intersect(out))
     s = s.cut(fuse([cyl((x, y, z), (0, 0, 1), 8, 40) for x, y, z in dome_seats()])).cut(comp([cyl((x, y, z - 9), (0, 0, 1), 3, 20) for x, y, z in dome_seats()]))
     s = s.cut(cyl((0, 0, ZR + 30), (0, 0, 1), DOME_HOLE, 60))
     return s.cut(bx(SLOT_X, A + 5, -B - 5, B + 5, ZR - 1, ZD))
@@ -266,7 +322,7 @@ def intake_mesh():
     return f.union(fuse(tab)).cut(comp([cyl((200, y, ZR), (0, 0, 1), 1.7, 5) for y in MESH_Y]))
 
 
-MESH_Y = (62.0, 0.0, -62.0)             # screws of the mesh frame in the roof of the front pocket
+MESH_Y = (75.75, -75.75)                # screws of the mesh frame, in the wall between the front pocket and the camera wells
 
 
 def seam():

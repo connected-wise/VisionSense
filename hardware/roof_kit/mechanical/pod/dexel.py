@@ -126,7 +126,7 @@ def _fill(st, a, b, ni, nj, di, dj, z0, h, vox):
 def flood(vox, seeds, mark):
     """Fill the free cells that hang together with the seeds. vox: 0 free, 1 solid."""
     nx, ny, nz = vox.shape
-    stack = np.empty((nx * ny * nz // 3, 3), np.int16)
+    stack = np.empty((1 << 20, 3), np.int16)
     m = 0
     for s in range(seeds.shape[0]):
         i, j, k = seeds[s]
@@ -143,9 +143,45 @@ def flood(vox, seeds, mark):
             x, y, z = i + (d == 0) - (d == 1), j + (d == 2) - (d == 3), k + (d == 4) - (d == 5)
             if 0 <= x < nx and 0 <= y < ny and 0 <= z < nz and vox[x, y, z] == 0:
                 vox[x, y, z] = mark
+                if m == stack.shape[0]:
+                    more = np.empty((2 * m, 3), np.int16)
+                    more[:m] = stack
+                    stack = more
                 stack[m, 0], stack[m, 1], stack[m, 2] = x, y, z
                 m += 1
     return n
+
+
+@njit(cache=True)
+def spill(vox):
+    """Lowest height over which the water in a free cell must rise to run out of the box, for every free cell (index of the layer, -1 where nothing gets in or out).
+    Water moves to all six neighbours. The outer faces of the box are open."""
+    nx, ny, nz = vox.shape
+    lev = np.full((nx, ny, nz), -1, np.int16)
+    head = np.full(nz, -1, np.int64)
+    nxt = np.empty(nx * ny * nz, np.int32)
+    for i in range(nx):
+        for j in range(ny):
+            for k in range(nz):
+                if (i == 0 or j == 0 or k == 0 or i == nx - 1 or j == ny - 1) and vox[i, j, k] == 0:
+                    c = (i * ny + j) * nz + k
+                    lev[i, j, k] = k
+                    nxt[c] = head[k]
+                    head[k] = c
+    for h in range(nz):
+        while head[h] >= 0:
+            c = head[h]
+            head[h] = nxt[c]
+            i, j, k = c // (ny * nz), c // nz % ny, c % nz
+            for d in range(6):
+                x, y, z = i + (d == 0) - (d == 1), j + (d == 2) - (d == 3), k + (d == 4) - (d == 5)
+                if 0 <= x < nx and 0 <= y < ny and 0 <= z < nz and vox[x, y, z] == 0 and lev[x, y, z] < 0:
+                    e = max(h, z)
+                    lev[x, y, z] = e
+                    q = (x * ny + y) * nz + z
+                    nxt[q] = head[e]
+                    head[e] = q
+    return lev
 
 
 class Dexel:

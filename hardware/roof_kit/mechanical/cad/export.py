@@ -95,9 +95,7 @@ def write_stl(shape, path, tol=.05, ang=.15):
 def write_step(shape, path, name):
     """One part, named, with a neutral file header."""
     import cadquery as cq
-    a = cq.Assembly(name=name)
-    a.add(shape, name=name)
-    a.export(str(path), 'STEP')
+    cq.Assembly(shape, name=name).export(str(path), 'STEP')
     clean_header(path)
 
 
@@ -111,7 +109,7 @@ def write_step_assembly(parts, path, name):
                 c = COLORS[p.color][0]
                 s.add(p.shape, name=p.name, color=cq.Color(*c, 1.0))
         a.add(s, name=g)
-    a.export(str(path), 'STEP')
+    a.export(str(path), 'STEP', write_pcurves=False)      # half the size, the reader makes them again
     clean_header(path)
 
 

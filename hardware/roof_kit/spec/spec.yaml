@@ -139,11 +139,11 @@ compute:
   storage: M.2 2280 NVMe on the carrier M key slot
   uplink: SFP+ cage on RK-CAR with a 10GBASE-T module, wired to the connector of the pod
 
-boards:                           # rev A of these five is finished on paper. mass_kg is EST
+boards:                           # these five are finished on paper, RK-PWR as revision B, the others as revision A. mass_kg is EST
   RK-CAR:
     title: Compute carrier
     size: [180.1, 100.1]
-    thickness: 1.71
+    thickness: 1.71          # before ECO-18. The job file in fab/ says 1.694. To change it, set top_z of RK-NET below to 55.62 in the same step: mechanical/cad/params.py checks that both fit
     layers: 10
     mass_kg: 0.165
     origin: derived from the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0) with an engineering change list
@@ -184,7 +184,7 @@ boards:                           # rev A of these five is finished on paper. ma
     imu_at: [30, 33]              # IMU in board coordinates (x right, y down, seen from the top). This point lies at sensors.imu.pos, the board edge with J2 and J3 points forward
     top_z: 198
     power_w: {typ: 1.96, peak: 3.48}
-    main_parts: {receiver: mosaic-G5 P3H, imu: IIM-42652, microcontroller: STM32G474CET6}
+    main_parts: {receiver: mosaic-G5 P3H, imu: IIM-42652, microcontroller: STM32G474CET3}
     origin: original
     qty: 1
   RK-CAB:
@@ -201,7 +201,7 @@ board_layout_in_carrier_coords:
   RK-NET: {x: [46, 110], y: [72, 222], top_z: 55.60, level: 10 mm below the carrier}
   RK-CAM4-A: {x: [-24, 51], y: [69.7, 129.7], top_z: 67.31, level: carrier, turned_deg: 0, jacks: front, cable: 50 way 0.5 mm flat cable to carrier J11}
   RK-CAM4-B: {x: [179.9, 239.9], y: [-29, 46], top_z: 67.31, level: carrier, turned_deg: 90, jacks: right, cable: 50 way 0.5 mm flat cable to carrier J10}      # clockwise, seen from the top
-  RK-PWR: {x: [112, 272], y: [157, 247], top_z: 53.6, level: 'floor, underside 6 mm above it'}
+  RK-PWR: {x: [120, 280], y: [157, 247], top_z: 53.6, level: 'floor, underside 6 mm above it'}
 
 # ---------------------------------------------------------------- power
 power:
@@ -209,8 +209,8 @@ power:
   # Voltages are at the terminals of the kit, after the cable from the battery. The lowest voltage at which a T5000 rides through its
   # 1 ms peak lies between 9.5 and 10.5 V (simulated, not proven)
   undervoltage: {on_v: 8.33, off_v: 7.88}
-  battery_fuse_a: {T4000: 40, T5000: 50}      # at the battery
-  battery_wiring: {inside_kit: two 10 AWG per pole, to_battery: open until the connector is chosen}
+  battery_fuse_a: {T4000: 40, T5000: 50}      # in the plus wire, within 0.2 m of the battery
+  battery_wiring: {inside_kit: two 8 AWG per pole, to_battery: 'two 8 AWG per pole, all four wires as one tight bundle, minus to the battery post and not to the body', max_length_m: 6, max_loop_uh: 4}      # length from the plug of the pod to the battery posts. Loop: plus and minus together, limit from electronics/rk-pwr/DESIGN.md. Numbers in mechanical/cable/README.md
   main_bus: {v: 23.5, tol_pct: 2, ovp_v: 24.68, ovp_range_v: [24.09, 25.33], max_w: 300, note: the input protection of the carrier opens at 25.3 V and closes again at 24.4 V. The bus is set below that}
   camera_bus: {v: 12.0, max_a: 5}
   standby: {v: 5.0, max_a: 1, battery_max_ma: 5, battery_calc_ma: 1.1, note: always on for the supervisor. battery_calc_ma is the drain with the kit off. It needs firmware that uses the stop mode}
@@ -232,25 +232,25 @@ power:
     radar: 23
     cameras: 14.4                 # six cameras
     camera_boards: 3.4            # own draw of both RK-CAM4, 0.14 A each at 12 V, from the camera bus
-    fans: 17.3                    # two fans at 24 V
+    fans: 17.3                    # two fans at 24 V. The inside fan on J15 of RK-CAR has no line here: 3 W in the budget of RK-CAR, 6.72 W at most (EX). A new line also needs one in analysis/power.py
     supervisor_and_cabin: 2       # EST, also covers the optional cabin unit
   options_w: {window_heater_each: 3}      # EST, not part of budget_w
   efficiency: {main_converter: 0.94, module_buck: 0.95, carrier_rails: 0.90, camera_buck: 0.93}      # carrier_rails: everything on RK-CAR beside the module supply, EST
-  supervisor_rules: {carrier_off_min_s: 10, off_delay_after_os_shutdown_s: 5, module_power_wait_s: 6, heartbeat_timeout_s: 180, max_restarts: 3}      # firmware is not written
+  supervisor_rules: {carrier_off_min_s: 10, off_delay_after_os_shutdown_s: 5, module_power_wait_s: 6, heartbeat_timeout_s: 180, max_restarts: 3}      # in firmware/rk-pwr, tested in simulation only
 
 # ---------------------------------------------------------------- connections inside the pod and to the car
 interfaces:
-  vehicle:      {pos: [-210, -100, 72], face: 'rear, right side', connector: 'open. One connector and one cable are the target', carries: 'battery (33.6 A at 9.5 V and 300 W on the bus), 10GBASE-T, eight control contacts'}
-  battery_in:   {from: battery through the fuse and the connector of the pod, to: 'RK-PWR J1 and J101', connector: M5 studs with ring lugs, pins: 'J1 BAT_IN, J101 GND', wires: two 10 AWG per stud}
+  vehicle:      {pos: [-80, -200, 70], face: 'right side wall, axis to the right', connector: 'MIL-DTL-38999 series III, shell 25, insert 25-17: TVP00QDT-25-17PA-LC on the pod, TV06QDT-25-17SA on the cable', carries: 'battery (33.6 A at 9.5 V and 300 W on the bus) on four size 8 contacts, 10GBASE-T on one octaxial contact, 16 small contacts: service CAN, stop loop, ignition, off switch, 5 V standby, motion permitted contact, console. Table in mechanical/cable/README.md'}
+  battery_in:   {from: battery through the fuse and the connector of the pod, to: 'RK-PWR J1 and J101', connector: M5 studs with ring lugs, pins: 'J1 BAT_IN, J101 GND', wires: two 8 AWG per stud}
   bus_carrier:  {from: RK-PWR J2, to: RK-CAR J2, connector: Molex Mini-Fit Jr 2x3, pins: '1-3 +23V5, 4-6 GND (matches carrier J2)'}
   cam_power:    {from: 'RK-PWR J3, J4', to: RK-CAM4 J1, connector: Molex Nano-Fit 1x2, pins: '1 +12V, 2 GND'}
-  lidar_power:  {from: RK-PWR J5, connector: Molex Nano-Fit 1x2, pins: '1 +V_LIDAR, 2 GND', unfitted: 'J6, J7'}
-  radar_power:  {from: RK-PWR J8, connector: Molex Nano-Fit 2x5, pins: '1-5 +V_RADAR0..4, 6-10 GND'}
+  lidar_power:  {from: RK-PWR J5, connector: 'Molex Nano-Fit 2x2 (105314-1104, plug 105308-1204)', pins: '1 GND, 2 +V_LIDAR, 3 open, 4 open', unfitted: 'J6, J7'}
+  radar_power:  {from: RK-PWR J8, connector: 'Molex Nano-Fit 2x6 (105314-1112, plug 105308-1212)', pins: '1-5 +V_RADAR0..4, 6-12 GND'}
   fans:         {from: 'RK-PWR J9, J10', connector: Molex Nano-Fit 2x2, pins: '1 GND, 2 +V_FAN, 3 TACH, 4 PWM'}
   control:      {from: RK-PWR J11, to: connector of the pod, connector: Molex Micro-Fit 2x4, pins: '1 VSTBY (5 V), 2 GND, 3 SVC_CAN_H, 4 SVC_CAN_L, 5 ESTOP_OUT, 6 ESTOP_RET, 7 PWR_EN, 8 IGN_SENSE', note: with nothing connected the kit starts by itself (JP4 closed) and an open stop loop does not hold it}
   motion_permitted: {from: RK-PWR J14, connector: Molex Micro-Fit 2x1, note: 'contact, closed only while the stop loop is closed and the supervisor runs. Engineering stop with one channel, not a safety function'}
   service_uart: {from: RK-PWR J12, to: RK-NET J12, connector: JST SH 1x4, pins: '1 open on RK-NET, 2 SUP_TX (RK-PWR to module), 3 SUP_RX (module to RK-PWR), 4 GND', level: 3.3 V, module_port: UART5}
-  fmc:          {from: RK-NET J1, to: RK-CAR J18, connector: 'Samtec ASP-184329-01 on RK-NET, ASP-208571-01 on RK-CAR, 10 mm stack', signals: 'PCIe C2x1, SPI1, SPI2, SPI3, I2C7, UART2, UART5, GPIO, PPS, +12V_FMC, +3V3_FMC, V_ADJ 1.8 V'}
+  fmc:          {from: RK-NET J1, to: RK-CAR J18, connector: 'Samtec ASP-184329-01 on RK-NET, ASP-184330-01 on RK-CAR, 10 mm stack', signals: 'PCIe C2x1, SPI1, SPI2, SPI3, I2C7, UART2, UART5, GPIO, PPS, +12V_FMC, +3V3_FMC, V_ADJ 1.8 V'}
   camera_csi:   {from: RK-CAM4 J6, to: 'RK-CAR J11 (board A), J10 (board B)', connector: '50 way 0.5 mm flat cable, contacts on opposite sides'}
   lidar_eth:    {from: RK-NET J2, to: lidar L0, connector: 'ix Industrial type A, 90 degree plug', data: 1000BASE-T, unfitted: 'J3, J4, J5'}
   radar_can:    {from: RK-NET J6, connector: Molex Nano-Fit 2x5, pins: '1/6 R0 H/L, 2/7 R1 H/L, 3/8 R2 H/L, 4/9 R3 H/L, 5/10 R4 H/L', note: 'screened twisted pairs, ground through the radar power cable'}
@@ -260,16 +260,16 @@ interfaces:
     - {radar: R2, chip_select: SPI2 CS0, interrupt: GPIO60}
     - {radar: R3, chip_select: SPI3 CS0, interrupt: GPIO63}
     - {radar: R4, chip_select: SPI3 CS1, interrupt: GPIO58}
-  nav:          {from: RK-NET J7, to: RK-NAV J1, connector: Molex Nano-Fit 2x5 (105310-1110), pins: '1 +12V, 2 GND, 3 TX_P, 4 TX_N, 5 RX_P, 6 RX_N, 7 PPS_P, 8 PPS_N, 9 FSYNC_P, 10 FSYNC_N', level: 'RS-422; TX is RK-NAV to RK-NET', module_port: UART2, baud: 921600, format: 8N1}
+  nav:          {from: RK-NET J7, to: RK-NAV J1, connector: 'Molex Nano-Fit 2x5, natural colour, gold (105310-2210, plug 105308-2210)', pins: '1 +12V, 2 GND, 3 TX_P, 4 TX_N, 5 RX_P, 6 RX_N, 7 PPS_P, 8 PPS_N, 9 FSYNC_P, 10 FSYNC_N', level: 'RS-422; TX is RK-NAV to RK-NET', module_port: UART2, baud: 921600, format: 8N1}
   pps:          {to: 'I210 SDP0 on RK-NET, RK-CAR J18 G13 (GPIO57) and J18 H13 (CAN2_DIN, through 1 kohm)', edge: rising}
   fsync:        {from: 'RK-NET J8, J9', to: RK-CAM4 FSYNC input, connector: JST SH 1x4, pins: '1 FSYNC (3.3 V), 2 GND, 3 GND, 4 not connected'}
   camera_coax:  {from: RK-CAM4 FAKRA ports J2 to J5, to: each camera, connector: FAKRA code Z, impedance_ohm: 50}
-  gnss_coax:    {from: 'RK-NAV J2 (main), J3 (heading)', connector: 'straight SMA on the underside', impedance_ohm: 50, antenna_supply_v: 3.3}
+  gnss_coax:    {from: 'RK-NAV J2 (main), J3 (heading)', connector: 'SMA jack, straight, on the underside. Plug of the cable open: rk-nav/DESIGN.md asks for a straight one, the CAD has an angled one of 13 mm', impedance_ohm: 50, antenna_supply_v: 3.3}
   uplink_eth:   {from: RK-CAR J12 SFP+ cage with 10GBASE-T module, to: connector of the pod, data: 10GBASE-T with fallback to 1000BASE-T}
 
 time_sync:
   pps_source: RK-NAV GNSS receiver
-  pps_holdover: {source: timer of the RK-NAV microcontroller, reaches_lidar_budget_s: 69, reaches_camera_budget_s: 155}      # after loss of GNSS, CALC. Firmware is not written
+  pps_holdover: {source: timer of the RK-NAV microcontroller, reaches_lidar_budget_s: 69, reaches_camera_budget_s: 155}      # after loss of GNSS, CALC. In firmware/rk-nav, not tried on hardware
   ptp_grandmaster: I210 on RK-NET, PHC disciplined by PPS on SDP0 (ts2phc)
   ethernet_switch: KSZ9567S as an unmanaged switch with a PTP transparent clock. The clock mode is set once at start over I2C7
   camera_trigger: 30 Hz FSYNC made by the RK-NAV microcontroller, phase locked to PPS

@@ -7,11 +7,13 @@ from shape import *
 # ------------------------------------------------------------------ positions of bosses, board screws in the kit frame
 CAR_X = [P.c2k(*h) for h in P.HOLES['RK-CAR']]
 CAR_PIN = CAR_X[1]                                       # below the SFP cage: no screw from above, a stud in the spacer stands in a hole
+CAR_J2 = min(CAR_X, key=lambda p: math.dist(p, (-47, 5)))      # stands 13 mm in front of RK-PWR
 _n = lambda xb, yb: P.c2k(P.LAYOUT['RK-NET']['x'][0] + xb, P.LAYOUT['RK-NET']['y'][0] + yb)
 _p = lambda xb, yb: P.c2k(P.LAYOUT['RK-PWR']['x'][0] + xb, P.LAYOUT['RK-PWR']['y'][0] + yb)
 NET_X = [_n(*h) for h in ((3.3, 3.3), (60.7, 3.3), (3.1, 146.8), (60.9, 146.8))]
 NET_MID = _n(29.80, 63.21)                               # standoff between RK-NET and RK-CAR
 PWR_X = [_p(*h) for h in ((4, 4), (49.6, 4.4), (102.4, 4.4), (156, 4), (4, 86), (49.6, 85.9), (102.4, 85.9), (156, 86))]
+PWR_POST = PWR_X[7]                                      # 19 mm below the land of the lid: a hexagon spacer that a spanner turns above the parts
 CAR_Z = P.CAR_BOT - 8.0                                  # lower end of the 8 mm spacers on RK-CAR
 NET_Z, PWR_Z = P.NET_TOP - P.PCB_T, P.PWR_TOP - P.PCB_T
 SHELF_Z = P.CAM_TOP - P.PCB_T - STANDOFF                 # top of the camera shelves
@@ -20,7 +22,7 @@ IFAN = dict(c=(84.0, 36.0), z=(55.0, 80.0), p=25.0, s=60.0)      # inside fan, h
 RAISED = [  # raised floors below the gap pads: x0, x1, y0, y1, height above the floor
     (-145, -65, -73, -13, 4), (-122, -98, -109, -72, 4), (-103.5, -88.5, 11, 35, 4), (-72, -46, 55, 81, 5), (-35, -11, 49, 75, 5), (-13, 17.5, 93, 110, 6), (-18.5, 3.5, -42, 28, 12.8),
     (5, 31, -36, -10, 18.1), (-39, -20, -58, -29.5, 16.6), (-54, -42.5, -29.5, -3, 17.6)]      # P10, P11, P12, P6, P7, P8, drive, P1, P2, P3
-BASES = [(140, 20), (140, -40), (110, -100), (45, -110), (-20, -115), (-20, -185), (30, -175), (-90, 170), (45, 120), (55, 165)]     # screwed bases for cable ties, M3
+BASES = [(140, 20), (140, -40), (110, -100), (45, -110), (-20, -115), (-20, -185), (30, -175), (-90, 170), (45, 120), (55, 165)]     # screwed bases for cable ties, M3, in before the boards
 GROUND = (-45.0, -178.0)                                 # stud for the screens and the metal of the housing
 # passages: name, point on the axis in the wall, direction to the dry side, thread, length of the boss on the dry side
 GL = {}
@@ -65,22 +67,37 @@ def toe_z(x, deep=0.0):
     return CAMP[1] - (CAMR + deep) * math.cos(PULL) + (x - CAMP[0] - (CAMR + deep) * math.sin(PULL)) * math.tan(PULL)
 
 
-TOE_X, TOE_Y = (-179.0, -162.0), (147.0, 160.0)          # shoe on the toe
+TOE_X, TOE_Y = (-176.0, -162.0), (147.0, 160.0)          # shoe on the toe. It passes in front of the open cam
 SHOE = 5.0                                               # steel cap and laminate in the face of the toe
+
+
+def toe_end():
+    """Tool for the slanted end of toe and shoe. The toe swings back when the rear of the pod is lifted out."""
+    z = toe_z(TOE_X[0])
+    return poly_xz([(TOE_X[0] - 9, 0), (TOE_X[0] + (z - 0) * .18, 0), (TOE_X[0], z), (TOE_X[0], z + 4), (TOE_X[0] - 9, z + 4)], TOE_Y[0] - 5, TOE_Y[1] + 5)
 
 
 def body_lugs():
     """Front tongue, rear stop, toe for the cam lever. All beside the rail, nothing goes into the body."""
     y0, y1 = 69.0, 95.0                                  # 26 mm wide
     front = bx(166, 180, y0, y1, 12, Z0 + 1).union(poly_xz([(179, 12), (200, 12), (200, 22.6), (180, 28), (179, 28)], y0, y1))
-    rear = bx(-186, -174, y0, y1, 22.5, Z0 + 1)
+    rear = poly_xz([(-174, 22.5), (-183, 22.5), (-186, 28.5), (-186, Z0 + 1), (-174, Z0 + 1)], y0, y1)
     leg = bx(-162, -138, 143, 165, 3, Z0 + 1)
-    foot = poly_xz([(TOE_X[0], 3), (-160, 3), (-160, toe_z(-160, SHOE)), (TOE_X[0], toe_z(TOE_X[0], SHOE))], *TOE_Y)
+    foot = poly_xz([(TOE_X[0], 3), (-160, 3), (-160, toe_z(-160, SHOE)), (TOE_X[0], toe_z(TOE_X[0], SHOE))], *TOE_Y).cut(toe_end())
     s = front.union(rear).union(leg).union(foot)
     for x, d, r, a, b in ((180, 1, 3, y0, y1), (166, -1, 5, y0, y1), (-138, 1, 8, 143, 165), (-162, -1, 8, 143, 160)):       # fillets to the floor
         f = bx(min(x, x + d * r), max(x, x + d * r), a, b, Z0 - r, Z0 + 1).cut(cyl((x + d * r, a - 1, Z0 - r), (0, 1, 0), r, b - a + 2))
         s = s.union(f)
     return s
+
+
+CHIN = 61.0                                              # half width, ends beside the front hooks
+
+
+def chin():
+    """2 mm more below the front radar, where the floor would be 1.5 mm thick."""
+    g = outline(2.0).intersection(box(161, -CHIN, A, CHIN))
+    return prism(rnd(g, convex=4.0), Z0 - 2, Z0 + 4.5).faces('<Z').edges().chamfer(1.5)
 
 
 def sling_lug():
@@ -102,9 +119,9 @@ def pillar(p, r, z1, z0=ZF - 1):
 
 
 def body():
-    s = octagon(0, Z0, ZR).faces('<Z').edges().chamfer(4)
+    s = octagon(0, Z0, ZR).faces('<Z').edges().chamfer(4).union(chin())
     # sealed space, land for the lid, opening for the lid
-    s = s.cut(prism(CAVITY, ZF, ZS - RIM_T)).cut(prism(RIM_OPEN, ZS - RIM_T - 1, ZS + 1)).cut(prism(SEAT, ZS, ZL + 1))
+    s = s.cut(prism(CAVITY, ZF, ZS - RIM_T)).cut(prism(RIM_OPEN, ZS - RIM_T - 1, ZS + 1)).cut(prism(SEAT, ZS, ZR + 1))
     # open space above the lid level
     solid = [pocket_plan('R0', WALL), bay_plan(WALL)] + [well_plan(q, WELL_T) for q in CAM]
     tubes = unary_union([pocket_plan(q, WALL) for q in RAD if q != 'R0'])
@@ -118,12 +135,14 @@ def body():
         s = s.cut(prism(well_plan(q, WELL_T).intersection(INSIDE.buffer(-.01)), WELL_TOP, ZR + 1))
         s = s.cut(prism(rnd(well_plan(q), convex=WELL_R), LEDGE, WELL_TOP + 1))
         s = s.cut(prism(rnd(frame(q, WELL_X[0], FOOT_X, -w, w), convex=WELL_R), ZF, LEDGE + 1))
-        low = frame(q, FOOT_X + 3.5, 1.0, -w, w).difference(unary_union([pocket_plan(r, 3.5) for r in RAD]))      # pocket from below, saves weight
-        s = s.cut(prism(rnd(largest(low), convex=5.0), Z0 - 1, LEDGE - 12))
+        low = frame(q, FOOT_X + 3.5, 1.0, -w, w).difference(unary_union([CAVITY.buffer(3.5)] + [pocket_plan(r, 3.5) for r in RAD]))      # pocket from below, saves weight
+        low = [g for g in (low.geoms if hasattr(low, 'geoms') else [low]) if g.area > 150]
+        if low:                                          # none at the side cameras, the sealed space reaches below them
+            s = s.cut(prism(rnd(low[0], convex=5.0), Z0 - 1, LEDGE - 12))
         k = WIN
         s = s.cut(yaw(bx(k['seat'], 12, -k['half'], k['half'], -k['half'], k['half']).edges('|X').fillet(k['r']), q))
         s = s.cut(yaw(bx(-6, k['seat'] + 1, -k['land'], k['land'], -k['land'], k['land']).edges('|X').fillet(3), q))
-        s = s.cut(yaw(bx(-6, .6, -8.6, 8.6, 0, 40), q).intersect(bx(-A, A, -B, B, 0, WELL_TOP + 1)))             # way for the lens when the camera comes out
+        s = s.cut(prism(mouth_plan(q), P.SENS[q]['pos'][2] - 1, WELL_TOP + 1))                                   # way for the lens when the camera comes out
     for q in RAD:
         s = s.cut(pocket(q))
     s = s.cut(fan_bay())
@@ -145,6 +164,8 @@ def body():
     keep = prism(CAVITY.buffer(2), ZS - RIM_T - 5, ZS - RIM_T + .5)
     s = s.union(fuse([pillar(p, 5, ZS - RIM_T + .5, ZS - 10) for p in LID_X]).intersect(keep))                # thread bosses below the land
     # passages with thread
+    a, b = CAR_J2                                                                           # two flats on the post in front of the plug J2 of RK-PWR
+    s = s.cut(bx(a - 6, a - 2.5, b - 6, b + 6, P.PWR_TOP - 1, CAR_Z + 1)).cut(bx(a - 6, a + 6, b - 6, b - 2.5, P.PWR_TOP - 1, CAR_Z + 1))
     for p, d, m in (*GL.values(), VENT):
         s = s.union(cyl(move(p, d, 2), d, {12: 10.0, 16: 11.5}[m], 6.5)).cut(cyl(move(p, d, -3), d, (m - 1.5) / 2 + .1, 16))
         s = s.cut(cyl(move(p, d, 8.55), d, 11.0, 14).intersect(bx(-A, A, -B, B, ZF, ZS - RIM_T)))      # room for the nut
@@ -161,15 +182,11 @@ def body():
         s = s.union(cyl((x, y, zt - 2), (0, 0, 1), 6, ZR - zt + 2))
     # drains
     for p, r in DRAINS:
-        s = s.cut(cyl(p, (0, 0, -1), r, p[2] - Z0 + 1))
-    for q in RAD[1:]:                                                                       # from the lid level into the corner pockets, away from plug and vent
+        s = s.cut(cyl(p, (0, 0, -1), r, p[2] - Z0 + 4))
+    for q in RAD[1:]:                                                                       # from the lid level into the corner pockets, above the plug, beside the camera wells
         d = P.SENS[q]['size'][2] + DEEP[q]
-        for v in (26.0, -26.0):
+        for v in (13.0, -13.0):
             s = s.cut(wp(at(rbx(-d - WALL - 12, -d + 3, v - 5, v + 5, ZL - ZRAD, ZL - ZRAD + 6, 2.5, 'X'), q)))
-    # slots for the tongues of the radar carriers
-    for q in RAD:
-        d, h = P.SENS[q]['size'][2], min(P.SENS[q]['size'][:2]) / 2 + PAD
-        s = s.cut(wp(at(bx(-d - 2.3, -d + .1, -13, 13, -h - 3, -h + 1), q)))
     for q in CAM:                                                                           # room for the screw heads of the caps
         for p in cap_screws(q):
             s = s.cut(cyl((*p, WELL_TOP + CAP_T), (0, 0, 1), 3.1, 4))
@@ -186,8 +203,9 @@ def lugs_all():
 
 def drip():
     """Drip groove under the edge, so that water does not creep along the underside. Open at the lugs."""
-    g = prism(outline(5.5).difference(outline(8.0)), Z0 - 1, Z0 + 1.2)
-    return g.cut(bx(150, 200, 60, 110, 0, 60)).cut(bx(150, 200, -110, -60, 0, 60))
+    g = outline(5.5).difference(outline(8.0))
+    front = box(150, -CHIN - 2, A, CHIN + 2)
+    return prism(g.difference(unary_union([front, box(150, 57, A, 110), box(150, -110, A, -57)])), Z0 - 1, Z0 + 1.2).union(prism(g.intersection(box(150, -CHIN + 6, A, CHIN - 6)), Z0 - 3, Z0 - .8))
 
 
 TOP_Z = ZR                                               # highest point of the block
@@ -200,10 +218,11 @@ def dome_columns():
     return p + [(math.copysign(194, P.SENS[q]['pos'][0]), P.SENS[q]['pos'][1], WELL_TOP + CAP_T) for q in ('C0', 'C1', 'C4', 'C5')]
 
 
-DRAINS = [((-195.0, 52.0, 60.0), 3.0), ((-195.0, -52.0, 60.0), 3.0)]
+POCKET_DRAIN = {'R0': (35.0, -35.0), 'R1': (8.0, 26.0), 'R2': (-8.0, -26.0), 'R3': (1.0,), 'R4': (-1.0,)}      # across the pocket, beside the rails, the pads and the toes of the levers
+DRAINS = [((-195.0, 52.0, 60.0), 3.0), ((-195.0, -30.0, 60.0), 3.0)]
 for _q in RAD:
     _s = P.SENS[_q]
-    for _v in ((35.0, -35.0) if _q == 'R0' else (26.0, -26.0)):
+    for _v in POCKET_DRAIN[_q]:
         DRAINS.append(((*spot(_q, -_s['size'][2] - DEEP[_q] + 5, _v), 65.0), 3.0))
 
 
@@ -226,5 +245,5 @@ def holes(s):
     c += [csink((SHROUD[1] - .01, y, z), (1, 0, 0), CORE['M4'] / 2, 10, 2.8) for y, z in SHROUD_X]
     c += [v((x, y), ZR, 'M5', 9.5) for x, y, _ in dome_columns()[:4]]
     from top import MESH_Y
-    c += [v((200, y), ZR, 'M3', 5) for y in MESH_Y]
+    c += [v((200, y), ZR, 'M3', 8) for y in MESH_Y]
     return s.cut(comp(c))
