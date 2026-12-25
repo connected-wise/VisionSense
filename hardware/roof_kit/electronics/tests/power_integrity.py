@@ -4,7 +4,10 @@
     python power_integrity.py --run rk-pwr [TEXT]        voltage drop, neck, via and pin currents of every path whose name holds TEXT
     python power_integrity.py --heat rk-pwr              temperature rise from the copper loss of all paths together
     python power_integrity.py --sense                    error of the current measurements caused by copper between shunt and tap
+    python power_integrity.py --sweep                    module supply of RK-CAR with other contacts, other plating and missing vias
     python power_integrity.py --decoupling               impedance of the module supply and of the core rails
+    python power_integrity.py --spice rk-pwr             runs the SPICE cases of rk-pwr/sim or rk-car/sim again in a copy, compares (rk-pwr: 2 minutes)
+    python power_integrity.py --spice-copper             the 1 ms peak on RK-PWR once more, with the resistance of the board copper
     python power_integrity.py --figures                  pictures in figures/pi_*.png
     python power_integrity.py --report                   writes the tables into power_integrity.md
 
@@ -25,6 +28,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 
 if '--extract' not in sys.argv:                                  # KiCad's Python has no numpy
@@ -544,11 +548,14 @@ def cases(name):
         c('R201 to L1, protected battery', 'VPROT', 9.5, ('R201', None), ('L1', -IB))
         c('L1 to both phases', 'VIN_PWR', 9.5, ('L1', None), ('Q4', -IB / 2), ('Q8', -IB / 2))
         for p, (q1, q2, q3, q4, l, r, ro, ch, cb) in dict(A=('Q4', 'Q5', 'Q6', 'Q7', 'L2', 'R202', 'R204', ('C24', 'C25'), 'C16'), B=('Q8', 'Q9', 'Q10', 'Q11', 'L3', 'R203', 'R205', ('C52', 'C53'), 'C44')).items():
-            c(f'Phase {p}, switch node 1', f'SW1_{p}', 9.5, (l, None), (q1, IL))
-            c(f'Phase {p}, switch node 2', f'SW2_{p}', 9.5, (l, None), (q3, -IL * D), (q4, -IL * (1 - D)), duty=1 / (D ** 2 + (1 - D) ** 2), note='Q6 and Q7 (Q10 and Q11) carry the full inductor current in turns')
-            c(f'Phase {p}, Q6 or Q10 to the shunt', f'CS_{p}', 9.5, (r, None), (q3, IL * D), duty=1 / D)
-            c(f'Phase {p}, output FET to shunt', f'VO_{p}', 23.5, (ro, None), (q4, IL * (1 - D)), duty=1.0)
-            c(f'Phase {p}, ripple current into the capacitors (rms)', f'VO_{p}', 23.5, (q4, None), (ch[0], -3.95), (ch[1], -3.95), peak=True, note='rms value of the pulsed current, calc.py: 7.9 A')
+            # at 9.5 V the first half bridge stays on, the two FETs of the second one carry the full inductor current in turns. Rms values
+            r3, r4 = IL * math.sqrt(D), IL * math.sqrt(1 - D)
+            c(f'Phase {p}, switch node 1, {q1} to {l}', f'SW1_{p}', 9.5, (l, None), (q1, IL))
+            c(f'Phase {p}, switch node 2, {l} to {q3} (rms)', f'SW2_{p}', 9.5, (l, None), (q3, -r3))
+            c(f'Phase {p}, switch node 2, {l} to {q4} (rms)', f'SW2_{p}', 9.5, (l, None), (q4, -r4))
+            c(f'Phase {p}, {q3} to {r} (rms)', f'CS_{p}', 9.5, (r, None), (q3, r3))
+            c(f'Phase {p}, {q4} to {ro}', f'VO_{p}', 23.5, (ro, None), (q4, IL * (1 - D)))
+            c(f'Phase {p}, ripple current into {ch[0]} and {ch[1]} (rms)', f'VO_{p}', 23.5, (q4, None), (ch[0], -3.95), (ch[1], -3.95), note='rms value of the pulsed current, calc.py: 7.9 A')
         c('Bus at 300 W, 11 A to the carrier', '+23V5', 23.5, ('R204', None), ('R205', IO / 2), ('R206', -9.0), ('U13', -2.75), ('U16', -.6), ('U19', -.1), ('U20', -.1), ('U24', -.11), ('U25', -.11))
         c('Bus with every sensor output at its limit', '+23V5', 23.5, ('R204', None), ('R205', 7.02), *[(f'U{16 + i}', -2.14) for i in range(3)], *[(f'U{19 + i}', -1.09) for i in range(7)])
         c('Carrier output, R206 to Q19', 'VCAR_S', 23.5, ('R206', None), ('Q19', -11.0))
@@ -577,7 +584,7 @@ def cases(name):
         c('Module supply, L3 to R65', '/DCDC/16V_OUT', 15.9, ('L3', None), ('R65', -HV))
         c('Module supply, R65 to J1, T5000 at 130 W', 'SYS_VIN_HV', 15.9, ('R65', None), ('J1', -HV, None, rc))
         c('Module supply, T5000 at 130 W, contacts without resistance', 'SYS_VIN_HV', 15.9, ('R65', None), ('J1', -HV, None, 1e-5), peak=True, note='worst sharing between the pins')
-        c('Module supply, R65 to J1, T4000 at 90 W', 'SYS_VIN_HV', 15.9, ('R65', None), ('J1', -5.66, None, rc), peak=True)
+        c('Module supply, R65 to J1, T4000 at 90 W', 'SYS_VIN_HV', 15.9, ('R65', None), ('J1', -5.66, None, rc))
         c('Module supply, T5000 330 W for 1 ms, start of the step', 'SYS_VIN_HV', 15.9, ('R65', HV), ('J1', -20.8, None, rc), ('C405', 4.2), ('C406', None), ('C407', 4.2), peak=True, note='the three 1 mF capacitors give 12.6 A')
         c('Module supply, T4000 200 W for 1 ms, start of the step', 'SYS_VIN_HV', 15.9, ('R65', 5.66), ('J1', -12.6, None, rc), ('C405', 2.3), ('C406', None), ('C407', 2.3), peak=True)
         c('Always-on 5 V, U75 to L8', '/DCDC/5V_{AON}_SW', 5, ('U75', None), ('L8', -MV), g=.05)
@@ -704,10 +711,10 @@ def do_heat(name):
 # ---------------------------------------------------------------- current sense taps
 SENSE = [                                                        # board, shunt, ohm, (path, tap part) on both sides, what reads it
     ('rk-pwr', 'R201', .75e-3, ('Q3 to R201', 'NT1'), ('R201 to L1, protected battery', 'NT2'), 'battery current limit and monitor'),
-    ('rk-pwr', 'R204', 6e-3, ('Phase A, output FET to shunt', 'R24'), ('Bus at 300 W, 11 A to the carrier', 'R25'), 'average current loop, phase A'),
-    ('rk-pwr', 'R205', 6e-3, ('Phase B, output FET to shunt', 'R40'), ('Bus at 300 W, 11 A to the carrier', 'R41'), 'average current loop, phase B'),
-    ('rk-pwr', 'R204', 6e-3, ('Phase A, output FET to shunt', 'U5'), ('Bus at 300 W, 11 A to the carrier', 'U5'), 'phase current monitor A'),
-    ('rk-pwr', 'R205', 6e-3, ('Phase B, output FET to shunt', 'U6'), ('Bus at 300 W, 11 A to the carrier', 'U6'), 'phase current monitor B'),
+    ('rk-pwr', 'R204', 6e-3, ('Phase A, Q7 to R204', 'R24'), ('Bus at 300 W, 11 A to the carrier', 'R25'), 'average current loop, phase A'),
+    ('rk-pwr', 'R205', 6e-3, ('Phase B, Q11 to R205', 'R40'), ('Bus at 300 W, 11 A to the carrier', 'R41'), 'average current loop, phase B'),
+    ('rk-pwr', 'R204', 6e-3, ('Phase A, Q7 to R204', 'U5'), ('Bus at 300 W, 11 A to the carrier', 'U5'), 'phase current monitor A'),
+    ('rk-pwr', 'R205', 6e-3, ('Phase B, Q11 to R205', 'U6'), ('Bus at 300 W, 11 A to the carrier', 'U6'), 'phase current monitor B'),
     ('rk-pwr', 'R206', 2e-3, ('Bus at 300 W, 11 A to the carrier', 'NT5'), ('Carrier output, R206 to Q19', 'NT6'), 'carrier output switch'),
     ('rk-car', 'R65', 1e-3, ('Module supply, L3 to R65', 'R364'), ('Module supply, R65 to J1, T5000 at 130 W', 'R370'), 'module supply monitor'),
     ('rk-car', 'R366', 1e-3, ('Always-on 5 V, L8 to R366', 'R314'), ('Always-on 5 V, R366 to Q9', 'R367'), 'always-on 5 V monitor'),
@@ -732,6 +739,29 @@ def do_sense():
         out.append(dict(board=bd, shunt=sh, use=what, amps=float(amps), shunt_mv=float(1e3 * ohm * amps), tap_error_mv=float(1e3 * err), error_pct=float(100 * err / (ohm * amps))))
         print(out[-1], flush=True)
     json.dump(out, open(os.path.join(CACHE, 'res', 'sense.json'), 'w'), indent=1)
+
+
+# ---------------------------------------------------------------- what the result depends on
+def do_sweep():
+    """the module supply of RK-CAR with other contacts, other plating and a missing via"""
+    title, out = 'Module supply, R65 to J1, T5000 at 130 W', []
+    for what, rc, wall, tool, cut in (('as in the table: contact 30 mOhm, hole 0.10 mm, 20 um copper', .030, .020, .1, 0), ('contact 15 mOhm', .015, .020, .1, 0), ('contact 5 mOhm', .005, .020, .1, 0),
+                                      ('hole 0.10 mm, 10 um copper', .030, .010, .1, 0), ('hole 0.20 mm, 20 um copper', .030, .020, .2, 0), ('the two busiest vias open', .030, .020, .1, 2)):
+        b = Board('rk-car'); b.wall = wall
+        c = dict(next(c for c in cases('rk-car') if c['title'] == title))
+        c['terms'] = [t[:3] + (rc if t[0] == 'J1' else t[3],) for t in c['terms']]
+        for v in b.vias:
+            v[4] = max(v[4], tool)
+        if cut:
+            seen = []
+            for v in run_case(b, c).vias:
+                if v[1:3] not in seen:
+                    seen.append(v[1:3])
+            b.vias = [v for v in b.vias if (v[1], v[2]) not in seen[:cut]]
+        s = summary(b, c, run_case(b, c)); j, v = s['pins']['J1'], s['via']
+        out.append(dict(case=what, drop_mv=s['drops_mv']['J1'], pin=j['most'][0], pin_a=j['most'][1], via_a=v['amps'], barrel_rise=v['barrel_rise'], via_at=[round(v['x'], 1), round(v['y'], 1)]))
+        print(out[-1], flush=True)
+    json.dump(out, open(os.path.join(CACHE, 'res', 'sweep.json'), 'w'), indent=1)
 
 
 # ---------------------------------------------------------------- checks with a known answer
@@ -792,10 +822,11 @@ def do_check():
         json.dump(dict(stamp=stamp, rows=json.load(open(f))), open(f, 'w'))
     old = {x['path']: x for x in json.load(open(f))['rows']}
     b = Board('rk-pwr'); I = 33.6
-    for path, net, terms, tol in (('Q1, Q2 to Q3', 'VSRC', (('Q3', None), ('Q1', I / 2), ('Q2', I / 2)), .1), ('R201 to L1', 'VPROT', (('R201', None), ('L1', -I)), .15),
+    # check_copper.py ties both FETs of a half bridge to one node. The paths below repeat that, the results further up do not
+    for path, net, terms, tol in (('Switch node 1, phase A', 'SW1_A', (('L2', None), (('Q4', 'Q5'), 16.3)), .15), ('Switch node 2, phase A', 'SW2_A', (('L2', None), (('Q6', 'Q7'), -16.3)), .15), ('Q1, Q2 to Q3', 'VSRC', (('Q3', None), ('Q1', I / 2), ('Q2', I / 2)), .1), ('R201 to L1', 'VPROT', (('R201', None), ('L1', -I)), .15),
                                   ('L1 to both phases', 'VIN_PWR', (('L1', None), ('Q4', -I / 2), ('Q8', -I / 2)), .1), ('Q19 to J2', 'VCAR', (('Q19', None), ('J2', -11.)), .1),
                                   ('Shunts back to J101', 'GND', (('J101', None), ('R202', I / 2), ('R203', I / 2)), .1)):
-        F = dc(b, net, [(p, b.pins(net, p, None), a, 0) for p, a in terms], g=.25 if net == 'GND' else .1, temp=75)
+        F = dc(b, net, [(str(p), [i for q in ((p,) if isinstance(p, str) else p) for i in b.pins(net, q, None)], a, 0) for p, a in terms], g=.25 if net == 'GND' else .1, temp=75)
         show(f'rk-pwr {path}: this solver against check_copper.py', 1e3 * max(abs(x) for x in F.vt), old[path]['drop_mv'], 'mV', tol)
     json.dump(out, open(os.path.join(CACHE, 'res', 'check.json'), 'w'), indent=1)
     if not all(x['ok'] for x in out):
@@ -835,11 +866,66 @@ def do_decoupling():
     out = []
     for r in RAILS:
         z, t = impedance(r, f), r['sag'] / r['step']
-        k = z.argmax(); over = f[z > t]
+        over, low = f[z > t], f[f < 1e6]
+        half, slow = impedance({**r, 'caps': [(n, c, s / 2, e, l) for n, c, s, e, l in r['caps']]}, low).max(), impedance({**r, 'fc': r['fc'] / 3}, low).max()
         out.append(dict(rail=r['name'], step_a=r['step'], sag_mv=1e3 * r['sag'], target_mohm=1e3 * t, why=r['why'], farad_uf=1e6 * sum(n * c * s for n, c, s, _, _ in r['caps']), peak_mohm=float(1e3 * z[f < 1e6].max()),
-                        at_khz=float(f[f < 1e6][z[f < 1e6].argmax()] / 1e3), at_10mhz_mohm=float(1e3 * z[-1]), crosses_mhz=float(over[0] / 1e6) if len(over) else None))
+                        at_khz=float(f[f < 1e6][z[f < 1e6].argmax()] / 1e3), at_10mhz_mohm=float(1e3 * z[-1]), half_caps_mohm=float(1e3 * half), third_bandwidth_mohm=float(1e3 * slow), crosses_mhz=float(over[0] / 1e6) if len(over) else None))
         print(out[-1])
     json.dump(out, open(os.path.join(CACHE, 'res', 'decoupling.json'), 'w'), indent=1)
+
+
+# ---------------------------------------------------------------- the SPICE cases of the two boards, run again
+SPICE = {'rk-pwr': [('sim/run_sims.py', 'results.json')], 'rk-car': [('sim/peak_load.py', 'peak-load.json'), ('sim/start_chain.py', 'start-chain.json')]}
+
+
+def do_spice(name):
+    """runs a copy of the scripts of rk-pwr/sim or rk-car/sim and compares every number with the stored result files"""
+    import shutil
+    import time
+
+    def flat(o, p=''):
+        for k, v in o.items() if isinstance(o, dict) else enumerate(o):
+            yield from flat(v, f'{p}/{k}') if isinstance(v, (dict, list)) else [(f'{p}/{k}', v)]
+    src, dst, out = os.path.join(ELEC, name), os.path.join(CACHE, 'spice', name), []
+    shutil.rmtree(dst, ignore_errors=True); shutil.copytree(src, dst, ignore=shutil.ignore_patterns('fab', 'lib', '*.kicad_*', '*.jpg', '*.pdf', '*.ses', 'verification', '__pycache__'))
+    for script, js in SPICE[name]:
+        t, j = time.time(), os.path.join(dst, 'sim', js)
+        os.remove(j)                                                 # a run that writes nothing must not look like a match
+        r = subprocess.run([sys.executable, os.path.join(dst, script), os.path.join(dst, 'work')], capture_output=True, text=True)
+        open(os.path.join(dst, js + '.log'), 'w').write(r.stdout + r.stderr)
+        if r.returncode or not os.path.exists(j):
+            raise SystemExit(f'{script} failed: ' + (r.stdout + r.stderr)[-1500:])
+        a, b = dict(flat(json.load(open(os.path.join(src, 'sim', js))))), dict(flat(json.load(open(j))))
+        num = [k for k in a if k in b and isinstance(a[k], (int, float)) and not isinstance(a[k], bool)]
+        d = max([abs(a[k] - b[k]) / max(abs(a[k]), abs(b[k]), 1e-9) for k in num] or [0])
+        bad = sorted(set(a) ^ set(b)) + [k for k in a if k in b and k not in num and a[k] != b[k]]
+        out.append(dict(board=name, script=script, seconds=round(time.time() - t), values=len(a), largest_difference_pct=100 * d, other=len(bad), checks_ok=r.stdout.count('  ok '), checks_failed=r.stdout.count('  FAIL')))
+        print(out[-1], bad[:5], flush=True)
+    json.dump(out, open(os.path.join(CACHE, 'res', f'spice-{name}.json'), 'w'), indent=1)
+    shutil.rmtree(os.path.join(dst, 'work'), ignore_errors=True)        # several hundred MB of curves
+
+
+def do_spice_copper():
+    """module_peak.cir of rk-pwr with the copper of the board: R201 reads 0.782 instead of 0.75 mOhm (--sense), 1.3 mOhm more between battery and converters"""
+    sim, work, out = os.path.join(ELEC, 'rk-pwr', 'sim'), os.path.join(CACHE, 'spice', 'copper'), []
+    os.makedirs(work, exist_ok=True)
+    text = open(os.path.join(sim, 'module_peak.cir')).read(); first = re.search(r'^\.param .*$', text, re.M).group(0)
+    t5, copper, low, lim = dict(P0=172, P1=383), dict(R1S='0.782m', RB='16.3m'), dict(VCSA='100m', VCSB='100m'), dict(U1L='45m', VCSA='140m', VCSB='140m')      # cases of run_sims.py
+    names = 'bus car vin raw ila ilb ss run cnt comp en limb vprot'.split()
+
+    def one(j):
+        i, title, par, what, extra, vb = j
+        v = dict(re.findall(r'(\w+)=(\S+)', first)); v.update({k: str(x) for k, x in {**t5, **par, **extra, 'VB': vb}.items()})
+        dat, cir = os.path.join(work, f'{i}.dat'), os.path.join(work, f'{i}.cir')
+        open(cir, 'w').write(text.replace(first, '.param ' + ' '.join(f'{k}={x}' for k, x in v.items()), 1).replace('OUTFILE', dat))
+        subprocess.run(['ngspice', '-b', cir], capture_output=True, timeout=300)
+        d = np.loadtxt(dat); os.remove(dat); a = d[:, 0] > 59.9e-3; q = {n: d[a, i + 1] for i, n in enumerate(names)}
+        return dict(case=title, model=what, battery_v=vb, bus_min=float(q['bus'].min()), bus_max=float(q['bus'].max()), rides_through=bool(min(q['bus'].min(), q['car'].min()) > 17.8 and q['run'].min() > .5))      # test of run_sims.py
+    jobs = [(title, par, what, extra, vb) for title, par in (('T5000, typical', {}), ('T5000, LM5176 peak limit 100 mV', low), ('T5000, U1 limit 45 mV, peak limit 140 mV', lim), ('T5000, slope ramp lowers a 100 mV limit, overvoltage trip 24.08 V', {**low, 'SLP': 1, 'VOV': 24.08})) for what, extra in (('as stored', {}), ('with board copper', copper)) for vb in (9.5, 10, 10.5, 11, 12, 13.5)]
+    with ThreadPoolExecutor(2) as ex:
+        for x in ex.map(one, [(i, *j) for i, j in enumerate(jobs)]):
+            out.append(x); print(x, flush=True)
+    json.dump(out, open(os.path.join(CACHE, 'res', 'spice-copper.json'), 'w'), indent=1)
 
 
 # ---------------------------------------------------------------- pictures
@@ -860,11 +946,13 @@ def do_figures():
         x0, y0, w, h = b.box
         o = coverage(b, None, .25, (x0, y0, int(w / .25), int(h / .25)))[l][0]
         ax.imshow(np.where(o > .5, 1.0, np.nan), extent=(0, int(w / .25) * .25, int(h / .25) * .25, 0), cmap=LinearSegmentedColormap.from_list('g', ['#f1f1ef', '#f1f1ef']), interpolation='nearest')
+        nets = {}
         for F in Fs:
-            wx, wy, mx, my = F.win
-            if F.cov[l] is None:
-                continue
-            j = np.hypot(F.jx[l], F.jy[l]) / b.thick[l]
+            if F.cov[l] is not None:
+                nets.setdefault(F.net, []).append(F)
+        for G in nets.values():                                      # two states of one net follow each other in time, so their squares add up
+            F = G[0]; wx, wy, mx, my = F.win
+            j = np.sqrt(sum(q.jx[l].astype(float) ** 2 + q.jy[l].astype(float) ** 2 for q in G)) / b.thick[l]
             im = ax.imshow(np.where(F.cov[l] > .5, j, np.nan), extent=(wx - x0, wx - x0 + mx * F.g, wy - y0 + my * F.g, wy - y0), cmap=cm, vmin=0, vmax=top, interpolation='nearest')
         ax.set_aspect('equal'); ax.tick_params(length=0)
         for s in ax.spines.values():
@@ -886,23 +974,35 @@ def do_figures():
     for t, xy, d in ((f'J1, 19 pins, {left:.1f} A', (27, 18), (1, -2)), (f'J1, 20 pins, {right:.1f} A', (86, 19), (3.5, 1)), ('R65, 8.2 A in', p('R65'), (3, -3)), ('two vias of 0.1 mm\ncarry 2.4 A', (87.1, 27.4), (4, 1))):
         ax[0].text(xy[0] + d[0], xy[1] + d[1], t, fontsize=8.5, color=INK, va='center')
     ax[1].set_xlabel('mm'); fig.suptitle('RK-CAR, SYS_VIN_HV with 8.2 A to the module (T5000 at 130 W). Circles: vias above 0.4 A', x=.02, ha='left', fontsize=10.5)
-    fig.colorbar(im, ax=ax, shrink=.6, label='A per mm² of copper', pad=.02).outline.set_visible(False)
+    fig.colorbar(im, ax=ax, shrink=.6, label='A per mm² of copper', pad=.02, extend='max').outline.set_visible(False)
     fig.savefig(os.path.join(fig_dir, 'pi_rk-car_module_supply.png'), dpi=130, facecolor=SURF, bbox_inches='tight'); plt.close(fig)
     # 2 battery path of RK-PWR
     b = Board('rk-pwr')
-    names = ('Battery stud to Q1, Q2', 'Q1, Q2 to Q3', 'Q3 to R201', 'R201 to L1, protected battery', 'L1 to both phases', 'Phase A, switch node 1', 'Phase A, switch node 2', 'Phase B, switch node 1', 'Phase B, switch node 2',
-             'Phase A, output FET to shunt', 'Phase B, output FET to shunt', 'Bus at 300 W, 11 A to the carrier', 'Carrier output, R206 to Q19', 'Carrier output, Q19 to J2', '12 V converter to L5', '12 V bus, L5 to the camera switches')
+    names = ('Battery stud to Q1, Q2', 'Q1, Q2 to Q3', 'Q3 to R201', 'R201 to L1, protected battery', 'L1 to both phases', 'Phase A, switch node 1, Q4 to L2', 'Phase A, switch node 2, L2 to Q6 (rms)', 'Phase A, switch node 2, L2 to Q7 (rms)', 'Phase A, Q6 to R202 (rms)', 'Phase B, switch node 1, Q8 to L3', 'Phase B, switch node 2, L3 to Q10 (rms)', 'Phase B, switch node 2, L3 to Q11 (rms)', 'Phase B, Q10 to R203 (rms)',
+             'Phase A, Q7 to R204', 'Phase B, Q11 to R205', 'Bus at 300 W, 11 A to the carrier', 'Carrier output, R206 to Q19', 'Carrier output, Q19 to J2', '12 V converter to L5', '12 V bus, L5 to the camera switches')
     Fs = [run_case(b, next(c for c in cases('rk-pwr') if c['title'] == n)) for n in names]
-    fig, ax = plt.subplots(figsize=(9.4, 5.6)); im = density(ax, b, Fs, 0, 100)
+    fig, ax = plt.subplots(figsize=(9.4, 5.6)); im = density(ax, b, Fs, 0, 120)
     ax.set_xlim(0, 160); ax.set_ylim(90, 0); ax.set_xlabel('mm'); ax.set_ylabel('mm')
     for ref in ('J101', 'J1', 'Q1', 'Q2', 'Q3', 'R201', 'L1', 'L2', 'L3', 'Q4', 'Q8', 'Q7', 'Q11', 'R204', 'R205', 'R206', 'Q19', 'J2', 'U13', 'L5'):
         if ref in b.parts:
             x, y = b.parts[ref][1] - b.box[0], b.parts[ref][2] - b.box[1]
             ax.text(x, y, ref, fontsize=8, ha='center', va='center', color=INK, bbox=dict(boxstyle='round,pad=.15', fc='#ffffffcc', ec='none'))
     ax.set_title('RK-PWR, F.Cu at 300 W and 9.5 V (33.6 A from the battery)', loc='left', fontsize=10.5)
-    fig.colorbar(im, ax=ax, shrink=.6, label='A per mm² of copper', pad=.02).outline.set_visible(False)
+    fig.colorbar(im, ax=ax, shrink=.6, label='A per mm² of copper', pad=.02, extend='max').outline.set_visible(False)
     fig.savefig(os.path.join(fig_dir, 'pi_rk-pwr_power_path.png'), dpi=130, facecolor=SURF, bbox_inches='tight'); plt.close(fig)
-    # 3 temperature rise
+    # 3 the tight spots of phase A
+    Fs = [run_case(b, dict(next(c for c in cases('rk-pwr') if c['title'] == n), g=.05)) for n in names if n.startswith('Phase A')]
+    fig, ax = plt.subplots(figsize=(9.4, 5.0)); im = density(ax, b, Fs, 0, 200)
+    ax.set_xlim(59.5, 92); ax.set_ylim(32, 14.5); ax.set_xlabel('mm'); ax.set_ylabel('mm')
+    for ref, dx, dy in (('Q4', 0, -1.6), ('Q5', 0, 0), ('Q6', 0, 0), ('Q7', 0, -1.6), ('L2', -5, -4.4), ('L2', 5.5, -4.4), ('R202', 0, 0)):
+        x, y = b.parts[ref][1] - b.box[0], b.parts[ref][2] - b.box[1]
+        ax.text(x + dx, y + dy, ref, fontsize=8.5, ha='center', va='center', color=INK, bbox=dict(boxstyle='round,pad=.15', fc='#ffffffcc', ec='none'))
+    for t, xy, at in (('0.42 mm', (65.4, 24.2), (66.3, 17.4)), ('0.45 mm', (67.0, 27.52), (64.6, 30.6)), ('1.5 mm', (72.6, 19.2), (74.8, 15.4))):
+        ax.annotate(t, xy, at, fontsize=8.5, color=INK, ha='center', va='center', arrowprops=dict(arrowstyle='-', color=SERIES[1], lw=1.3, shrinkB=2), bbox=dict(boxstyle='round,pad=.15', fc='#ffffffcc', ec='none'))
+    ax.set_title('RK-PWR, phase A on F.Cu, rms current density at 300 W and 9.5 V', loc='left', fontsize=10.5)
+    fig.colorbar(im, ax=ax, shrink=.7, label='A per mm² of copper', pad=.02, extend='max').outline.set_visible(False)
+    fig.savefig(os.path.join(fig_dir, 'pi_rk-pwr_phase_a.png'), dpi=130, facecolor=SURF, bbox_inches='tight'); plt.close(fig)
+    # 4 temperature rise
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
     for a, n in zip(ax, ('rk-pwr', 'rk-car')):
         t = np.load(os.path.join(CACHE, 'res', n + '-heat.npz'))['t'][0]
@@ -913,7 +1013,7 @@ def do_figures():
             s.set_visible(False)
     fig.colorbar(im, ax=ax, shrink=.8, label='K above the air, copper loss only', pad=.02).outline.set_visible(False)
     fig.savefig(os.path.join(fig_dir, 'pi_temperature_rise.png'), dpi=130, facecolor=SURF, bbox_inches='tight'); plt.close(fig)
-    # 4 impedance
+    # 5 impedance
     f = np.logspace(3, 7, 1500)
     pick = [r for r in RAILS if '440' not in r['name']]
     fig, ax = plt.subplots(1, len(pick), figsize=(12.5, 3.1), sharey=True)
@@ -950,23 +1050,47 @@ def do_report():
     blocks['heat'] = '\n'.join(['| Board | Copper loss, W | Mean rise, K | Highest rise, K | Where |', '|---|---|---|---|---|'] + [f"| {h['board']} | {h['loss_w']:.2f} | {h['mean_rise']:.1f} | {h['max_rise']:.1f} | {h['layer']} ({h['x']:.0f}, {h['y']:.0f}) |" for h in (res(n + '-heat') for n in ('rk-pwr', 'rk-car', 'rk-cam4', 'rk-net'))])
     blocks['check'] = '\n'.join(['| Case | This solver | Expected | Difference | Limit |', '|---|---|---|---|---|'] + [f"| {c['case']} | {c['solver']:.3f} {c['unit']} | {c['expected']:.3f} {c['unit']} | {c['error_pct']:+.1f} % | {c['limit_pct']:.1f} % |" for c in res('check')])
     blocks['sense'] = '\n'.join(['| Shunt | Reads | A | Shunt voltage, mV | Added by copper, mV | Reads too high by |', '|---|---|---|---|---|---|'] + [f"| {c['board']} {c['shunt']} | {c['use']} | {c['amps']:.1f} | {c['shunt_mv']:.1f} | {c['tap_error_mv']:+.3f} | {c['error_pct']:+.1f} % |" for c in res('sense')])
-    blocks['decoupling'] = '\n'.join(['| Rail | Step | Allowed dip | Target | Capacitance left | Highest impedance below 1 MHz | At 10 MHz |', '|---|---|---|---|---|---|---|'] + [f"| {c['rail']} | {c['step_a']:.2f} A ({c['why']}) | {c['sag_mv']:.0f} mV | {c['target_mohm']:.0f} mΩ | {c['farad_uf']:.0f} µF | {c['peak_mohm']:.1f} mΩ at {c['at_khz']:.0f} kHz | {c['at_10mhz_mohm']:.0f} mΩ |" for c in res('decoupling')])
+    blocks['decoupling'] = '\n'.join(['| Rail | Step | Allowed dip | Target | Capacitance left | Highest impedance below 1 MHz | Same, half the capacitance left | Same, a third of the bandwidth |', '|---|---|---|---|---|---|---|---|'] + [f"| {c['rail']} | {c['step_a']:.2f} A ({c['why']}) | {c['sag_mv']:.0f} mV | {c['target_mohm']:.0f} mΩ | {c['farad_uf']:.0f} µF | {c['peak_mohm']:.1f} mΩ at {c['at_khz']:.0f} kHz | {c['half_caps_mohm']:.1f} mΩ | {c['third_bandwidth_mohm']:.1f} mΩ{' (over)' if c['third_bandwidth_mohm'] > c['target_mohm'] else ''} |" for c in res('decoupling')])
+    blocks['spice'] = '\n'.join(['| Script | Values compared | Largest difference | Built-in checks | Time, s |', '|---|---|---|---|---|'] + [f"| {c['board']}/{c['script']} | {c['values']} | {c['largest_difference_pct']:.3f} % | {str(c['checks_ok']) + ' pass, ' + str(c['checks_failed']) + ' fail' if c['checks_ok'] + c['checks_failed'] else 'none in the script'} | {c['seconds']} |" for n in ('rk-pwr', 'rk-car') for c in res('spice-' + n)])
+    p, t = json.load(open(os.path.join(CACHE, 'spice', 'rk-pwr', 'sim', 'results.json'))), []
+    for k, c in p.items():
+        if 'vprot_max' in c:
+            t.append(f"| {c['title']} | VPROT {c['vprot_max']:.1f} V, Q1 and Q2 {c['fet_vds_max']:.0f} V and {c['fet_peak_w']:.0f} W for {c['fet_linear_ms']:.1f} ms | below 40 V, 120 V and {c['fet_soa_w']:.0f} W | {'bus rides through' if c['main_bus_rides_through'] else format(c['converters_off_ms'], '.0f') + ' ms without the bus, as designed'} |")
+        elif 'dip' in c:
+            t.append(f"| Step 4.7 to 11 A, {c['title']} | bus {c['before']:.2f} V, dip {1e3 * c['dip']:.0f} mV, highest {max(c['peak_after_release'], c['startup_max']):.2f} V, phases {1e3 * c['share_error_step_a']:.0f} mA apart | dip below 4 %, below 24.08 V, below 300 mA | holds |")
+        elif 'before the review' not in c['title']:
+            g = next(x for x in c['rows'] if x['battery_v'] == c['rides_from_v'])
+            t.append(f"| 1 ms peak, {c['title']} | bus {g['bus_min']:.1f} to {g['bus_max']:.2f} V, converter input {g['vin_min']:.1f} V | from 12 V or lower | rides through from {c['rides_from_v']} V battery |")
+    blocks['spice-pwr'] = '\n'.join(['| Case | Result | Limit in the script | Outcome |', '|---|---|---|---|'] + t)
+    q, t = json.load(open(os.path.join(CACHE, 'spice', 'rk-car', 'sim', 'peak-load.json'))), []
+    for c in q['peak_load']:
+        if c['added_capacitors'] and 'ECO-03' in c['r41']:
+            t.append(f"| {c['module']}, {c['base_w']} to {c['peak_w']} W for 1 ms, U11 limit {c['average_limit_a']:.1f} A, 3 x 1 mF at {100 * c['capacitance_tolerance']:.0f} % | lowest {c['min_v']:.2f} V, inductor {c['peak_inductor_a']:.1f} A | 14.31 V | {'holds' if c['power_good_holds'] else 'power good falls for ' + str(c['time_below_pgood_us']) + ' µs'} |")
+    c = [x for x in json.load(open(os.path.join(CACHE, 'spice', 'rk-car', 'sim', 'start-chain.json')))['press'] if x['parts'] == 'released']
+    t.append(f"| Automatic start after a gap of 0 to 30 s | press of {min(x['press_low_ms'] for x in c)} to {max(x['press_high_ms'] for x in c)} ms, released after at most {max(x['longest_until_released_ms'] for x in c)} ms | longer than 60 ms, shorter than 4800 ms | {'starts in every corner' if all(x['start_guaranteed'] for x in c) else 'does not start in every corner'} |")
+    blocks['spice-car'] = '\n'.join(['| Case | Result | Limit | Outcome |', '|---|---|---|---|'] + t)
+    c = res('spice-copper'); lo = lambda n, m: min((x['battery_v'] for x in c if x['case'] == n and x['model'] == m and all(y['rides_through'] for y in c if y['case'] == n and y['model'] == m and y['battery_v'] >= x['battery_v'])))
+    blocks['spice-copper'] = '\n'.join(['| Case | Lowest battery voltage, as stored | With the copper of the board |', '|---|---|---|'] + [f"| {n} | {lo(n, 'as stored')} V | {lo(n, 'with board copper')} V |" for n in dict.fromkeys(x['case'] for x in c)])
+    blocks['sweep'] = '\n'.join(['| Change | Drop, mV | Busiest pin of J1 | Busiest via | Middle of the barrel, K |', '|---|---|---|---|---|'] + [f"| {c['case'].replace('mOhm', 'mΩ').replace(' um ', ' µm ')} | {c['drop_mv']:.1f} | {c['pin']}, {c['pin_a']:.2f} A | {c['via_a']:.2f} A at ({c['via_at'][0]:.0f}, {c['via_at'][1]:.0f}) | {c['barrel_rise']:.1f} |" for c in res('sweep')])
     f = os.path.join(HERE, 'power_integrity.md')
     s = open(f, encoding='utf-8').read()
     for k, v in blocks.items():
-        s = re.sub(rf'(<!-- {k} -->\n).*?(\n<!-- end {k} -->)', lambda m: m[1] + v + m[2], s, flags=re.S)
+        s = re.sub(rf'(<!-- {k} -->\n).*?(<!-- end {k} -->)', lambda m: m[1] + v + '\n' + m[2], s, flags=re.S)
     open(f, 'w', encoding='utf-8').write(s)
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    todo = {'--sense': do_sense, '--check': do_check, '--decoupling': do_decoupling, '--figures': do_figures, '--report': do_report}
+    todo = {'--sense': do_sense, '--sweep': do_sweep, '--check': do_check, '--decoupling': do_decoupling, '--spice-copper': do_spice_copper, '--figures': do_figures, '--report': do_report}
     if a[:1] == ['--extract']:
         extract(a[1])
     elif a[:1] == ['--run']:
         do_run(a[1], ' '.join(a[2:]))
     elif a[:1] == ['--heat']:
         do_heat(a[1])
+    elif a[:1] == ['--spice']:
+        os.makedirs(os.path.join(CACHE, 'res'), exist_ok=True)
+        do_spice(a[1])
     elif a[:1] and a[0] in todo:
         os.makedirs(os.path.join(CACHE, 'res'), exist_ok=True)
         todo[a[0]]()
