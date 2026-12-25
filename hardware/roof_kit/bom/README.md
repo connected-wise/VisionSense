@@ -29,9 +29,9 @@ Every list line has a `release` value. Buy only lines with `now`.
 1. **Ask today**: quotes for lidar, radars, cameras with the 30 degree lens, module, car connector. No lead time was found for most of them, so they can hold up everything. Ask about the header 105310-2210 on the same day: seven lines wait for that answer.
 2. **Buy stage A**, lines `now`. The connector pair ASP-184329-01 and ASP-184330-01 is part of it. Mate it by hand and measure the 10 mm. Both big boards depend on it. Order the carrier only when the maker has answered about the camera driver (see below).
 3. **Buy the long lead parts** of the boards (next table).
-4. **RK-NET**: five bare boards, two assembled. Steps 1 to 5 of its bring-up run without another board.
-5. **RK-CAR**: five bare, two assembled. First power without a module. Then the module, at 100 W or less until the loss of U11 is measured. The 24 hour link test of RK-NET runs here, because RK-NET needs a PCIe host. So RK-CAR must be ordered before that test has passed. [rk-net/DESIGN.md](../electronics/rk-net/DESIGN.md) wants the test before the other boards. Decide if you accept this order.
-6. **RK-PWR**, after revision B is released. Then **RK-CAM4** (three assembled: two for the pod, one spare) and **RK-NAV**.
+4. **RK-CAR and RK-NET in the same week**: five bare and two assembled of each. RK-CAR gets its first power without a module. Then the module, at 100 W or less until the loss of U11 is measured. Steps 1 to 5 of the RK-NET bring-up (B1) run alone. Its 24 hour link test needs the running RK-CAR (B2) as the PCIe host.
+5. **Gate**: no other board before the link test of RK-NET has passed. Only RK-PWR may be pulled forward, because a new RK-NET would not change it.
+6. **RK-PWR** revision B. Then **RK-CAM4** (three assembled: two for the pod, one spare) and **RK-NAV**. The full order data stand in [electronics/ordering.md](../electronics/ordering.md).
 7. **C1**: filament, screws, glands, both halves of the car connector. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
 8. **C2**: metal parts, harness, car cable, pads, fans. Only after C1 has fitted.
 9. **D**: milled housing, formed dome, coated windows. Only after C2 has passed the heat, water and vibration checks.
@@ -52,7 +52,6 @@ Every list line has a `release` value. Buy only lines with `now`.
 | 9WPA0824P4G001 | fans | 12 to 16 weeks, stock not clear |
 
 Some of these are still `ask first` in the lists, because the code, the source or the design is open. Ask for them on the first day.
-The parts of RK-PWR are not in this table, because revision B can still change.
 
 **Three parts need a decision of the owner.** They have a long lead time, but the design can still drop them:
 
@@ -66,10 +65,8 @@ Most small parts on the boards were not looked up one by one. Before each board 
 | What | Waits for |
 |---|---|
 | All bare boards and assembly | Mated connector pair, long lead parts in hand, answers of the board maker |
-| RK-PWR, boards and parts | Release of revision B, and the number of ways of J8 |
 | Nano-Fit plugs 105308-2210 and 105308-1212, gold contacts, RK-PWR J8, bare boards RK-NET, RK-PWR and RK-NAV | The hole pattern of 105310-2210. If it does not fit, RK-NET J7 and RK-NAV J1 get 2 x 6 ways, and RK-PWR J8 must get another number of ways |
 | Flash U7 of RK-NET | The Intel image, one MAC address for each board, and a shop that writes it |
-| RK-CAM4, boards | An order notes file. Today the data stand only in [rk-cam4/DESIGN.md](../electronics/rk-cam4/DESIGN.md), section 11 |
 | Three more cameras and three more corner radars | The first ones work on the bench |
 | Contacts and wire of the car cable | The pin letters of insert 25-17 from the maker drawing |
 | Fuse of the car cable | T5000 (50 A) or T4000 (40 A) |
@@ -95,15 +92,15 @@ Send the gerber file, the placement file and the order notes. The order notes co
 | Board | Size, layers | Special | Bare / assembled | Notes |
 |---|---|---|---:|---|
 | RK-NET | 64 x 150 mm, 6 | all vias filled and capped, impedance | 5 / 2 | [order notes](../electronics/rk-net/fab/rk-net-order-notes.txt) |
-| RK-CAR | 180.1 x 100.1 mm, 10 | 3285 vias of 0.20 mm filled and capped, 0.10 mm track and gap, impedance | 5 / 2 | [order notes](../electronics/rk-car/fab/rk-car-order-notes.txt) |
+| RK-CAR | 180 x 100 mm, 10 | 3285 vias of 0.20 mm filled and capped, 0.10 mm track and gap, impedance | 5 / 2 | [order notes](../electronics/rk-car/fab/rk-car-order-notes.txt) |
 | RK-PWR | 160 x 90 mm, 4 | 70 um copper on all layers with 0.16 mm track and gap, 210 filled and capped vias in solder pads | 5 / 2 | [order notes](../electronics/rk-pwr/fab/rk-pwr-order-notes.txt) |
-| RK-CAM4 | 75 x 60 mm, 4 | impedance, frame with fiducials on both sides | 5 / 3 | [DESIGN.md, section 11](../electronics/rk-cam4/DESIGN.md) |
+| RK-CAM4 | 75 x 60 mm, 4 | all 376 vias of 0.35 mm filled and capped, impedance, frame with fiducials on both sides | 5 / 3 | [order notes](../electronics/rk-cam4/fab/rk-cam4-order-notes.txt) |
 | RK-NAV | 60 x 60 mm, 4 | all vias filled and capped, two 50 ohm tracks | 5 / 2 | [order notes](../electronics/rk-nav/fab/rk-nav-order-notes.txt) |
 
 For the assembler:
 
-- RK-CAR: J8 stays empty. The kit does not use it, but the BOM still marks it as fitted.
-- RK-CAR: J4 and J20 are bare pads for a cable. The BOM counts them as two parts TC2050-IDC-NL. Buy one cable.
+- RK-CAR: J8 stays empty, the kit does not use it.
+- RK-CAR: J4 and J20 are bare pads for a cable. They are not in the BOM. Buy one cable TC2050-IDC-NL as a tool.
 - RK-NET: U7 must hold its program before it is soldered. The image comes from Intel, each board needs its own MAC address. The adapter and clip in the list are only the way back when something went wrong.
 - Spare parts for the machine are in the column `qty_order`: 10 pieces or 10 % for small chips, one piece for ICs and connectors, none for the most costly ones. Ask for the rule of the assembler.
 
@@ -224,7 +221,7 @@ It needs PyYAML. A second run changes nothing when no source has changed. It sto
 - two sources give different quantities, or the stages order less than one kit needs,
 - an amount of money is in `items.csv`, in a list or in this file.
 
-`mechanical/pod/parts.csv` comes from the CAD model of the housing. Until it is there, the script says so, and the lines that need it have no quantity.
+`mechanical/pod/parts.csv` comes from the CAD model of the housing. Run the script again after each change of that model.
 
 Columns of `items.csv` that need care:
 
