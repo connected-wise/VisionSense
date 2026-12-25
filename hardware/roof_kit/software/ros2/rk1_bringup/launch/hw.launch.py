@@ -18,7 +18,8 @@ def setup(context):
         nav['heading_offset_deg'] = float(arg['calibrated_heading_deg'])
     if sim:
         # Without this line the simulation would switch off the computer it runs on.
-        power = {'device': f'{arg["sim_dir"]}/rk_pwr', 'poweroff_command': ['true'], 'module': 'T5000'}
+        power = {'device': f'{arg["sim_dir"]}/rk_pwr', 'poweroff_command': ['true'], 'module': 'T5000',
+                 'inside_fan_root': ''}
         nav.update(device=f'{arg["sim_dir"]}/rk_nav')
         nodes.append(Node(package='rk1_hw', executable='simulate_boards', output='screen',
                           arguments=['--power', power['device'], '--nav', nav['device']]))

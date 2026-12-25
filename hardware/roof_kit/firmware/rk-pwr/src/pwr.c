@@ -19,6 +19,16 @@ static bool hold(pwr_hold_t *h, bool condition, uint32_t now, uint32_t ms)
     return h->state == 2u;
 }
 
+/* The same for a condition on measured values. A missing result stops the clock of the condition and changes nothing else.
+   part: the state of the kit in which the condition counts at all. */
+static bool hold_measured(const pwr_t *p, const pwr_in_t *in, pwr_hold_t *h, bool part, bool condition, uint32_t ms)
+{
+    if (!part || in->adc_ok)
+        return hold(h, part && condition, p->now, ms);
+    h->since += p->dt;
+    return h->state == 2u;
+}
+
 static bool reached(uint32_t now, uint32_t at) { return now - at < 0x80000000u; }
 
 static void event(pwr_t *p, uint16_t code, uint8_t source, uint8_t severity, int32_t value)
@@ -59,6 +69,7 @@ static void car_go(pwr_t *p, car_state_t s)
 bool pwr_carrier_on(const pwr_t *p) { return p->k.carrier != CAR_OFF; }
 static bool car_wanted(const pwr_t *p) { return (p->cfg.channels >> RKP_CHANNEL_CARRIER & 1u) != 0u; } /* off for bench work without a computer */
 static bool step_in(const pwr_t *p, pwr_step_t from, pwr_step_t to) { return p->k.step >= from && p->k.step <= to; }
+bool pwr_carrier_planned(const pwr_t *p) { return pwr_carrier_on(p) || (car_wanted(p) && step_in(p, ST_BUS, ST_CAR_OFF)); }
 
 /* ------------------------------------------------------------------ ways to stop */
 /* Module first. Without a running carrier there is nobody to ask. */
@@ -66,7 +77,7 @@ static void stop_orderly(pwr_t *p, uint8_t reason, uint32_t timeout)
 {
     p->k.reason = reason;
     p->host_confirmed = false;
-    p->ask_until = p->now + timeout;
+    p->ask_until = p->ask_end = p->now + timeout;
     go(p, p->k.carrier == CAR_OFF || p->k.carrier == CAR_RISE || p->k.carrier == CAR_CAM_OFF ? ST_CAM_OFF : ST_ASK);
 }
 
@@ -175,7 +186,7 @@ static void carrier(pwr_t *p, const pwr_in_t *in)
         return;
     if (pwr_carrier_on(p) && k->carrier_ms < UINT32_MAX - p->dt)
         k->carrier_ms += p->dt;
-    if (hold(&p->h_over, pwr_carrier_on(p) && in->adc_ok && in->i_carrier > p->cfg.carrier_limit, p->now, T_CAR_OVER) && k->carrier != CAR_CAM_OFF) {
+    if (hold_measured(p, in, &p->h_over, pwr_carrier_on(p), in->i_carrier > p->cfg.carrier_limit, T_CAR_OVER) && k->carrier != CAR_CAM_OFF) {
         p->carrier_over = true;
         car_restart(p, RKP_POWER_REASON_CARRIER_FAULT);
         return;
@@ -185,7 +196,7 @@ static void carrier(pwr_t *p, const pwr_in_t *in)
         car_restart(p, RKP_POWER_REASON_CARRIER_FAULT);
         return;
     }
-    if (hold(&p->h_no_load, normal && (k->carrier == CAR_BOOT || k->carrier == CAR_UP) && in->adc_ok && in->i_carrier < I_CAR_LOW, p->now, T_NO_LOAD)) {
+    if (hold_measured(p, in, &p->h_no_load, normal && (k->carrier == CAR_BOOT || k->carrier == CAR_UP), in->i_carrier < I_CAR_LOW, T_NO_LOAD)) {
         if (p->host_stopping) {
             car_go(p, CAR_WAIT_DOWN); /* the operating system has stopped by itself */
         } else {
@@ -335,15 +346,15 @@ static void stop_loop(pwr_t *p, const pwr_in_t *in)
         p->loop_driven = drive;
         p->loop_at = p->now;
     }
-    const bool valid = drive && in->adc_ok && in->exp_ok && p->now - p->loop_at >= 50u;
-    if (hold(&p->h_loop_closed, valid && in->v_loop > p->cfg.loop_threshold, p->now, 20)) {
+    const bool valid = drive && in->exp_ok && p->now - p->loop_at >= 50u;
+    if (hold_measured(p, in, &p->h_loop_closed, valid, in->v_loop > p->cfg.loop_threshold, 20)) {
         p->loop_closed = p->k.loop_seen = true;
         if (p->stop_pressed) {
             p->stop_pressed = false;
             event(p, RKP_EVENT_STOP_RELEASED, 255, RKP_LEVEL_INFO, in->v_loop);
         }
     }
-    if (hold(&p->h_loop_open, valid && in->v_loop <= p->cfg.loop_threshold, p->now, 5)) {
+    if (hold_measured(p, in, &p->h_loop_open, valid, in->v_loop <= p->cfg.loop_threshold, 5)) {
         p->loop_closed = false;
         if (p->k.loop_seen && !p->stop_pressed) {
             p->stop_pressed = true;
@@ -368,7 +379,7 @@ static void supervise_bus(pwr_t *p, const pwr_in_t *in)
             return;
         }
     }
-    if (hold(&p->h_bus_low, on && in->adc_ok && in->v_bus < V_BUS_FAIL, p->now, T_BUS_LOW)) {
+    if (hold_measured(p, in, &p->h_bus_low, on, in->v_bus < V_BUS_FAIL, T_BUS_LOW)) {
         count_retry(p, p->now - p->bat_bad_at < 1000u);
         drop_bus(p, RKP_POWER_REASON_BUS_FAULT);
         return;
@@ -379,7 +390,7 @@ static void supervise_bus(pwr_t *p, const pwr_in_t *in)
         stop_now(p, RKP_POWER_REASON_OVER_TEMPERATURE);
         return;
     }
-    if (hold(&p->h_blind, step_in(p, ST_CARRIER, ST_RUN) && (!in->adc_ok || !in->exp_ok), p->now, T_BLIND)) {
+    if (hold(&p->h_blind, step_in(p, ST_CARRIER, ST_RUN) && (p->adc_bad || !in->exp_ok), p->now, T_BLIND)) {
         count_retry(p, false);
         p->fault_stop = true;
         stop_orderly(p, RKP_POWER_REASON_BUS_FAULT, p->cfg.shutdown_timeout);
@@ -392,8 +403,11 @@ static void supervise_bus(pwr_t *p, const pwr_in_t *in)
         stop_orderly(p, RKP_POWER_REASON_FANS_STOPPED, p->cfg.shutdown_timeout);
         return;
     }
-    if (hold(&p->h_good_run, k->step == ST_RUN && k->carrier == CAR_UP, p->now, T_RETRY_ROW))
+    const bool good = k->step == ST_RUN && k->carrier == CAR_UP;
+    if (hold(&p->h_good_run, good, p->now, T_RETRY_ROW))
         k->retries = k->sags = 0;
+    if (hold(&p->h_no_ovp, good, p->now, T_OVP_ROW))
+        k->ovp = 0;
 }
 
 static void check_stop(pwr_t *p)
@@ -456,7 +470,7 @@ static void sequence(pwr_t *p, const pwr_in_t *in)
     case ST_ASK:
         if (p->host_stopping || in->host_age > T_LOW_CURRENT)
             p->host_confirmed = true; /* the camera boards go off before the module drops the rails of the carrier */
-        if (hold(&p->h_low, in->host_age > T_LOW_CURRENT && in->adc_ok && in->i_carrier < I_CAR_LOW, p->now, T_LOW_CURRENT))
+        if (hold_measured(p, in, &p->h_low, in->host_age > T_LOW_CURRENT, in->i_carrier < I_CAR_LOW, T_LOW_CURRENT))
             go(p, ST_OS_DOWN);
         else if (reached(p->now, p->ask_until))
             go(p, ST_CAM_OFF);
@@ -520,10 +534,13 @@ uint8_t pwr_shutdown(pwr_t *p, uint8_t action, uint16_t timeout_s)
         return RKP_RESULT_NOT_NOW;
     event(p, RKP_EVENT_SHUTDOWN_REQUEST, action, RKP_LEVEL_INFO, timeout_s);
     if (p->k.step != ST_ASK) /* else it is the answer to our own request */
-        stop_orderly(p, RKP_POWER_REASON_HOST_REQUEST, 0);
+        stop_orderly(p, RKP_POWER_REASON_HOST_REQUEST, ASK_LIMIT);
     if (p->k.reason == RKP_POWER_REASON_HOST_REQUEST)
         p->k.block = action == RKP_SHUTDOWN_ACTION_POWER_OFF;
+    /* Not behind the end that was fixed with the first request, else a host that repeats it would hold the power for ever. */
     p->ask_until = p->now + timeout_s * 1000u;
+    if (reached(p->ask_until, p->ask_end))
+        p->ask_until = p->ask_end;
     p->host_confirmed = true;
     return RKP_RESULT_OK;
 }
@@ -553,27 +570,44 @@ static uint32_t fault(pwr_t *p, uint32_t bit, bool condition, uint32_t ms)
 {
     return hold(&p->h_fault[__builtin_ctz(bit)], condition, p->now, ms) ? bit : 0u;
 }
+static uint32_t fault_measured(pwr_t *p, const pwr_in_t *in, uint32_t bit, bool part, bool condition, uint32_t ms)
+{
+    return hold_measured(p, in, &p->h_fault[__builtin_ctz(bit)], part, condition, ms) ? bit : 0u;
+}
+
+/* The share of missing results counts, not only a long gap. */
+static void count_gaps(pwr_t *p, bool good)
+{
+    if (!good)
+        p->adc_gap = p->adc_gap + ADC_GAP > ADC_GAP_FAULT ? ADC_GAP_FAULT : p->adc_gap + ADC_GAP;
+    else if (p->adc_gap > 0u)
+        p->adc_gap--;
+    if (p->adc_gap == ADC_GAP_FAULT)
+        p->adc_bad = true;
+    else if (p->adc_gap == 0u)
+        p->adc_bad = false;
+}
 
 static void find_faults(pwr_t *p, const pwr_in_t *in)
 {
     const keep_t *k = &p->k;
-    const bool bus = step_in(p, ST_CARRIER, ST_CAM_OFF) && k->bus_on != 0u, adc = in->adc_ok, ex = in->exp_ok;
+    const bool bus = step_in(p, ST_CARRIER, ST_CAM_OFF) && k->bus_on != 0u, ex = in->exp_ok;
     const int32_t diff = in->i_a > in->i_b ? in->i_a - in->i_b : in->i_b - in->i_a;
     uint32_t f = in->faults;
     bool trip = false;
 
     for (unsigned i = 0; i < PWR_SWITCHES; i++)
         trip = trip || p->ch[i].status == RKP_CHANNEL_STATUS_RETRY || p->ch[i].status == RKP_CHANNEL_STATUS_LOCKED_OFF;
-    f |= fault(p, RKP_POWER_FAULTS_BATTERY_LOW, adc && in->v_bat < p->cfg.battery_stop, 1000);
-    f |= fault(p, RKP_POWER_FAULTS_BATTERY_HIGH, adc && in->v_bat > V_START_MAX, 0);
-    f |= fault(p, RKP_POWER_FAULTS_BATTERY_CURRENT, bus && adc && in->i_bat > 40000, 1000);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_BATTERY_LOW, true, in->v_bat < p->cfg.battery_stop, 1000);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_BATTERY_HIGH, true, in->v_bat > V_START_MAX, 0);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_BATTERY_CURRENT, bus, in->i_bat > 40000, 1000);
     f |= fault(p, RKP_POWER_FAULTS_FRONT_END, in->fe_fault || (bus && ex && (in->sys & RK_SYSEXP_FE_PG) == 0u), 20);
-    f |= fault(p, RKP_POWER_FAULTS_BUS_LOW, bus && adc && in->v_bus < 22000, 5);
-    f |= fault(p, RKP_POWER_FAULTS_BUS_HIGH, in->ovp || (adc && in->v_bus > 24500) || k->ovp >= OVP_EVENTS, 0);
-    f |= fault(p, RKP_POWER_FAULTS_PHASE_SHARING, bus && adc && diff > 4000, 500);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_BUS_LOW, bus, in->v_bus < 22000, 5);
+    f |= fault(p, RKP_POWER_FAULTS_BUS_HIGH, in->ovp || in->v_bus > 24500 || k->ovp >= OVP_EVENTS, 0);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_PHASE_SHARING, bus, diff > 4000, 500);
     f |= fault(p, RKP_POWER_FAULTS_PHASE_A, bus && ex && (in->sys & RK_SYSEXP_PG_A) == 0u, 20);
     f |= fault(p, RKP_POWER_FAULTS_PHASE_B, bus && ex && (in->sys & RK_SYSEXP_PG_B) == 0u, 20);
-    f |= fault(p, RKP_POWER_FAULTS_CAMERA_BUS, bus && ((ex && (in->flags & RK_INEXP_PG_12V) == 0u) || (adc && (in->v_cam < 10800 || in->v_cam > 13200))), 20);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_CAMERA_BUS, bus, (ex && (in->flags & RK_INEXP_PG_12V) == 0u) || in->v_cam < 10800 || in->v_cam > 13200, 20);
     f |= p->carrier_over ? RKP_POWER_FAULTS_CARRIER_CURRENT : 0u;
     f |= p->carrier_pg_fault ? RKP_POWER_FAULTS_CARRIER_PG : 0u;
     f |= p->no_load ? RKP_POWER_FAULTS_CARRIER_NO_LOAD : 0u;
@@ -582,10 +616,10 @@ static void find_faults(pwr_t *p, const pwr_in_t *in)
     f |= trip ? RKP_POWER_FAULTS_CHANNEL_TRIP : 0u;
     f |= p->vst_off ? RKP_POWER_FAULTS_STANDBY_5V : 0u;
     f |= fault(p, RKP_POWER_FAULTS_EXPANDER, !ex, 50);
-    f |= fault(p, RKP_POWER_FAULTS_ADC, !adc, 50);
+    f |= p->adc_bad ? RKP_POWER_FAULTS_ADC : 0u;
     f |= p->sequence_fault ? RKP_POWER_FAULTS_SEQUENCE : 0u;
     /* More than the loop supply can give, or a voltage while the loop is not fed: a wrong wire at J11. */
-    f |= fault(p, RKP_POWER_FAULTS_LOOP, adc && (in->v_loop > 5600 || (!p->loop_driven && in->v_loop > p->cfg.loop_threshold)), 200);
+    f |= fault_measured(p, in, RKP_POWER_FAULTS_LOOP, true, in->v_loop > 5600 || (!p->loop_driven && in->v_loop > p->cfg.loop_threshold), 200);
 
     const uint32_t changed = f ^ p->faults;
     for (unsigned n = 0; n < 32u; n++) {
@@ -606,6 +640,7 @@ static void outputs(pwr_t *p, const pwr_in_t *in, pwr_out_t *out)
     const bool bus = k->bus_on != 0u, blink = (p->now >> 9 & 1u) != 0u;
     const bool host_wants = in->host_age <= T_MOTION && (in->host_state == RKP_HOST_STATE_READY || in->host_state == RKP_HOST_STATE_RECORDING) &&
                             (in->host_flags & RKP_HOST_FLAGS_PERMIT_MOTION) != 0u && (in->host_flags & RKP_HOST_FLAGS_HOST_FAULT) == 0u;
+    uint32_t locked_off = 0;
     uint16_t o = 0;
     uint8_t s = 0;
 
@@ -619,7 +654,10 @@ static void outputs(pwr_t *p, const pwr_in_t *in, pwr_out_t *out)
     for (unsigned i = 0; i < PWR_SWITCHES; i++) {
         if (p->ch[i].status == RKP_CHANNEL_STATUS_ON)
             o |= (uint16_t)(1u << i);
+        if (p->ch[i].status == RKP_CHANNEL_STATUS_LOCKED_OFF)
+            locked_off |= 1u << i;
     }
+    k->locked = locked_off;
     if (pwr_fans_allowed(p))
         o |= (uint16_t)((uint32_t)(in->fans_on & 3u) << 10);
     if (!pwr_carrier_on(p))
@@ -691,9 +729,11 @@ void pwr_init(pwr_t *p, const pwr_config_t *cfg, const keep_t *k, uint32_t now)
             for (unsigned i = 0; i < PWR_SWITCHES; i++) {
                 if (((uint32_t)k->outexp >> i & 1u) != 0u)
                     p->ch[i] = (pwr_channel_t){.status = RKP_CHANNEL_STATUS_ON, .since = now};
+                if ((k->locked >> i & 1u) != 0u) /* no new tries into the same short */
+                    p->ch[i].status = RKP_CHANNEL_STATUS_LOCKED_OFF;
             }
             p->car_at = now - k->carrier_ms;
-            p->ask_until = now + cfg->shutdown_timeout;
+            p->ask_until = p->ask_end = now + cfg->shutdown_timeout;
             p->pwr_on = true;
             p->ign_on = k->ignition_seen;
             p->host_confirmed = k->step == ST_OS_DOWN;
@@ -722,6 +762,7 @@ void pwr_tick(pwr_t *p, const pwr_in_t *in, pwr_out_t *out)
 {
     p->dt = in->now - p->now;
     p->now = in->now;
+    count_gaps(p, in->adc_ok);
     wishes(p, in);
     check_stop(p);
     supervise_bus(p, in);
@@ -748,7 +789,8 @@ uint16_t pwr_inputs(const pwr_t *p, const pwr_in_t *in, const pwr_out_t *out)
     v |= p->pwr_on ? RKP_POWER_INPUTS_PWR_EN : 0u;
     v |= p->ign_on ? RKP_POWER_INPUTS_IGNITION : 0u;
     v |= p->loop_closed ? RKP_POWER_INPUTS_LOOP_CLOSED : 0u;
-    v |= out->sup_ok ? RKP_POWER_INPUTS_MOTION_PERMITTED : 0u;
+    /* What the contact at J14 does: it closes only with both (DESIGN.md 3.9). SUP_OK alone is high without a stop switch, too. */
+    v |= out->sup_ok && p->loop_closed ? RKP_POWER_INPUTS_MOTION_PERMITTED : 0u;
     v |= in->host_alive ? RKP_POWER_INPUTS_HOST_ALIVE : 0u;
     v |= p->k.loop_seen ? RKP_POWER_INPUTS_LOOP_SEEN : 0u;
     v |= p->k.ignition_seen ? RKP_POWER_INPUTS_IGNITION_SEEN : 0u;

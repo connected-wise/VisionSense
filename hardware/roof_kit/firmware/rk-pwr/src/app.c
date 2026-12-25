@@ -292,11 +292,17 @@ static void heartbeat(void *ctx, rkp_heartbeat_t *h)
         a->start.heartbeat(h);
 }
 
+/* The service bus leaves the pod, so anybody can plug something in there. While the module runs, only the module opens the service mode. */
 static bool service_allowed(void *ctx, unsigned link)
 {
-    (void)ctx;
-    (void)link;
-    return true; /* the service bus ends in the locked part of the cable. The limits of the board hold in service mode too */
+    const app_t *a = ctx;
+
+    if (link != RK_LINK_CAN)
+        return true;
+    const uint32_t m = hw_lock();
+    const bool busy = pwr_carrier_planned(&a->ctl.pwr);
+    hw_unlock(m);
+    return !busy;
 }
 
 static void param_changed(void *ctx, uint16_t id)
@@ -354,7 +360,7 @@ void app_init(app_t *a, const app_start_t *s)
     a->ctl.main_faults = a->main_faults;
     rk_evlog_init(&a->log, s->flash, s->log_base, s->log_pages);
 
-    a->config = (rk_node_config_t){.ctx = a, .board = RK_BOARD_ID, .hw_rev = 65, .has_can = true, .fw_major = s->fw_major, .fw_minor = s->fw_minor, .fw_patch = s->fw_patch,
+    a->config = (rk_node_config_t){.ctx = a, .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .has_can = true, .fw_major = s->fw_major, .fw_minor = s->fw_minor, .fw_patch = s->fw_patch,
                                    .build_id = s->build_id, .uart_send = uart_send, .can_send = can_send, .can_free = can_free, .now_ns = now_ns, .command = command, .get = get,
                                    .heartbeat = heartbeat, .service_allowed = service_allowed, .param_changed = param_changed};
     rk_node_init(&a->node, &a->config, &a->params, &a->log, s->reset_cause, s->slot, s->uid, now);
@@ -373,7 +379,7 @@ void app_init(app_t *a, const app_start_t *s)
     if (s->slot == RKP_SLOT_SLOT_TRIAL) {
         a->trial = true;
         rk_node_event(&a->node, RKP_EVENT_UPDATE, boot.tries, RKP_LEVEL_INFO, EVENT_UPDATE_TRIAL);
-    } else if (boot.result == BOOT_REVERTED || boot.result == BOOT_REFUSED) {
+    } else if (boot.result == BOOT_REVERTED || boot.result == BOOT_REFUSED || boot.result == BOOT_NO_WAY_BACK) {
         rk_node_event(&a->node, RKP_EVENT_UPDATE, 255, RKP_LEVEL_ERROR, boot.result);
         boot.result = BOOT_NOTHING; /* reported once */
         (void)boot_record_save(&boot_store, &boot);
@@ -468,6 +474,8 @@ app_next_t app_poll(app_t *a)
     const uint32_t now = hw_millis();
     pwr_event_t e;
 
+    if (a->node.service && a->node.service_link == RK_LINK_CAN && !service_allowed(a, RK_LINK_CAN))
+        rk_node_service_end(&a->node); /* the kit starts */
     receive(a, now);
     rk_node_tick(&a->node, now);
     for (unsigned i = 0; i < 8u; i++) {

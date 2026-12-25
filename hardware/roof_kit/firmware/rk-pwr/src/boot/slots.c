@@ -188,6 +188,15 @@ static bool revert(slots_t *s, rk_store_t *store, boot_record_t *r)
 {
     slot_trailer_t t;
 
+    /* Without a copy of the old program there is no way back, for example when it came over SWD without a trailer. The new one stays then,
+       and the update is over. Else FW_BEGIN would be refused for ever. */
+    if (r->state != BOOT_IDLE && !slot_good(s, SLOT_OLD_ADDR, &t) && slot_good(s, SLOT_RUN_ADDR, &t)) {
+        r->state = BOOT_IDLE;
+        r->tries = 0;
+        r->result = BOOT_NO_WAY_BACK;
+        (void)boot_record_save(store, r);
+        return false;
+    }
     r->state = BOOT_REVERT;
     (void)boot_record_save(store, r);
     if (!slot_good(s, SLOT_OLD_ADDR, &t) || !slot_copy(s, SLOT_OLD_ADDR, SLOT_RUN_ADDR))

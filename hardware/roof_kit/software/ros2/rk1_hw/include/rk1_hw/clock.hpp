@@ -36,6 +36,27 @@ private:
 
 struct HostNow {int64_t mono, real;};
 
+// Decides if GNSS times go out as they are.
+// Every other sensor of the kit carries the time of the host clock: lidar and radars follow it over PTP, the cameras are stamped with it.
+// So a GNSS time belongs to the same time base only while the host clock follows GNSS. After a late fix, or with no service that
+// sets the host clock, the two differ. Then the times of RK-NAV are moved to the host clock, and everything still fits together.
+class TimeBase
+{
+public:
+  explicit TimeBase(int64_t limit = 1000000, int64_t settle = 2000000000)
+  : limit_(limit), settle_(settle) {}
+  void set_limit(int64_t limit) {limit_ = limit;}
+  // Difference: host clock minus GNSS, nothing if unknown. Error: how wrong it can be. All in ns.
+  // GNSS times are used after the difference was within the limit for the settle time, and until it is above twice the limit.
+  bool update(const std::optional<int64_t> & difference, int64_t error, int64_t mono);
+  bool gnss() const {return gnss_;}
+
+private:
+  int64_t limit_, settle_;
+  bool gnss_ = false;
+  std::optional<int64_t> good_since_;
+};
+
 enum class StampSource {kGnss, kHostClock, kArrival};
 
 struct Stamp
@@ -45,10 +66,10 @@ struct Stamp
 };
 
 // Time stamping rule of the kit:
-// 1. The header time is TAI (locked or holdover): stamp = TAI - leap offset. The host clock plays no part.
-// 2. The header time is the uptime of the board: stamp = uptime moved to the host clock with ClockOffset.
-// 3. No offset yet: stamp = arrival.
-// With prefer_host rule 2 is also used for TAI times. That is for a bench where the host clock is not on GNSS time.
+// 1. The header time is TAI (locked or holdover) and the host clock follows GNSS: stamp = TAI - leap offset.
+// 2. The header time is the uptime of the board, or the host clock does not follow GNSS (prefer_host): stamp = board time moved
+//    to the host clock with ClockOffset.
+// 3. No offset yet: stamp = arrival. That is not good enough to match an image to its trigger.
 Stamp make_stamp(
   uint64_t board_time, bool board_time_is_tai, int tai_minus_utc, const std::optional<ClockOffset::Estimate> & offset,
   HostNow now, bool prefer_host = false);

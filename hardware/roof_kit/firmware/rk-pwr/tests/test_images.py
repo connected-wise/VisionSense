@@ -3,6 +3,7 @@
 """Runs the real images in a processor emulator: test_images.py BUILD [name of a test]. Ends with code 77 if the package unicorn is
 missing. See board.py for what this proves and what not."""
 import hashlib
+import re
 import struct
 import sys
 import time
@@ -22,6 +23,7 @@ RUN, SLOT, FLASH = 0x8000, 112 * 1024, 512 * 1024
 BUILD = Path(sys.argv[1])
 factory = (BUILD / 'rk-pwr-factory.bin').read_bytes()
 program = (BUILD / 'rk-pwr.bin').read_bytes()
+REVISION = ord(re.search(r"RK_HW_REV\s+'(.)'", (HERE.parents[1] / 'common/pins/rk_pwr_pins.h').read_text())[1])
 
 
 def flash_of(data):
@@ -46,9 +48,10 @@ def test_start():
     kit.run(1500)
     s, info, rails = kit.state['PwrState'], kit.state['Info'], kit.state['PwrRails']
     assert not kit.resets and s.state == rk.PowerState.RUNNING and s.faults == 0, (kit.resets, s)
-    assert info.slot == rk.Slot.SLOT_RUN and info.reset_cause == rk.ResetCause.POWER and info.schema == rk.SCHEMA, info
+    assert info.slot == rk.Slot.SLOT_RUN and info.reset_cause == rk.ResetCause.POWER and info.schema == rk.SCHEMA and info.hw_rev == REVISION, info
     assert abs(rails.battery - 1260) < 6 and abs(rails.bus - 23470) < 60, rails
     assert kit.plant.regs[0][2] & 0x3FF == 0x3F9 and kit.plant.regs[2][2] & 4 == 0, 'sensors on, CAN transceiver in normal mode'
+    assert abs(kit.state['PwrThermal'].chip - 4540) < 100, kit.state['PwrThermal']      # 990 counts, 1036 at 30 C and 1378 at 130 C
     beat = kit.state['Heartbeat']
     assert beat.stack_free > 2048, beat
     assert kit.chip.unmapped is None and kit.rx.damaged == 0
@@ -78,6 +81,33 @@ def test_restart():
         assert kit.state['Info'].reset_cause == {'watchdog': 4, 'software': 3, 'pin': 2}[name], kit.state['Info']
         print(f'     {name} reset: EN_MAIN high again after {n[0]} instructions, about {n[0] // 8} us at 16 MHz with 2 cycles each. Carrier and sensors stayed on')
     assert kit.plant.en_edges == kit.plant.en_edges[:1]
+
+
+def test_dip():
+    """The supply of the processor dips. The flag says power on, but the SRAM can still hold the record of the running kit."""
+    for lost, pwr_en in ((True, True), (False, True), (False, False)):
+        kit = board.Kit(flash_of(factory))
+        running(kit)
+        kit.run(500)
+        kit.host = False
+        kit.plant.dip()
+        kit.plant.pwr_en = pwr_en
+        kit.state.clear()
+        kit.again(board.POWER, cut=lost)
+        name = f'dip, SRAM {"lost" if lost else "kept"}, PWR_EN {"high" if pwr_en else "low"}'
+        kit.run(50)
+        assert not kit.chip.en_main, name                                              # the start needs 50 ms of a stable wish
+        if pwr_en:
+            at = 50 + kit.until(lambda: kit.chip.en_main, 400)
+            carrier = at + kit.until(lambda: kit.plant.carrier, 12000)
+            assert carrier > 10000, (name, carrier)
+            print(f'     {name}: EN_MAIN after {at} ms, carrier after {carrier} ms')
+        else:
+            kit.run(5000)
+            assert not kit.chip.en_main, name
+            print(f'     {name}: stays off')
+        kit.run(1500)
+        assert kit.state['Info'].reset_cause == rk.ResetCause.POWER, (name, kit.state['Info'])
 
 
 def test_stop_loop():
@@ -162,7 +192,7 @@ def test_recovery():
     kit = board.Kit(flash_of(factory[:RUN]))
     kit.run(1500)
     assert kit.chip.start == 0x08000000 and not kit.chip.en_main and not kit.chip.uart_pins
-    assert kit.state['Info'].slot == rk.Slot.NO_LOADER and kit.plant.regs[2][2] & 4 == 0, kit.state
+    assert kit.state['Info'].slot == rk.Slot.NO_LOADER and kit.state['Info'].hw_rev == REVISION and kit.plant.regs[2][2] & 4 == 0, kit.state
     image, signature = patched(9)
     download(kit, image, signature, can=True)
     assert kit.command(rk.Service(mode=1, timeout_s=10, key=0x4B523153), can=True) == 0
@@ -233,6 +263,11 @@ def test_bringup():
     kit.plant.temperature = 40.0
     run(20)
     assert 'unlocked' in ask('en 1') and 'ok' in ask('en 1')
+    for flag, text_of in ((1 << 25, 'reset 7 (option bytes)'), (board.POWER, 'reset 1 (power)'), (board.WATCHDOG, 'reset 4 (watchdog)')):
+        text.clear()
+        kit.again(flag)
+        run(600)
+        assert text_of in text.decode(), text
     kit.plant.battery = 32.0
     assert 'ok' in ask('off') and 'not between' in ask('en 1')
     assert 'not understood' in ask('ch 12 1') and 'not understood' in ask('fan 0 900') and 'not understood' in ask('foo')
@@ -241,7 +276,9 @@ def test_bringup():
 
 
 def main():
-    tests = [test_restart, test_stop_loop, test_update, test_recovery, test_sleep, test_no_crystal, test_bringup]
+    tests = [test_restart, test_dip, test_stop_loop, test_update, test_recovery, test_sleep, test_no_crystal, test_bringup]
+    if len(sys.argv) > 2 and sys.argv[2] not in [t.__name__ for t in tests]:
+        sys.exit('no such test: ' + sys.argv[2])
     for test in tests:
         if len(sys.argv) > 2 and test.__name__ != sys.argv[2]:
             continue

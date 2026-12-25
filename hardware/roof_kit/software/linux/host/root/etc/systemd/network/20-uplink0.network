@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Cabin network. The address of the kit is a proposal, no document of the kit gives one.
+# Cabin network. DHCP if the network has it. The fixed address is always there as
+# the way in for a computer on the same cable. It is a proposal, no document of
+# the kit gives one.
 [Match]
 Name=uplink0
 
@@ -7,6 +9,17 @@ Name=uplink0
 RequiredForOnline=no
 
 [Network]
-Address=192.168.50.1/24
+DHCP=ipv4
 IPv6AcceptRA=no
 IPForward=no
+
+[Address]
+Address=192.168.50.1/24
+# Leaves the address alone if another device of the network has it.
+DuplicateAddressDetection=ipv4
+
+[DHCPv4]
+# The server knows the port by its MAC address, whatever system runs here.
+ClientIdentifier=mac
+# The clock comes from GNSS only.
+UseNTP=no

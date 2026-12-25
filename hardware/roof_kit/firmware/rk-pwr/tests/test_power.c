@@ -166,6 +166,25 @@ static void test_pwr_en(void)
     done("PWR_EN");
 }
 
+/* Without a load the bus keeps its charge for a long time. The next start waits for it, but not for ever. */
+static void test_charged_bus(void)
+{
+    running();
+    P.quiet = 0.0012f; /* 21 s down to 15 V */
+    P.pwr_en = false;
+    CHECK(TIME_TO(!P.converter, 60000) <= 60000);
+    P.pwr_en = true;
+    CHECK(TIME_TO(P.converter, 90000) <= 26000 && P.en_starts == 2);
+    CHECK(plant_until(ST_RUN, 30000));
+    P.quiet = 0;
+    P.pwr_en = false;
+    CHECK(TIME_TO(!P.converter, 60000) <= 60000);
+    P.pwr_en = true;
+    const uint32_t wait = TIME_TO(P.converter, 90000);
+    CHECK(wait >= 58000 && wait <= 61000 && P.en_starts == 3);
+    done("charged bus");
+}
+
 static void test_battery(void)
 {
     running();
@@ -253,6 +272,19 @@ static void test_stop_loop(void)
     plant_run(5000);
     CHECK(!P.pin_sup_ok && plant_event(RKP_EVENT_STOP_PRESSED) == 3);
     done("stop loop");
+
+    /* The switch is pressed when the kit starts. The board cannot tell that from a loop that nobody has connected. The contact at J14
+       stays open in both cases, so the message must not say that motion is permitted. */
+    plant_new();
+    P.loop_wired = true;
+    plant_power();
+    CHECK(plant_until(ST_RUN, 60000));
+    plant_run(45000);
+    CHECK(P.module == MOD_READY && !plant_contact() && (P.state.inputs & (RKP_POWER_INPUTS_MOTION_PERMITTED | RKP_POWER_INPUTS_LOOP_CLOSED | RKP_POWER_INPUTS_LOOP_SEEN)) == 0);
+    P.loop_closed = true;
+    plant_run(1000);
+    CHECK(plant_contact() && (P.state.inputs & RKP_POWER_INPUTS_MOTION_PERMITTED) != 0 && (P.state.inputs & RKP_POWER_INPUTS_LOOP_SEEN) != 0);
+    done("stop switch pressed at the start");
 }
 
 /* ------------------------------------------------------------------ 12.4, carrier rules */
@@ -266,6 +298,53 @@ static void test_no_answer(void)
     CHECK(NEAR(t, 60000, 100));
     CHECK(TIME_TO(!P.pin_en, 100) < 100);
     done("no answer");
+}
+
+/* A module that sends SHUTDOWN again and again, for example a service in a restart loop, must not hold the power for ever. */
+static void test_shutdown_repeated(void)
+{
+    for (unsigned i = 0; i < 4u; i++) {
+        running();
+        if (i == 1u)
+            P.ignition = 12.0f;
+        plant_run(1000);
+        P.module_ignores = true;
+        if (i == 0u)
+            P.pwr_en = false;
+        else if (i == 1u)
+            P.ignition = 0.0f;
+        else if (i == 2u)
+            P.battery = 11.4f;
+        else
+            SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_CYCLE, .timeout = 300});
+        CHECK(plant_until(ST_ASK, 70000));
+        uint32_t t = 0;
+        for (; P.car_on && t < 1000000u; t++) {
+            if (t % 7000u == 100u)
+                SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_OFF, .timeout = 300});
+            plant_run(1);
+        }
+        CHECK(NEAR(t, i == 3u ? 300000u : 60000u, 100u));
+        done("shutdown repeated");
+    }
+    /* A shorter time in the answer still counts. */
+    running();
+    P.module_ignores = true;
+    P.pwr_en = false;
+    CHECK(plant_until(ST_ASK, 3000));
+    SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_OFF, .timeout = 20});
+    CHECK(NEAR(TIME_TO(!P.car_on, 70000), 20000, 100));
+    /* After a CANCEL the next request has its full time again. */
+    running();
+    P.module_ignores = true;
+    SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_OFF, .timeout = 300});
+    plant_run(200000);
+    SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_CANCEL, .timeout = 0});
+    plant_run(1000);
+    CHECK(A.ctl.pwr.k.step == ST_RUN);
+    SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_OFF, .timeout = 290});
+    CHECK(NEAR(TIME_TO(!P.car_on, 400000), 290000, 100));
+    done("shutdown answered");
 }
 
 static void test_no_heartbeat(void)
@@ -582,7 +661,7 @@ static void test_brown_out(void)
     running();
     /* The battery goes away: the chip dies, the memory is lost, the module too. */
     P.battery = 0.0f;
-    plant_brown_out(300);
+    plant_brown_out(300, true);
     plant_run(300);
     P.battery = 12.6f;
     CHECK(TIME_TO(P.car_on, 20000) <= 20000);
@@ -590,9 +669,16 @@ static void test_brown_out(void)
     plant_run(45000);
     CHECK(P.module == MOD_READY && P.pin_sup_ok);
     /* Only the chip loses its supply. EN_HOLD falls after 1 s, the expanders are reset, so all outputs go off. */
-    plant_brown_out(50);
+    plant_brown_out(50, true);
     plant_run(200);
     CHECK(!P.car_on && !P.ch_on[0]);
+    CHECK(TIME_TO(P.car_on, 20000) <= 20000);
+    plant_run(45000);
+    CHECK(P.module == MOD_READY && P.min_car_off >= 9990);
+    /* The same, so short that the SRAM keeps the record of the running kit. It is no longer true. */
+    plant_brown_out(3, false);
+    plant_run(200);
+    CHECK(!P.car_on && !P.ch_on[0] && P.info.reset_cause == RKP_RESET_CAUSE_POWER);
     CHECK(TIME_TO(P.car_on, 20000) <= 20000);
     plant_run(45000);
     CHECK(P.module == MOD_READY && P.min_car_off >= 9990);
@@ -734,7 +820,7 @@ static void test_adc(void)
     CHECK((A.ctl.pwr.faults & RKP_POWER_FAULTS_ADC) != 0 && !P.pin_sup_ok && P.car_on);
     plant_run(3000);
     P.adc_dead = false;
-    plant_run(200);
+    plant_run(1100); /* the fault stays until the converter has been good for a second */
     CHECK(P.pin_sup_ok);
     P.adc_dead = true;
     CHECK(TIME_TO(A.ctl.pwr.k.step == ST_ASK, 20000) <= 10100);
@@ -744,6 +830,44 @@ static void test_adc(void)
     P.adc_dead = false;
     CHECK(plant_until(ST_RUN, 60000));
     done("converter dead");
+}
+
+/* Results that are missing now and then must neither hide a stop switch nor stay unnoticed. */
+static void test_adc_gaps(void)
+{
+    for (unsigned n = 2; n <= 40u; n += n < 8u ? 1u : 8u) {
+        running();
+        P.loop_wired = P.loop_closed = true;
+        plant_run(500);
+        CHECK(P.pin_sup_ok);
+        P.adc_every = n;
+        P.loop_closed = false;
+        CHECK(TIME_TO(plant_event(RKP_EVENT_STOP_PRESSED) == 1, 1000) <= 20);
+        P.loop_closed = true;
+        plant_run(6000);
+        CHECK(((A.ctl.pwr.faults & RKP_POWER_FAULTS_ADC) != 0) == (n < 20u) && P.pin_sup_ok == (n > 20u));
+        P.car_extra = 9.5f;
+        CHECK(TIME_TO(!P.car_on, 1000) <= 260);
+        P.car_extra = 0;
+        P.adc_every = 0;
+        plant_run(1500);
+        CHECK((A.ctl.pwr.faults & RKP_POWER_FAULTS_ADC) == 0);
+        done("gaps in the measurement, over-current");
+
+        running();
+        P.adc_every = n;
+        P.phase_dead = true;
+        CHECK(TIME_TO(!P.pin_en, 1000) < 100 && A.ctl.pwr.k.reason == RKP_POWER_REASON_BUS_FAULT);
+        P.phase_dead = false;
+        P.adc_every = 0;
+        CHECK(plant_until(ST_RUN, 60000));
+        done("gaps in the measurement, bus lost");
+    }
+    /* A converter that misses every fifth result is broken. After 10 s the kit stops in order. */
+    running();
+    P.adc_every = 5;
+    CHECK(TIME_TO(A.ctl.pwr.k.step == ST_ASK, 20000) <= 11000);
+    done("gaps in the measurement for ever");
 }
 
 static void test_over_voltage(void)
@@ -777,6 +901,49 @@ static void test_over_voltage(void)
     CHECK(P.ack.result == RKP_RESULT_OK);
     CHECK(plant_until(ST_RUN, 60000));
     done("over-voltage");
+
+    /* Three events in the life of a vehicle are no fault of the converter. After an hour of good work the count starts again. */
+    running();
+    for (unsigned n = 1; n <= 5; n++) {
+        P.ovp_kick = 2.0f;
+        plant_run(5);
+        CHECK(!P.pin_en && A.ctl.pwr.k.ovp == 1);
+        CHECK(plant_until(ST_RUN, 60000));
+        plant_run(45000 + 3600000);
+        CHECK(P.module == MOD_READY && A.ctl.pwr.k.ovp == 0);
+    }
+    done("over-voltage once an hour");
+}
+
+/* An output that is locked after a short stays locked when the processor starts again. */
+static void test_locked_output(void)
+{
+    running();
+    P.shorted = 1u << 4;
+    plant_run(20000);
+    CHECK(P.channels.channel[4].status == RKP_CHANNEL_STATUS_LOCKED_OFF && plant_event(RKP_EVENT_CHANNEL_TRIP) == 4);
+    for (unsigned i = 0; i < 2u; i++) {
+        plant_reset(RKP_RESET_CAUSE_WATCHDOG);
+        plant_run(70000);
+        CHECK(plant_event(RKP_EVENT_CHANNEL_TRIP) == 4 && P.channels.channel[4].status == RKP_CHANNEL_STATUS_LOCKED_OFF && !P.pin_sup_ok && P.car_on && P.ch_on[3] && P.ch_on[5]);
+    }
+    P.shorted = 0;
+    SAY(CHANNEL_SET, channel_set, {.channel = 4, .action = RKP_CHANNEL_ACTION_CLEAR_TRIP});
+    plant_run(1500);
+    CHECK(P.ch_on[4] && P.pin_sup_ok);
+    plant_reset(RKP_RESET_CAUSE_WATCHDOG);
+    plant_run(5000);
+    CHECK(P.ch_on[4] && P.pin_sup_ok);
+    /* A new start of the kit opens the lock. */
+    P.shorted = 1u << 4;
+    plant_run(20000);
+    P.shorted = 0;
+    P.pwr_en = false;
+    CHECK(TIME_TO(P.asleep, 200000) <= 200000);
+    P.pwr_en = true;
+    CHECK(plant_until(ST_RUN, 30000));
+    CHECK(P.ch_on[4]);
+    done("locked output");
 }
 
 /* ------------------------------------------------------------------ heat and fans */
@@ -1062,11 +1229,6 @@ static void test_commands(void)
     SAY_CAN(CHANNEL_SET, channel_set, {.channel = 0, .action = 0});
     plant_run(5);
     CHECK(P.ack.result == RKP_RESULT_NOT_ALLOWED && P.ch_on[0]);
-    SAY_CAN(SERVICE, service, {.mode = 1, .timeout_s = 5, .key = RK_SERVICE_KEY});
-    plant_run(5);
-    SAY_CAN(CHANNEL_SET, channel_set, {.channel = 0, .action = 0});
-    plant_run(5);
-    CHECK(P.ack.result == RKP_RESULT_OK && !P.ch_on[0]);
     /* Factory settings while the kit is off. */
     P.pwr_en = false;
     CHECK(TIME_TO(P.asleep, 200000) <= 200000);
@@ -1080,6 +1242,69 @@ static void test_commands(void)
     plant_run(1000);
     CHECK(A.ctl.pwr.cfg.carrier_limit == 12500);
     done("commands");
+}
+
+/* The service bus ends at the connector of the pod. Nobody there may switch anything while the module runs. */
+static void test_service_bus(void)
+{
+    running();
+    P.speed = 1500;
+    plant_run(1500);
+    SAY_CAN(SERVICE, service, {.mode = 1, .timeout_s = 3600, .key = RK_SERVICE_KEY});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_SERVICE && P.ack.result == RKP_RESULT_NOT_NOW && (P.state.inputs & RKP_POWER_INPUTS_SERVICE_MODE) == 0);
+    SAY_CAN(CHANNEL_SET, channel_set, {.channel = 0, .action = 0});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_CHANNEL_SET && P.ack.result == RKP_RESULT_NOT_ALLOWED);
+    SAY_CAN(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_CYCLE, .timeout = 5});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_SHUTDOWN && P.ack.result == RKP_RESULT_NOT_ALLOWED);
+    plant_run(12000);
+    CHECK(P.ch_on[0] && P.car_on && P.pin_sup_ok && P.car_starts == 1);
+    /* The module itself may open it at any time, and close it. */
+    SAY(SERVICE, service, {.mode = 1, .timeout_s = 60, .key = RK_SERVICE_KEY});
+    plant_run(5);
+    CHECK(P.ack.result == RKP_RESULT_OK && (P.state.inputs & RKP_POWER_INPUTS_SERVICE_MODE) != 0);
+    SAY_CAN(CHANNEL_SET, channel_set, {.channel = 4, .action = 0});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_CHANNEL_SET && P.ack.result == RKP_RESULT_OK && !P.ch_on[4]);
+    SAY(SERVICE, service, {.mode = 0});
+    plant_run(5);
+    SAY_CAN(CHANNEL_SET, channel_set, {.channel = 4, .action = 1});
+    plant_run(5);
+    CHECK(P.ack.result == RKP_RESULT_NOT_ALLOWED);
+    done("service bus while the module runs");
+
+    /* With the kit off it is open. It ends when the kit starts, before the carrier has power. */
+    P.pwr_en = false;
+    CHECK(TIME_TO(P.asleep, 200000) <= 200000);
+    SAY_CAN(GET, get, {.type = RKP_ID_INFO});
+    plant_run(100);
+    SAY_CAN(SERVICE, service, {.mode = 1, .timeout_s = 3600, .key = RK_SERVICE_KEY});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_SERVICE && P.ack.result == RKP_RESULT_OK);
+    SAY_CAN(PARAM_SET, param_set, {.param_id = RKP_PARAM_HOST_RESTARTS, .value_type = RKP_VALUE_TYPE_U32, .value = 2});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_PARAM_SET && P.ack.result == RKP_RESULT_OK && A.ctl.pwr.cfg.host_restarts == 2);
+    P.pwr_en = true;
+    unsigned open = 0;
+    for (unsigned i = 0; i < 40000u; i++) {
+        plant_run(1);
+        open += P.car_on && (P.state.inputs & RKP_POWER_INPUTS_SERVICE_MODE) != 0;
+    }
+    CHECK(P.car_on && open == 0 && plant_event(RKP_EVENT_SERVICE_MODE) == 4);
+    SAY_CAN(CHANNEL_SET, channel_set, {.channel = 0, .action = 0});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_CHANNEL_SET && P.ack.result == RKP_RESULT_NOT_ALLOWED && P.ch_on[0]);
+    /* The carrier waits 10 s for its next start: that is no time for a stranger either. */
+    P.car_extra = 9.5f;
+    CHECK(TIME_TO(!P.car_on, 1000) <= 200);
+    P.car_extra = 0;
+    plant_run(1000);
+    SAY_CAN(SERVICE, service, {.mode = 1, .timeout_s = 3600, .key = RK_SERVICE_KEY});
+    plant_run(5);
+    CHECK(!P.car_on && P.ack.acked_type == RKP_ID_SERVICE && P.ack.result == RKP_RESULT_NOT_NOW);
+    done("service bus at the start");
 }
 
 static void test_cabin(void)
@@ -1111,6 +1336,36 @@ static void test_cabin(void)
     done("cabin");
 }
 
+/* A host that stores a setting again and again must not wear out the flash. */
+static void test_store(void)
+{
+    running();
+    const long before = flash_erases;
+    unsigned ok = 0, busy = 0;
+    for (uint32_t i = 0; i < 60000u; i++) {
+        const unsigned acks = P.acks;
+        SAY(PARAM_SET, param_set, {.param_id = RKP_PARAM_IGNITION_OFF_DELAY, .value_type = RKP_VALUE_TYPE_U32, .store = 1, .value = 60u + i % 2u});
+        const uint32_t was = A.ctl.pwr.cfg.ignition_off_delay;
+        plant_run(10);
+        CHECK(P.acks == acks + 1u);
+        ok += P.ack.result == RKP_RESULT_OK;
+        busy += P.ack.result == RKP_RESULT_BUSY;
+        if (P.ack.result == RKP_RESULT_BUSY && A.ctl.pwr.cfg.ignition_off_delay != was)
+            CHECK(!"a refused command changes nothing");
+    }
+    CHECK(ok >= 10 && ok <= 20 && ok + busy == 60000u && flash_erases - before < 60);
+    /* Without store the setting changes at any time. */
+    SAY(PARAM_SET, param_set, {.param_id = RKP_PARAM_IGNITION_OFF_DELAY, .value_type = RKP_VALUE_TYPE_U32, .value = 77});
+    plant_run(10);
+    CHECK(P.ack.result == RKP_RESULT_OK && A.ctl.pwr.cfg.ignition_off_delay == 77000);
+    /* After a pause it is stored again. */
+    plant_run(61000);
+    SAY(PARAM_SET, param_set, {.param_id = RKP_PARAM_IGNITION_OFF_DELAY, .value_type = RKP_VALUE_TYPE_U32, .store = 1, .value = 78});
+    plant_run(10);
+    CHECK(P.ack.result == RKP_RESULT_OK);
+    done("store");
+}
+
 /* Commands that must be refused, and settings that do not fit together. */
 static void test_refused(void)
 {
@@ -1130,10 +1385,10 @@ static void test_refused(void)
 
 int main(int argc, char **argv)
 {
-    static void (*const tests[])(void) = {test_sequence, test_measured, test_low_battery_start, test_pwr_en, test_battery, test_ignition, test_stop_loop, test_no_answer, test_no_heartbeat,
+    static void (*const tests[])(void) = {test_sequence, test_measured, test_low_battery_start, test_pwr_en, test_charged_bus, test_battery, test_ignition, test_stop_loop, test_no_answer, test_shutdown_repeated, test_no_heartbeat,
                                           test_no_load, test_over_current, test_car_pg, test_module_stops, test_os_stops_alone, test_heartbeat_lost, test_motion, test_off_state, test_bus_fault,
-                                          test_power_good, test_load_dump, test_brown_out, test_shorts, test_channels, test_i2c, test_adc, test_over_voltage, test_fans, test_cold, test_heat,
-                                          test_thermistors, test_reset_running, test_reset_everywhere, test_watchdog, test_wrap, test_commands, test_cabin, test_refused};
+                                          test_power_good, test_load_dump, test_brown_out, test_shorts, test_channels, test_i2c, test_adc, test_adc_gaps, test_over_voltage, test_locked_output, test_fans, test_cold, test_heat,
+                                          test_thermistors, test_reset_running, test_reset_everywhere, test_watchdog, test_wrap, test_commands, test_service_bus, test_cabin, test_store, test_refused};
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; i++)
         if (argc < 2 || (size_t)atoi(argv[1]) == i)
             tests[i]();

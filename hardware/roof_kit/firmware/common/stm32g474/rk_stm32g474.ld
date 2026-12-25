@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* STM32G474CET6: 512 KB flash in two banks of 256 KB, 96 KB SRAM1 and SRAM2, 32 KB CCM SRAM. Sizes from the order code in the BOM
-   and from stm32g474xx.h. See README.md for the map of the flash.
+/* STM32G474CET6 and STM32G474CET3, the same chip for 85 and for 125 deg C: 512 KB flash in two banks of 256 KB, 96 KB SRAM1 and SRAM2, 32 KB
+   CCM SRAM. Sizes from the order code in the BOM and from stm32g474xx.h. See README.md for the map of the flash.
    The code stays in bank 1. Then writes to bank 2 (settings, events, new firmware) do not stop the processor.
    app_offset is set with --defsym on the command line: 0 without a boot loader, 0x8000 behind one. */
 

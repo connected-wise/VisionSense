@@ -357,8 +357,9 @@ class NavBoard(Board):
     BOARD = p.Board.NAV
     TRIGGER_WIDTH = 1000
 
-    def __init__(self, link, state=p.TimeState.LOCKED, on_trigger=None):
+    def __init__(self, link, state=p.TimeState.LOCKED, on_trigger=None, shift=0.0):
         self.time_state = state
+        self.shift = round(shift * 1e9)     # GNSS time minus the clock of this computer
         self.leap_known = True
         self.track = Track()
         self.sample = self.frame = self.pps = 0
@@ -381,9 +382,9 @@ class NavBoard(Board):
 
     def now(self):
         if self.time_state == p.TimeState.LOCKED:
-            return tai_ns(), p.FLAG_TIME_LOCKED
+            return tai_ns() + self.shift, p.FLAG_TIME_LOCKED
         if self.time_state == p.TimeState.HOLDOVER:
-            return tai_ns(), p.FLAG_TIME_HOLDOVER
+            return tai_ns() + self.shift, p.FLAG_TIME_HOLDOVER
         return self.uptime_ns(), 0
 
     def set_time_state(self, state):
@@ -413,7 +414,7 @@ class NavBoard(Board):
                                 heading=heading, pitch=0.01, heading_sd=0.012, pitch_sd=0.03, baseline=0.236), at=t, flags=f)
 
     def edges(self):
-        """Second edges and camera triggers. Both are multiples of the TAI second."""
+        """Second edges and camera triggers. Without GNSS the triggers keep their grid, because a simulated camera cannot follow them."""
         t, f = self.now()
         second = t // 10**9
         if second != self.pps:
@@ -422,11 +423,16 @@ class NavBoard(Board):
         if not self.trigger_on:
             return
         period = 10**9 / self.trigger_rate
-        k = math.floor((t - second * 10**9) / period)
-        edge = second * 10**9 + round(k * period)
+        tai = tai_ns() + self.shift
+        start = tai // 10**9 * 10**9
+        edge = start + round(math.floor((tai - start) / period) * period)
         if edge == self.next_edge:
             return
         self.next_edge = edge
+        if not f:
+            edge += t - tai
+            if edge < 0:
+                return          # before the start of the board
         self.frame += 1
         flags = p.TrigFlags(0)
         if self.skip_edges:

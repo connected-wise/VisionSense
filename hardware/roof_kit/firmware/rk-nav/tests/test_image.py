@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Runs boot loader and firmware as they go into the chip on the emulated board: test_image.py BUILD [full] [update] [empty]. BUILD holds
+"""Runs boot loader and firmware as they go into the chip on the emulated board: test_image.py BUILD [full] [trigger] [update] [empty]. BUILD holds
 rk-nav.bin, rk-nav-boot.bin, next/rk-nav.bin with another version and host/receiver.so. Ends with code 77 if the Python package unicorn is missing."""
 import hashlib
+import re
 import struct
 import subprocess
 import sys
@@ -22,6 +23,7 @@ import rk_proto as rk                                                           
 
 RUN, DOWNLOAD, LOG = 0x08008000, 0x08040000, 0x0807D000
 SIZE = 512 * 1024
+REVISION = ord(re.search(r"RK_HW_REV\s+'(.)'", (HERE.parent / 'common/pins/rk_nav_pins.h').read_text())[1])
 POWER_ON, SOFTWARE, WATCHDOG = 0x08000000, 0x10000000, 0x20000000                    # RCC_CSR
 EVENT_UPDATE = 5                                                                     # rk.Event is the message, it hides the enum of the same name
 
@@ -51,9 +53,10 @@ class Host:
     def command(self, msg, ms=60):
         """Sends a command and returns the result of its ACK."""
         self.post(msg)
+        seq = Host.seq                                                               # run sends HOST_STATE with the next one
         for _ in range(ms):
             for f in self.run(1):
-                if f.type == rk.Ack.ID and f.message().acked_seq == Host.seq:
+                if f.type == rk.Ack.ID and f.message().acked_seq == seq:
                     return f.message().result
         raise AssertionError(f'no ACK for {msg}')
 
@@ -112,7 +115,7 @@ def test_full(receiver):
     h = Host(board.Board(BOOT, flash_with(APP), receiver=receiver, reset_flags=POWER_ON))
     first = h.run(1500)
     i = info(first)
-    assert (i.board, i.reset_cause, i.slot) == (1, rk.ResetCause.POWER, rk.Slot.SLOT_RUN), i
+    assert (i.board, i.hw_rev, i.reset_cause, i.slot) == (1, REVISION, rk.ResetCause.POWER, rk.Slot.SLOT_RUN), i
     assert h.chip.start == RUN and h.chip.unmapped is None
     h.until(lambda f: f.type == rk.TimeStatus.ID and f.message().state == rk.TimeState.LOCKED, 40000)
     locked = h.chip.ms
@@ -174,6 +177,33 @@ def test_full(receiver):
     # tests/test_nav.c takes 2000 cycles for planning an edge, PULSE_MARGIN in src/pulse.h leaves 3400.
     assert 1000 < total / span < 60000 and 20 < max(cost[28 + 16]) < 1500
     return h
+
+
+def test_trigger_off():
+    """Off means low and quiet, and the frame numbers fit to the edges again after it. By command and by parameter."""
+    h = Host(board.Board(BOOT, flash_with(APP), reset_flags=POWER_ON))
+    h.run(1500)
+    chip = h.chip
+    rate = lambda hz: rk.ParamSet(param_id=rk.PARAMETERS['TRIGGER_RATE'][0], value_type=rk.ValueType.U32, value=hz)
+    for wait in (0, 7, 14, 21, 28):                                                  # somewhere in the 33 ms between two edges
+        for off, on in ((rk.TrigSet(enable=0, rate=30, width=1000), rk.TrigSet(enable=1, rate=30, width=1000)), (rate(0), rate(30))):
+            h.run(wait)
+            assert h.command(off, 400) == rk.Result.OK
+            h.run(5)                                                                 # a pulse that is high ends as planned
+            chip.edges = [[], []]
+            h.run(500)
+            assert chip.edges[0] == [] and chip.level[0] == 0, (wait, off, chip.edges[0], chip.level)
+            h.frames.clear()
+            assert h.command(on, 400) == rk.Result.OK
+            h.run(200)
+            rise = [t for t, level in chip.edges[0] if level]
+            fall = [t for t, level in chip.edges[0] if not level]
+            assert len(rise) >= 5 and all(abs(b - a - 170000) < 60 for a, b in zip(rise, fall)), (wait, on, chip.edges[0])
+            h.run(35)
+            first = chip.edges[0][0][0]
+            trig = {f.message().frame: f.time_ns for f in h.frames if f.type == rk.CamTrig.ID}
+            assert all(abs(trig[i] - trig[0] - (t - first) / 0.17) < 200 for i, t in enumerate(rise[:5])), (rise, trig)
+    print('PASS trigger off   the pin is low and quiet, numbers begin at 0 with the first edge, 10 times')
 
 
 def update(h, image, other_key=False):
@@ -266,7 +296,7 @@ def main():
     BOOT, APP = (build / 'rk-nav-boot.bin').read_bytes(), (build / 'rk-nav.bin').read_bytes()
     receiver = board.load_receiver(build / 'host' / 'receiver.so')
     NEXT = (build / 'next' / 'rk-nav.bin').read_bytes()
-    parts = {'full': lambda: test_full(receiver), 'update': lambda: test_update(receiver), 'empty': test_empty}
+    parts = {'full': lambda: test_full(receiver), 'trigger': test_trigger_off, 'update': lambda: test_update(receiver), 'empty': test_empty}
     for part in sys.argv[2:] or parts:
         parts[part]()
     print('PASS test_image')

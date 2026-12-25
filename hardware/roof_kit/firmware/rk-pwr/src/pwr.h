@@ -33,6 +33,7 @@
 #define T_ROW 60000u              /* a restart later than this does not count as "in a row". Proposed */
 #define T_MOTION 3500u            /* no motion after three missed heartbeats. The restart rules wait for HOST_TIMEOUT */
 #define T_RETRY_ROW 600000u       /* same for restarts of the bus. Proposed */
+#define T_OVP_ROW 3600000u        /* same for over-voltage events. Proposed */
 #define T_COOL 300000u            /* after a cut because of heat. Proposed */
 #define T_BLIND 10000u            /* no measurements or no expander: orderly stop after this. Proposed */
 #define T_AWAKE 10000u            /* awake with the kit off, then Stop mode. Proposed */
@@ -45,6 +46,9 @@
 #define BUS_RETRIES 3u
 #define SAG_RETRIES 10u           /* bus lost while the battery was too low or too high. Proposed */
 #define OVP_EVENTS 3u
+#define ADC_GAP 19u               /* a missing result counts 19, a good one takes 1 back: more than 5 % missing add up. Proposed */
+#define ADC_GAP_FAULT 950u        /* 50 missing results in a row */
+#define ASK_LIMIT 300000u         /* longest time that SHUTDOWN can ask for */
 
 typedef enum {
     ST_IDLE = 0,
@@ -115,15 +119,15 @@ typedef struct {
 typedef struct {
     keep_t k; /* the part that survives a restart */
     pwr_config_t cfg;
-    uint32_t now, dt, step_at, car_at, car_off_at, bus_off_at, off_time, next_channel, ask_until, awake_at, loop_at, vst_at;
-    uint32_t faults, latched;
+    uint32_t now, dt, step_at, car_at, car_off_at, bus_off_at, off_time, next_channel, ask_until, ask_end, awake_at, loop_at, vst_at;
+    uint32_t faults, latched, adc_gap;
     uint8_t state, ovp_events, after; /* after: step that follows ST_BUS_OFF */
     bool first, pwr_on, ign_on, loop_closed, stop_pressed, loop_driven;
     bool host_confirmed, host_stopping, fault_stop, vst_off;
-    bool sequence_fault, carrier_over, carrier_pg_fault, no_load, start_silent, bat_bad;
+    bool sequence_fault, carrier_over, carrier_pg_fault, no_load, start_silent, bat_bad, adc_bad;
     uint32_t bat_bad_at;
     pwr_hold_t h_start, h_pwr_low, h_ign_high, h_ign_low, h_ign_delay, h_flat, h_full, h_wish, h_bus_low, h_over, h_low, h_no_load, h_carpg, h_loop_open, h_loop_closed, h_blind,
-        h_host_ok, h_good_run, h_vst, h_fault[32];
+        h_host_ok, h_good_run, h_no_ovp, h_vst, h_fault[32];
     pwr_channel_t ch[PWR_SWITCHES];
     pwr_event_t events[PWR_EVENTS]; /* written by pwr_tick, read by the main loop */
     volatile uint8_t ev_in, ev_out;
@@ -144,6 +148,7 @@ uint16_t pwr_inputs(const pwr_t *p, const pwr_in_t *in, const pwr_out_t *out);
 uint16_t pwr_timer(const pwr_t *p); /* s until the power goes off, 0xffff if no stop is planned */
 uint8_t pwr_channel_status(const pwr_t *p, uint8_t channel);
 bool pwr_carrier_on(const pwr_t *p);
+bool pwr_carrier_planned(const pwr_t *p); /* it is on, or the kit is on its way to switch it on */
 bool pwr_fans_allowed(const pwr_t *p); /* the bus is up, or it shall empty itself through the fans */
 static inline bool pwr_bus_on(const pwr_t *p) { return p->k.bus_on != 0u; }
 /* In Stop mode, once a second or when PWR_EN changes: true if the board shall wake up. Forgets the block when the wish to run is gone. */

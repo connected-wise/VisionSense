@@ -38,15 +38,16 @@ bool read_number(const std::string & path, double & out)
 }
 
 // Path of the temperature file of the thermal zone with this type, empty if there is none.
-std::string find_thermal_zone(const std::string & root, const std::string & type)
+// The folders of sysfs have numbers that can change. Their kind stands in a file.
+std::string find_sysfs(const std::string & root, const std::string & key, const std::string & want, const std::string & file)
 {
   std::string found;
   if (DIR * d = opendir(root.c_str())) {
     while (const dirent * e = readdir(d)) {
       const std::string dir = root + "/" + e->d_name;
       std::string t;
-      if (std::ifstream(dir + "/type") >> t && t == type) {
-        found = dir + "/temp";
+      if (std::ifstream(dir + "/" + key) >> t && t == want) {
+        found = dir + "/" + file;
       }
     }
     closedir(d);
@@ -116,6 +117,7 @@ public:
     }
     thermal_root_ = declare_parameter("thermal_root", std::string("/sys/class/thermal"));
     thermal_type_ = declare_parameter("thermal_zone_type", std::string("tj-thermal"));
+    fan_root_ = declare_parameter("inside_fan_root", std::string(""));
     power_inputs_ = declare_parameter("module_power_inputs", std::vector<std::string>{});
     fan_request_ = declare_parameter("fan_request", -1.0);
     host_flag_time_error_ = declare_parameter("time_locked_limit", 0.001);
@@ -212,6 +214,9 @@ public:
     diagnostics_.add("RK-PWR power", this, &PowerNode::diagnose_power);
     diagnostics_.add("RK-PWR outputs", this, &PowerNode::diagnose_outputs);
     diagnostics_.add("RK-PWR temperature", this, &PowerNode::diagnose_thermal);
+    if (!fan_root_.empty()) {
+      diagnostics_.add("inside fan", this, &PowerNode::diagnose_inside_fan);
+    }
     host_timer_ = create_wall_timer(std::chrono::seconds(1), [this] {send_host_state();});
     stop_timer_ = create_wall_timer(std::chrono::milliseconds(100), [this] {step_stop();});
     start_link();
@@ -271,7 +276,7 @@ private:
   {
     double milli;
     if (thermal_path_.empty()) {
-      thermal_path_ = find_thermal_zone(thermal_root_, thermal_type_);
+      thermal_path_ = find_sysfs(thermal_root_, "type", thermal_type_, "temp");
     }
     if (thermal_path_.empty() || !read_number(thermal_path_, milli)) {
       thermal_path_.clear();
@@ -380,21 +385,16 @@ private:
       RCLCPP_INFO(get_logger(), "power state %s, reason %s", out.state_name.c_str(), out.reason_name.c_str());
     }
     if (m.state == RKP_POWER_STATE_STOPPING && m.timer != 0xffffu) {
-      begin_stop(RKP_SHUTDOWN_ACTION_POWER_OFF, "RK-PWR: " + out.reason_name, true);
+      board_asks(kAskedByState, "RK-PWR: " + out.reason_name);
     } else if (m.state == RKP_POWER_STATE_RUNNING) {
-      bool by_board;
       {
         std::lock_guard<std::mutex> lock(mutex_);
-        by_board = stop_by_board_ && stop_.active();
         // Only a bench or a simulation gets here, because the kit has lost its power by now.
         if (changed && stop_.step() == ShutdownSequence::Step::kDone && poweroff_command_.empty()) {
           stop_.reset();
-          by_board = false;
         }
       }
-      if (by_board) {
-        cancel_stop("RK-PWR runs again");   // the ignition is back before the stop went too far
-      }
+      board_takes_back(kAskedByState, "RK-PWR runs again");   // the ignition is back before the stop went too far
     }
   }
 
@@ -405,9 +405,10 @@ private:
     convert(m, out);
     limit_pub_->publish(out);
     if (m.request == RKP_LIMIT_REQUEST_SHUT_DOWN) {
-      begin_stop(RKP_SHUTDOWN_ACTION_POWER_OFF, "RK-PWR limit: " + out.reason_name, true);
+      board_asks(kAskedByLimit, "RK-PWR limit: " + out.reason_name);
       return;
     }
+    board_takes_back(kAskedByLimit, "RK-PWR limit: the module may run");
     const double watt = m.request == RKP_LIMIT_REQUEST_REDUCE ? out.module_power : normal_limit_;
     PowerMode mode;
     {
@@ -433,6 +434,29 @@ private:
           RCLCPP_ERROR(get_logger(), "limit_command ended with %d", r);
         }
       });
+  }
+
+  // RK-PWR asks in two messages. With PWR_LIMIT it stays in RUNNING for another 30 s, so PWR_STATE says nothing about
+  // that request. Only the message that asked can take its request back.
+  void board_asks(uint8_t source, const std::string & reason)
+  {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      board_asks_ |= source;
+    }
+    begin_stop(RKP_SHUTDOWN_ACTION_POWER_OFF, reason, true);
+  }
+
+  void board_takes_back(uint8_t source, const std::string & why)
+  {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      board_asks_ &= static_cast<uint8_t>(~source);
+      if (board_asks_ != 0 || !stop_by_board_ || !stop_.active()) {
+        return;
+      }
+    }
+    cancel_stop(why);
   }
 
   bool begin_stop(uint8_t action, const std::string & reason, bool by_board = false)
@@ -595,6 +619,28 @@ private:
     }
   }
 
+  // The fan on J15 of RK-CAR. The device tree runs it, RK-PWR knows nothing of it.
+  // pwm_tach and rpm are the names in pwm-tegra-tachometer.c of the vendor kernel.
+  void diagnose_inside_fan(diagnostic_updater::DiagnosticStatusWrapper & s)
+  {
+    using diagnostic_msgs::msg::DiagnosticStatus;
+    double rpm = 0.0;
+    if (fan_path_.empty()) {
+      fan_path_ = find_sysfs(fan_root_, "name", "pwm_tach", "rpm");
+    }
+    if (fan_path_.empty() || !read_number(fan_path_, rpm)) {
+      fan_path_.clear();
+      s.summary(DiagnosticStatus::WARN, "no tachometer driver");
+      return;
+    }
+    if (rpm < 300.0) {
+      s.summary(DiagnosticStatus::WARN, "the fan stands still, service needed");
+    } else {
+      s.summary(DiagnosticStatus::OK, "running");
+    }
+    s.addf("speed", "%.0f rpm", rpm);
+  }
+
   void diagnose_thermal(diagnostic_updater::DiagnosticStatusWrapper & s)
   {
     using diagnostic_msgs::msg::DiagnosticStatus;
@@ -622,7 +668,7 @@ private:
   }
 
   int module_type_;
-  std::string thermal_root_, thermal_type_, thermal_path_;
+  std::string thermal_root_, thermal_type_, thermal_path_, fan_root_, fan_path_;
   std::vector<std::string> power_inputs_, poweroff_command_, limit_command_;
   std::vector<PowerMode> modes_;
   double fan_request_, normal_limit_, host_flag_time_error_;
@@ -631,6 +677,8 @@ private:
 
   std::mutex mutex_;   // everything below, except the publishers and services
   ShutdownSequence stop_;
+  static constexpr uint8_t kAskedByState = 1, kAskedByLimit = 2;
+  uint8_t board_asks_ = 0;
   bool stop_by_board_ = false, sync_done_ = false, told_ = false;
   uint32_t stop_id_ = 0;
   bool recording_ = false;

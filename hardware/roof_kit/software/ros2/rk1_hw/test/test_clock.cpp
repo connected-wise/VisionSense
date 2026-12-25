@@ -6,6 +6,7 @@
 using rk1_hw::ClockOffset;
 using rk1_hw::HostNow;
 using rk1_hw::StampSource;
+using rk1_hw::TimeBase;
 constexpr int64_t kS = 1000000000, kMs = 1000000, kUs = 1000;
 
 TEST(ClockOffset, SymmetricDelayGivesExactOffset)
@@ -56,6 +57,32 @@ TEST(ClockOffset, RefusesImpossibleTimes)
   EXPECT_FALSE(c.add(10, 20, 15, 30, false));
   EXPECT_FALSE(c.add(10, 20, 90, 30, false));
   EXPECT_FALSE(c.best());
+}
+
+TEST(TimeBase, GnssOnlyWhileTheHostFollows)
+{
+  TimeBase b(kMs, 2 * kS);
+  int64_t t = 100 * kS;
+  EXPECT_FALSE(b.update(100 * kUs, 200 * kUs, t));
+  EXPECT_FALSE(b.update(-100 * kUs, 200 * kUs, t += kS));
+  EXPECT_TRUE(b.update(100 * kUs, 200 * kUs, t += kS));     // good for 2 s
+  EXPECT_TRUE(b.update(1900 * kUs, 0, t += kS));            // between the two limits nothing changes
+  EXPECT_FALSE(b.update(-2100 * kUs, 0, t += kS));
+  EXPECT_FALSE(b.update(1900 * kUs, 0, t += 9 * kS));
+  EXPECT_FALSE(b.update(0, 0, t += kS));                    // the 2 s start again
+  EXPECT_FALSE(b.update(0, 0, t += kS));
+  EXPECT_TRUE(b.update(0, 0, t += kS));
+  EXPECT_FALSE(b.update(std::nullopt, 0, t += kS));
+  EXPECT_FALSE(b.update(0, 0, t += kS));
+}
+
+TEST(TimeBase, OnePeriodOfTheCameraIsNeverAccepted)
+{
+  // Also with a round trip that is much longer than the difference.
+  TimeBase b;
+  for (int64_t t = 0; t < 60 * kS; t += kS) {
+    EXPECT_FALSE(b.update(kS / 30, 100 * kMs, t));
+  }
 }
 
 TEST(Stamp, RuleOrder)

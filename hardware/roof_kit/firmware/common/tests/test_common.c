@@ -631,7 +631,7 @@ static void test_node(void)
     static rk_params_t p;
     static rk_store_t s;
     static const uint8_t uid[12] = {1, 2, 3};
-    static const rk_node_config_t cfg = {.board = RKP_BOARD_PWR, .hw_rev = 1, .has_can = true, .fw_minor = 1, .uart_send = h_uart, .can_send = h_can,
+    static const rk_node_config_t cfg = {.board = RKP_BOARD_PWR, .hw_rev = 65, .has_can = true, .fw_minor = 1, .uart_send = h_uart, .can_send = h_can,
                                          .can_free = h_free, .now_ns = h_now, .command = h_command, .get = h_get, .heartbeat = h_beat, .service_allowed = h_service};
     flash_new();
     rk_store_init(&s, &flash, BASE, BASE + PAGE);
@@ -697,6 +697,12 @@ static void test_node(void)
     now += 5100u;
     rk_node_tick(&node, now);
     CHECK(!node.service);
+    /* The board can end it earlier. */
+    SEND(RK_LINK_CAN, 6, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 3600);
+    CHECK(ack(RKP_ID_SERVICE, 6) == RKP_RESULT_OK && node.service && node.service_link == RK_LINK_CAN);
+    rk_node_service_end(&node);
+    SEND(RK_LINK_CAN, 7, CHANNEL_SET, channel_set, .channel = 1, .action = 1);
+    CHECK(ack(RKP_ID_CHANNEL_SET, 7) == RKP_RESULT_NOT_ALLOWED && commands == 3u && !node.service);
 
     /* Another protocol version: no answer to the command, but INFO, at most once per second. */
     outs = 0;
@@ -732,6 +738,24 @@ static void test_node(void)
         replay++;
     }
     CHECK(replay == l.next_index - 1u && replay >= 3u);
+
+    /* A host that stores a new value every second must not wear out the flash: 8 at once, then one per minute. Each value here is new. */
+    for (unsigned k = 0; k < 7u; k++, now += 60000u)
+        rk_node_tick(&node, now);
+    unsigned stored = 0, busy = 0;
+    const unsigned long erases_before = fl.erases[0] + fl.erases[1];
+    for (unsigned k = 0; k < 3600u; k++, now += 1000u) {
+        const uint32_t was = value[0], next = defs[0].min + 1u + k % 2u;
+        SEND(RK_LINK_UART, (uint16_t)(100u + k), PARAM_SET, param_set, .param_id = defs[0].id, .value_type = defs[0].type, .store = 1, .value = next);
+        const uint8_t r = ack(RKP_ID_PARAM_SET, (uint16_t)(100u + k));
+        CHECK(r == RKP_RESULT_OK ? value[0] == next : r == RKP_RESULT_BUSY && value[0] == was);
+        stored += r == RKP_RESULT_OK;
+        busy += r == RKP_RESULT_BUSY;
+        rk_node_tick(&node, now);
+    }
+    CHECK(stored >= 66u && stored <= 69u && stored + busy == 3600u && fl.erases[0] + fl.erases[1] - erases_before <= 69u);
+    SEND(RK_LINK_UART, 8, PARAM_SET, param_set, .param_id = defs[0].id, .value_type = defs[0].type, .store = 0, .value = defs[0].min);
+    CHECK(ack(RKP_ID_PARAM_SET, 8) == RKP_RESULT_OK && value[0] == defs[0].min); /* without the flash there is no limit */
 
     /* A full transmit buffer costs frames, not more. */
     tx_full = true;

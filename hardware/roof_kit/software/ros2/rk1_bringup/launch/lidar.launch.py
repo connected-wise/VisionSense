@@ -18,6 +18,8 @@ def setup(context):
             out.append(Node(package='rk1_bringup', executable='sim_lidar', name='os_driver', namespace=namespace, output='screen',
                             parameters=[{**frame, 'rate': float(lidar['rate_hz']), 'columns': int(arg['sim_columns'])}]))
             continue
+        if kit.missing('ouster_ros'):
+            continue
         own = {**frame, 'sensor_frame': lidar['frame_id'], 'lidar_mode': lidar['mode']}
         if arg['hostname']:
             own['sensor_hostname'] = arg['hostname']

@@ -37,6 +37,7 @@ if(BUILD_TESTING)
     target_link_libraries(test_${t} rk1_camera_core ${sensor_msgs_TARGETS})
   endforeach()
   add_launch_test(test/test_camera_node.launch.py TIMEOUT 120)
+  add_launch_test(test/test_clock_shift.launch.py TIMEOUT 120)
 endif()
 
 ament_package()

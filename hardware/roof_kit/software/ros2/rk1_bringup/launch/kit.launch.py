@@ -13,6 +13,7 @@ ARGUMENTS = {
     'cameras': ('all', 'all, none or names with commas'),
     'radars': ('all', 'all, none or names with commas'),
     'lidar': ('true', 'start the lidar'),
+    'camera_trigger': ('auto', 'auto, true, or false for cameras that run on their own clock'),
     'calibration_dir': ('/etc/rk1/calibration', 'holds <camera>.yaml'),
     'record': ('off', 'off, or a profile of recording.yaml. The recorder waits for its service unless record_now is true'),
     'record_dir': ('/data', 'folder for the recordings'),
@@ -40,7 +41,8 @@ def setup(context):
         LogInfo(msg='RK1 kit, simulated' if a['sim'] == 'true' else 'RK1 kit'),
         include('description'),
         include('hw', sim=a['sim'], sim_dir=a['sim_dir']),
-        include('cameras', sim=a['sim'], cameras=a['cameras'], calibration_dir=a['calibration_dir'], raw_every=str(raw_every)),
+        include('cameras', sim=a['sim'], cameras=a['cameras'], calibration_dir=a['calibration_dir'], raw_every=str(raw_every),
+                camera_trigger=a['camera_trigger']),
         include('radars', sim=a['sim'], radars=a['radars'])]
     if a['lidar'] == 'true':
         out.append(include('lidar', sim=a['sim']))

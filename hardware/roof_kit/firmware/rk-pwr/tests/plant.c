@@ -11,10 +11,11 @@
 plant_t P;
 app_t A;
 keep_store_t K;
+early_t E;
 uint8_t F[512 * 1024];
-long flash_steps_left = -1;
+long flash_steps_left = -1, flash_erases;
 
-static const meas_factory_t factory = {.vref = 1655, .temp30 = 1036, .temp110 = 1378};
+static const meas_factory_t factory = {.vref = 1655, .temp30 = 1036, .temp130 = 1378};
 
 /* ------------------------------------------------------------------ rules that must hold in every millisecond */
 static void rule(bool good, const char *text)
@@ -47,6 +48,7 @@ static int f_erase(void *ctx, uint32_t addr)
         return -1;
     }
     memset(&F[addr - 0x08000000u], 0xff, 2048);
+    flash_erases++;
     return 0;
 }
 static int f_program(void *ctx, uint32_t addr, const void *data, size_t len)
@@ -215,16 +217,18 @@ static void take_scan(void)
     r->stop = counts(loop_voltage() / 5.5455f);
     r->ign = counts(P.ignition / 4.0f);
     r->vref = 1505; /* 3.3 V */
-    r->temp = (uint16_t)((1036.0f + ((float)P.chip / 100.0f - 30.0f) * 342.0f / 80.0f) * 3.0f / 3.3f);
+    r->temp = (uint16_t)((1036.0f + ((float)P.chip / 100.0f - 30.0f) * 342.0f / 100.0f) * 3.0f / 3.3f);
     for (unsigned m = 0; m < 2; m++) {
         const unsigned n = m * 8u + P.mux;
         r->mux[m] = power && (P.mon_open >> n & 1u) == 0u ? counts(i[n] * s[n] + 0.008f) : 0u; /* with an offset of 8 mV */
     }
     r->channel = P.mux;
 }
+/* DESIGN.md 3.9: it closes only while the loop is closed and SUP_OK is high. */
+bool plant_contact(void) { return P.pin_sup_ok && u30(3) && P.loop_wired && P.loop_closed; }
 bool hw_adc_read(meas_raw_t *r)
 {
-    const bool good = P.scans >= 2u && !P.adc_dead;
+    const bool good = P.scans >= 2u && !P.adc_dead && (P.adc_every == 0u || P.scans % P.adc_every != 0u);
     if (good)
         *r = P.scan;
     P.scans++;
@@ -240,6 +244,8 @@ void hw_en_main(bool on)
     if (on && !P.pin_en) {
         P.en_starts++;
         rule(P.pin_sync, "sync clocks before EN_MAIN");
+        /* A start into a charged bus may push current back into the input, see V_BUS_EMPTY. While EN_HOLD holds, the converters never stopped. */
+        rule(P.en || P.bus < 15.2f || P.en_low_ms >= 60000u, "no start into a charged bus");
     }
     P.pin_en = on;
 }
@@ -439,7 +445,7 @@ static void module_ms(void)
 /* ------------------------------------------------------------------ power parts */
 static void power_ms(void)
 {
-    float load = 0.02f;
+    float load = P.quiet;
 
     /* EN_HOLD: follows the pin at once, falls 1 s after it. */
     P.en_low_ms = (P.pin_en && P.alive) || P.held ? 0u : P.en_low_ms + 1u;
@@ -479,6 +485,7 @@ static void power_ms(void)
         load += i == 8u || i == 9u ? P.i_ch[i] * 0.55f : P.i_ch[i];
     }
     /* carrier */
+    P.cam_off_ms = (P.ch_ms[8] | P.ch_ms[9]) != 0u ? 0u : P.cam_off_ms + 1u;
     const bool car = !u28(12) && P.bus > 9.0f;
     if (car && !P.car_on) {
         P.car_starts++;
@@ -488,6 +495,8 @@ static void power_ms(void)
     }
     if (!car && P.car_on) {
         rule(!P.ch_on[8] && !P.ch_on[9] && (P.ch_ms[8] | P.ch_ms[9]) == 0u, "camera boards off before the carrier");
+        /* DESIGN.md 12.4 names the order. Without EN_MAIN or without a program there is no time for it. */
+        rule(P.cam_off_ms >= 9u || P.bus < 20.0f || !P.alive || !P.pin_en, "10 ms between camera boards and carrier");
         P.car_off_ms = 0;
     }
     P.car_on = car;
@@ -544,32 +553,46 @@ static void check_ms(void)
 /* ------------------------------------------------------------------ chip */
 static void nothing(void) {}
 
+/* board_early without its registers. True if EN_MAIN goes high. */
+static bool early(bool loader, bool power, uint8_t cause)
+{
+    handover_read(&E, &K, loader, power);
+    const bool hold = keep_hold(&E.k);
+    handover_take(&E, &K, loader, cause);
+    return hold;
+}
+
 /* What loader/loader.c does. The time it takes is in start_ms. */
-static uint8_t run_loader(void)
+static void run_loader(void)
 {
     slots_t s = {.flash = &flash_model, .board = RKP_BOARD_PWR, .public_key = test_public_key, .alive = nothing, .fast = nothing};
     const boot_go_t go = boot_decide(&s);
+    uint8_t slot = go == BOOT_GO_TRIAL ? RKP_SLOT_SLOT_TRIAL : go == BOOT_GO_PREVIOUS ? RKP_SLOT_SLOT_PREVIOUS : RKP_SLOT_SLOT_RUN;
     rule(go != BOOT_GO_RECOVERY, "the boot loader finds a program");
-    return go == BOOT_GO_TRIAL ? RKP_SLOT_SLOT_TRIAL : go == BOOT_GO_PREVIOUS ? RKP_SLOT_SLOT_PREVIOUS : RKP_SLOT_SLOT_RUN;
+    if (s.worked) {
+        handover_give(&E, &K, slot, GO_START);
+        (void)early(true, false, RKP_RESET_CAUSE_SOFTWARE);
+        rule(E.go == GO_START, "the boot loader finds its own order");
+        slot = E.slot;
+    }
+    handover_give(&E, &K, slot, 0);
 }
 
 static void start_program(void)
 {
     static const uint8_t uid[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
     app_start_t s = {.flash = &flash_model, .public_key = test_public_key, .factory = factory, .store = &K, .param_a = 0x08078000u, .param_b = 0x08078800u, .log_base = 0x08079000u,
-                     .log_pages = 8, .reset_cause = P.cause, .slot = P.loader ? run_loader() : (uint8_t)RKP_SLOT_NO_LOADER, .fw_minor = 1};
-    keep_t k;
+                     .log_pages = 8, .fw_minor = 1};
     memcpy(s.uid, uid, sizeof uid);
-    /* What main.c does before anything else. */
-    if (P.cause != RKP_RESET_CAUSE_POWER && keep_load(&K, &k) && k.bus_on != 0u) {
-        k.starts++;
-        const bool held = keep_hold(&k);
-        keep_save(&K, &k);
-        if (held) {
-            P.pin_sync = true;
-            hw_en_main(true);
-        }
+    if (P.loader)
+        run_loader();
+    /* What main.c does before anything else. The boot loader has cleared the reset flags. */
+    if (early(false, !P.loader && P.cause == RKP_RESET_CAUSE_POWER, P.loader ? (uint8_t)RKP_RESET_CAUSE_UNKNOWN : P.cause)) {
+        P.pin_sync = true;
+        hw_en_main(true);
     }
+    s.reset_cause = E.cause;
+    s.slot = E.slot;
     app_init(&A, &s);
 }
 
@@ -577,7 +600,7 @@ static void pins_reset(void)
 {
     P.pin_en = P.pin_sup_ok = P.pin_sync = P.pin_uart = false;
     P.pwm_reset = true;
-    P.alive = P.asleep = false;
+    P.alive = P.asleep = P.held = P.woke = false;
     P.scans = 0;
     P.wdt_ms = 0;
     to_board_n = 0;
@@ -591,9 +614,9 @@ void plant_reset(uint8_t cause)
     P.resets++;
     P.boot_left = P.start_ms;
 }
-void plant_brown_out(uint32_t ms)
+void plant_brown_out(uint32_t ms, bool sram_lost)
 {
-    for (size_t i = 0; i < sizeof K; i++)
+    for (size_t i = 0; sram_lost && i < sizeof K; i++)
         ((uint8_t *)&K)[i] = (uint8_t)rand();
     exp_power_on();
     plant_reset(RKP_RESET_CAUSE_POWER);
@@ -604,8 +627,10 @@ static void chip_ms(void)
 {
     if (!P.alive) {
         if (P.boot_left > 0u) {
-            keep_t k;
-            P.held = P.loader && P.cause != RKP_RESET_CAUSE_POWER && keep_load(&K, &k) && keep_hold(&k);
+            if (P.loader && !P.woke && P.boot_left <= P.start_ms) { /* the supply is back */
+                P.woke = true;
+                P.held = early(true, P.cause == RKP_RESET_CAUSE_POWER, P.cause);
+            }
             P.boot_left--;
             return;
         }
@@ -658,6 +683,7 @@ static void chip_ms(void)
 void plant_new(void)
 {
     memset(&P, 0, sizeof P);
+    P.quiet = 0.02f;
     memset(&A, 0, sizeof A);
     memset(&K, 0x33, sizeof K);
     flash_erase_all();
@@ -673,7 +699,7 @@ void plant_new(void)
     P.speed = 0;
     P.module_type = RKP_MODULE_TYPE_T4000;
     P.fan_request = 255;
-    P.car_off_ms = 1000000;
+    P.car_off_ms = P.cam_off_ms = 1000000;
     P.min_car_off = UINT32_MAX;
     P.start_ms = 20;
     P.pwm_reset = true;

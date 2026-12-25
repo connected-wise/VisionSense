@@ -152,6 +152,27 @@ static void test_normal(void)
     F[SLOT_RUN_ADDR - 0x08000000u + 3000u] ^= 4u;
     F[SLOT_OLD_ADDR - 0x08000000u + 3000u] ^= 4u;
     CHECK(boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 3));
+
+    /* The first program came over SWD without a trailer, so there is no copy of it in OLD. The update fails three times. */
+    flash_erase_all();
+    put(SLOT_RUN_ADDR, 1);
+    memset(FW_AT(SLOT_RUN_ADDR + SLOT_IMAGE_MAX), 0xff, SLOT_PAGE);
+    CHECK(boot() == BOOT_GO_BARE);
+    download(&u, 2, true);
+    CHECK(u.state == RKP_FW_STATE_READY && update_install(&u));
+    for (unsigned i = 0; i < BOOT_TRIES; i++)
+        CHECK(boot() == BOOT_GO_TRIAL);
+    CHECK(boot() == BOOT_GO_RUN && holds(SLOT_RUN_ADDR, 2) && record().state == BOOT_IDLE && record().result == BOOT_NO_WAY_BACK);
+    CHECK(boot() == BOOT_GO_RUN);
+    download(&u, 3, true); /* a better one is still welcome */
+    CHECK(u.state == RKP_FW_STATE_READY && update_install(&u) && boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 3) && holds(SLOT_OLD_ADDR, 2));
+    /* OLD is good but cannot be copied now: that is not the end, the next start tries again. */
+    CHECK(boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_TRIAL);
+    flash_steps_left = 5;
+    (void)boot();
+    flash_steps_left = -1;
+    CHECK(record().state == BOOT_REVERT && boot() == BOOT_GO_PREVIOUS && holds(SLOT_RUN_ADDR, 2));
+
     /* A program with a good CRC and a wrong signature in the NEW slot never starts. */
     flash_erase_all();
     put(SLOT_NEW_ADDR, 2);
@@ -348,16 +369,17 @@ static void test_running_kit(void)
 {
     start_kit();
     send_program(2);
-    CHECK(P.fw.state == RKP_FW_STATE_READY);
+    CHECK(P.fw.state == RKP_FW_STATE_READY && P.pin_sup_ok);
     const unsigned cars = P.car_starts, starts = P.en_starts;
     P.start_ms = 1500; /* checking and copying takes the boot loader about this long */
     SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
-    unsigned lost = 0;
+    unsigned lost = 0, permitted = 0;
     for (unsigned i = 0; i < 7000u; i++) {
         plant_run(1);
+        permitted += i >= 2u && P.restarts_update == 0u && P.pin_sup_ok; /* nobody watches the vehicle during the restart */
         lost += P.converter && P.car_on && P.ch_on[0] ? 0u : 1u;
     }
-    CHECK(P.restarts_update == 1 && lost == 0);
+    CHECK(P.restarts_update == 1 && lost == 0 && permitted == 0);
     CHECK(holds(SLOT_RUN_ADDR, 2) && P.info.slot == RKP_SLOT_SLOT_TRIAL && record().state == BOOT_TRIAL);
     CHECK(P.car_on && P.car_starts == cars && P.en_starts <= starts + 1u && P.pin_sup_ok);
     plant_run(31000);
@@ -380,6 +402,30 @@ static void test_running_kit(void)
     CHECK(holds(SLOT_RUN_ADDR, 2) && record().result != BOOT_CONFIRMED);
     plant_run(60000);
     CHECK(P.info.slot == RKP_SLOT_SLOT_PREVIOUS && P.module == MOD_READY && P.pin_sup_ok);
+}
+
+/* The supply of the chip dips. The boot loader clears the reset flags, so the program knows about it only from the record. The SRAM can
+   still hold the record of the running kit. */
+static void test_dip(void)
+{
+    for (unsigned i = 0; i < 6u; i++) {
+        start_kit();
+        plant_run(i % 3u * 51u); /* the newest record is in the one or in the other copy */
+        P.pwr_en = i < 3u;
+        const unsigned starts = P.en_starts;
+        plant_brown_out(5, false);
+        unsigned high = 0;
+        for (unsigned t = 0; t < 45u; t++) { /* the start needs 50 ms of a stable wish */
+            plant_run(1);
+            high += P.pin_en || P.held;
+        }
+        CHECK(high == 0 && !P.car_on && !P.ch_on[0]);
+        plant_run(5000);
+        CHECK(P.info.reset_cause == RKP_RESET_CAUSE_POWER && !P.car_on && P.en_starts == starts + (i < 3u ? 1u : 0u));
+        plant_run(60000);
+        CHECK(i < 3u ? P.module == MOD_READY && P.pin_sup_ok && P.min_car_off >= 9990 : !P.pin_en && !P.car_on);
+        CHECK(P.broken == NULL);
+    }
 }
 
 /* ------------------------------------------------------------------ recovery mode */
@@ -478,6 +524,7 @@ int main(void)
     test_refused();
     test_power_cuts();
     test_running_kit();
+    test_dip();
     test_recovery();
     CHECK(alive_calls > 1000);
     return check_result("test_update");

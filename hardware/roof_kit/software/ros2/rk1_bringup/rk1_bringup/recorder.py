@@ -58,6 +58,8 @@ class Recorder(Node):
         kit.recording_topics(self.conf, self.profile, self.kit)        # a wrong name shall fail at the start
         self.limit = float(self.declare_parameter('disk_limit', float(self.conf['disk_limit'])).value)
         self.split = int(self.declare_parameter('split_seconds', int(self.conf['split_seconds'])).value)
+        # The host services of software/linux tell the state of the clocks here. Empty: record at any time.
+        self.time_folder = self.declare_parameter('time_folder', '/run/rk1').value
         self.add_on_set_parameters_callback(self.on_parameters)
 
         self.child, self.path, self.since, self.retry_at = None, '', 0.0, 0.0
@@ -86,12 +88,25 @@ class Recorder(Node):
         except OSError:
             return 1.0
 
+    def clock_problem(self):
+        """A step of the clocks inside a recording would make its stamps useless."""
+        folder = self.time_folder
+        if not folder or not os.path.isdir(folder):
+            return ''        # no host services on this computer
+        if os.path.exists(os.path.join(folder, 'syncing')):
+            return 'the clocks are being set to GNSS, that takes up to three minutes'
+        if not os.path.exists(os.path.join(folder, 'time')):
+            return 'the clocks are not ready, see rk1-time-ready.service'
+        return ''
+
     def start(self):
         now = time.monotonic()
         if self.child or now < self.retry_at:
             return
         self.retry_at = now + 5.0
         try:
+            if problem := self.clock_problem():
+                raise OSError(problem)
             os.makedirs(self.directory, exist_ok=True)
             if self.disk_used() >= self.limit:
                 raise OSError(f'less than {100 * (1 - self.limit):.0f} % of the disk is free')

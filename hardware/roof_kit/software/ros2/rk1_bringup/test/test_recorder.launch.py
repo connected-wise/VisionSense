@@ -40,7 +40,11 @@ def generate_test_description():
                      disk_limit='0.999')]        # the disk of a test machine can be rather full
     full = Node(package='rk1_bringup', executable='recorder', name='recorder', namespace='full', output='screen',
                 parameters=[{'directory': f'{DIR}/full', 'autostart': True, 'disk_limit': 0.0}])
-    return launch.LaunchDescription([*parts, full, launch_testing.actions.ReadyToTest()])
+    os.makedirs(f'{DIR}/clocks')
+    late = Node(package='rk1_bringup', executable='recorder', name='recorder', namespace='late', output='screen',
+                parameters=[{'directory': f'{DIR}/late', 'profile': 'front', 'autostart': True, 'disk_limit': 0.999,
+                             'time_folder': f'{DIR}/clocks'}])
+    return launch.LaunchDescription([*parts, full, late, launch_testing.actions.ReadyToTest()])
 
 
 class TestRecorder(unittest.TestCase):
@@ -49,6 +53,7 @@ class TestRecorder(unittest.TestCase):
         cls.probe = q = Probe()
         q.listen(RecordingStatus, '/rk1/recording/status', LATCHED)
         q.listen(RecordingStatus, '/full/recording/status', LATCHED)
+        q.listen(RecordingStatus, '/late/recording/status', LATCHED)
         q.listen(DiagnosticArray, '/diagnostics')
         # This test plays the power node, so that the boards do not really go down.
         cls.stop = q.node.create_publisher(ShutdownRequest, '/rk1/power/shutdown_request', LATCHED)
@@ -141,6 +146,21 @@ class TestRecorder(unittest.TestCase):
         self.assertFalse(s.active)
         self.assertIn('of the disk is free', s.message)
         self.assertTrue(any(d.level == b'\x02' for a in self.probe.messages['/diagnostics'] for d in a.status if d.name == 'recorder: recording'))
+
+    def test_5_waits_for_the_clocks(self):
+        """No recording while the host services set the clocks."""
+        def waits(word):
+            return self.probe.wait_for('/late/recording/status', lambda m: not m.active and word in m.message, 12)
+        self.assertIsNotNone(waits('not ready'))
+        for name in ('time', 'syncing'):
+            with open(f'{DIR}/clocks/{name}', 'w') as f:
+                f.write('free\n')
+        self.assertIsNotNone(waits('set to GNSS'))
+        self.assertFalse(os.path.exists(f'{DIR}/late'))
+        os.unlink(f'{DIR}/clocks/syncing')
+        self.assertIsNotNone(self.probe.wait_for('/late/recording/status', lambda m: m.active, 12))
+        self.assertTrue(self.probe.call(SetBool, '/late/recording/set_active', data=False).success)
+        self.assertIsNotNone(self.probe.wait_for('/late/recording/status', lambda m: not m.active, 15))
 
 
 @launch_testing.post_shutdown_test()

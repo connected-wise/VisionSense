@@ -72,6 +72,9 @@ class System:
         self.set_modes.append(mode)
         return True
 
+    def recording(self, on):
+        self.records = on
+
 
 def generate_test_description():
     node = launch_ros.actions.Node(

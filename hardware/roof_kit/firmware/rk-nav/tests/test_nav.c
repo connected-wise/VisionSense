@@ -28,6 +28,7 @@ static struct {
     char log[8192];
     size_t log_len;
     double worst_second; /* most bytes on the link in one second */
+    double imu_stamp_last; /* with its sign */
 } got;
 
 static void clear(void) { memset(&got, 0, sizeof got); }
@@ -46,6 +47,7 @@ static void on_frame(const rkp_frame_t *f, double t)
         got.next_sample = got.last_imu.sample + 1u;
         got.imu_lost_flag += (got.last_imu.status & RKP_IMU_STATUS_SAMPLE_LOST) != 0u;
         const double edge = w.sample_time[(uint32_t)lrintf(got.last_imu.gyro[0] / GYRO_STEP) % SAMPLES];
+        got.imu_stamp_last = since_true(f->time_ns, edge);
         if (locked && !w.imu_stuck)
             got.imu_stamp_max = fmax(got.imu_stamp_max, fabs(since_true(f->time_ns, edge)));
         got.imu_delay_max = fmax(got.imu_delay_max, t - edge);
@@ -369,6 +371,35 @@ static void test_receiver_faults(void)
     printf("receiver restarts by itself: %u wrong edges handled, IMU gaps %lu, trigger gaps %lu\n", (unsigned)(w.nav.time.rejected - before), got.imu_gaps, got.trig_gaps);
     CHECK(w.nav.line.state == TB_LOCKED && got.imu_gaps == 0u && got.trig_gaps == 0u && w.nav.time.rejected - before < 200u);
 
+    /* The pulses jump by 120 ms. The switch to the own PPS waits until this wrong pulse is over, see w_pps_select. */
+    clear();
+    w.pps_shift = 120e6;
+    run(5);
+    CHECK(w.pps_sel && w.nav.line.state == TB_HOLDOVER);
+    w.pps_shift = 0;
+    run(25);
+    CHECK(!w.pps_sel && w.nav.line.state == TB_LOCKED && got.trig_gaps == 0u && events(RKP_EVENT_TIME_STEP) == 0u);
+
+    /* The same number of edges at the worst moment. The capture must come back. */
+    clear();
+    w.storm_armed = true;
+    for (unsigned i = 0; i < 1000u && !w.storm_fired; i++)
+        run(0.1);
+    CHECK(w.storm_fired && !w.pps_capture);
+    run(3);
+    CHECK(w.pps_capture && !w.nav.pps_storm);
+    run(20);
+    CHECK(w.nav.line.state == TB_LOCKED);
+
+    /* Ten extra edges per second. The time does not notice, the health message does. */
+    clear();
+    const uint16_t rejected = w.nav.time.rejected > 0xffffu ? 0xffffu : (uint16_t)w.nav.time.rejected;
+    w.noise_per_s = 10;
+    run(60);
+    w.noise_per_s = 0;
+    CHECK(w.nav.line.state == TB_LOCKED && events(RKP_EVENT_TIME_STATE) == 0u && got.trig_gaps == 0u && got.trig_stamp_max < 100.0);
+    CHECK(got.last_health.pps_rejected > rejected + 500u && events(RKP_EVENT_PPS_REJECTED) >= 5u);
+
     /* Damaged blocks: 2 %. */
     clear();
     const uint32_t crc = w.nav.gnss.sbf.crc_errors;
@@ -418,6 +449,29 @@ static void test_receiver_faults(void)
         run(18);
         CHECK(CLEARED(bad[i].bit) == 1u);
     }
+}
+
+static void test_bad_crystal(void)
+{
+    /* It leaves its 50 ppm: no lock any more, and a fault. */
+    power_on(3.0, true, RKP_SLOT_NO_LOADER);
+    clear();
+    run_until_locked(60);
+    CHECK(strstr(got.log, "xPPSOffset comes up to ") != NULL);
+    double locked = 0;
+    while (w.c.offset_ppm < 65.0) {
+        w.c.offset_ppm += 0.01;
+        run(0.1);
+        if (w.nav.line.state == TB_LOCKED)
+            locked = w.c.offset_ppm;
+    }
+    CHECK(locked > 49.0 && locked < 51.0 && SET(6) >= 1u && SET(5) >= 1u && w.nav.line.state != TB_LOCKED);
+
+    /* Too far away from the start: never locked, and that is a fault too. */
+    power_on(80.0, true, RKP_SLOT_NO_LOADER);
+    clear();
+    run(60);
+    CHECK(w.nav.line.state == TB_ACQUIRING && SET(5) == 1u && events(RKP_EVENT_TIME_STATE) <= 2u);
 }
 
 static void test_imu_faults(void)
@@ -557,7 +611,8 @@ static void test_commands(void)
     run(20);
     clear();
     run(5);
-    CHECK(got.imu_stamp_max > 4900.0 && got.imu_stamp_max < 5100.0); /* the cable delay shifts the time as told */
+    /* The pulse comes 5000 ns after the true second, so it is later than the pulse tells. */
+    CHECK(got.imu_stamp_max > 4900.0 && got.imu_stamp_max < 5100.0 && got.imu_stamp_last > 4900.0);
     HOST_SEND(RESET, reset, {.mode = RKP_RESET_MODE_BOOT_LOADER});
     run(0.3);
     CHECK(got.ack_result == RKP_RESULT_NOT_NOW && w.restarted == 0u);
@@ -764,6 +819,9 @@ int main(void)
     test_gnss_loss();
     test_wrong_second();
     test_receiver_faults();
+    test_bad_crystal();
+    power_on(3.0, true, RKP_SLOT_NO_LOADER);
+    run(30);
     test_imu_faults();
     test_supply();
     test_commands();

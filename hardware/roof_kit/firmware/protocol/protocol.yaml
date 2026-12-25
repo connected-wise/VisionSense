@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # One definition of every message between the module (host) and the boards RK-PWR and RK-NAV.
 # gen_protocol.py turns it into c/rk_proto.h, python/rk_proto.py and PROTOCOL.md. Edit this file, never the results.
+# The schema number covers the layout, the values of enums and bits, and the rows of the parameters with their texts. Other texts do not change it.
 #
 # Field:   [name, type, unit, text]   types: u8 u16 u32 u64 i8 i16 i32 i64 f32 f64, with [n] for a fixed array
 # Repeat:  {repeat: name, count: n or [field, max], fields: [...]}
@@ -73,7 +74,9 @@ enums:
 
 bits:
   power_inputs:
-    text: Bits of PWR_STATE.inputs
+    text: >-
+      Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was
+      closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch
     values: {PWR_EN: 0, IGNITION: 1, LOOP_CLOSED: 2, MOTION_PERMITTED: 3, CABIN_UNIT: 4, HOST_ALIVE: 5, LOOP_SEEN: 6, IGNITION_SEEN: 7, FE_PG: 8, PG_A: 9, PG_B: 10, PG_12V: 11,
              CAR_PG: 12, OVP: 13, FRONT_END_FAULT: 14, SERVICE_MODE: 15}
   power_faults:
@@ -82,7 +85,8 @@ bits:
              CARRIER_CURRENT: 10, CARRIER_PG: 11, CARRIER_NO_LOAD: 12, HOST_SILENT: 13, CARRIER_LOCKED: 14, CHANNEL_TRIP: 15, STANDBY_5V: 16, FAN_0: 17, FAN_1: 18,
              HOT: 19, TOO_HOT: 20, THERMISTOR: 21, EXPANDER: 22, ADC: 23, CLOCK: 24, SETTINGS: 25, EVENT_LOG: 26, CAN_BUS: 27, SEQUENCE: 28, LOOP: 29, FLASH: 30, SELF_TEST: 31}
   nav_faults:
-    text: Fault bits of RK-NAV
+    text: >-
+      Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off
     values: {INPUT_VOLTAGE: 0, RAIL_3V3A: 1, GNSS_SILENT: 2, GNSS_CONFIG: 3, GNSS_ERROR: 4, PPS_MISSING: 5, PPS_JITTER: 6, HOLDOVER_EXPIRED: 7, IMU_SILENT: 8, IMU_ID: 9,
              IMU_RANGE: 10, HOT: 11, TEMP_SENSOR: 12, ANTENNA_MAIN: 13, ANTENNA_HEADING: 14, INTERFERENCE: 15, SPOOFING: 16, HOST_SILENT: 17, TRIGGER_LATE: 18, CLOCK: 24,
              SETTINGS: 25, EVENT_LOG: 26, FLASH: 30, SELF_TEST: 31}
@@ -161,6 +165,8 @@ messages:
     dir: down
     ack: true
     can: service
+    text: >-
+      To save the flash, the board stores 8 times at once and then once per minute. Else it answers BUSY to store 1 and leaves the value as it was. Try again later with a new seq
     fields:
       - [param_id, u16, "", "table of parameters"]
       - [value_type, u8, "", "enum value_type"]
@@ -241,7 +247,9 @@ messages:
     dir: down
     ack: true
     can: always
-    text: Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off
+    text: >-
+      Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before
+      the carrier gets power. Service mode from the UART opens the CAN bus too, as long as it lasts
     fields:
       - [mode, u8, "", "0 off, 1 on"]
       - [reserved, u8, "", ""]
@@ -298,7 +306,7 @@ messages:
     dir: up
     boards: [NAV]
     rate: {uart: 1}
-    on: within 50 ms after each PPS
+    on: within 50 ms after each PPS, later if the receiver takes longer for its xPPSOffset block
     text: The header time is the PPS edge
     fields:
       - [state, u8, "", "enum time_state"]
@@ -475,7 +483,9 @@ messages:
     boards: [PWR]
     ack: true
     can: service
-    text: The host sends it when it stops, also as the answer to STOPPING
+    text: >-
+      The host sends it when it stops, also as the answer to STOPPING. Sending it again does not move the end without limit: outputs go off at the latest 300 s after the
+      first one, or SHUTDOWN_TIMEOUT after STOPPING if the board has asked
     fields:
       - [action, u8, "", "enum shutdown_action"]
       - [reserved, u8, "", ""]

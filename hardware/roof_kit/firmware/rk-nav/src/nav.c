@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "nav.h"
 
+#include "rk_log.h"
+#include "rk_nav_pins.h"
+
 #include <math.h>
 #include <string.h>
 
@@ -10,6 +13,7 @@
 #define EVENT_WAIT_MS 25u   /* the stamp of a trigger edge comes later than its message must go out */
 #define EVENT_NEAR_NS 1000000
 #define PPS_STORM 20u       /* edges in 0.1 s */
+#define ACQUIRE_LIMIT_MS 15000u /* pulses come, but never three in a row that fit */
 #define IMU_STORM 60u
 #define HOST_LIMIT_MS 5000u
 #define CONFIRM_MS 30000u /* a new image must work this long */
@@ -138,8 +142,16 @@ static void poll_time(nav_t *n)
         const int64_t us = n->time.step_ns / 1000;
         event(n, RKP_EVENT_TIME_STEP, RKP_LEVEL_WARN, us > INT32_MAX ? INT32_MAX : us < INT32_MIN ? INT32_MIN : (int32_t)us);
     }
-    if ((ev & TB_EV_STATE) != 0u)
+    if ((ev & TB_EV_STATE) != 0u) {
         event(n, RKP_EVENT_TIME_STATE, n->line.state == TB_LOCKED ? RKP_LEVEL_INFO : RKP_LEVEL_WARN, n->line.state);
+        if (n->line.state == TB_LOCKED) {
+            char s[64];
+            const size_t len = rk_format(s, sizeof s, "xPPSOffset comes up to %u ms after the PPS", (unsigned)(n->time.block_delay / TB_MS));
+            (void)rk_node_log_sink(&n->node, RK_LOG_INFO, s, len);
+        }
+    }
+    if (n->time.tracking || n->line.state != TB_ACQUIRING)
+        n->acquire_since = n->now;
     if ((ev & TB_EV_SECOND) != 0u)
         send_time_status(n);
 
@@ -443,9 +455,9 @@ static uint32_t find_causes(nav_t *n)
         c |= BIT(GNSS_CONFIG);
     if (status && (g->rx_error & (UINT32_C(1) << 3 | UINT32_C(1) << 4 | UINT32_C(1) << 6 | UINT32_C(1) << 9 | UINT32_C(1) << 10)) != 0u) /* software, watchdog, congestion, load, configuration */
         c |= BIT(GNSS_ERROR);
-    if (run && g->fine_time && (n->time.tracking ? n->time.missed != 0u : n->line.state != TB_ACQUIRING))
+    if (run && g->fine_time && (n->time.tracking ? n->time.missed != 0u : n->line.state != TB_ACQUIRING || n->now - n->acquire_since > ACQUIRE_LIMIT_MS))
         c |= BIT(PPS_MISSING);
-    if (n->time.tracking && n->time.jitter > 17.0f * 17.0f) /* 100 ns, the normal value is 20 ns */
+    if (n->time.crystal_bad || (n->time.tracking && n->time.jitter > 17.0f * 17.0f)) /* 100 ns, the normal value is 20 ns */
         c |= BIT(PPS_JITTER);
     if (n->time.expired)
         c |= BIT(HOLDOVER_EXPIRED);
@@ -518,7 +530,9 @@ static void poll_health(nav_t *n)
         n->next_fault = n->now + 100u;
         n->pps_edges = 0;
         n->imu_edges = 0;
-        if (n->pps_storm && n->now % 1000u < 100u) /* tries again once per second */
+        /* Tries again once per second. The interrupt can come between poll_time and here: poll_time must see it first, else it would never
+           switch the capture on again. */
+        if (n->pps_storm && !n->pps_on && n->now % 1000u < 100u)
             n->pps_storm = false;
         n->cause = find_causes(n);
         faults_run(&n->faults, n->cause, fault_changed, n);
@@ -728,7 +742,7 @@ void nav_init(nav_t *n, const nav_hw_t *hw, const nav_start_t *start, rk_params_
     n->input_mv = 12000; /* until the first measurement */
     n->unconfirmed = start->slot == RKP_SLOT_SLOT_TRIAL;
 
-    n->node_config = (rk_node_config_t){.ctx = n, .board = 1, .hw_rev = 1, .fw_major = start->major, .fw_minor = start->minor, .fw_patch = start->patch,
+    n->node_config = (rk_node_config_t){.ctx = n, .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .fw_major = start->major, .fw_minor = start->minor, .fw_patch = start->patch,
                                         .build_id = start->build_id, .uart_send = c_send, .now_ns = c_now, .command = c_command, .get = c_get,
                                         .heartbeat = c_heartbeat, .service_allowed = c_service, .param_changed = c_param};
     n->gnss_hw = (gnss_hw_t){.ctx = n, .send = g_send, .baud = g_baud, .reset = g_reset, .pps = g_pps, .event = g_event, .pvt = g_pvt, .heading = g_heading, .text = g_text};

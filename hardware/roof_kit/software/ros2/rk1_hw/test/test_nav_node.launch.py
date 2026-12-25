@@ -148,11 +148,13 @@ class TestNavNode(unittest.TestCase):
         c = socket.create_connection(('127.0.0.1', PORT))
         c.settimeout(5.0)
         data = b''
-        while data.count(b'\n') < 3:
+        while data.count(b'\n') < 6:
             data += c.recv(200)
             late = time.time() % 1.0
         c.close()
-        lines = data.decode().split('\r\n')[:3]
+        lines = data.decode().split('\r\n')[:6]
+        self.assertEqual({x[:16] for x in lines[1::2]}, {'$PRK1T,37,A,0,A*'})
+        lines = lines[::2]
         for line in lines:
             f = line.split(',')
             self.assertEqual((f[0], f[2]), ('$GNRMC', 'A'))

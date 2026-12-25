@@ -5,6 +5,7 @@
     device: /dev/rk_pwr              # the shared port of rk1-powerd (software/linux), which owns the UART
     module: unknown                  # T4000 or T5000. Without it RK-PWR has to use the lower limit
     thermal_zone_type: tj-thermal    # name of the zone in tegra264.dtsi. Not checked on a module
+    inside_fan_root: /sys/class/hwmon    # speed of the fan on J15 of RK-CAR. Empty: no check
     shutdown_grace: 15.0             # s the recorder gets to close its files
     shutdown_timeout: 60             # s RK-PWR waits for the end of the operating system
     poweroff_command: [systemctl, poweroff]

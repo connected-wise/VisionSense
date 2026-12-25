@@ -12,6 +12,9 @@
 #define RK_LINK_CAN 2u
 #define RK_SERVICE_KEY 0x4b523153u
 #define RK_NO_ACK 0xffu /* result of the command callback for a message without ACK */
+/* Limit for PARAM_SET with store: so many writes at once, then one more per period. The flash stands 10000 erases per page (memory). */
+#define RK_STORE_BURST 8u
+#define RK_STORE_PERIOD_MS 60000u
 
 typedef struct {
     void *ctx;
@@ -29,7 +32,7 @@ typedef struct {
     uint8_t (*command)(void *ctx, unsigned link, const rkp_frame_t *f);
     bool (*get)(void *ctx, unsigned link, uint8_t type); /* send a board message once. False: not known */
     void (*heartbeat)(void *ctx, rkp_heartbeat_t *h);    /* adds faults, cpu_load and stack_free */
-    bool (*service_allowed)(void *ctx, unsigned link);
+    bool (*service_allowed)(void *ctx, unsigned link); /* may the service mode be opened from this link now? */
     void (*param_changed)(void *ctx, uint16_t id);
 } rk_node_config_t;
 
@@ -52,6 +55,9 @@ typedef struct {
     uint8_t replay_link;
     uint8_t reset_cause, slot;
     uint8_t uid[12];
+    uint8_t service_link; /* where the service mode was opened */
+    uint8_t stores;       /* writes of the settings that are allowed now */
+    uint32_t store_at;
     bool service, host_seen, mismatch_sent;
 } rk_node_t;
 
@@ -64,6 +70,8 @@ void rk_node_tick(rk_node_t *n, uint32_t now_ms);
 /* Sends on every link in links. The header time is now, or the given time. */
 bool rk_node_send(rk_node_t *n, unsigned links, uint8_t type, const uint8_t *payload, size_t len);
 bool rk_node_send_at(rk_node_t *n, unsigned links, uint8_t type, const uint8_t *payload, size_t len, uint64_t time_ns, uint8_t flags);
+/* Ends the service mode before its time. */
+void rk_node_service_end(rk_node_t *n);
 /* Stores an event and sends it on all links. */
 void rk_node_event(rk_node_t *n, uint16_t code, uint8_t source, uint8_t severity, int32_t value);
 /* True if HOST_STATE came on the UART within the last timeout_ms. */

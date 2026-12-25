@@ -4,8 +4,8 @@
    must be compared with them before the first start. Nothing here has run on a chip. */
 #ifndef BOARD_H
 #define BOARD_H
+#include "handover.h"
 #include "hw.h"
-#include "keep.h"
 #include "rk_port.h"
 #include "rk_pwr_pins.h"
 
@@ -13,18 +13,7 @@ enum { RK_PWR_PIN_TABLE(RK_PIN_INDEX) PIN_COUNT };
 extern const rk_pin_t board_pins[PIN_COUNT];
 
 #define KEEP_STORE ((volatile keep_store_t *)KEEP_ADDR)
-#define SLOT_NOT_SET 0xffu
 
-#define CAUSE_NOT_SET 0xffu
-#define GO_START 1u /* keep.go: start the program without another check */
-#define GO_STAY 2u  /* stay in the boot loader and wait for a program */
-
-typedef struct {
-    keep_t k;
-    bool known;          /* the record was good and the chip kept its supply */
-    uint8_t cause, slot; /* enum rkp_reset_cause, enum rkp_slot */
-    uint8_t go;          /* for the boot loader: what the record asked for */
-} early_t;
 /* First thing after a reset, within microseconds: EN_MAIN goes high again if the converters ran, then all other pins get their start
    state. loader: called by the boot loader. The program calls it too, and finds what the loader has written down. */
 void board_early(early_t *e, bool loader);

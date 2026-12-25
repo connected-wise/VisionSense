@@ -311,6 +311,14 @@ void BoardLink::on_frame(const rkp_frame_t & f, HostNow now)
       }
       req_id_ = 0;
     }
+  } else if (f.type != RKP_ID_EVENT) {    // a stored event can carry an old kind of time
+    // The board has changed from its uptime to TAI or back. Until the next offset its times say nothing, so ask at once.
+    const bool tai = (f.flags & (RKP_FLAG_TIME_LOCKED | RKP_FLAG_TIME_HOLDOVER)) != 0;
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto known = clock_.best();
+    if (known && known->tai != tai && now.mono - req_t1_ > 50000000) {
+      next_time_req_ = 0;
+    }
   }
   if (frame_handler_) {
     frame_handler_(f, now);

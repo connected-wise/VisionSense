@@ -6,6 +6,7 @@
 - powers the module off when RK-PWR asks for it
 - sets the power mode of the module that PWR_LIMIT asks for
 - shares the port: one other program can open /dev/rk_pwr and talk to the board
+- writes to /run/rk1/recording if that program records, for rk1-time-ready
 """
 import argparse
 import configparser
@@ -13,12 +14,14 @@ import glob
 import logging
 import os
 import pty
+import queue
 import re
 import select
 import signal
 import subprocess
 import sys
 import termios
+import threading
 import time
 import tty
 
@@ -39,6 +42,8 @@ CLIENT_QUIET = 3.0      # s without HOST_STATE of the client until the service s
 ACK_WAIT, ACK_TRIES = 0.2, 4
 SEQ_KEEP = 2.0          # s, longer than all repeats of a command
 OS_STOP_WAIT = 20.0     # s from the client's SHUTDOWN to our own power off
+POWER_ENDS = (p.ShutdownAction.POWER_OFF, p.ShutdownAction.POWER_CYCLE)
+STATE_DELAY = 1.0       # s, a RUNNING that is older than the answer to SHUTDOWN can still be on its way
 READY_LIMIT = 90.0      # s after which the start of the system no longer delays READY
 
 
@@ -94,7 +99,7 @@ class System:
 
     def stopping_for_good(self):
         """True if this stop of the service belongs to a power off, not to a restart."""
-        out = run('systemctl', 'list-jobs', '--no-legend', '--plain', timeout=5)[1]
+        out = run('systemctl', 'list-jobs', '--no-legend', '--plain', timeout=2)[1]
         return bool(re.search(r'\b(poweroff|halt)\.target\s+start\b', out))
 
     def power_off(self):
@@ -117,6 +122,44 @@ class System:
             return False
         out = run('nvpmodel', '-q')[1].split()
         return bool(out) and out[-1] == str(mode)
+
+
+    def recording(self, on):
+        try:
+            os.makedirs('/run/rk1', exist_ok=True)
+            with open('/run/rk1/recording.new', 'w', encoding='ascii') as f:
+                f.write('yes\n' if on else 'no\n')
+            os.replace('/run/rk1/recording.new', '/run/rk1/recording')
+        except OSError as e:
+            log.error('/run/rk1/recording: %s', e)
+
+
+class Background:
+    """Runs slow programs one after the other. nvpmodel and systemctl can take
+    seconds, and RK-PWR drops the permission to move after 3.5 s without a
+    HOST_STATE, so the loop never waits for them."""
+
+    def __init__(self):
+        self.jobs, self.results = queue.Queue(), queue.Queue()
+        threading.Thread(target=self.work, daemon=True).start()
+
+    def work(self):
+        while True:
+            job, then = self.jobs.get()
+            try:
+                self.results.put((then, job()))
+            except Exception as e:  # noqa: BLE001  a lost result would stop the service from asking again
+                log.error('%s: %s', type(e).__name__, e)
+                self.results.put((then, None))
+
+    def do(self, job, then=lambda result: None):
+        self.jobs.put((job, then))
+
+    def collect(self):
+        """Hands the results over, in the thread of the caller."""
+        while not self.results.empty():
+            then, result = self.results.get()
+            then(result)
 
 
 def choose_mode(modes, watt):
@@ -226,7 +269,7 @@ class Share:
 
 class Daemon:
     def __init__(self, conf, system):
-        self.sys = system
+        self.sys, self.slow = system, Background()
         self.port, self.share = Port(conf['device']), Share(conf['link'])
         self.timeout = min(300, max(5, conf.getint('shutdown_timeout')))
         self.grace = conf.getfloat('client_grace')
@@ -237,17 +280,17 @@ class Daemon:
         self.seq = 0
         self.swallowed = 0          # board frames that the client does not get
         self.seq_map = {}           # (type, sequence of the client) -> (our sequence, time)
-        self.back = {}              # (type, our sequence) -> (sequence of the client, time)
+        self.back = {}              # (type, our sequence) -> (sequence of the client, time, action of a SHUTDOWN)
         self.own = None             # own command that waits for its answer: [type, seq, wire, tries, next time]
         self.own_result = None
         self.has_client = False
         self.client_state_at = -1e9
-        self.client_stop_at = None
+        self.client_stop_at = None  # time of the answer to a SHUTDOWN of the client that ends the power
+        self.recording = None
         self.next_state = 0.0
-        self.is_started = False
+        self.is_started = self.asks_started = False
         self.t0 = time.monotonic()
-        self.stop_at = None         # power off by the service at this time
-        self.stop_why = self.stop_by = ''
+        self.asks = {}              # who asks for a stop: 'state' or 'limit' -> (time of the power off, reason)
         self.powering_off = False
         self.limit = None
         self.mode_fault = False
@@ -293,13 +336,21 @@ class Daemon:
         return m
 
     def own_state(self, now):
-        if not self.is_started:
-            self.is_started = now - self.t0 > READY_LIMIT or self.sys.started()
+        if not self.is_started and not self.asks_started:
+            self.asks_started = True
+            self.slow.do(self.sys.started, self.on_started)
         state = READY if self.is_started and self.ready_alone else STARTING
-        if self.stop_at is not None:
+        if self.asks:
             state = STOPPING
         m = HOST_STATE(state=state, fan_request=255, module_temperature=NO_TEMP, module_power=NO_VALUE, vehicle_speed=NO_VALUE)
         self.send(m.ID, self.fill(m).pack())
+
+    def on_started(self, yes):
+        self.asks_started = False
+        now = time.monotonic()
+        self.is_started = bool(yes) or now - self.t0 > READY_LIMIT
+        if self.is_started:
+            self.next_state = now       # RK-PWR waits for READY
 
     # ------------------------------------------------------------- receiving
     def from_board(self, frame, now):
@@ -313,8 +364,11 @@ class Daemon:
             if not hit:
                 self.swallowed += 1
                 return
-            if ack.acked_type == p.Shutdown.ID and ack.result == p.Result.OK and self.client_stop_at is None:
-                self.client_stop_at = now
+            if ack.acked_type == p.Shutdown.ID and ack.result == p.Result.OK:
+                if hit[2] == p.ShutdownAction.CANCEL:
+                    self.client_stop_at = None
+                elif hit[2] in POWER_ENDS and self.client_stop_at is None:
+                    self.client_stop_at = now
             ack.acked_seq = hit[0]
             frame.payload = ack.pack()
         elif frame.type == p.PwrState.ID:
@@ -327,41 +381,50 @@ class Daemon:
             self.share.write(frame.wire())
 
     def from_client(self, frame, now):
-        payload = frame.payload
+        payload, action = frame.payload, None
         if frame.type == HOST_STATE.ID:
             self.client_state_at = now
-            payload = self.fill(HOST_STATE.unpack(payload)).pack()
-        elif frame.type == p.Shutdown.ID and p.Shutdown.unpack(payload).action == p.ShutdownAction.CANCEL:
-            self.client_stop_at = None
+            m = HOST_STATE.unpack(payload)
+            self.set_recording(m.state == RECORDING)
+            payload = self.fill(m).pack()
+        elif frame.type == p.Shutdown.ID:
+            action = p.Shutdown.unpack(payload).action
         key = (frame.type, frame.seq)
         known = self.seq_map.get(key)
         seq = known[0] if known and now - known[1] < SEQ_KEEP else None
         seq, _ = self.send(frame.type, payload, frame.flags, seq, frame.time_ns)
         self.seq_map[key] = (seq, now)
-        self.back[(frame.type, seq)] = (frame.seq, now)
+        self.back[(frame.type, seq)] = (frame.seq, now, action)
+
+    def set_recording(self, on):
+        if on != self.recording:
+            self.recording = on
+            self.sys.recording(on)
 
     def on_state(self, m, now):
         asks = m.state == p.PowerState.STOPPING and m.timer != NO_TIMER
-        if asks and self.stop_at is None and not self.powering_off:
+        if asks and 'state' not in self.asks and not self.powering_off:
             # The client closes its recordings first. Keep time for the operating system.
             wait = max(0.0, min(self.grace, m.timer - 30.0)) if self.has_client else 0.0
             reason = p.PowerReason(m.reason).name if m.reason in list(p.PowerReason) else m.reason
-            self.stop_at, self.stop_by, self.stop_why = now + wait, 'state', f'RK-PWR stops, {reason}'
-            log.warning('%s, %d s left%s', self.stop_why, m.timer, f', the client has {wait:.0f} s' if wait else '')
+            self.asks['state'] = now + wait, f'RK-PWR stops, {reason}'
+            log.warning('%s, %d s left%s', self.asks['state'][1], m.timer, f', the client has {wait:.0f} s' if wait else '')
         elif m.state == p.PowerState.RUNNING:
+            if self.client_stop_at is not None and now - self.client_stop_at > STATE_DELAY:
+                self.client_stop_at = None
             self.cancel('state')
 
     def cancel(self, by):
-        if self.stop_at is not None and self.stop_by == by and self.client_stop_at is None and not self.powering_off:
+        """One of the two may take back its own request only."""
+        if by in self.asks and self.client_stop_at is None and not self.powering_off:
             log.warning('RK-PWR took the stop back')
-            self.stop_at = None
+            del self.asks[by]
 
     def on_limit(self, m, now):
         if m.request == p.LimitRequest.SHUT_DOWN:
-            if self.stop_at is None and not self.powering_off:
-                self.stop_at, self.stop_by = now + (min(self.grace, 20.0) if self.has_client else 0.0), 'limit'
-                self.stop_why = 'RK-PWR limit: the module must stop'
-                log.warning(self.stop_why)
+            if 'limit' not in self.asks and not self.powering_off:
+                self.asks['limit'] = now + (min(self.grace, 20.0) if self.has_client else 0.0), 'RK-PWR limit: the module must stop'
+                log.warning(self.asks['limit'][1])
             return
         self.cancel('limit')
         watt = self.normal
@@ -378,23 +441,27 @@ class Daemon:
             log.error('no power modes found, the module runs without the limit of %.0f W', watt)
             self.mode_fault = True
             return
-        self.mode_fault = not self.sys.set_mode(mode[1]) or mode[0] > watt
-        log.log(logging.ERROR if self.mode_fault else logging.INFO, 'limit %.0f W: power mode %d with %d W %s',
-                watt, mode[1], mode[0], 'is not enough or was not taken' if self.mode_fault else 'is set')
+
+        def done(good):
+            self.mode_fault = not good or mode[0] > watt
+            log.log(logging.ERROR if self.mode_fault else logging.INFO, 'limit %.0f W: power mode %d with %d W %s',
+                    watt, mode[1], mode[0], 'is not enough or was not taken' if self.mode_fault else 'is set')
+        self.slow.do(lambda: self.sys.set_mode(mode[1]), done)
 
     # ------------------------------------------------------------- stop
     def check_stop(self, now):
         if self.powering_off:
             return
         late = self.client_stop_at is not None and now - self.client_stop_at > OS_STOP_WAIT
-        if late or (self.stop_at is not None and now >= self.stop_at):
-            log.warning('power off: %s', self.stop_why or 'the client told RK-PWR to stop')
+        first = min(self.asks.values(), default=None)
+        if late or (first and now >= first[0]):
+            log.warning('power off: %s', first[1] if first else 'the client told RK-PWR to stop')
             self.powering_off = True
             self.own_state(now)
             if self.client_stop_at is None:
                 self.tell_board()
-            os.sync()
-            self.sys.power_off()
+            self.slow.do(self.sys.power_off)
+            self.slow.do(os.sync)       # in case RK-PWR takes the power before systemd gets to it
 
     def tell_board(self):
         """SHUTDOWN and its answer. RK-PWR then waits for the end of the system instead of a silent host."""
@@ -430,6 +497,7 @@ class Daemon:
     def step(self):
         now = time.monotonic()
         self.port.open(now)
+        self.slow.collect()
         client = self.share.client()
         if client != self.has_client:
             log.info('a client %s %s', 'has opened' if client else 'has left', self.share.link)
@@ -437,6 +505,7 @@ class Daemon:
         if now >= self.next_state:
             self.next_state = now + 1.0
             if now - self.client_state_at > CLIENT_QUIET:
+                self.set_recording(False)
                 self.own_state(now)
             for table in (self.seq_map, self.back):
                 for key in [k for k, v in table.items() if now - v[1] > SEQ_KEEP]:
@@ -449,11 +518,16 @@ class Daemon:
         self.set_limit(self.normal)
         while self.running:
             self.step()
-        if self.port.fd is not None and not self.powering_off and self.client_stop_at is None and self.sys.stopping_for_good():
-            log.info('the system goes down, telling RK-PWR')
-            self.powering_off = True
-            self.own_state(time.monotonic())
-            self.tell_board()
+        if self.port.fd is not None and not self.powering_off and self.client_stop_at is None:
+            answer, end = [], time.monotonic() + 2.5
+            self.slow.do(self.sys.stopping_for_good, answer.append)
+            while not answer and time.monotonic() < end:
+                self.step()
+            if answer and answer[0] and not self.powering_off:
+                log.info('the system goes down, telling RK-PWR')
+                self.powering_off = True
+                self.own_state(time.monotonic())
+                self.tell_board()
         self.share.close()
         self.port.close()
 

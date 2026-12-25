@@ -5,9 +5,11 @@ import re
 import xml.etree.ElementTree as ElementTree
 
 import yaml
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 
 NS = '/rk1'
+# The camera driver of software/linux says here if it has register tables that switch the camera to the external trigger.
+DRIVER_TRIGGER = '/sys/module/rk_isx031/parameters/external_trigger'
 
 
 def share(*parts):
@@ -62,7 +64,33 @@ def calibration_file(name, folder):
     return path if folder and os.path.isfile(path) else ''
 
 
-def camera_parameters(camera, calibration='', raw_every=1, sim=False):
+def missing(package):
+    """An error in the launch log if a package of somebody else is not installed. The rest of the kit has to start in any case."""
+    try:
+        get_package_prefix(package)
+        return False
+    except PackageNotFoundError:
+        from launch.logging import get_logger
+        get_logger('rk1').error(f'{package} is not installed. Its sensors stay without data, everything else starts')
+        return True
+
+
+def camera_trigger(choice, sim=False, driver=DRIVER_TRIGGER):
+    """True if every image must belong to an edge of the trigger, and a word on why."""
+    if choice in ('true', 'false'):
+        return choice == 'true', 'set by camera_trigger'
+    if choice != 'auto':
+        raise ValueError(f'camera_trigger is {choice}, not auto, true or false')
+    if sim:
+        return True, 'simulated cameras'
+    try:
+        with open(driver, encoding='ascii') as f:
+            return f.read().strip() in ('Y', '1'), 'the camera driver says so'
+    except OSError:
+        return True, 'the camera driver rk_isx031 is not loaded'
+
+
+def camera_parameters(camera, calibration='', raw_every=1, sim=False, trigger=True):
     p = {
         'source': 'sim' if sim else 'v4l2',
         # Links by the udev rule in software/linux. C0 is rk_cam0.
@@ -73,6 +101,7 @@ def camera_parameters(camera, calibration='', raw_every=1, sim=False):
         'rate': float(camera['rate_hz']),
         'frame_id': camera['frame_id'],
         'raw_every': raw_every,
+        'require_trigger': trigger,
     }
     path = calibration_file(camera['name'], calibration)
     if path:

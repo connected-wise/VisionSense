@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <deque>
+#include <optional>
 
 namespace rk1_camera
 {
@@ -11,6 +12,7 @@ struct Trigger
   uint32_t frame;
   int64_t time_ns;     // UTC
   bool measured;
+  uint8_t time_base = 0;   // as in rk1_msgs/CameraTrigger
 };
 
 // Finds the trigger edge that belongs to a frame.
@@ -23,6 +25,8 @@ public:
   // frame_time is the start of frame minus the delay of the sensor. Every edge is given out once.
   // kNotYet: the message of the edge may still be on its way.
   Result match(int64_t frame_time, Trigger & out);
+  // Time from the nearest edge to the frame. For the report on a frame that found no edge.
+  std::optional<int64_t> distance(int64_t frame_time) const;
   void clear() {triggers_.clear();}
   bool empty() const {return triggers_.empty();}
 

@@ -43,6 +43,18 @@ TriggerMatcher::Result TriggerMatcher::match(int64_t frame_time, Trigger & out)
   return Result::kNone;
 }
 
+std::optional<int64_t> TriggerMatcher::distance(int64_t frame_time) const
+{
+  std::optional<int64_t> best;
+  for (const auto & t : triggers_) {
+    const int64_t d = frame_time - t.time_ns;
+    if (!best || std::llabs(d) < std::llabs(*best)) {
+      best = d;
+    }
+  }
+  return best;
+}
+
 void SequenceCheck::captured(uint32_t sequence, FrameCounters & c)
 {
   const uint32_t step = sequence - last_sequence_;

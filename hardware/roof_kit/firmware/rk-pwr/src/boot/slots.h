@@ -31,7 +31,8 @@ typedef struct {
 _Static_assert(sizeof(slot_trailer_t) == 120u, "multiple of 8");
 
 enum { BOOT_IDLE = 0, BOOT_INSTALL = 1, BOOT_TRIAL = 2, BOOT_REVERT = 3 };
-enum { BOOT_NOTHING = 0, BOOT_CONFIRMED = 1, BOOT_REVERTED = 2, BOOT_REFUSED = 3 }; /* result of the last update */
+/* Result of the last update, also the value of the event UPDATE. The program adds 4 (on trial) and 5 (restart into the boot loader). */
+enum { BOOT_NOTHING = 0, BOOT_CONFIRMED = 1, BOOT_REVERTED = 2, BOOT_REFUSED = 3, BOOT_NO_WAY_BACK = 6 };
 typedef struct {
     uint8_t state, tries, result, reserved;
     uint32_t updates; /* counts the installed programs */

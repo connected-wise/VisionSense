@@ -16,7 +16,7 @@ PYTHON     ?= python3
 PYTHON_EMU ?= python3
 .DEFAULT_GOAL := everything
 
-LOGIC    := $(addprefix src/,app.c ctl.c pwr.c keep.c fans.c limits.c meas.c expand.c)
+LOGIC    := $(addprefix src/,app.c ctl.c pwr.c keep.c handover.c fans.c limits.c meas.c expand.c)
 BOOT     := $(addprefix src/boot/,slots.c update.c sha2.c ed25519.c)
 G4       := $(wildcard src/g4/*.c)
 ifeq ($(IMAGE),app)
@@ -26,11 +26,11 @@ APP_SRCS   := src/main.c $(LOGIC) $(BOOT) $(G4)
 else ifeq ($(IMAGE),loader)
 NAME       := rk-pwr-loader
 override APP_OFFSET := 0
-APP_SRCS   := $(wildcard loader/*.c) src/boot/recover.c src/keep.c src/expand.c $(BOOT) $(G4)
+APP_SRCS   := $(wildcard loader/*.c) src/boot/recover.c src/keep.c src/handover.c src/expand.c $(BOOT) $(G4)
 else ifeq ($(IMAGE),bringup)
 NAME       := rk-pwr-bringup
 override APP_OFFSET := 0
-APP_SRCS   := $(wildcard bringup/*.c) src/keep.c src/meas.c src/expand.c $(G4)
+APP_SRCS   := $(wildcard bringup/*.c) src/keep.c src/handover.c src/meas.c src/expand.c $(G4)
 else
 $(error IMAGE is app, loader or bringup)
 endif

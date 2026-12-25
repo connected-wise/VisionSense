@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
+"""Starts ts2phc with a list of leap seconds that is good today.
+
+ts2phc stops to set the clock when the end date of its list is over, also if
+no leap second came. The list of the system gets a new end date only with an
+update of the package tzdata, and a car can be without a network for years.
+The satellites send the offset of today. So this program waits for rk_nav,
+writes /run/rk1/leap-seconds.list with a new end if the old one is near, and
+then turns into ts2phc.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk1_time  # noqa: E402
+
+LIST = '/run/rk1/leap-seconds.list'
+OLD_NODE = 5        # valid times without the sentence of the kit until the list of the system is taken as it is
+
+
+def today(source):
+    """(UTC in s, TAI minus UTC or None, leap second at the next midnight)"""
+    now, told, times = None, False, 0
+    for part in source:
+        if not part and not told:
+            print('waiting for the ROS node rk_nav on TCP port 10110', flush=True)
+            told = True
+        elif part and part[0].endswith('RMC'):
+            now = rk1_time.utc_of(part) or now
+            times += now is not None
+            if times > OLD_NODE:
+                return now, None, 0
+        elif part and part[0] == 'PRK1T' and len(part) == 5 and part[2] == 'A' and now is not None:
+            return now, int(part[1]), int(part[3])
+    raise RuntimeError('no more sentences')
+
+
+def main():
+    now, offset, pending = today(rk1_time.sentences())
+    entries, end = rk1_time.read_list()
+    if offset is not None:
+        old = end
+        entries, end, changed = rk1_time.make_list(entries, end, now, offset, pending)
+        if changed:
+            why = 'The system has no leap second list' if old is None else 'The leap second list of the system has ended' if old < now else \
+                'The leap second list of the system ends soon or misses an entry'
+            print(f'{why}. Taking {offset} s from RK-NAV. Update the package tzdata', flush=True)
+    os.makedirs(os.path.dirname(LIST), exist_ok=True)
+    with open(LIST + '.new', 'w', encoding='ascii') as f:
+        f.write(rk1_time.list_text(entries, end))
+    os.replace(LIST + '.new', LIST)
+    os.execvp('ts2phc', ['ts2phc', *sys.argv[1:]])
+
+
+if __name__ == '__main__':
+    sys.exit(main())

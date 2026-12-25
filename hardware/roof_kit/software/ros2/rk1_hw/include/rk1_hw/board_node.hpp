@@ -4,6 +4,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -46,6 +47,11 @@ protected:
   void set_faults(uint32_t active, uint32_t latched, const builtin_interfaces::msg::Time & t);
   int tai_minus_utc() const {return tai_minus_utc_;}
   void set_tai_minus_utc(int s);
+  void set_host_offset_limit(double s) {time_base_.set_limit(static_cast<int64_t>(s * 1e9));}
+  // False: the host clock is not on GNSS time, and all stamps follow the host clock. Thread of the link.
+  bool stamps_are_gnss() const {return time_base_.gnss() && !prefer_host_;}
+  // Host clock minus GNSS in ns, nothing if unknown.
+  std::optional<int64_t> host_minus_gnss(HostNow now) const;
   static bool is_tai(const rkp_frame_t & f) {return (f.flags & (RKP_FLAG_TIME_LOCKED | RKP_FLAG_TIME_HOLDOVER)) != 0;}
 
   // Encodes a message and sends it as a command.
@@ -111,6 +117,7 @@ private:
   };
 
   bool prefer_host_;
+  TimeBase time_base_;   // thread of the link
   std::atomic<int> tai_minus_utc_;
   mutable std::mutex state_mutex_;
   rkp_info_t info_{};

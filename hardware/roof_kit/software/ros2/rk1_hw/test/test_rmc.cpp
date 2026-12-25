@@ -73,6 +73,14 @@ TEST(Rmc, Position)
   EXPECT_EQ(f[8], "270.00");
 }
 
+TEST(Rmc, LeapSentence)
+{
+  const auto s = rk1_hw::leap_sentence(37, true, 0, false);
+  check_sum(s);
+  EXPECT_EQ(fields(s), (std::vector<std::string>{"$PRK1T", "37", "A", "0", "A"}));
+  EXPECT_EQ(fields(rk1_hw::leap_sentence(37, false, -1, true)), (std::vector<std::string>{"$PRK1T", "37", "V", "-1", "H"}));
+}
+
 static int client(uint16_t port)
 {
   const int c = socket(AF_INET, SOCK_STREAM, 0);

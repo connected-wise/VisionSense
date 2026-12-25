@@ -143,12 +143,15 @@ static bool answer_get(rk_node_t *n, unsigned link, const rkp_get_t *g)
 
 static uint8_t set_param(rk_node_t *n, const rkp_param_set_t *m)
 {
+    if (m->store == 1u && n->stores == 0u)
+        return RKP_RESULT_BUSY; /* every write erases a page. The value stays as it was, too */
     uint8_t r = (uint8_t)rk_params_set(n->params, m->param_id, m->value_type, m->value);
     if (r != RKP_RESULT_OK)
         return r;
     if (n->cfg->param_changed != NULL)
         n->cfg->param_changed(n->cfg->ctx, m->param_id);
     if (m->store == 1u) {
+        n->stores--;
         r = (uint8_t)rk_params_save(n->params);
         rk_node_event(n, RKP_EVENT_PARAMETER_STORED, 255, r == RKP_RESULT_OK ? RKP_LEVEL_INFO : RKP_LEVEL_ERROR, m->param_id);
     }
@@ -183,8 +186,17 @@ static uint8_t set_service(rk_node_t *n, unsigned link, const rkp_service_t *m)
     if (n->service != (m->mode == 1u))
         rk_node_event(n, RKP_EVENT_SERVICE_MODE, 255, RKP_LEVEL_INFO, m->mode);
     n->service = m->mode == 1u;
+    n->service_link = (uint8_t)link;
     n->service_until = n->now_ms + m->timeout_s * 1000u;
     return RKP_RESULT_OK;
+}
+
+void rk_node_service_end(rk_node_t *n)
+{
+    if (!n->service)
+        return;
+    n->service = false;
+    rk_node_event(n, RKP_EVENT_SERVICE_MODE, 255, RKP_LEVEL_INFO, 0);
 }
 
 static uint8_t run(rk_node_t *n, unsigned link, const rkp_frame_t *f)
@@ -294,7 +306,8 @@ void rk_node_init(rk_node_t *n, const rk_node_config_t *cfg, rk_params_t *params
     n->reset_cause = reset_cause;
     n->slot = slot;
     memcpy(n->uid, uid, sizeof n->uid);
-    n->now_ms = n->next_heartbeat = n->next_info = now_ms;
+    n->now_ms = n->next_heartbeat = n->next_info = n->store_at = now_ms;
+    n->stores = RK_STORE_BURST;
     rkp_rx_init(&n->rx);
     rkp_join_init(&n->join, cfg->board, true);
 }
@@ -310,9 +323,13 @@ void rk_node_tick(rk_node_t *n, uint32_t now_ms)
         n->next_heartbeat = now_ms + HEARTBEAT_PERIOD_MS;
         send_heartbeat(n, RK_LINK_UART | RK_LINK_CAN);
     }
-    if (n->service && reached(now_ms, n->service_until)) {
-        n->service = false;
-        rk_node_event(n, RKP_EVENT_SERVICE_MODE, 255, RKP_LEVEL_INFO, 0);
+    if (n->service && reached(now_ms, n->service_until))
+        rk_node_service_end(n);
+    if (n->stores >= RK_STORE_BURST) {
+        n->store_at = now_ms;
+    } else if (now_ms - n->store_at >= RK_STORE_PERIOD_MS) {
+        n->store_at = now_ms;
+        n->stores++;
     }
     (void)rk_evlog_flush(n->log);
     if (n->replay_left != 0u && reached(now_ms, n->next_replay)) {

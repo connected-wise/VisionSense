@@ -8,7 +8,8 @@ uint8 HOLDOVER=3
 std_msgs/Header header
 uint8 state
 string state_name
-bool utc_valid             # stamps of RK-NAV are UTC now
+bool utc_valid             # the time of RK-NAV is UTC now
+bool stamps_are_gnss       # false: the host clock is not on GNSS time, and the stamps of RK-NAV follow the host clock
 bool leap_known            # false: the leap second offset below is the parameter of the node
 int16 tai_minus_utc        # s
 int8 leap_pending          # s at the end of the UTC day

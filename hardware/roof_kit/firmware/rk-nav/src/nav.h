@@ -75,6 +75,7 @@ typedef struct {
     int8_t phase_votes;
     int32_t phase_seconds, label_offset; /* s */
     uint32_t rejected_event;
+    uint32_t acquire_since; /* ms */
     /* trigger */
     struct {
         pulse_edge_t edge;

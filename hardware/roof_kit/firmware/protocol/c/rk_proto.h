@@ -286,7 +286,7 @@ enum rkp_event {
     RKP_EVENT_FAULT_CLEARED = 512,
 };
 
-/* Bits of PWR_STATE.inputs */
+/* Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch */
 #define RKP_POWER_INPUTS_PWR_EN (UINT32_C(1) << 0)
 #define RKP_POWER_INPUTS_IGNITION (UINT32_C(1) << 1)
 #define RKP_POWER_INPUTS_LOOP_CLOSED (UINT32_C(1) << 2)
@@ -336,7 +336,7 @@ enum rkp_event {
 #define RKP_POWER_FAULTS_LOOP (UINT32_C(1) << 29)
 #define RKP_POWER_FAULTS_FLASH (UINT32_C(1) << 30)
 #define RKP_POWER_FAULTS_SELF_TEST (UINT32_C(1) << 31)
-/* Fault bits of RK-NAV */
+/* Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off */
 #define RKP_NAV_FAULTS_INPUT_VOLTAGE (UINT32_C(1) << 0)
 #define RKP_NAV_FAULTS_RAIL_3V3A (UINT32_C(1) << 1)
 #define RKP_NAV_FAULTS_GNSS_SILENT (UINT32_C(1) << 2)
@@ -710,7 +710,7 @@ static inline int rkp_get_decode(rkp_get_t *m, const uint8_t *buf, size_t len)
     return RKP_OK;
 }
 
-/* 0x07 PARAM_SET, down.  */
+/* 0x07 PARAM_SET, down. To save the flash, the board stores 8 times at once and then once per minute. Else it answers BUSY to store 1 and leaves the value as it was. Try again later with a new seq */
 #define RKP_PARAM_SET_SIZE 8u
 typedef struct {
     uint16_t param_id; /* table of parameters */
@@ -1048,7 +1048,7 @@ static inline int rkp_fw_status_decode(rkp_fw_status_t *m, const uint8_t *buf, s
     return RKP_OK;
 }
 
-/* 0x0f SERVICE, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off */
+/* 0x0f SERVICE, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before the carrier gets power. Service mode from the UART opens the CAN bus too, as long as it lasts */
 #define RKP_SERVICE_SIZE 8u
 typedef struct {
     uint8_t mode; /* 0 off, 1 on */
@@ -2000,7 +2000,7 @@ static inline int rkp_channel_set_decode(rkp_channel_set_t *m, const uint8_t *bu
     return RKP_OK;
 }
 
-/* 0x52 SHUTDOWN, down. The host sends it when it stops, also as the answer to STOPPING */
+/* 0x52 SHUTDOWN, down. The host sends it when it stops, also as the answer to STOPPING. Sending it again does not move the end without limit: outputs go off at the latest 300 s after the first one, or SHUTDOWN_TIMEOUT after STOPPING if the board has asked */
 #define RKP_SHUTDOWN_SIZE 4u
 typedef struct {
     uint8_t action; /* enum shutdown_action */

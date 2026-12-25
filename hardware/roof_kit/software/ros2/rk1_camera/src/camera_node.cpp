@@ -26,6 +26,7 @@ namespace rk1_camera
 {
 
 using rk1_msgs::msg::CameraFrame;
+using rk1_msgs::msg::CameraTrigger;
 using sensor_msgs::msg::CameraInfo;
 using sensor_msgs::msg::Image;
 
@@ -101,8 +102,8 @@ public:
     info_pub_ = create_publisher<CameraInfo>("camera_info", 10);
     half_info_pub_ = create_publisher<CameraInfo>("camera_info_half", 10);
     frame_pub_ = create_publisher<CameraFrame>("frame", 30);
-    trigger_sub_ = create_subscription<rk1_msgs::msg::CameraTrigger>(
-      trigger_topic, 60, [this](rk1_msgs::msg::CameraTrigger::ConstSharedPtr m) {on_trigger(*m);});
+    trigger_sub_ = create_subscription<CameraTrigger>(
+      trigger_topic, 60, [this](CameraTrigger::ConstSharedPtr m) {on_trigger(*m);});
 
     diagnostics_.setHardwareID(frame_id_);
     diagnostics_.add("camera", this, &CameraNode::diagnose);
@@ -162,12 +163,16 @@ private:
     std::unique_ptr<Image> raw, half;
   };
 
-  void on_trigger(const rk1_msgs::msg::CameraTrigger & m)
+  void on_trigger(const CameraTrigger & m)
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    const int64_t t = int64_t{m.header.stamp.sec} * 1000000000 + m.header.stamp.nanosec;
-    matcher_.add({m.frame, t, m.measured});
     last_trigger_ = read_clocks().mono;
+    time_base_ = m.time_base;
+    if (m.time_base == CameraTrigger::TIME_ARRIVAL) {
+      return;   // one whole frame wrong would still look like a match
+    }
+    const int64_t t = int64_t{m.header.stamp.sec} * 1000000000 + m.header.stamp.nanosec;
+    matcher_.add({m.frame, t, m.measured, m.time_base});
     flush();
   }
 
@@ -187,17 +192,24 @@ private:
         if (r != TriggerMatcher::Result::kMatched) {
           // A frame without its edge has no exact time. It is better not to have it than to have it with a wrong time.
           counters_.unmatched++;
+          // An edge is there, but not where this frame starts. A lost message leaves a hole of a whole period instead.
+          if (const auto d = matcher_.distance(w.time); d && std::fabs(*d * 1e-9) < 0.75 / rate_) {
+            beside_++;
+            beside_by_ = *d * 1e-9;
+          }
           waiting_.pop_front();
           continue;
         }
         check_.matched(t.frame, w.sequence, counters_);
         meta.stamp_source = t.measured ? CameraFrame::STAMP_TRIGGER_MEASURED : CameraFrame::STAMP_TRIGGER_PLANNED;
         meta.trigger_frame = t.frame;
+        meta.time_base = t.time_base;
         meta.capture_offset = static_cast<float>((w.time - t.time_ns) * 1e-9);
         offset_ = meta.capture_offset;
         publish(w, meta, t.time_ns);
       } else {
         meta.stamp_source = CameraFrame::STAMP_CAPTURE_CLOCK;
+        meta.time_base = CameraTrigger::TIME_HOST;
         publish(w, meta, w.time);
       }
       waiting_.pop_front();
@@ -364,6 +376,7 @@ private:
     const double t = (now - reported_at_) * 1e-9;
     const FrameCounters & c = counters_;
     const FrameCounters & o = reported_;
+    const bool edges = now - last_trigger_ < 1000000000;
     const double rate = reported_at_ ? static_cast<double>(c.published - o.published) / t : 0.0;
     if (!error_.empty()) {
       s.summary(DiagnosticStatus::ERROR, error_);
@@ -371,6 +384,12 @@ private:
       s.summary(DiagnosticStatus::ERROR, require_trigger_ && now - last_trigger_ > 1000000000 ? "no trigger and no frames" : "no frames");
     } else if (!clock_) {
       s.summary(DiagnosticStatus::ERROR, "clock of the capture buffers unknown");
+    } else if (require_trigger_ && edges && time_base_ == CameraTrigger::TIME_ARRIVAL) {
+      s.summary(DiagnosticStatus::ERROR, "the trigger has no usable time");
+    } else if (beside_ >= 5 && beside_ > c.published - o.published) {
+      s.summaryf(
+        DiagnosticStatus::ERROR, "frames start %.1f ms after the edge: the camera does not follow the trigger, or sensor_delay is wrong",
+        beside_by_ * 1e3);
     } else if (c.published == o.published) {
       s.summary(DiagnosticStatus::ERROR, now - last_trigger_ > 1000000000 ? "frames without a trigger" : "no frame fits to a trigger");
     } else if (c.lost_capture != o.lost_capture || c.lost_trigger != o.lost_trigger || c.damaged != o.damaged ||
@@ -382,20 +401,29 @@ private:
     } else {
       s.summary(DiagnosticStatus::OK, "running");
     }
+    if (require_trigger_ && edges && time_base_ == CameraTrigger::TIME_HOST) {
+      s.mergeSummary(DiagnosticStatus::WARN, "no GNSS time, stamps follow the host clock");
+    } else if (!require_trigger_) {
+      s.mergeSummary(DiagnosticStatus::WARN, "the camera runs on its own clock, not on the trigger");
+    }
     if (!calibrated_) {
       s.mergeSummary(DiagnosticStatus::WARN, "not calibrated");
     }
+    s.add("time of the stamps", std::string(!require_trigger_ ? "capture clock" : time_base_ == CameraTrigger::TIME_GNSS ?
+      "trigger, GNSS" : "trigger, host clock"));
     s.addf("frames per second", "%.1f", rate);
     s.add("frames published", c.published);
     s.add("frames lost by the capture driver", c.lost_capture);
     s.add("trigger edges without a frame", c.lost_trigger);
     s.add("frames damaged", c.damaged);
     s.add("frames without a trigger edge", c.unmatched);
+    s.add("frames beside the edge in the last report", beside_);
     s.add("order errors", c.order_errors);
     s.add("capture restarts", restarts_);
     s.add("buffer clock", std::string(clock_ ? clock_name(*clock_) : "unknown"));
     s.addf("start of frame after the edge", "%.3f ms", offset_ * 1e3);
     s.addf("latency", "%.1f ms", latency_ * 1e3);
+    beside_ = 0;
     reported_ = c;
     reported_at_ = now;
   }
@@ -421,12 +449,15 @@ private:
   int64_t last_trigger_ = 0, last_frame_ = 0, opened_ = 0, reported_at_ = 0;
   uint32_t restarts_ = 0;
   float offset_ = 0.0f, latency_ = 0.0f;
+  uint8_t time_base_ = CameraTrigger::TIME_HOST;
+  uint64_t beside_ = 0;     // frames between two edges since the last report
+  double beside_by_ = 0.0;  // s
   std::string error_ = "not opened yet";
 
   rclcpp::Publisher<Image>::SharedPtr raw_pub_, half_pub_;
   rclcpp::Publisher<CameraInfo>::SharedPtr info_pub_, half_info_pub_;
   rclcpp::Publisher<CameraFrame>::SharedPtr frame_pub_;
-  rclcpp::Subscription<rk1_msgs::msg::CameraTrigger>::SharedPtr trigger_sub_;
+  rclcpp::Subscription<CameraTrigger>::SharedPtr trigger_sub_;
   std::atomic<bool> stop_{false};
   std::thread thread_;
 };

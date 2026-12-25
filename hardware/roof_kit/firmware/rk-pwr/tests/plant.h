@@ -4,6 +4,7 @@
 #ifndef PLANT_H
 #define PLANT_H
 #include "app.h"
+#include "handover.h"
 
 typedef struct {
     /* ---- vehicle, set by the test */
@@ -19,9 +20,11 @@ typedef struct {
     unsigned shorted;     /* bit per output 0 to 9, 10 and 11 fans */
     bool car_short, car_no_pg;
     float car_extra;      /* A */
+    float quiet;          /* A, what is left of the load on the bus when everything is off */
     bool vst_short;
     unsigned mon_open;    /* bit per monitor: reads 0 */
     bool i2c_stuck, i2c_free_after_pulses, adc_dead;
+    unsigned adc_every;   /* every n-th result is missing, 0 none */
     unsigned i2c_errors;  /* so many transfers fail */
     int ntc[3];           /* 0.01 C, NTC_OPEN, NTC_SHORT */
     int chip;             /* 0.01 C */
@@ -41,7 +44,7 @@ typedef struct {
     bool en, fe_on, cut, ovp, converter;
     uint32_t en_low_ms, ovp_ms, conv_ms, fe_ms;
     bool car_on, car_pg;
-    uint32_t car_on_ms, car_off_ms;
+    uint32_t car_on_ms, car_off_ms, cam_off_ms;
     enum { MOD_OFF, MOD_BOOT, MOD_READY, MOD_STOPPING, MOD_HALTED } module;
     uint32_t module_ms, module_said;
     float i_car, i_bat, i_ch[12];
@@ -53,6 +56,7 @@ typedef struct {
     uint32_t boot_left, mcu_ms, start_ms, start_time, sleep_ms, wdt_ms;
     unsigned resets, sleeps, restarts_update;
     bool held;   /* EN_MAIN is high from the first microseconds of the boot loader */
+    bool woke;   /* the first code after the reset has run */
     bool loader; /* a boot loader decides about the program first */
     uint8_t cause;
     /* pins */
@@ -92,6 +96,7 @@ typedef struct {
 extern plant_t P;
 extern app_t A;
 extern keep_store_t K;
+extern early_t E; /* what the code before the program has found */
 extern uint8_t F[512 * 1024]; /* flash */
 
 /* Battery at 12.6 V, no ignition wire, no stop switch, kit off, chip without power. */
@@ -101,15 +106,18 @@ void plant_run(uint32_t ms);
 /* Until the step is reached, false after limit ms. */
 bool plant_until(uint8_t step, uint32_t limit);
 void plant_reset(uint8_t cause); /* enum rkp_reset_cause */
-void plant_brown_out(uint32_t ms); /* the chip loses its supply and its memory for so long */
+/* The chip and the expanders lose their supply for so long. The SRAM loses its contents, or keeps them after a short dip. */
+void plant_brown_out(uint32_t ms, bool sram_lost);
 /* Messages of the module. */
 void plant_say(uint8_t type, const uint8_t *payload, size_t len);
 void plant_can(uint8_t type, const uint8_t *payload, size_t len);
 void plant_cabin(void); /* one frame of RK-CAB on the bus */
 unsigned plant_event(uint16_t code); /* how often the module or the bus has seen it */
 bool plant_output(unsigned n);       /* level of the enable, after the expander */
+bool plant_contact(void);            /* the contact at J14, "motion permitted" for the vehicle */
 /* flash model */
 extern long flash_steps_left; /* power cut after so many 8 byte words or page erases, -1 never */
+extern long flash_erases;     /* pages erased since the start of the test */
 extern const rk_flash_t flash_model;
 void flash_erase_all(void);
 

@@ -32,9 +32,9 @@ Needed: what [firmware/README.md](../README.md) lists. Signing needs the Python 
 
 | Item | Value | From |
 |---|---:|---|
-| Firmware | 46.4 KB of 222 KB | linker |
-| Boot loader | 21.4 KB of 32 KB | linker |
-| RAM with an 8 KB stack | 51.3 KB of 96 KB, boot loader 17.8 KB | linker |
+| Firmware | 47.4 KB of 222 KB | linker |
+| Boot loader | 21.5 KB of 32 KB | linker |
+| RAM with an 8 KB stack | 52.2 KB of 96 KB, boot loader 17.8 KB | linker |
 | Stack that was never used | 5.0 KB of 8 KB | emulator |
 | Interrupts | 247 timer, 199 IMU, 276 link, 1000 tick per second | emulator, all outputs on except raw data |
 | Longest timer interrupt | 780 instructions, about 5 to 9 µs | emulator, time estimated |
@@ -67,7 +67,11 @@ The trigger and all time stamps use one time line. It follows the PPS and never 
 | HOLDOVER | GNSS is gone, the board keeps the time | Slow blink |
 
 - A pulse that is more than 50 ppm away from the expected place is rejected. If the PPS jumps and stays there, the board keeps its own time until ten pulses in a row agree.
-- A crystal that is more than 50 ppm off never locks.
+- The PPS is found by its distance of one second and by the xPPSOffset block that follows it. Other edges on the wire do not disturb this, except the case "Edges close before the PPS" below. The simulation has up to 150 of them per second. More than 20 in 0.1 s switch the capture off for up to a second and give the fault PPS_MISSING.
+- **How long the receiver takes from the PPS to its xPPSOffset block is not known.** The reference guide gives no number, so the board measures it. It uses blocks that come up to 500 ms after the pulse. TIME_STATUS follows after the block, so it comes as late as this.
+- A crystal that is more than 50 ppm off never locks. If it drifts over this limit while locked, the board goes to HOLDOVER and sets PPS_JITTER.
+- Pulses that never fit together for 15 s set PPS_MISSING.
+- With TRIGGER_RATE 0 the timer holds the trigger low. A pulse that was already planned does not come out.
 - In holdover the last frequency stays. The last drift fades out with 60 s, because a temperature ramp does not go on for ever.
 - A pulse without a fresh time in the receiver counts as holdover, although the PPS still comes.
 - The receiver stamps every trigger edge (EVENTA) and the own PPS (EVENTB). If EVENTB shows a wrong second twice, the board corrects its second.
@@ -82,20 +86,24 @@ The trigger and all time stamps use one time line. It follows the PPS and never 
 
 A loss of power at any moment is allowed. RESET with mode BOOT_LOADER, or a chip without a good image, leaves the loader on the link, where it takes an image by itself. **There is no protection against an older image that has a valid signature.**
 
+PARAM_SET stores 8 times at once, then once per minute. More requests get BUSY, because every write erases a page.
+
 ## Results of the simulation
 
 Crystal with offset, drift, noise and temperature, PPS with 20 ns noise, receiver with its command dialogue, link at its real speed. Program: `tests/test_time.c` and `tests/test_nav.c`.
 
 | Question | Limit | Result |
 |---|---:|---:|
-| First trigger edge from the true second, locked | 100 ns | 62 ns at most in 20 random crystals, 11 to 13 ns rms |
-| First trigger edge from the PPS edge, that has 20 ns of noise itself | 100 ns | **112 ns at most**, 2 of 6,726 seconds are over the limit |
-| From the true second, 3 K per minute back and forth | 100 ns | 98 ns |
-| From the true second, warm-up of the crystal while locked | 100 ns | **306 ns, over the limit** |
+| First trigger edge from the true second, locked | 100 ns | 70 ns at most in 20 random crystals, 10 to 14 ns rms in the single runs |
+| First trigger edge from the PPS edge, that has 20 ns of noise itself | 100 ns | 100 ns at most in 6,727 seconds. An earlier run with other random numbers had 112 ns and 2 of 6,726 seconds over the limit, so **single seconds over the limit are possible** |
+| From the true second, 3 K per minute back and forth | 100 ns | 79 ns, 98 ns in an earlier run. From the PPS edge **121 ns** |
+| 1 to 150 extra edges per second on the PPS wire | 100 ns | 65 ns, no lock lost |
+| xPPSOffset block 3 to 450 ms after the PPS, also when it gets 200 ms later while locked | 100 ns | 49 ns, no lock lost |
+| From the true second, warm-up of the crystal while locked | 100 ns | **274 to 308 ns, over the limit** |
 | IMU samples lost, 60 s with raw data, corrections and a main loop blocked for 25 ms three times per second | 0 | 0 of 11,952 |
 | Same with the main loop blocked for 200 ms every 2 s | 0 | 0 |
 | Trigger edges lost in the same runs | 0 | 0 |
-| Error of the IMU time stamp, locked | - | 20 ns at most in the run with full load, 101 ns with 3 K per minute |
+| Error of the IMU time stamp, locked | - | 22 ns at most in the run with full load, 80 to 101 ns with 3 K per minute |
 | Load of the link up, normal | 15.4 % calculated | 15.3 % |
 | Load of the link up with raw data | 24.8 % calculated | 19.4 %, 19.6 % in the worst second |
 | Pulses on the PPS cable, GNSS lost and back | no missing or double pulse | 0.99999 to 1.00001 s apart, 0 glitches |
@@ -109,28 +117,29 @@ Worst of 8 runs, error in µs, with 0.5 ppm/K and 0.5 K per minute as in the [ti
 
 | Seconds without GNSS | 10 | 30 | 69 | 100 | 155 | 300 |
 |---|---:|---:|---:|---:|---:|---:|
-| Constant temperature | 0.06 | 0.22 | 0.74 | 1.3 | 2.2 | 5.1 |
-| Ramp starts at the loss, as in the analysis | 0.23 | 2.0 | 10.3 | 21.5 | 51.4 | 190 |
-| Ramp was there and goes on | 0.06 | 0.30 | 2.9 | 8.0 | 25.2 | 127 |
-| Ramp stops at the loss | 0.23 | 1.8 | 7.7 | 14.0 | 27.1 | 65.2 |
-| Ramp turns at the loss | 0.45 | 3.7 | **17.6** | 34.9 | **77.4** | 253 |
+| Constant temperature | 0.05 | 0.18 | 0.56 | 0.9 | 1.7 | 3.6 |
+| Ramp starts at the loss, as in the analysis | 0.23 | 2.0 | 10.1 | 21.2 | 50.8 | 189 |
+| Ramp was there and goes on | 0.06 | 0.39 | 3.2 | 8.4 | 25.8 | 129 |
+| Ramp stops at the loss | 0.24 | 1.8 | 7.6 | 13.9 | 26.9 | 64.6 |
+| Ramp turns at the loss | 0.48 | 3.7 | **17.7** | 35.0 | **77.3** | 253 |
 
-The last row is worse than the analysis. A real crystal can be better or worse, its curve was not measured.
+The numbers change by a few percent with the random numbers. The last row is worse than the analysis. A real crystal can be better or worse, its curve was not measured.
 
 ### Update and target images
 
 - `tests/test_boot.c` cuts the power at each of the 7,746 flash writes of an update and its way back, 12,270 cuts in all. The board always starts, and always with a whole image.
-- `tests/test_image.py` runs the real images in the emulator: cold start to a locked trigger, update, an image that hangs, a wrong key, the loader on the link, an empty chip.
-- `make coverage` runs 97.3 % of the 2,050 lines without hardware access and 77.7 % of their branches. Not run are ways out after a broken flash and some rare cases, for example the flag for a late trigger. `hw_*.c`, `main.c`, `boot/main.c` and `boot/boot_flash.c` run only in the emulator, their coverage was not measured.
-- `tests/test_faults.py` puts seven faults into a copy of the code, for example a boot step that is noted before its copy and a missing signature check. The tests find all seven.
+- `tests/test_image.py` runs the real images in the emulator: cold start to a locked trigger, trigger switched off while an edge waits in the timer, update, an image that hangs, a wrong key, the loader on the link, an empty chip.
+- `make coverage` runs 97.6 % of the 2,105 lines without hardware access and 78.3 % of their branches. Not run are ways out after a broken flash and some rare cases, for example the flag for a late trigger. `hw_*.c`, `main.c`, `boot/main.c` and `boot/boot_flash.c` run only in the emulator, their coverage was not measured.
+- `tests/test_faults.py` puts 16 faults into a copy of the code, one after the other, for example a boot step that is noted before its copy, a missing signature check and a wrong sign of xPPSOffset. The tests find all 16.
 
 ## What was not tried
 
 | Item | State |
 |---|---|
 | Everything on a chip | No board exists. The emulator models the registers in the way this code reads them. It cannot find an error in this reading |
-| Numbers from memory | DMA request numbers, compare modes of the timer, inner channels and calibration addresses of the ADC, flash keys, WHO_AM_I 0x6F of the IMU, alternate functions of the pins. Marked `MEM` in the code. Compare them with RM0440 and the datasheets first |
-| A real receiver | Command names and data offsets come from its reference guide. The simulated receiver was written from the same guide. Check the setup, the meaning of the time in xPPSOffset and the start time |
+| Numbers from memory | DMA request numbers, flash keys, WHO_AM_I 0x6F of the IMU, alternate functions of the pins. Marked `MEM` in the code. Compare them with RM0440 and the datasheets first. The compare modes of the timer and the inner channels and factory calibration of the ADC come from the public driver headers of the maker |
+| A real receiver | Command names and data offsets come from its reference guide. The simulated receiver was written from the same guide. Check the setup, the meaning of the time in xPPSOffset, its delay after the PPS and the start time |
+| Edges close before the PPS | An extra edge that comes every second in the last 50 µs before the PPS can be taken for the PPS. The error is then up to 50 µs and the board does not see it |
 | Axes of the IMU | The table `mount` in `src/imu.c` leaves the axes as they are. **Confirm it by turning the board** before anybody uses the IMU data |
 | Limits of the faults | Input 10 to 13.5 V, board 85 °C, chip 100 °C are proposals |
 | Quality of the crystal | Noise and temperature curve are assumptions |
@@ -144,6 +153,7 @@ The receiver firmware 1.0.1 gives only the diagonal of the covariances. The othe
 2. Program `rk-nav-factory.bin` over SWD. LED FAULT stays on without an antenna, and it blinks after one minute without the module.
 3. Read the INFO and NAV_HEALTH messages. The fault bits say what is missing.
 4. Connect the antennas with free sky. In the simulation SYNC is on 12 s after the receiver has its first PPS.
-5. Compare TP7 and TP8 with a scope, as DESIGN.md section 11 says.
-6. Remove the antennas and watch the PPS cable for two minutes.
-7. Send an update, then one with a wrong signature.
+5. Read the line "xPPSOffset comes up to ... ms after the PPS". It is in the log at every lock. **Above 400 ms the reserve is small, then the 500 ms (`TB_BLOCK`) must be checked again.**
+6. Compare TP7 and TP8 with a scope, as DESIGN.md section 11 says. This also shows an extra edge just before the PPS.
+7. Remove the antennas and watch the PPS cable for two minutes.
+8. Send an update, then one with a wrong signature.

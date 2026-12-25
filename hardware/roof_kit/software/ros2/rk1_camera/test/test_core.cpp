@@ -125,6 +125,16 @@ TEST(Matcher, TakesTheNearestEdgeOnce)
   EXPECT_EQ(m.match(100 * kS + 5 * 33333333, t), TriggerMatcher::Result::kMatched);
 }
 
+TEST(Matcher, DistanceToTheNearestEdge)
+{
+  TriggerMatcher m;
+  EXPECT_FALSE(m.distance(100 * kS));
+  m.add({1, 100 * kS, true});
+  m.add({2, 100 * kS + 33 * kMs, true});
+  EXPECT_EQ(m.distance(100 * kS + 41 * kMs), 8 * kMs);
+  EXPECT_EQ(m.distance(100 * kS + 25 * kMs), -8 * kMs);
+}
+
 TEST(Matcher, NewStartOfTheTrigger)
 {
   TriggerMatcher m;

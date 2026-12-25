@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
+import importlib.util
 import math
 
 import pytest
 import yaml
+from ament_index_python.packages import PackageNotFoundError
+from launch import LaunchContext
 
 from rk1_bringup import kit
 
@@ -27,6 +30,38 @@ def test_camera_parameters(tmp_path):
     assert kit.camera_parameters(c, str(tmp_path))['calibration_file'] == str(tmp_path / 'rear_wide.yaml')
     assert kit.half_intrinsics(c, str(tmp_path)) == ((450.0, 450.5, 475.0, 380.0), True)
     assert kit.half_intrinsics(c)[0] == pytest.approx((466.15, 466.15, 479.5, 383.5))
+
+
+def test_camera_trigger(tmp_path):
+    file = tmp_path / 'external_trigger'
+    assert kit.camera_trigger('auto', driver=str(file))[0]              # no driver: no image is better than a wrong time
+    for text, want in (('N\n', False), ('Y\n', True)):
+        file.write_text(text)
+        assert kit.camera_trigger('auto', driver=str(file))[0] is want
+        assert kit.camera_trigger('auto', sim=True, driver=str(file))[0]
+        assert kit.camera_trigger('true', driver=str(file))[0]
+        assert not kit.camera_trigger('false', driver=str(file))[0]
+    with pytest.raises(ValueError):
+        kit.camera_trigger('yes')
+    c = kit.sensors()['cameras'][0]
+    assert kit.camera_parameters(c)['require_trigger'] is True
+    assert kit.camera_parameters(c, trigger=False)['require_trigger'] is False
+
+
+@pytest.mark.parametrize('name, installed, count', [('radars', True, 2), ('radars', False, 1), ('lidar', True, 2), ('lidar', False, 0)])
+def test_missing_driver_of_a_maker(monkeypatch, name, installed, count):
+    """Without the package only its own node is left out. A Node action for it would end the whole launch."""
+    def prefix(package):
+        if not installed:
+            raise PackageNotFoundError(package)
+        return '/'
+    monkeypatch.setattr(kit, 'get_package_prefix', prefix)
+    spec = importlib.util.spec_from_file_location(name, kit.share('launch', f'{name}.launch.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    context = LaunchContext()
+    context.launch_configurations.update(sim='false', radars='all', hostname='', sim_columns='512')
+    assert len(module.setup(context)) == count
 
 
 def test_radar_parameters():

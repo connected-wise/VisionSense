@@ -18,6 +18,10 @@ struct RmcData
 // One NMEA RMC sentence with checksum and line end. ts2phc takes the number of the second from it and the edge from the PPS.
 std::string rmc_sentence(const RmcData & d);
 
+// $PRK1T,<TAI minus UTC>,<A known, V assumed>,<leap second at the next change: 1, 0 or -1>,<A locked, H holdover>*<checksum>
+// A sentence of the kit. The clock service of software/linux takes the leap second offset from it when its own list is too old.
+std::string leap_sentence(int tai_minus_utc, bool known, int pending, bool holdover);
+
 // Sends lines to every client of a TCP port. No thread: new clients are taken when a line goes out.
 class LineServer
 {

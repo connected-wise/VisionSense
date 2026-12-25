@@ -75,7 +75,16 @@ void BoardNode::set_tai_minus_utc(int s)
 
 Stamp BoardNode::stamp(uint64_t board_time, bool tai, HostNow now) const
 {
-  return make_stamp(board_time, tai, tai_minus_utc_, link_->clock_offset(), now, prefer_host_);
+  return make_stamp(board_time, tai, tai_minus_utc_, link_->clock_offset(), now, !stamps_are_gnss());
+}
+
+std::optional<int64_t> BoardNode::host_minus_gnss(HostNow now) const
+{
+  const auto offset = link_->clock_offset();   // board minus host monotonic
+  if (!offset || !offset->tai) {
+    return std::nullopt;
+  }
+  return now.real - (now.mono + offset->offset_ns - int64_t{tai_minus_utc_} * 1000000000);
 }
 
 Stamp BoardNode::stamp(const rkp_frame_t & f, HostNow now) const {return stamp(f.time_ns, is_tai(f), now);}
@@ -101,6 +110,20 @@ void BoardNode::on_state(bool connected, const std::string & why)
 
 void BoardNode::on_frame(const rkp_frame_t & f, HostNow now)
 {
+  if (is_tai(f)) {
+    const bool before = time_base_.gnss();
+    const auto offset = link_->clock_offset();
+    const auto difference = host_minus_gnss(now);
+    if (time_base_.update(difference, offset ? offset->error_ns : 0, now.mono) != before) {
+      if (before) {
+        RCLCPP_WARN(
+          get_logger(), "the host clock is off by %.6f s from GNSS, stamps follow the host clock now",
+          difference.value_or(0) * 1e-9);
+      } else {
+        RCLCPP_INFO(get_logger(), "the host clock follows GNSS, stamps are GNSS time now");
+      }
+    }
+  }
   switch (f.type) {
     case RKP_ID_INFO: {
         rkp_info_t m;

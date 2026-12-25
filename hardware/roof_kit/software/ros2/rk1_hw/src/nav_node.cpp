@@ -28,6 +28,7 @@ public:
     const std::string address = declare_parameter("rmc_address", std::string("127.0.0.1"));
     const int64_t port = declare_parameter<int64_t>("rmc_port", 10110);
     host_offset_limit_ = declare_parameter("host_offset_limit", 0.001);
+    set_host_offset_limit(host_offset_limit_);
 
     imu_pub_ = create_publisher<sensor_msgs::msg::Imu>("nav/imu/data_raw", 50);
     fix_pub_ = create_publisher<sensor_msgs::msg::NavSatFix>("nav/fix", 10);
@@ -126,8 +127,14 @@ private:
           if (rkp_cam_trig_decode(&m, f.payload, f.len) == RKP_OK) {
             rk1_msgs::msg::CameraTrigger out;
             convert(m, out);
-            const TriggerTime t = trigger_time(m, f.time_ns);
-            out.header.stamp = to_time(stamp(t.tai_ns, t.measured || is_tai(f), now).utc_ns);
+            // The receiver measures in TAI. Without GNSS time in the header only the plan can be moved to the host clock.
+            const bool tai = is_tai(f);
+            const TriggerTime t = tai ? trigger_time(m, f.time_ns) : TriggerTime{f.time_ns, false};
+            const Stamp s = stamp(t.tai_ns, tai, now);
+            out.measured = t.measured;
+            out.time_base = s.source == StampSource::kGnss ? rk1_msgs::msg::CameraTrigger::TIME_GNSS :
+              s.source == StampSource::kHostClock ? rk1_msgs::msg::CameraTrigger::TIME_HOST : rk1_msgs::msg::CameraTrigger::TIME_ARRIVAL;
+            out.header.stamp = to_time(s.utc_ns);
             trigger_pub_->publish(out);
           }
           break;
@@ -228,13 +235,12 @@ private:
     }
     out.utc_valid = is_tai(f);
     out.header.stamp = to_time(stamp(f, now).utc_ns);
+    out.stamps_are_gnss = out.utc_valid && stamps_are_gnss();
     out.host_offset = std::nan("");
     out.host_offset_error = std::nanf("");
     const auto offset = link_->clock_offset();
-    if (offset && offset->tai && out.utc_valid) {
-      // offset is board minus host monotonic. Both sides as UTC now:
-      const int64_t board_utc = now.mono + offset->offset_ns - int64_t{tai_minus_utc()} * 1000000000;
-      out.host_offset = (now.real - board_utc) * 1e-9;
+    if (const auto difference = host_minus_gnss(now); difference && out.utc_valid) {
+      out.host_offset = *difference * 1e-9;
       out.host_offset_error = offset->error_ns * 1e-9f;
     }
     time_pub_->publish(out);
@@ -253,7 +259,10 @@ private:
           r.course = std::atan2(pvt_.velocity[0], pvt_.velocity[1]);
         }
       }
-      server_.send(rmc_sentence(r));
+      // After the time, because that one is needed soon after the edge.
+      server_.send(
+        rmc_sentence(r) +
+        leap_sentence(tai_minus_utc(), out.leap_known, m.leap_pending, out.state == rk1_msgs::msg::TimeStatus::HOLDOVER));
     }
     std::lock_guard<std::mutex> lock(mutex_);
     if (!have_time_ || time_.state != out.state) {
@@ -283,8 +292,11 @@ private:
     }
     // The serial line cannot measure better than its own delay.
     if (time_.utc_valid && std::fabs(time_.host_offset) > host_offset_limit_ + time_.host_offset_error) {
-      s.mergeSummaryf(DiagnosticStatus::ERROR, "host clock is off by %.6f s", time_.host_offset);
+      s.mergeSummaryf(
+        DiagnosticStatus::ERROR, "host clock is off by %.6f s%s", time_.host_offset,
+        time_.stamps_are_gnss ? "" : ", stamps follow the host clock");
     }
+    s.add("time of the stamps", std::string(time_.stamps_are_gnss ? "GNSS" : "host clock"));
     s.addf("host clock minus GNSS", "%.6f s, error up to %.6f s", time_.host_offset, time_.host_offset_error);
     s.addf("PPS error", "%.0f ns", time_.pps_error * 1e9);
     s.addf("oscillator", "%.1f ppb", time_.oscillator_offset);

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* What the board must remember over a restart of the processor. The converters and the expander outputs run on without the processor,
    so the program that starts has to know what is on. Two copies in the SRAM: a reset in the middle of a write leaves the other one.
-   The boot loader and the program use the same address, see shared.ld. A power cut makes both copies invalid. */
+   The boot loader and the program use the same address and the same layout, see shared.ld. A short dip of the supply resets the chip and the
+   expanders but can leave the SRAM as it was, so a reset by the supply must erase both copies first (handover.h). */
 #ifndef KEEP_H
 #define KEEP_H
 #include <stdbool.h>
@@ -30,9 +31,10 @@ typedef struct {
     uint8_t retries, sags, ovp;
     bool ignition_seen, loop_seen, flat, block, host_ready, host_seen;
     uint32_t carrier_ms; /* since the carrier came on */
+    uint32_t locked;     /* outputs that stay off after too many trips, bits of enum rkp_channel */
     uint32_t crc;
 } keep_t;
-_Static_assert(sizeof(keep_t) == 36u, "no gaps, the program compares whole records");
+_Static_assert(sizeof(keep_t) == 40u, "no gaps, the program compares whole records");
 
 typedef struct {
     keep_t copy[2];

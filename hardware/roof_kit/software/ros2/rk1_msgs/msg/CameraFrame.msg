@@ -6,6 +6,7 @@ uint8 STAMP_CAPTURE_CLOCK=2
 
 std_msgs/Header header
 uint8 stamp_source
+uint8 time_base             # as in CameraTrigger: TIME_GNSS or TIME_HOST
 uint32 trigger_frame        # number of the trigger edge, 0 with STAMP_CAPTURE_CLOCK
 uint32 sequence             # number of the capture driver
 float32 capture_offset      # s, start of frame at the module minus the header stamp, after the sensor delay was taken off

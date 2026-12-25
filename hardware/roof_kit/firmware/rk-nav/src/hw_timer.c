@@ -4,7 +4,7 @@
 #include "hw.h"
 #include "rk_port.h"
 
-/* MEM: output compare modes of OCxM. The reset value 0 keeps the pin as it is. */
+/* Output compare modes of OCxM, from stm32g4xx_ll_tim.h of the maker. The reset value 0 keeps the pin as it is. */
 #define ON_MATCH_HIGH 1u
 #define ON_MATCH_LOW 2u
 #define FORCE_LOW 4u
@@ -50,7 +50,9 @@ void hw_timer_compare(unsigned channel, pulse_order_t o)
     const uint32_t mode = o.level ? ON_MATCH_HIGH : ON_MATCH_LOW, tick = (uint32_t)o.tick;
 
     if (!o.arm) {
-        TIM2->DIER &= ~enable; /* the pin is low and the last mode can only make it low again */
+        /* The pin is low, but the edge that waits in the registers would still come out, and nobody would end it. */
+        TIM2->DIER &= ~enable;
+        TIM2->CCMR2 = (TIM2->CCMR2 & ~(7u << pos)) | FORCE_LOW << pos;
         return;
     }
     if ((TIM2->DIER & enable) != 0u && *ccr == tick && (TIM2->CCMR2 >> pos & 7u) == mode)

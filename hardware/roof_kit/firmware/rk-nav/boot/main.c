@@ -111,7 +111,7 @@ static bool service_allowed(void *ctx, unsigned link)
 }
 
 static const rk_node_config_t config = {
-    .board = RK_BOARD_ID, .hw_rev = 1, .fw_major = RK_VERSION_MAJOR, .fw_minor = RK_VERSION_MINOR, .fw_patch = RK_VERSION_PATCH, .build_id = RK_BUILD_ID,
+    .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .fw_major = RK_VERSION_MAJOR, .fw_minor = RK_VERSION_MINOR, .fw_patch = RK_VERSION_PATCH, .build_id = RK_BUILD_ID,
     .uart_send = uart_send, .now_ns = now_ns, .command = command, .get = get, .heartbeat = heartbeat, .service_allowed = service_allowed};
 
 __NO_RETURN static void recovery(bool asked)

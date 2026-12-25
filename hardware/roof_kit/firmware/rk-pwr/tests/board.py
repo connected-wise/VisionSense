@@ -52,6 +52,11 @@ class Plant:
     def stop_mode_levels(self):
         return self.regs[0][2] & 0x7FFF, self.regs[2][2] & 0x1E
 
+    def dip(self):
+        """The supply fails for a moment: expanders in their start state, converters and bus off."""
+        self.bus, self.en_low, self.car_ms = 0.0, 1000, 0
+        self.regs = [{0: 0, 2: 0xFFFF, 4: 0, 6: 0xFFFF, 0x46: 0, 0x48: 0xFFFF} for _ in range(3)]
+
     def step(self, en):
         self.time += 1
         if en and self.en_low:

@@ -64,7 +64,7 @@ class Line(threading.Thread):
 
 class FakeSystem:
     def __init__(self):
-        self.calls, self.up, self.good = [], True, False
+        self.calls, self.up, self.good, self.slow, self.records = [], True, False, 0.0, None
 
     def module(self):
         return p.ModuleType.T4000
@@ -88,8 +88,12 @@ class FakeSystem:
         return [(40, 2), (70, 1)]
 
     def set_mode(self, mode):
+        time.sleep(self.slow)
         self.calls.append(('mode', mode))
         return True
+
+    def recording(self, on):
+        self.records = on
 
 
 def until(condition, limit=3.0):
@@ -109,7 +113,7 @@ class PowerDaemon(unittest.TestCase):
         master, slave = pty.openpty()
         tty.setraw(slave)
         self.slave = slave
-        self.deaf = 0       # so many commands get no answer
+        self.deaf, self.refuse = 0, False       # so many commands get no answer, the others get a refusal
         self.commands = []
         self.board = Line(master, self.answer)
         conf = configparser.ConfigParser()
@@ -130,7 +134,7 @@ class PowerDaemon(unittest.TestCase):
             if self.deaf:
                 self.deaf -= 1
             else:
-                self.board.send(p.Ack(acked_type=f.type, result=0, acked_seq=f.seq))
+                self.board.send(p.Ack(acked_type=f.type, result=p.Result.NOT_NOW if self.refuse else 0, acked_seq=f.seq))
 
     def open_client(self):
         fd = os.open(f'{self.dir.name}/rk_pwr', os.O_RDWR | os.O_NOCTTY)
@@ -204,11 +208,11 @@ class PowerDaemon(unittest.TestCase):
 
     def test_limits(self):
         self.begin()
-        self.assertEqual(self.sys.calls, [('mode', 1)])
+        self.assertTrue(until(lambda: self.sys.calls == [('mode', 1)]))
         for watt, want in ((860, 1), (550, 2), (200, 2)):
             self.board.send(p.PwrLimit(request=1, module_power=watt))
             self.assertTrue(until(lambda: self.d.limit == min(70, watt / 10)))
-            time.sleep(0.05)
+            time.sleep(0.15)
             self.assertEqual(self.sys.calls[-1], ('mode', want))
         self.assertTrue(until(lambda: self.board.messages(0x50)[-1].flags & 2))      # 40 W is above 20 W: fault
         self.board.send(p.PwrLimit(request=0, module_power=0xffff))
@@ -247,6 +251,61 @@ class PowerDaemon(unittest.TestCase):
         self.assertTrue(until(self.off))
         self.assertEqual(len(self.board.messages(p.Shutdown.ID)), 1)    # the one of the client
 
+    def test_client_cancels(self):
+        """A stop of the client that it takes back. Only the answer of RK-PWR counts."""
+        powerd.OS_STOP_WAIT, old = 1.0, powerd.OS_STOP_WAIT
+        self.addCleanup(setattr, powerd, 'OS_STOP_WAIT', old)
+        self.begin()
+        self.open_client()
+        self.client.send(p.Shutdown(action=1, timeout=60))
+        self.assertTrue(until(lambda: self.d.client_stop_at))
+        self.client.send(p.Shutdown(action=3, timeout=0))
+        self.assertTrue(until(lambda: self.d.client_stop_at is None))
+        time.sleep(1.5)
+        self.assertFalse(self.off())
+        self.client.send(p.Shutdown(action=2, timeout=60))              # power cycle ends the power too
+        self.assertTrue(until(lambda: self.d.client_stop_at))
+        self.refuse = True
+        self.client.send(p.Shutdown(action=3, timeout=0))               # too late, RK-PWR does not take it back
+        self.assertTrue(until(self.off))
+
+    def test_board_runs_again_after_the_stop_of_the_client(self):
+        powerd.OS_STOP_WAIT, old = 2.0, powerd.OS_STOP_WAIT
+        self.addCleanup(setattr, powerd, 'OS_STOP_WAIT', old)
+        self.begin()
+        self.open_client()
+        self.client.send(p.Shutdown(action=1, timeout=60))
+        self.assertTrue(until(lambda: self.d.client_stop_at))
+        self.board.send(p.PwrState(state=3, timer=0xffff))              # was on its way before the answer
+        time.sleep(0.2)
+        self.assertTrue(self.d.client_stop_at)
+        time.sleep(1.0)
+        self.board.send(p.PwrState(state=3, timer=0xffff))
+        time.sleep(1.5)
+        self.assertFalse(self.off())
+
+    def test_slow_programs_do_not_stop_the_heartbeat(self):
+        """RK-PWR drops the permission to move after 3.5 s without HOST_STATE."""
+        self.begin()
+        self.assertTrue(until(lambda: self.sys.calls))
+        self.sys.slow = 4.0
+        self.board.send(p.PwrLimit(request=1, module_power=400))
+        self.assertTrue(until(lambda: self.sys.calls[-1] == ('mode', 2), 6))
+        t = [t for t, f in self.board.got if f.type == 0x50]
+        self.assertGreater(len(t), 4)
+        self.assertLess(max(b - a for a, b in zip(t, t[1:])), 1.5)
+
+    def test_recording_is_told(self):
+        self.begin()
+        self.open_client()
+        self.client.send(HOST_STATE(state=RECORDING))
+        self.assertTrue(until(lambda: self.sys.records is True))
+        self.client.send(HOST_STATE(state=READY))
+        self.assertTrue(until(lambda: self.sys.records is False))
+        self.client.send(HOST_STATE(state=RECORDING))
+        self.assertTrue(until(lambda: self.sys.records is True))
+        self.assertTrue(until(lambda: self.sys.records is False, 5))    # the client went silent
+
     def test_ignition_comes_back(self):
         self.begin()
         self.open_client()
@@ -261,6 +320,16 @@ class PowerDaemon(unittest.TestCase):
         self.open_client()
         self.board.send(p.PwrLimit(request=2, module_power=0))
         self.board.send(p.PwrState(state=3, timer=0xffff))      # still running, that is no cancel
+        self.assertTrue(until(self.off))
+
+    def test_two_reasons_to_stop(self):
+        """The ignition comes back, but the limit still wants the module to stop."""
+        self.begin()
+        self.open_client()
+        self.board.send(p.PwrState(state=4, reason=5, timer=60))
+        self.board.send(p.PwrLimit(request=2, module_power=0))
+        time.sleep(0.2)
+        self.board.send(p.PwrState(state=3, timer=0xffff))
         self.assertTrue(until(self.off))
 
     def test_system_goes_down(self):

@@ -30,6 +30,9 @@ KEEP = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
 
 def generate_test_description():
+    os.makedirs(f'{DIR}/hwmon/hwmon2')
+    open(f'{DIR}/hwmon/hwmon2/name', 'w').write('pwm_tach\n')
+    open(f'{DIR}/hwmon/hwmon2/rpm', 'w').write('3100\n')
     os.makedirs(f'{DIR}/thermal/thermal_zone3')
     open(f'{DIR}/thermal/thermal_zone3/type', 'w').write('tj-thermal\n')
     open(f'{DIR}/thermal/thermal_zone3/temp', 'w').write('61250\n')
@@ -40,7 +43,7 @@ def generate_test_description():
         package='rk1_hw', executable='power_node', output='screen',
         parameters=[{
             'device': f'{DIR}/rk_pwr', 'module': 'T4000', 'silence_timeout': 1.0, 'reopen_after': 1.5,
-            'thermal_root': f'{DIR}/thermal', 'module_power_inputs': [f'{DIR}/power1_input', f'{DIR}/in1_input {DIR}/curr1_input'],
+            'thermal_root': f'{DIR}/thermal', 'inside_fan_root': f'{DIR}/hwmon', 'module_power_inputs': [f'{DIR}/power1_input', f'{DIR}/in1_input {DIR}/curr1_input'],
             'shutdown_grace': 4.0, 'poweroff_command': ['touch', f'{DIR}/off'],
             'limit_command': ['sh', '-c', f'echo "$0 $1" >> {DIR}/modes', '{mode}', '{watt}'],
             'limit_mode_watts': [40.0, 70.0], 'limit_mode_ids': [2, 1], 'normal_watt': 70.0,
@@ -254,6 +257,12 @@ class TestPowerNode(unittest.TestCase):
         self.board.silent = False
         self.diagnostic('RK-PWR link', lambda s: s.level == b'\x00')
 
+    def test_14_inside_fan(self):
+        self.diagnostic('inside fan', lambda s: s.level == b'\x00')
+        with open(f'{DIR}/hwmon/hwmon2/rpm', 'w') as f:
+            f.write('0\n')
+        self.diagnostic('inside fan', lambda s: s.level == b'\x01' and 'stands still' in s.message)
+
     def test_20_stop_is_cancelled_when_the_ignition_returns(self):
         q = self.probe
         rec = q.node.create_publisher(RecordingStatus, '/rk1/recording/status', KEEP)
@@ -271,14 +280,36 @@ class TestPowerNode(unittest.TestCase):
         self.assertFalse(os.path.exists(f'{DIR}/off'))
         self.host(lambda h: h.state in (1, 2))
 
-    def test_21_orderly_stop(self):
+    def test_21_stop_of_a_limit(self):
+        """Both fans stand still. RK-PWR stays in RUNNING for another 30 s, that must not cancel the stop."""
+        q = self.probe
+        rec = q.node.create_publisher(RecordingStatus, '/rk1/recording/status', KEEP)
+        timer = q.node.create_timer(0.2, lambda: rec.publish(RecordingStatus(active=True)))
+        self.host(lambda h: h.state == 2)
+        q.messages['/rk1/power/shutdown_request'].clear()
+        self.board.set_limit(p.LimitRequest.SHUT_DOWN, p.PowerReason.FANS_STOPPED, 40.0)
+        self.assertTrue(q.wait(lambda: q.messages['/rk1/power/shutdown_request']))
+        self.assertIn('FANS_STOPPED', q.last('/rk1/power/shutdown_request').reason)
+        time.sleep(2.2)         # four PWR_STATE with RUNNING
+        self.assertEqual([m.active for m in q.messages['/rk1/power/shutdown_request']], [True])
+        self.assertEqual(self.board.state, p.PowerState.RUNNING)
+        self.host(lambda h: h.state == HOST_STOPPING)
+        self.board.set_limit(p.LimitRequest.REDUCE, p.PowerReason.FANS_STOPPED, 60.0)     # the car drives again
+        self.assertTrue(q.wait(lambda: not q.last('/rk1/power/shutdown_request').active))
+        self.host(lambda h: h.state == 2)
+        q.node.destroy_timer(timer)
+        self.board.set_limit(p.LimitRequest.NORMAL)
+        self.assertEqual(self.board.shutdowns, [])
+        self.assertFalse(os.path.exists(f'{DIR}/off'))
+
+    def test_22_orderly_stop(self):
         """The recorder needs 2 s to close its files. Only after that RK-PWR and the operating system are told."""
         q = self.probe
         rec = q.node.create_publisher(RecordingStatus, '/rk1/recording/status', KEEP)
         state = {'active': True, 'end': None}
         q.node.create_timer(0.1, lambda: rec.publish(RecordingStatus(active=state['active'])))
         self.host(lambda h: h.state == 2)
-        self.board.set_state(p.PowerState.STOPPING, p.PowerReason.IGNITION_OFF, 60)
+        self.board.set_limit(p.LimitRequest.SHUT_DOWN, p.PowerReason.FANS_STOPPED, 40.0)      # the state stays RUNNING
         self.assertIsNotNone(q.wait_for('/rk1/power/shutdown_request', lambda m: m.active))
         time.sleep(2.0)
         self.assertEqual(self.board.shutdowns, [])

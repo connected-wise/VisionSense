@@ -27,6 +27,23 @@ static std::string angle(double deg, int width, char plus, char minus)
   return buf;
 }
 
+static std::string sentence(const std::string & body)
+{
+  unsigned sum = 0;
+  for (const char c : body) {
+    sum ^= static_cast<unsigned char>(c);
+  }
+  char tail[8];
+  snprintf(tail, sizeof tail, "*%02X\r\n", sum & 0xffu);
+  return "$" + body + tail;
+}
+
+std::string leap_sentence(int tai_minus_utc, bool known, int pending, bool holdover)
+{
+  return sentence(
+    "PRK1T," + std::to_string(tai_minus_utc) + (known ? ",A," : ",V,") + std::to_string(pending) + (holdover ? ",H" : ",A"));
+}
+
 std::string rmc_sentence(const RmcData & d)
 {
   const time_t s = static_cast<time_t>(d.utc_ns / 1000000000);
@@ -47,12 +64,7 @@ std::string rmc_sentence(const RmcData & d)
   }
   snprintf(tail, sizeof tail, "%02d%02d%02d,,,%c", t.tm_mday, t.tm_mon + 1, t.tm_year % 100, d.valid ? 'A' : 'N');
   body += tail;
-  unsigned sum = 0;
-  for (const char c : body) {
-    sum ^= static_cast<unsigned char>(c);
-  }
-  snprintf(tail, sizeof tail, "*%02X\r\n", sum);
-  return "$" + body + tail;
+  return sentence(body);
 }
 
 LineServer::~LineServer()

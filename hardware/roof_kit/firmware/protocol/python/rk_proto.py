@@ -254,7 +254,7 @@ class Event(enum.IntEnum):
 
 
 class PowerInputs(enum.IntFlag):
-    """Bits of PWR_STATE.inputs."""
+    """Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch."""
     PWR_EN = 1 << 0
     IGNITION = 1 << 1
     LOOP_CLOSED = 1 << 2
@@ -310,7 +310,7 @@ class PowerFaults(enum.IntFlag):
 
 
 class NavFaults(enum.IntFlag):
-    """Fault bits of RK-NAV."""
+    """Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off."""
     INPUT_VOLTAGE = 1 << 0
     RAIL_3V3A = 1 << 1
     GNSS_SILENT = 1 << 2
@@ -602,7 +602,7 @@ class Get:
 
 @dataclass
 class ParamSet:
-    """0x07, down. See PROTOCOL.md."""
+    """0x07, down. To save the flash, the board stores 8 times at once and then once per minute. Else it answers BUSY to store 1 and leaves the value as it was. Try again later with a new seq."""
     param_id: int = 0  # table of parameters
     value_type: int = 0  # enum value_type
     store: int = 0  # 1 also writes the flash
@@ -850,7 +850,7 @@ class FwStatus:
 
 @dataclass
 class Service:
-    """0x0f, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off."""
+    """0x0f, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before the carrier gets power. Service mode from the UART opens the CAN bus too, as long as it lasts."""
     mode: int = 0  # 0 off, 1 on
     reserved: int = field(default=0, kw_only=True)
     timeout_s: int = 0  # s, 1 to 3600
@@ -1501,7 +1501,7 @@ class ChannelSet:
 
 @dataclass
 class Shutdown:
-    """0x52, down. The host sends it when it stops, also as the answer to STOPPING."""
+    """0x52, down. The host sends it when it stops, also as the answer to STOPPING. Sending it again does not move the end without limit: outputs go off at the latest 300 s after the first one, or SHUTDOWN_TIMEOUT after STOPPING if the board has asked."""
     action: int = 0  # enum shutdown_action
     reserved: int = field(default=0, kw_only=True)
     timeout: int = 0  # s, longest wait for the end of the operating system, 5 to 300

@@ -16,7 +16,12 @@ typedef struct {
     double jitter_ns, quant_ns;
     double loss_start, loss_end; /* no GNSS between them */
     bool dies;                   /* the receiver stops at once instead of coasting for 60 s */
-    double wrong_every;          /* s between extra pulses */
+    double wrong_every;          /* s between extra pulses, on average */
+    int noise;                   /* extra pulses in every second, evenly spread, each second at another place */
+    double block_ms;             /* from the pulse to its xPPSOffset block. 0: 3 to 8 ms */
+    double block_jump_at;        /* s. From here on the blocks come 200 ms later */
+    double offset_ns;            /* constant part of xPPSOffset: the pulse comes this much after the second, and the receiver says so */
+    double cable_ns;             /* delay between receiver and timer, also given as PPS_DELAY */
     double shift_at, shift_ns;   /* one second with a shifted pulse */
     bool shift_stays;            /* all pulses from there on */
     double miss_at;              /* one second without a pulse */
@@ -24,7 +29,7 @@ typedef struct {
     double first_fix;            /* s */
     double coast_ppb;            /* error of the receiver clock while it coasts */
     uint32_t limit_s;
-    unsigned block_ms;           /* the main loop is blocked this long, every 50 ms */
+    unsigned stall_ms;           /* the main loop is blocked this long, every 50 ms */
 } scenario_t;
 
 typedef struct {
@@ -38,7 +43,8 @@ typedef struct {
     unsigned long frames, short_gaps, long_gaps, glitches, locked_edges, uneven, pairs, pairs_over; /* uneven: gaps on the cable that are off by more than 15 us */
     double lock_lost;
     uint32_t rejected, states[4];
-    double own_err_max;
+    double own_err_max, freq_max; /* ppm, while locked */
+    bool crystal_bad;
 } result_t;
 
 typedef struct {
@@ -74,6 +80,7 @@ static result_t run(const scenario_t *s)
     r.lock_at = r.relock_at = r.lock_lost = -1;
     sim_start(&c, 12345.0 + (double)below(1000000));
     tb_init(&tb, (uint64_t)c.ticks, s->limit_s ? s->limit_s : 155u);
+    tb.delay_ns = (int32_t)s->cable_ns;
     line = tb.line;
     memset(ch, 0, sizeof ch);
     pulse_init(&ch[0].p, &(pulse_set_t){.on = true, .rate = 30, .width_us = 1000});
@@ -88,7 +95,7 @@ static result_t run(const scenario_t *s)
     double pps_rise = -1, pps_fall = -1, extra = -1;
     int64_t pps_for = -1;
     tb_info_t info;
-    double info_at = -1;
+    double info_at = -1, noise_at = 0;
     const double first = s->first_fix > 0 ? s->first_fix : 2.0;
     const long steps = (long)(s->seconds * 1000.0);
 
@@ -104,19 +111,24 @@ static result_t run(const scenario_t *s)
             const bool pulse = tsec >= first && !(lost && (s->dies || age > 60.0)) && !(s->miss_at > 0 && tsec == s->miss_at);
             if (pulse) {
                 const double quant = (uniform() * 2.0 - 1.0) * s->quant_ns;
-                pps_rise = tsec * 1e9 + quant + gauss() * s->jitter_ns + 200.0 + age * s->coast_ppb;
+                pps_rise = tsec * 1e9 + quant + s->offset_ns + s->cable_ns + gauss() * s->jitter_ns + 200.0 + age * s->coast_ppb;
                 if (s->shift_at > 0 && (tsec == s->shift_at || (s->shift_stays && tsec > s->shift_at)))
                     pps_rise += s->shift_ns;
                 pps_rise -= 200.0;
                 if (pps_rise < t0)
                     pps_rise = t0;
                 pps_fall = pps_rise + 1e8;
-                info = (tb_info_t){.tai_second = SIM_TAI + (uint32_t)sec, .offset_ns = (float)quant, .sync_age = (uint8_t)age, .usable = true};
-                info_at = uniform() < s->lose_block ? -1 : tsec * 1e9 + 3e6 + uniform() * 5e6;
+                info = (tb_info_t){.tai_second = SIM_TAI + (uint32_t)sec, .offset_ns = (float)(quant + s->offset_ns), .sync_age = (uint8_t)age, .usable = true};
+                const double later = s->block_jump_at > 0 && tsec >= s->block_jump_at ? 2e8 : 0;
+                info_at = uniform() < s->lose_block ? -1 : tsec * 1e9 + later + (s->block_ms > 0 ? s->block_ms * 1e6 : 3e6) + uniform() * 5e6;
             }
         }
         if (s->wrong_every > 0 && uniform() < 1e-3 / s->wrong_every)
             extra = t0 + uniform() * SIM_MS;
+        if (s->noise != 0 && fmod(t0 * 1e-9 + noise_at, 1.0 / s->noise) < 1e-3)
+            extra = t0 + uniform() * SIM_MS;
+        if (s->noise != 0 && ms % 1000 == 500)
+            noise_at = uniform();
         /* events of this ms in order */
         for (;;) {
             double t = t1;
@@ -207,12 +219,12 @@ static result_t run(const scenario_t *s)
         sim_step(&c);
         now_tick = (uint64_t)c.ticks;
         if (info_at >= 0 && info_at < (double)c.t) {
-            if (s->block_ms == 0u || (ms % 50) >= (long)s->block_ms) {
+            if (s->stall_ms == 0u || (ms % 50) >= (long)s->stall_ms) {
                 tb_info(&tb, &info, now_tick);
                 info_at = -1;
             }
         }
-        if (s->block_ms != 0u && (ms % 50) < (long)s->block_ms)
+        if (s->stall_ms != 0u && (ms % 50) < (long)s->stall_ms)
             continue;
         const uint32_t ev = tb_poll(&tb, now_tick, publish, NULL);
         const double ts = (double)c.t * 1e-9;
@@ -222,6 +234,9 @@ static result_t run(const scenario_t *s)
         }
         if (line.state == TB_LOCKED && r.lock_at < 0)
             r.lock_at = ts;
+        if (line.state == TB_LOCKED)
+            r.freq_max = fmax(r.freq_max, fabs((double)tb.freq) / 170.0);
+        r.crystal_bad = r.crystal_bad || tb.crystal_bad;
         if (line.state != TB_LOCKED && r.lock_at >= 0 && r.lock_lost < 0)
             r.lock_lost = ts;
         if (line.state == TB_LOCKED && s->loss_end > 0 && ts > s->loss_end && r.relock_at < 0)
@@ -263,6 +278,7 @@ static double ramp_at_loss(double s) { return s < 300.0 ? 0.0 : (s - 300.0) * 0.
 static double ramp_stops(double s) { return (s < 300.0 ? s : 300.0) * 0.5 / 60.0; }             /* ends with the loss */
 static double ramp_turns(double s) { return (s < 300.0 ? s : 600.0 - s) * 0.5 / 60.0; }         /* turns with the loss */
 static double warm_up(double s) { return s < 20.0 ? s * 0.1 : 2.0; }                            /* 0.05 ppm/s for 20 s, analysis/timing.py */
+static double run_away(double s) { return s * 0.4; }                                             /* a broken crystal: 0.2 ppm/s */
 static double swing(double s) { return 2.0 * sin(s / 38.2); }                                   /* up to 3 K per minute */
 
 /* Holdover error over time for the table in README.md: worst of several runs. */
@@ -355,12 +371,25 @@ static void functions(void)
     CHECK(tb_uptime_ns(170000000) == 1000000000u && tb_uptime_ns(17) == 100);
 }
 
+/* The main loop was away for too long: edges without room are counted and reported once. */
+static void full_ring(void)
+{
+    timebase_t tb;
+
+    tb_init(&tb, 0, 1000);
+    for (unsigned i = 0; i < TB_CAPTURES + 5u; i++)
+        tb_capture(&tb, 1000u * i);
+    CHECK((tb_poll(&tb, TB_MS, publish, NULL) & TB_EV_REJECTED) != 0u && tb.rejected == 5u);
+    CHECK((tb_poll(&tb, 2u * TB_MS, publish, NULL) & TB_EV_REJECTED) == 0u && tb.rejected == 5u);
+}
+
 int main(void)
 {
     scenario_t s;
     result_t r;
 
     functions();
+    full_ring();
 #define SCENARIO(...) (scenario_t){.seconds = 600, .clock.ppm_per_k = 0.5, .clock.walk_ppb = 0.1, .jitter_ns = 20, .quant_ns = 10, .clock.offset_ppm = __VA_ARGS__}
     s = SCENARIO(10.0, .name = "constant temperature");
     (void)good(&s);
@@ -393,8 +422,39 @@ int main(void)
     s = SCENARIO(10.0, .name = "10 % of the blocks lost", .lose_block = 0.1);
     r = good(&s);
     CHECK(r.states[TB_HOLDOVER] == 0);
-    s = SCENARIO(10.0, .name = "main loop blocked 25 of 50 ms", .block_ms = 25, .clock.kelvin = ramp);
+    s = SCENARIO(10.0, .name = "main loop blocked 25 of 50 ms", .stall_ms = 25, .clock.kelvin = ramp);
     (void)good(&s);
+
+    /* Sign of the two corrections: with the wrong one the edge is off by 600 and by 800 ns. */
+    s = SCENARIO(10.0, .name = "pulse 300 ns late, xPPSOffset says so", .offset_ns = 300);
+    (void)good(&s);
+    s = SCENARIO(10.0, .name = "400 ns of cable, PPS_DELAY 400", .cable_ns = 400);
+    (void)good(&s);
+    /* Nobody has measured yet when the block comes. The board accepts up to 500 ms. */
+    static const double late[] = {25, 60, 150, 450};
+    for (size_t i = 0; i < sizeof late / sizeof late[0]; i++) {
+        char name[40];
+        (void)snprintf(name, sizeof name, "blocks %.0f ms after the pulse", late[i]);
+        s = SCENARIO(-10.0, .name = name, .block_ms = late[i], .clock.kelvin = ramp);
+        r = good(&s);
+        CHECK(r.states[TB_HOLDOVER] == 0);
+    }
+    s = SCENARIO(10.0, .name = "blocks 200 ms later from 300 s on", .block_jump_at = 300);
+    r = good(&s);
+    CHECK(r.states[TB_HOLDOVER] == 0);
+    /* Noise on the PPS line, too little for the storm limit in nav.c. */
+    static const int noise[] = {1, 7, 8, 9, 12, 20, 60, 30, 150};
+    for (size_t i = 0; i < sizeof noise / sizeof noise[0]; i++) {
+        char name[40];
+        (void)snprintf(name, sizeof name, "%d extra edges in every second", noise[i]);
+        s = SCENARIO(10.0, .name = name, .noise = noise[i], .block_ms = i % 2 ? 100 : 0);
+        r = good(&s);
+        CHECK(r.states[TB_HOLDOVER] == 0 && r.rejected > 590u * (unsigned)noise[i] && r.rejected < 610u * (unsigned)noise[i]);
+    }
+    /* The crystal leaves its 50 ppm while the board is locked. */
+    s = SCENARIO(10.0, .name = "crystal runs away", .clock.kelvin = run_away);
+    r = run(&s);
+    CHECK(r.lock_at > 0 && r.freq_max > 45.0 && r.freq_max < 50.0 && r.crystal_bad && r.states[TB_LOCKED] < 220u && r.states[TB_FREE_RUN] + r.states[TB_ACQUIRING] > 200u);
 
     /* loss and return of GNSS: the receiver coasts for 60 s and then stops its PPS */
 #define LOSS .loss_start = 300, .loss_end = 455, .coast_ppb = 20
