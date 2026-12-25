@@ -7,8 +7,6 @@ One housing holds the computer, all sensors and the antennas. Two rails stay on 
 ![Front](../renders/concept/pod-front.jpg)
 ![Rear](../renders/concept/pod-rear.jpg)
 
-The two images still show the first version of the pod, before the corrections below.
-
 | Item | Value | Basis |
 |---|---|---|
 | Body length x width | 420 x 400 mm | CAD |
