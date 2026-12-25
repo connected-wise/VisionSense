@@ -2,19 +2,19 @@
 
 RK-CAR carries the compute module of the RK1 roof kit. It takes the 23.5 V kit bus, makes the module supplies, and connects the module to the cameras (two flat cables), the NVMe drive, the 10 Gbit/s uplink and RK-NET (FMC+ connector on the underside).
 
-The board is a changed copy of the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0). The routed copper is Antmicro's. Our changes are a list of eleven small items in [CHANGES.md](CHANGES.md).
+The board is a changed copy of the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0). The routed copper is Antmicro's. Our changes are a list of eighteen small items in [CHANGES.md](CHANGES.md).
 
-This document describes the board for the compact pod (about 420 x 400 mm, one lidar, six cameras, no cabin unit). Where spec.yaml still describes the larger roof unit, this document follows the compact pod.
+This document describes the board for the compact pod (one lidar, six cameras). Positions and cables agree with spec.yaml.
 
 | Item | Value |
 |---|---|
-| Revision | A, 2026-12-23, ECO-11 added on 2026-12-25. **Never built, never powered.** The values below are calculated, simulated, measured in the layout file or read from documents |
-| Size | 180.1 x 100.1 mm, 10 layers, 1.71 mm thick (stackup in the board file, includes the mask) |
-| Parts, variant RK1 | 907 fitted, 173 not fitted, 182 BOM lines (fiducials and test points included) |
+| Revision | A, 2026-12-25, ECO-01 to ECO-18. **Never built, never powered.** The values below are calculated, simulated, measured in the layout file or read from documents |
+| Size | 180.1 x 100.1 mm, 10 layers, 1.69 mm thick (stackup in the board file, includes the mask) |
+| Parts, variant RK1 | 907 fitted, 173 not fitted, 186 BOM lines (fiducials included, no test points) |
 | Supply | 23.5 V ±2 % on J2, 11 A continuous. RK-PWR allows peaks up to its fault limit of 27.5 A |
 | Module | Jetson T4000 (standard) or T5000, connector 203456-0008 |
 | Schematic | [rk-car-schematic.pdf](rk-car-schematic.pdf) |
-| Fabrication files | [gerbers](fab/rk-car-gerbers.zip), [BOM](fab/rk-car-bom.csv), [placement](fab/rk-car-placement.csv) |
+| Fabrication files | [gerbers](fab/rk-car-gerbers.zip), [BOM](fab/rk-car-bom.csv), [placement](fab/rk-car-placement.csv), [order notes](fab/rk-car-order-notes.txt) |
 | Scripts | [scripts/build.sh](scripts/build.sh) makes everything from the untouched upstream files |
 
 ![Top side](rk-car-top.jpg)
@@ -58,6 +58,8 @@ Positions are KiCad board coordinates in mm, y down. The board spans x 59.88 to 
 | ECO-09 values of four parts in the start chain, one resistor moved to another net | Ours |
 | ECO-05, 07, 10 parts left out, ECO-06, 11 parts added to the build | Ours |
 | ECO-08 logo removed, new marking | Ours |
+| ECO-12 via holes 0.20 mm, filled and capped. ECO-18 In6 with 18 µm copper | Ours |
+| ECO-13 value of R24. ECO-14 to 17 other order codes for J18, U3 and the ceramic capacitors | Ours |
 | Scripts, simulation, checks, this document | Ours |
 
 ## 3. Block diagram
@@ -95,17 +97,17 @@ All converters run from VCC, the bus behind the input protection, unless noted. 
 | Rail | Source | Voltage | Rating | Load in the kit |
 |---|---|---|---|---|
 | VCC_IN | J2 | 23.5 V ±2 % | 11 A continuous, firmware rule of RK-PWR. Hardware fault limit 27.5 A | input protection |
-| VCC | U9 with Q32, Q33, Q41, Q42 | same, minus the drop of the FETs | | all converters, 24 x 22 µF |
+| VCC | U9 with Q32, Q33, Q41, Q42 | same, minus the drop of the FETs | | all converters. 24 x 10 µF, 35 V (ECO-15) |
 | SYS_VIN_HV | U11 SiC437 | 15.90 V | 9.5 A continuous | module main supply, 39 pins |
 | +5V_AON | U75 SiC437 | 4.99 V | 6 A | +5V_SOM, 3.3 V always on, U70 |
 | +5V_SOM (SYS_VIN_MV) | Q9 from +5V_AON | 4.99 V | part of the 6 A | module, 10 pins |
 | +3V3_AON | U79 LD39100 from +5V_AON | 3.33 V | 1 A | start logic, module pin L53 (SYS_VIN_SV), EEPROM U54, current monitors |
 | +5V | U12 SiC437 | 4.99 V | 12 A | 1.8 V, 1.15 V, USB VBUS, camera flat cables |
 | +3V3 | U13 SiC437 | 3.32 V | 12 A | NVMe, SFP+ module, RK-NET logic, hub, camera flat cables |
-| +12V | U8 SiC437 | 12.06 V | 2 A | RK-NET and RK-NAV through R247, fan connector J15 (not used in the kit) |
+| +12V | U8 SiC437 | 12.06 V | 2 A | RK-NET and RK-NAV through R247, inside fan of the pod on J15 through R25 |
 | +1V8 | U7 TPS564247 from +5V | 1.80 V | 1.35 A | level shifters, V_ADJ of RK-NET through R248 |
 | +1V15 | U69 TPS564247 from +5V | 1.15 V | 1 A | USB hub U21 |
-| FAN_VDD_REG | U10 LT1616 | 5.6 to 12.3 V | 0.5 A | nothing. R418 is open. The pod fans run from RK-PWR |
+| FAN_VDD_REG | U10 LT1616 | 5.6 to 12.3 V | 0.5 A | nothing. R418 is open. The inside fan takes +12V through R25. The two outside fans run from RK-PWR |
 | +20V | U65 SiC437 | 20.4 V | 10 A | not fitted, ECO-07a |
 | PMIC_BBATT | D1 from +3V3_AON. The clock cell BT1 is not fitted (ECO-10, section 7.3) | about 3.1 V while the board has power (CALC) | | clock of the module |
 
@@ -118,8 +120,9 @@ Power budget (CALC, module and drive figures assumed from their ratings, convert
 | 10GBASE-T SFP+ module | 3 W | 3 W |
 | RK-NET with RK-NAV (rk-net/calc.py) | 9.6 W | 9.6 W |
 | Hub, TPM, logic, flat cables | 5 W | 5 W |
-| Input power at J2 | 128 W | 173 W |
-| Input current at 23.5 V | 5.5 A | 7.4 A |
+| Inside fan on J15, 12 V, 0.26 A | 3 W | 3 W |
+| Input power at J2 | 132 W | 176 W |
+| Input current at 23.5 V | 5.6 A | 7.5 A |
 
 The limit is 11 A continuous at J2. One Mini-Fit Jr pin pair is rated 9 A or less depending on the wire (MEM). J2 has three pairs.
 
@@ -135,7 +138,11 @@ U9 (MAX16013) drives Q32 and Q33 as an ideal diode against reverse polarity and 
 - The two 1 % resistors add about ±1.9 % on top. The upstream schematic gives 25.4 V.
 - The highest normal bus voltage is 23.97 V. That is 1.0 V below the lowest trip point, or 0.5 V with both resistors at their worst end. The bus is safe.
 - RK-PWR cuts the bus at 24.97 V typical (24.5 to 25.5 V, rk-pwr/DESIGN.md section 3.6). Both cut points are close together, so either board may act first. Both are safe.
-- VCC has 24 capacitors of 22 µF, 0.53 mF nominal. RK-PWR can start up to 2.64 mF. The three new capacitors sit behind U11, so they add nothing to the inrush on J2.
+- VCC has 24 capacitors of 10 µF, 35 V, X6S (GRM21BC8YA106KE11L, ECO-15), 0.24 mF nominal. RK-PWR can start up to 2.64 mF. The three new capacitors sit behind U11, so they add nothing to the inrush on J2.
+- Upstream fits 22 µF, 25 V, X5R there. The bus reaches 23.97 V and is cut at 24.5 to 25.5 V. That leaves no margin for a 25 V part.
+- **What is left at 23.5 V.** Ceramic capacitors lose capacitance under DC voltage. The bias curves of the maker could not be opened. Assumed: 20 to 30 % of 10 µF, so 48 to 72 µF for all 24. For the upstream part 10 to 20 % of 22 µF, so 53 to 106 µF. The new parts have about the same real capacitance, or a little less.
+- **What that does.** The input ripple of U11 is 35 to 52 mV for a T4000 and 50 to 75 mV for a T5000 when all 24 capacitors share it, and 0.2 to 0.45 V if only the four beside U11 did all the work (CALC, [sim/vcc_input.py](sim/vcc_input.py)). U11 regulates its output, and 0.45 V is 2 % of its input. The ripple current is 2.7 or 3.8 A rms, shared by these capacitors.
+- The two circuit simulations do not contain the capacitors on VCC, so ECO-15 cannot change them. Both were run again on 2026-12-25 and gave the same numbers.
 - After a real over-voltage event a part at the low end closes again only below 23.8 V. The bus can sit at 23.97 V. The carrier may then stay off until RK-PWR switches its output off and on. The supervisor of RK-PWR does that when the carrier current stays near zero (rule in rk-pwr/DESIGN.md section 12.4).
 
 ### 4.3 SYS_VIN_HV converter and the module peak load
@@ -149,7 +156,7 @@ NVIDIA gives the module 200 W (T4000) or 330 W (T5000) for 1 ms. The module acce
 | Soft start | 3 ms | 6 ms | EX [3] |
 | Continuous label | 9.5 A | 9.5 A | UP |
 
-**Why the capacitors are needed.** 330 W at 15.9 V is 20.8 A. The upstream converter gives 15.55 A. The missing 5.2 A for 1 ms has to come from capacitors. To stay above the power-good threshold of 14.31 V the rail needs 5.2 A x 1 ms / 1.59 V = 3.3 mF. The board has 17 ceramic capacitors of 22 µF. At 15.9 V they keep about 75 µF (20 % left, assumed). That lasts about 0.1 ms.
+**Why the capacitors are needed.** 330 W at 15.9 V is 20.8 A. The upstream converter gives 15.55 A. The missing 5.2 A for 1 ms has to come from capacitors. To stay above the power-good threshold of 14.31 V the rail needs 5.2 A x 1 ms / 1.59 V = 3.3 mF. The board has 17 ceramic capacitors of 22 µF, 25 V, X6S (ECO-16). At 15.9 V they keep about 75 µF (20 % left, assumed, as for the X5R parts of upstream). That lasts about 0.1 ms.
 
 **What was done.** Three Panasonic EEHZU1E102UP (1000 µF, 25 V, 8 mΩ, 10 x 16.8 mm, EX [4]) on the bottom side, and the higher current limit.
 
@@ -184,15 +191,19 @@ Results of [sim/peak_load.py](sim/peak_load.py) (SIM, averaged converter model, 
 
 **Input side.** A T5000 at 330 W pulls about 14.8 A from the bus for the module alone (CALC). With the other loads of the carrier it is 16.3 A (rk-pwr/DESIGN.md section 3.6). The carrier output of RK-PWR now has a hardware fault limit of 27.5 A (24.2 to 30.8 A) with a 10.4 ms timer. The first version had 13.75 A and would have cut into the peak. The limit of 11 A continuous is a firmware rule of RK-PWR: above 12.5 A for 100 ms (proposed) it turns the output off. A 1 ms peak does not reach that.
 
-RK-PWR calculates the lowest voltage at the carrier input during the peak:
+The simulation of RK-PWR (rk-pwr/DESIGN.md section 3.6) gives these lowest voltages during the peak. It is a behavioural model with an assumed battery source:
 
-| Case | Lowest carrier input | Result here |
+| Case | Lowest voltage | Result here |
 |---|---|---|
-| T4000, all tolerances of RK-PWR at the low end | 22.3 V | safe |
-| T5000, nominal | 20.6 V | safe, above the 17.6 V that U75 needs for a sure enable |
-| T5000, all tolerances of RK-PWR at the low end together | 16.0 V | **not safe.** U75 is below its sure enable level, and U11 has almost no room above its 15.9 V output |
+| T4000, every simulated corner from 9.5 V battery | 21.9 V on the bus of RK-PWR | safe |
+| T5000, typical, 9.5 V battery | 22.6 V at the carrier input | safe |
+| T5000, lowest current limit of RK-PWR less its slope ramp, 12 V battery | 21.1 V at the carrier input | safe |
+| The same, 9.5 V battery | 19.1 V | safe. U75 stays on, its enable pin has 1.74 V and needs 1.6 V |
+| The same, bus capacitors of RK-PWR 20 % low as well | 18.2 V | **almost no margin.** The enable pin of U75 has 1.66 V. U11 needs 15.9 V plus its losses. It can make 16.2 V if its largest duty is 89 % (MEM), but only 15.3 V with the 84 % that the simulation of section 4.3 assumes |
+| T5000, the same low limit, and the over-voltage cut of RK-PWR at its low end of 24.08 V, battery below 12 V | **the bus collapses**, 2.4 to 7.4 V at the carrier input | **the computer restarts** |
 
-The last case is open at RK-PWR (open item 6 there). Test it together with RK-PWR (section 14, step 14).
+- No part of RK-CAR changes the last two rows. Another value for R251 would only move the enable point of U75. It would not help U11.
+- **The last row is the larger risk.** Test it on the bench with the load step of section 14, step 14, at 9.5 V, 10.5 V and 12 V battery. Pass limit: 19 V at J2 of the carrier. If a board fails, add bus capacitance on RK-PWR or keep the module at a lower power. Until U11 is measured the module stays at 100 W anyway (section 12).
 
 **Soft start.** With 3.3 mF the upstream 3 ms ramp would hit the current limit and lag by 3.8 V. With 6 ms the converter peaks at 11.6 A, below the limit (SIM).
 
@@ -234,13 +245,15 @@ All shunts are 1 mΩ. No monitor sits on VCC. RK-PWR measures the total current.
 | 3 | U72 waits, then pulls PWR_BTN low through C251. This is a simulated button press | U72, C226, Q22, C251, R288, R308 (ECO-09) | 2.9 s, from 0.9 to 4.9 s (EX [6], CALC) |
 | 4 | U70 accepts the press and latches its output high | U70 MAX16150A | 40 to 60 ms |
 | 5 | FORCE_SHDN rises, if a module is plugged in (SOM_PRSNT low) | Q18 | |
-| 6 | VIN_PWR_ON rises slowly | U74, R296, C404 | 55 to 120 ms (UP) |
+| 6 | VIN_PWR_ON rises slowly | U74, R296, R24 (ECO-13), C404 | about 30 ms until U11 switches on at 1.6 V |
 | 7 | Q9 switches +5V_SOM on, U11 makes SYS_VIN_HV | Q6, Q9, U11 | 6 ms ramp |
 | 8 | Both power-good outputs release VDDIN_PWR_BAD. MODULE_POWER_ON goes high | U11, U75, R19, C236, U74 | about 0.5 ms with a module, 25 ms without |
 | 9 | The module starts and sets CARRIER_POWER_ON | module | module dependent |
 | 10 | 5 V, 3.3 V, 12 V, 1.8 V and 1.15 V start | U12, U13, U8, U7, U69 | a few ms |
 
-The module supplies come before the carrier supplies. This is the order NVIDIA asks for (EX). The time from step 1 to step 8 is about 3.1 s, at most 5.2 s (CALC).
+The module supplies come before the carrier supplies. This is the order NVIDIA asks for (EX). The time from step 1 to step 8 is about 3 s, at most 5.2 s (CALC).
+
+**Off level of VIN_PWR_ON (ECO-13).** U74 pulls this net down through R24 against R296 (49.9 kΩ to +3V3_AON). The enable pin of U11 and the gates of Q6, Q7 and Q20 hang on it. With the upstream value of 10 kΩ the net stays at 0.556 V in the off state. The transistors have a threshold of 0.5 to 1.0 V (EX [18]), so a low part would not switch off for sure, and the light at Q20 could glow. With 2.2 kΩ the level is 0.14 V and U74 sinks at most 1.5 mA (CALC). With C404 the net then falls below 0.5 V in about 5 ms, and reaches 1.6 V about 30 ms after U74 lets go, 24 ms with the old value (CALC). Check at bring-up: below 0.3 V in the off state, also at 60 °C (section 14, step 9). RK-PWR also removes the 23.5 V five seconds after a shutdown.
 
 **Open points.** The pull-up of VDDIN_PWR_BAD inside the module is 10 kΩ. NVIDIA documents disagree on its voltage: the datasheet says 5 V, the design guide 1.8 V, a forum answer supports 5 V (EX [13]). With 1.8 V the pin would settle at 1.86 V, below the 2.0 V that U74 needs for a sure high level (MEM [11]). Typical parts would still start. Step 10 of section 14 measures it.
 
@@ -282,7 +295,7 @@ After a short gap R308 lifts PWR_BTN above 5 V while U72 waits: to 6.6 V with a 
 
 ### 5.3 Restart rules for the RK-PWR firmware
 
-rk-pwr/DESIGN.md section 12.4 holds these rules now. They are written down there, but the firmware does not exist yet.
+rk-pwr/DESIGN.md section 12.4 holds these rules now. The source of the firmware is in firmware/rk-pwr. It has not run on a board.
 
 The simulated press comes once each time +5V_AON and +3V3_AON return.
 
@@ -369,9 +382,9 @@ Six cameras use three of the four ports. The two free camera inputs are both on 
 | SPI1, SPI2, SPI3, UART2, UART5 | | J18, RK-NET |
 | GPIO45, 46, 47, 48 | B54, A54, C4, D5 | camera frame sync lines on J11 and J10 through U48 and U49 |
 | GPIO17, 37, 38, 42 | A62, A39, E59, F59 | not connected, see section 7.2 |
-| FAN_PWM, FAN_TACH | K62, E54 | J15, not used |
+| FAN_PWM, FAN_TACH | K62, E54 | J15, inside fan of the pod |
 
-I2C_SYS devices: EEPROM U54 at 0x50, TPM U14 at 0x2E (MEM), expander U71 at 0x20 (MEM), INA219 as in section 4.4.
+I2C_SYS devices: EEPROM U54 at 0x50 and its serial number at 0x58, TPM U14 at 0x2E (MEM), expander U71 at 0x20 (MEM), INA219 as in section 4.4, USB-PD controller U30 at 0x23 and 0x27 through R111 and R112 (MEM). The module adds its own power monitor at 0x40 (EX).
 
 ## 7. Time sync
 
@@ -414,7 +427,7 @@ BT1 (MS621FE-FL11E) is rated for -20 to +60 °C (EX [16]). The kit has to surviv
 
 ## 8. High-speed layout
 
-### 8.1 Stackup (UP, from the board file)
+### 8.1 Stackup (UP, from the board file, In6 changed)
 
 | Layer | Copper | Use | Dielectric below |
 |---|---|---|---|
@@ -424,12 +437,14 @@ BT1 (MS621FE-FL11E) is rated for -20 to +60 °C (EX [16]). The kit has to surviv
 | In3 | 18 µm | ground | FR4 core, 0.20 mm |
 | In4 | 18 µm | SYS_VIN_HV, VCC, 5 V | 2 x PR1080, 0.14 mm |
 | In5 | 18 µm | VCC, signals | FR4 core, 0.20 mm |
-| In6 | 35 µm | ground | 2 x PR1080, 0.14 mm |
+| In6 | 18 µm (upstream 35 µm, ECO-18) | ground | 2 x PR1080, 0.14 mm |
 | In7 | 18 µm | USB, some PCIe | FR4 core, 0.20 mm |
 | In8 | 18 µm | ground | PR2116, 0.12 mm |
 | B.Cu | 35 µm | parts, signals | |
 
-Surface ENIG, black mask. Sum 1.71 mm with mask.
+Surface ENIG, black mask. Sum 1.69 mm with mask.
+
+**In6 (ECO-18).** In5 and In6 are the two sides of one 0.20 mm core. Upstream asks for 18 µm on In5 and 35 µm on In6. A core with two different copper weights is a special part for most makers. In6 now has 18 µm like all inner layers. It is a ground plane next to three others, so the thinner copper costs nothing that matters. electronics/tests/signal_integrity.py ran on the board file before and after the change: no pair changed its mean, smallest or largest impedance by 0.1 Ω or more.
 
 ### 8.2 Impedance classes (UP, rk-car.kicad_dru)
 
@@ -438,7 +453,47 @@ Surface ENIG, black mask. Sum 1.71 mm with mask.
 | 85 Ω differential | PCIe, SFI, USB SuperSpeed, DisplayPort | 0.19 / 0.18 mm | 0.15 / 0.125 mm |
 | 90 Ω differential | CSI, USB 2.0 | 0.17 / 0.18 mm | 0.125 / 0.10 mm |
 
-Order the board with controlled impedance and send this table with the stackup. The board has 3260 upstream vias. Most signal vias have a 0.45 mm pad and a 0.10 mm drill. Many fabs ask for 0.15 or 0.20 mm. Agree on the finished hole size before the order. This is Antmicro's choice and was not changed.
+The nominal stackup gives these values (CALC, electronics/tests/signal_integrity.py): 85 Ω class 88.9 Ω on the outer and 81.8 Ω on the inner layers, 90 Ω class 93.5 Ω outer and 82.8 Ω inner. All are inside 10 %. Order controlled impedance with the target values. The board maker adjusts the widths to his own material.
+
+**Via holes (ECO-12).** Upstream draws 3260 via holes and 23 pad holes of U30 with a 0.10 mm drill. Hardly any maker drills that through 1.7 mm. All of them, and our two new signal vias, are now 0.20 mm holes in the board file and in the drill file, marked as filled and capped. Pads, tracks and planes did not move. [scripts/check_holes.py](scripts/check_holes.py) measured every hole against the copper of all ten layers ([holes.json](verification/holes.json)):
+
+| Check | Result |
+|---|---|
+| Holes | 3285 of 0.20 mm, 33 of 0.30 mm, no smaller hole |
+| Smallest copper ring | 0.125 mm |
+| Hole wall to copper of another net, inner layers | 0.17 mm at the closest place. 0.22 mm or more on the outer layers |
+| Hole wall to hole wall | 0.29 mm |
+| Depth to diameter | 8.5 to 1 |
+| Holes that touch copper of another net | none |
+| 0.20 mm holes that open into a solder pad | 1059 holes in 968 pads, 366 of them on J1 and 321 on J18 |
+
+The design rules of the project follow: smallest hole 0.20 mm, hole to copper 0.17 mm, hole to hole 0.29 mm. Holes above 0.20 mm keep the upstream distance of 0.22 mm.
+
+**Text for the order.** It is also inside the gerber zip as `rk-car-order-notes.txt`:
+
+```text
+RK-CAR rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 10 layers, 1.69 mm with solder mask, tolerance 10 %, ENIG, black mask, white print. Layer order, dielectrics and copper weights
+   stand in rk-car-job.gbrjob. Outer copper 35 um finished. All eight inner layers 18 um, In6 as well.
+2. 3285 holes of 0.20 mm (T1 and T2 in rk-car-PTH.drl): drill tool 0.20 mm, resin filled, copper capped and plated flat, IPC-4761 type VII.
+   1059 of them open into solder pads (968 pads). An open or only tented hole there is not allowed. Pad 0.45 mm, ring in the data
+   0.125 mm, aspect ratio 8.5 to 1.
+3. 33 holes of 0.30 mm (T3) sit in no solder pad. They may be filled and capped in the same step.
+4. Smallest distance on the inner layers from the hole wall to copper of another net: 0.17 mm in the data. This needs a good layer
+   registration. Smallest distance from hole wall to hole wall: 0.29 mm. Smallest track and gap: 0.10 mm.
+   Do not enlarge the 0.20 mm tool and do not shrink the copper planes without asking.
+5. Copper to board edge: 0.30 mm at the four module holes.
+6. Controlled impedance, differential, 10 %. The widths and gaps are the ones in the data. The maker may adjust the width to reach the target.
+     85 ohm, F.Cu and B.Cu       0.19 mm wide, 0.18 mm gap    reference In1 and In8
+     85 ohm, In5 and In7         0.15 mm wide, 0.125 mm gap   reference: the planes above and below
+     90 ohm, F.Cu and B.Cu       0.17 mm wide, 0.18 mm gap    reference In1 and In8
+     90 ohm, In2 and In7         0.125 mm wide, 0.10 mm gap   reference: the planes above and below
+   Send the stackup and the impedance report with the boards.
+7. Electrical test of every board against the netlist in the gerber attributes.
+```
+
+**For the assembly house.** Stencil 0.127 mm or thicker, for the ball connectors J1 and J18. X-ray J18 (and J1 of RK-NET) on the first boards. The placement file holds the fitted parts and the eight fiducials, no test points.
 
 ### 8.3 Measured lengths
 
@@ -617,6 +672,7 @@ U44 (5 V) and U45 (3.3 V) limit the current of the flat cable. ISET is 4.7 kΩ. 
 - The pins of U71 are inputs after power-on (EX [17]). Its output register starts high (MEM), so making P0 or P1 an output does not switch the cable off by itself.
 - The reset pin of U71 is tied to +3V3. **A reset of the module does not reset U71.** If software switched a cable off, it stays off until software switches it on again or +3V3 goes away.
 - A device tree regulator on P0 or P1 needs `regulator-boot-on` with `enable-active-high`. Without it the Linux driver starts with the output low and cuts the camera power for a moment (MEM).
+- **Rule for software: leave both cables on while the system runs.** The I2C pull-ups R390, R391, R171 and R392 hang on the fixed +3V3 through R158 and R169 (netlist). With a cable off, about 1.2 mA per line flows into the unpowered chips of RK-CAM4 (CALC). Do not use P0 or P1 to restart a camera. Use the enable bits on RK-CAM4 or the 12 V output of RK-PWR.
 - The cable now normally has 3.3 V before RK-PWR switches the 12 V of the camera boards on. All cameras of a board then start when the 12 V arrives.
 
 ### 9.3 J10, cameras of RK-CAM4 B, same connector, bottom side
@@ -658,9 +714,11 @@ U44 (5 V) and U45 (3.3 V) limit the current of the flat cable. ISET is 4.7 kΩ. 
 | 13, 14, 16, 17, 31, 33, 35 to 38, 43 to 46 | not connected |  |  |
 <!-- end J10 -->
 
-### 9.4 J18, RK-NET, Samtec ASP-208571-01 (FMC+ carrier side), bottom side
+### 9.4 J18, RK-NET, Samtec ASP-184330-01 (FMC+ carrier side), bottom side
 
-Only the pins that RK-NET uses. The mating part is ASP-184329-01, 10 mm stack.
+Only the pins that RK-NET uses. The mating part on RK-NET is ASP-184329-01, planned stack 10 mm.
+
+**Order code (ECO-14).** Upstream names ASP-208571-01, which the maker lists as a tin-lead part (EX). RK-NET is lead-free. ASP-184330-01 is the lead-free part, and all 560 pads of its library footprint are identical. Listings call it the plug that mates with ASP-184329-01 (EX), but one distributor calls ASP-208571-01 a socket. **Before the boards are assembled: let the maker confirm gender and the 10 mm stack, buy one pair and mate it by hand.** The footprint keeps its upstream name.
 
 <!-- begin J18 -->
 | Pin | Net | Module pin | Series parts or connected chip | Net on RK-NET |
@@ -794,6 +852,8 @@ The drive sits on a 2.5 mm spacer at H9. Section 12 covers its cooling.
 
 TX_DISABLE is tied to ground, so the transmitter is always on. RS0 is high for the full rate. A 10GBASE-T module takes 2.5 to 3 W from the 3.3 V pins (MEM). The port runs at 10 Gbit/s SFI, no 25 Gbit/s at launch.
 
+Pins 15 and 16 sit directly on +3V3, without a filter. Only C168 (22 µF), C171 and C180 (0.1 µF) are near. Upstream does the same. The NVMe drive draws its pulses from the same rail. It is a noise risk, not a fault. Section 14, step 12 has the test. If errors appear, the next layout gets a filter.
+
 ### 9.7 J7, debug USB-C
 
 <!-- begin J7 -->
@@ -851,7 +911,7 @@ J3 is the flash port. USB0 of the module goes straight to it.
 | J5, J6 | USB-C ports of the hub U21 | service only |
 | J9 | USB-C, USB 2.0 only (DisplayPort left out) | service only |
 | J14 | M.2 key E 2242, PCIe C1 x1, USB 2.0 | free, for a radio card |
-| J15 | 4-pin fan, 12 V | not used. The fans connect to RK-PWR |
+| J15 | 4-pin fan, 12 V. Pin 1 ground, 2 +12 V through R25, 3 tachometer, 4 PWM | inside fan of the pod, cable W17. The two outside fans connect to RK-PWR |
 | J16, J17 | JST-SH 4-pin, 3.3 V I2C5 | free |
 | J8 | Samtec UMPT, 3.3 V, 5 V and VCC for large FMC cards | not used |
 | J4, J20 | Tag-Connect pads: flash of the USB-PD controller, JTAG | service only |
@@ -878,7 +938,13 @@ The module data come from spec.yaml and from search excerpts of NVIDIA documents
 
 Target software: JetPack 7.2 (L4T R39.2). The steps below come from public documentation excerpts and forum reports (EX). Nobody has run them on this board.
 
-**Carrier EEPROM.** U54 (AT24CS01, I2C_SYS, 0x50) holds the carrier ID. A T4000 on a carrier without this EEPROM can fail to flash or boot with "CVB eeprom not found". The part is fitted and its write protect pin is low. It is empty when it leaves the factory. Write the ID in the NVIDIA format during the end of line test. The format is in the NVIDIA platform documents.
+**ID memory of the carrier: solved in software.** The start software of the module looks for a 256 byte EEPROM at address 0x56 on I2C1 (`i2c@810c640000` in the device tree). On this board I2C1 reaches only the test points TP103 and TP104. U54 (AT24CS01) has 128 byte, address 0x50, and sits on I2C2 (I2C_SYS). So the module will not find it, and a flash can stop with "CVB eeprom not found". A larger EEPROM in the place of U54 would not help. The upstream board has the same parts. NVIDIA describes the way for carriers without this memory (EX):
+
+1. Set `cvb_eeprom_read_size` to `<0x0>` in the MB2 board configuration (`tegra264-mb2-bct-misc` file of this carrier).
+2. Set `SKIP_EEPROM_CHECK=1` in the flash configuration of this carrier.
+3. Try the flash early, with the first module on the first board. Nobody has done it on this board.
+
+U54 stays fitted. It can hold a serial number of the kit. Nothing depends on it.
 
 **Lane setup.** Use the UPHY setting with C5 x4 and MGBE at 10 Gbit/s (reported as `uphy1-config-7`). Give every unused MGBE port its `mgbeN-speed-del` token: 1 and 2 on a T4000, 1, 2 and 3 on a T5000. A missing token is a known cause of a boot loop. Do not use the 25 Gbit/s setting on a T4000. There is an open report that it cannot be flashed.
 
@@ -891,13 +957,23 @@ Target software: JetPack 7.2 (L4T R39.2). The steps below come from public docum
 | Uplink | MGBE0, 10GBASE-R, SFP cage on I2C3, module present on GPIO49 (G6) |
 | Cameras | I2C4, multiplexer PCA9548 type at 0x70, channel 0 to 3 for CAM0 to CAM3, 3.3 V side |
 | Camera ports | two D-PHY lane groups per port as in section 6.1. Check the lane order: CAM0 uses CSI2 and CSI3 with the clock of CSI2 |
-| Radar CAN | five MCP251863 on SPI1, SPI2, SPI3, interrupts as in section 9.4 |
+| Radar CAN | five MCP251863, see the table below |
 | GNSS and IMU | UART2 and UART5 |
 | PPS | pps-gpio on CAN2_DIN (J18 H13) if it works as an input on the T4000, else on GPIO57 (J18 G13). Both as inputs |
 | Power monitors | four INA219 on I2C2, shunt 1000 µΩ. No device at 0x48 |
 | Expander | PCAL6408A on I2C2. P0 and P1 switch the camera cables, high is on (section 9.2) |
 | TPM | SLB9673 on I2C2 |
-| Fan | no fan on J15. Disable the tachometer check, or the module may report a fan fault |
+| Fan | inside fan of the pod on J15, 4 pins. Leave the tachometer check on |
+
+Radar CAN controllers on RK-NET (from spec/spec.yaml, traced through the netlists of both boards in the board audit):
+
+| Radar | Controller on RK-NET | Bus and chip select | Interrupt |
+|---|---|---|---|
+| R0 | U10 | SPI1 CS0 | GPIO50 |
+| R1 | U11 | SPI1 CS1 | GPIO59 |
+| R2 | U12 | SPI2 CS0 | GPIO60 |
+| R3 | U13 | SPI3 CS0 | GPIO63 |
+| R4 | U14 | SPI3 CS1 | GPIO58 |
 
 **Boot straps.** Force recovery is the only strap that this board drives. The memory straps GPIO17, 37, 38 and 42 are open.
 
@@ -915,18 +991,51 @@ In the closed pod S6 cannot be reached. A running system can go to recovery by s
 | Item | Value | Origin |
 |---|---|---|
 | Free height above the board, beside the module | 28 mm | pod notes |
-| Free height under the board | 19.7 mm to the pod floor | CALC, carrier bottom at kit z 41.7, floor at z 22 |
-| Tallest bottom part | C405, C406, C407: 16.8 mm, 2.9 mm left | CALC |
+| Free height under the board | 19.6 mm to the pod floor | CALC from spec.yaml, carrier bottom at kit z 65.6, inner floor at z 46 |
+| Tallest bottom part | C405, C406, C407: 16.8 mm, 2.8 mm left | CALC |
 | Kit position of C405 to C407 | x -25 to -36, y -11 to -24 mm | CALC |
 | Gap between C405 and the NVMe drive | 4.6 mm | board file |
 | Gap between C406 and the NVMe drive | 0.8 mm sideways. The drive with its spacer is lower than the capacitor | board file |
-| Board thickness | 1.71 mm. The pod CAD uses 1.6 mm (`PCB_T` in params.py). The 0.11 mm come off the free heights above | board file |
+| Board thickness | 1.69 mm with mask. It was 1.71 mm before ECO-18 | board file |
 
 - **Module.** The heat leaves upward through the module plate into the lid of the pod. RK-CAR only sees the heat that comes down through the connector.
-- **Converters.** U11 loses about 5 W at 90 W and 7 W at 130 W of module power (5 % loss assumed). RθJA is 16 °C/W (EX [2]). That is a rise of 80 °C at 5 W without help. With 60 °C air in the pod (assumed) the junction would pass its 125 °C limit. **U11 and U13 need a gap pad to the lid or moving air.** The parts are on the top side at (179.7, 90.5), beside the module, with 28 mm to the lid. The case temperature is a release test for the pod.
+- **U11 is the hottest part and the open point of this board.** Its loss is not known well:
+
+| | T4000, 90 W | T5000, 130 W | Origin |
+|---|---|---|---|
+| Loss with 5 % assumed | 3.9 W | 5.7 W | CALC |
+| Loss, hand estimate from the switch data | | 2.3 to 2.6 W | CALC |
+| Junction without a pad on top, 5 % loss | 133 to 147 °C | 164 to 185 °C | CALC, copper model of the board audit |
+| Junction with a pad on top, 5 % loss | 114 °C | 136 °C | same |
+| Junction without a pad on top, hand estimate | | about 111 °C | same |
+| mechanical/pod/cooling.md, 45 °C outside, pad on top | | 122 °C, 137 °C without it | CALC, coarser model |
+
+  The limit is 125 °C.
+
+  1. **Gap pads on both sides of U11 for both modules:** P1 under the board and P14 on top, to the lid (mechanical/pod). Without P14 even a T4000 may pass the limit.
+  2. **The module stays at 100 W or less** until the loss of U11 is measured.
+  3. **First bench step after the supplies work: measure the loss and the case temperature of U11** (section 14, step 7).
+  4. **More vias need a new routing.** U11 has 4 vias in its ground pads (pads 25 and 27, pin 3) and none in the VCC pad. U12 and U13 have 14 to 16. No free place was found inside pads 25, 26 and 27: tracks on B.Cu, pairs on In7 and parts on the bottom side are in the way. Vias and the top pad together would give about 121 °C at 5.7 W (CALC). That is work for the next layout.
+  5. Do not change R20 to lower the switching frequency. The resistor value for 300 kHz is not confirmed, and the current ripple would grow.
+- **Capacitors near U11 and U13** see up to 103 °C at 70 °C air (mechanical/pod/board-temperatures.md). X5R parts end at 85 °C. ECO-16 replaces them:
+
+| Parts | Now | Range | Before |
+|---|---|---|---|
+| 22 µF 0805, 36 fitted | GRM21BC81E226ME44L, 25 V X6S. Listed up to 1.45 mm high, the same height as the part before (EX, MEM) | 105 °C | CL21A226MAYNNNE, X5R |
+| 10 µF 0805, 24 on VCC | GRM21BC8YA106KE11L, 35 V X6S | 105 °C | same |
+| 0.1 µF 0402, 175 fitted | GRM155R71H104KE14D, 50 V X7R | 125 °C | GRM155R61H104KE14D, X5R |
+| 22 µF 0603 on 1.15 to 3.3 V, 19 | GRM188C80J226ME15D, 6.3 V X6S | 105 °C | CL10A226MO7JZNC, 16 V X5R |
+| 22 µF 0603 on the 5 V rails, 16 | GRM188C81A226ME01D, 10 V X6S | 105 °C | same |
+| 10 µF 0402 on 1.8 and 3.3 V, 7 | GRM155C80J106ME11D, 6.3 V X6S | 105 °C | CC0402MRX5R5BB106, 6.3 V X5R |
+| 10 µF 0402 on the 5 V rails, 11 | GRM155R61A106ME11D, 10 V **X5R** | **85 °C** | same |
+| 4.7 µF 0402 at the driver supplies, 5 | GRM155D71A475ME15J, 10 V X7T | 125 °C | GRM155C61E475ME15J, X5S |
+| U3 | LTC6994HDCB-1#TRMPBF | -40 to 125 °C | C grade, specified 0 to 70 °C |
+
+  All order codes come from distributor listings and maker pages in a web search (EX). The maker data sheets could not be opened. The 10 µF 0402 parts on 5 V stay X5R: no 10 V X6S part was found in that size. They reach 82 °C at 70 °C air and 87 °C at 75 °C air, 2 K over.
+- Still rated for 85 °C: C84, C359, C365, C366 and C404 (1 µF 25 V 0402), C30 and C34 (4.7 µF 35 V 0603), C138, C146, C226 and C251 (4.7 µF 25 V 0402), and 16 coupling capacitors of 0.22 µF. At 70 °C air all of them stay inside. At 75 °C air C146 reaches 88 °C and C138 87 °C, the others 86 °C or less (CALC, model of mechanical/pod/board_temperatures.py). C138 and C146 see up to 20 V, so the 10 V part does not fit there.
 - **NVMe drive.** It hangs under the board and faces the pod floor. Put a 3 to 5 mm gap pad between the drive and the floor boss, and choose an industrial drive.
 - **C405 to C407** are 16.8 mm tall and stand on their own pads. The vibration-proof version of this capacitor was not confirmed. Fix them with a bead of silicone at the base, on two sides.
-- **No harness may cross under C405 to C407.** The 2.9 mm gap must stay free.
+- **No harness may cross under C405 to C407.** The 2.8 mm gap must stay free.
 
 Upstream spacers, all soldered in place (part data from the BOM, positions from the board file):
 
@@ -980,21 +1089,22 @@ The ranges are the calculated value with ±2 %. They are limits for a first chec
 
 Use a lab supply with an adjustable current limit. Do steps 1 to 7 **without a module**. A fault in the supplies can destroy it.
 
-1. **Look.** Check the polarity of C405 to C407 (the bar on the can is minus). Check that SW2, R307, U65, U33 and BT1 are not fitted. Check that R165 and R174 are fitted (10 kΩ). Check that R41 is 499 kΩ, R251 is 4.99 kΩ, R288 is 100 kΩ and R308 is 10 kΩ.
+1. **Look.** Check the polarity of C405 to C407 (the bar on the can is minus). Check that SW2, R307, U65, U33 and BT1 are not fitted. Check that R165 and R174 are fitted (10 kΩ). Check that R41 is 499 kΩ, R251 is 4.99 kΩ, R288 is 100 kΩ, R308 is 10 kΩ and **R24 is 2.2 kΩ**. Look at the X-ray pictures of J1 and J18.
 2. **Measure resistance to ground** with the supply off: VCC, SYS_VIN_HV, +5V_AON, +3V3, +5V, +12V. Expect more than 50 Ω after the capacitors are charged (assumed). The 5 V and 3.3 V rails can read lower.
 3. **Low voltage.** 12.0 V on J2, limit 0.3 A. VCC follows. +5V_AON may be on or off. The guaranteed start is at 17.6 V.
 4. **23.5 V, limit 0.5 A.** Expect +5V_AON 4.99 V and +3V3_AON 3.33 V. Expect SYS_VIN_HV, +5V_SOM and all other rails at 0 V, because no module is present. Input current below 50 mA (assumed).
 5. **Start chain.** Scope on TP117 and TP120. About 3 s (0.9 to 5 s) after power-on PWR_BTN goes low. It stays below 1.5 V for 0.07 to 0.19 s and is above 3.5 V again after 0.3 to 0.65 s. Then take the 23.5 V away for 0.1, 0.4, 0.55 and 2 s. The press must come again every time. TP120 goes high and falls again after 51 to 77 ms. That is right without a module, because +5V_SOM is missing and clears U70.
 6. **Supplies without a module.** Pull TP84 (SOM_PRSNT) to ground through 100 Ω. Switch on again. SYS_VIN_HV rises in 6 ms to 15.9 V, +5V_SOM is 5 V, TP85 and TP79 go high. Then pull TP86 to 3.3 V through 1 kΩ. +5V, +3V3, +12V, +1V8 and +1V15 come up. The LEDs D26 to D29 light: J11 and J10 have 3.3 V on pins 47 and 48 and 5 V on pins 49 and 50.
 7. **Load step.** With an electronic load on SYS_VIN_HV: 5.7 A steady, then 12.6 A for 1 ms (T4000). The rail must stay above 15.5 V. For a T5000 build: 8.2 A steady, 20.8 A for 1 ms, above 14.5 V. Measure the current of L3 with a loop at the same time. **Look at the switch node** at no load, at 5.7 A and during the step: one pulse per period, no double pulses, no slow wave on the rail after the step.
+   **Loss of U11, before any module is connected.** With the gap pads P1 and P14 and a metal plate on each, load SYS_VIN_HV with 5.7 A and then 8.2 A at 23.5 V. Measure voltage and current at VCC and at SYS_VIN_HV, take off the loss of L3 and of the 1 mΩ shunt, and measure the case temperature of U11 with a thin thermocouple after 20 minutes. Above 3 W at 5.7 A or above 110 °C in warm air the 100 W limit of the module stays or goes down (section 12).
 8. **Over-voltage.** Raise the supply slowly. VCC must switch off between 24.5 and 26.5 V and come back between 23.3 and 25.5 V. Do not go above 26.5 V. D2 conducts from about 28.9 V (MEM).
-9. **Discharge.** a) Hold S5 for 10 s and leave the 23.5 V on. SYS_VIN_HV must be below 100 mV after 5 s. b) Start again, then cut the 23.5 V with the rails up. Wait 10 s and switch on. Record SYS_VIN_HV and +5V_SOM at the moment when TP120 goes high. +5V_SOM must be below 100 mV, SYS_VIN_HV below 5 V. The ramp must rise without a dip.
+9. **Off state and discharge.** With 23.5 V on and the system off, VIN_PWR_ON must be below 0.3 V (expected 0.14 V, measure at pad 1 of R24, (94.5, 65.5) on the top side, section 5.1). Repeat it with the board at 60 °C. The light at Q20 must be dark. a) Hold S5 for 10 s and leave the 23.5 V on. SYS_VIN_HV must be below 100 mV after 5 s. b) Start again, then cut the 23.5 V with the rails up. Wait 10 s and switch on. Record SYS_VIN_HV and +5V_SOM at the moment when TP120 goes high. +5V_SOM must be below 100 mV, SYS_VIN_HV below 5 V. The ramp must rise without a dip.
 10. **Module.** Power off, wait, mount the module with its plate and cooler. Remove the help wires. Switch on with a 5 A limit. Watch the console on J7 at 115200 baud. Record SYS_VIN_HV, TP85 and TP79 during the start. The high level on TP85 must be above 2.0 V. Compare the time from a stable SYS_VIN_HV to TP79 high with the NVIDIA design guide (section 5.1).
-11. **Carrier EEPROM, flash.** Section 11.
-12. **Interfaces.** `lspci` shows the NVMe at x4 and the I210 at x1. `ethtool` shows the uplink at 10 Gbit/s. `i2cdetect` on I2C2 shows 0x20, 0x2E, 0x41, 0x42, 0x45, 0x46, 0x50 and 0x58 (the serial number of U54).
+11. **First flash.** Make the two settings for the missing ID memory first. Then flash. Section 11.
+12. **Interfaces.** `lspci` shows the NVMe at x4 and the I210 at x1. `ethtool` shows the uplink at 10 Gbit/s. `i2cdetect` on I2C2 shows 0x20, 0x2E, 0x40 (power monitor on the module), 0x41, 0x42, 0x45, 0x46, 0x50 and 0x58 (the serial number of U54). U30 answers at 0x23 and 0x27 (MEM). **Uplink noise:** send full traffic over the SFP+ port for 10 minutes while the NVMe drive writes without a pause. The error counters in `ethtool -S` must not grow. Compare with a run without drive traffic (section 9.6).
 13. **RK-NET and cameras.** TP125 stays above 11.4 V with RK-NET. Switch U71 P0 low: D28 and D29 go dark. P0 high: they light again. The same with P1, D26 and D27. Count the PPS edges on GPIO57 and on CAN2_DIN, one per second on each. Each camera port locks and streams for 1 h without CRC errors.
-14. **With RK-PWR.** Repeat the peak load with the real supply. Watch VCC and the fault flag of U14 on RK-PWR.
-15. **Restart.** Shut the system down. The board stays off. RK-PWR switches the output off for 10 s and on again. The board starts. Repeat 50 times at -20 °C, 25 °C and 60 °C. Then interrupt the 23.5 V for 5 ms, 50 ms, 0.1 s, 0.4 s, 0.55 s and 5 s under load, with the firmware rule on and off. Write down each case in which the module does not come back.
+14. **With RK-PWR.** Repeat the peak load with the real supply at 9.5 V, 10.5 V, 12 V and 13.5 V battery. Watch VCC and the fault flag of U14 on RK-PWR. For a T5000 build the voltage at J2 must stay at 19 V or more. If it falls lower or the bus restarts, add bus capacitance on RK-PWR or limit the module power (section 4.3).
+15. **Restart.** Cameras: RK-PWR must switch the 12 V of both RK-CAM4 boards off before it cuts the carrier supply, and on only after the module runs (rk-cam4/DESIGN.md section 4). Shut the system down. The board stays off. RK-PWR switches the output off for 10 s and on again. The board starts. Repeat 50 times at -20 °C, 25 °C and 60 °C. Then interrupt the 23.5 V for 5 ms, 50 ms, 0.1 s, 0.4 s, 0.55 s and 5 s under load, with the firmware rule on and off. Write down each case in which the module does not come back.
 
 ## 15. Verification results
 
@@ -1004,20 +1114,23 @@ All checks run from [scripts/build.sh](scripts/build.sh). They check the files, 
 |---|---|---|
 | ERC, KiCad 10 | 0 errors | [build-report.json](build-report.json) |
 | DRC with schematic parity | 0 errors, 0 unrouted, 0 parity issues | build-report.json |
-| Upstream against stripped file, 21 gerber and drill layers | all identical | [copper-comparison.json](verification/copper-comparison.json) |
+| Upstream against stripped file, 21 gerber and drill layers | all identical (before the change of the drill) | [copper-comparison.json](verification/copper-comparison.json) |
 | File compaction | mask, paste, silkscreen, courtyard, edge, In7 and drill identical. Zone fill on the other layers differs by less than 1 µm | same |
 | Tracks | 14 of 22953 upstream segments removed, 34 added, on 7 nets | same |
 | Differential pairs | 293 nets compared, 0 changed | same |
-| Vias | 35 added, 1 moved by 0.5 mm (PWR_BTN) | same |
+| Vias | 35 added, 1 moved by 0.5 mm (PWR_BTN). All 3259 others keep place, pad and net. Their hole is 0.20 instead of 0.10 mm (ECO-12) | same |
+| Every hole against the copper of all layers | table in section 8.2, no hole outside the limits | [holes.json](verification/holes.json) |
+| Order notes, section 8.2, drill file and job file | agree ([scripts/check_order_notes.py](scripts/check_order_notes.py)) | |
 | Zone fill outside the change areas | slivers up to 44 µm on In2, 33 µm on In4, 15 µm on F.Cu, below 4 µm elsewhere. They come from the refill | same |
 | Netlist | 1390 nets on both boards. Two pins moved to another net: R41 pin 1 (ECO-03) and R308 pin 2 (ECO-09) | same |
 | Board file size | 19.4 MB, 86 MB upstream | |
 | Module peak load | section 4.3 | [peak-load.json](sim/peak-load.json) |
 | Automatic start after a gap of the supply | section 5.2 | [start-chain.json](sim/start-chain.json) |
+| Input ripple of U11 with the new capacitors | section 4.2 | [vcc-input.json](sim/vcc-input.json) |
 
 Findings that are not errors:
 
-- 1994 `lib_symbol_issues`, 1230 `footprint_link_issues` and 199 `lib_footprint_issues` warnings. The symbols and footprints are inside the files, but the Antmicro library tables are not part of this folder.
+- 1657 `lib_symbol_issues`, 1230 `footprint_link_issues` and 199 `lib_footprint_issues` warnings. The symbols and footprints are inside the files, but the Antmicro library tables are not part of this folder.
 - The upstream project file excludes 31 DRC findings and 17 ERC warnings. We kept the exclusions. Five of them have error level: four copper-to-edge distances at the module holes H5 to H8 (0.30 mm, the rule says 0.40 mm) and the courtyard overlap of the SFP connector J12 with its cage J19, which is meant to be. Ask the fab to confirm 0.30 mm.
 
 ## 16. Open items
@@ -1029,7 +1142,7 @@ Findings that are not errors:
 | 3 | T5000 with a converter at the low end of its current limit: load test on every board, or two more capacitors in rev B | production test, rev B |
 | 4 | Peak power figures, pulse shape and the split between SYS_VIN_HV and SYS_VIN_MV | NVIDIA datasheet |
 | 5 | Always-on and time stamp function of GPIO57 and CAN2_DIN | NVIDIA pinmux sheet |
-| 6 | Carrier EEPROM format, pinmux and device tree of this carrier | NVIDIA platform guide |
+| 6 | Pinmux and device tree of this carrier, with the two settings that skip the ID memory (section 11). Try the first flash early | NVIDIA platform guide, bench step 11 |
 | 7 | Full SiC437 datasheet: enable levels, MODE2 table, input voltage range (the Vishay pages give 24 V and 28 V), thermal data | Vishay |
 | 8 | L3 saturation in the T5000 peak (section 4.3) | Coilcraft data, bench |
 | 9 | Firmware of U30: no 20 V offer, correct behaviour without U65 and U33 | TI configuration tool |
@@ -1037,15 +1150,18 @@ Findings that are not errors:
 | 11 | Full MAX16013, MAX16150 and TPS3840 datasheets: thresholds, debounce, shutdown time (6 s or 8 s, the sources disagree), discharge of the timing capacitor | Analog Devices, TI |
 | 12 | Closed on 2026-12-25. RK-NET sends the PPS to J18 G13 and H13 (section 7.1). What is left is item 5 | |
 | 13 | Closed on 2026-12-25. The restart rules are in rk-pwr/DESIGN.md section 12.4, and the carrier output has a 27.5 A fault limit (section 4.3). What is left: items 20 and 21 | |
-| 14 | 0.10 mm via drill and 0.30 mm copper to edge | board fab |
-| 15 | Gap pads for U11, U13 and the NVMe drive | mechanical design |
+| 14 | Confirmation of the order notes: 0.20 mm holes filled and capped, 0.17 mm hole wall to copper, 0.30 mm copper to edge (section 8.2) | board fab |
+| 15 | Loss and temperature of U11. Until then the module stays at 100 W or less (section 12). Gap pads P1, P2, P3, P5, P14 and the pad of the drive are planned in mechanical/pod | bench step 7 |
 | 16 | Stability of U11 with 3 mF on its output (section 4.3) | Vishay, bench step 7 |
 | 17 | Pull-up voltage of VDDIN_PWR_BAD inside the module (1.8 or 5 V), reaction of the module to a 1 ms low pulse on MODULE_POWER_ON, and the 50 ms from SYS_VIN_HV to MODULE_POWER_ON | NVIDIA design guide, bench |
 | 18 | Shortest off time of a T4000 or T5000 (section 5.3) | NVIDIA, bench step 15 |
 | 19 | Clock cell for -40 to +85 °C: does MS621T-FL11E fit the pads of BT1? | Seiko drawing |
-| 20 | RK-PWR firmware: write it with the rules of section 5.3 and prove them | RK-PWR firmware, bench step 15 |
-| 21 | T5000 peak with every tolerance of RK-PWR at its low end: the carrier input falls to 16.0 V (section 4.3) | RK-PWR open item 6, bench step 14 |
+| 20 | RK-PWR firmware: prove the rules of section 5.3 on the bench | RK-PWR firmware, bench step 15 |
+| 21 | T5000 peak in the worst corners of RK-PWR: 18.2 to 19.1 V at the carrier input, and a collapse of the bus below 12 V battery in one corner (section 4.3) | RK-PWR open item 6, bench step 14 |
 | 22 | AP22615A enable level and PCAL6408A register defaults (section 9.2) from the full datasheets | Diodes, NXP |
+| 23 | J18: gender and 10 mm stack of ASP-184330-01 with ASP-184329-01 (section 9.4) | Samtec, one pair mated by hand |
+| 24 | Bias curve of the 24 capacitors on VCC (section 4.2) | Murata |
+| 25 | U78 pin 15 (input B6) is open, because R283 is not fitted. The input is not used. Fit R283 only if the U78 data sheet asks for a defined level | U78 data sheet |
 
 ## 17. Sources
 
@@ -1068,3 +1184,5 @@ The numbers match the marks in the text. Only search excerpts were read.
 15. NVIDIA developer forum, thread 385478, restart of a T5000 developer kit within 5 s
 16. Seiko Instruments, MS621FE and MS621T pages, sii.co.jp. NVIDIA developer forum, thread 389349, clock cell of the developer kit
 17. Diodes AP22615 and NXP PCAL6408A datasheets, enable level and state after power-on
+18. Diodes DMG1012T datasheet, gate threshold 0.5 to 1.0 V, as a search excerpt in the board audit
+19. Order codes of ECO-13 to ECO-17: distributor listings and maker product pages, read as search results on 2026-12-25

@@ -7,8 +7,8 @@ Averaged model of U11 (SiC437A buck, 23.5 V to 15.9 V). The inductor current fol
 loop sets and that is clamped at the average current limit. Switching ripple is not modelled, only its effect on the limit.
 
 Inputs and where they come from:
-  15.9 V, 3.3 uH, 1 mOhm sense, 17 x 22 uF 0805 X5R   upstream schematic, sheet DCDC
-  20 % of nominal left on the 22 uF 25 V X5R at 16 V   assumed, typical for 0805
+  15.9 V, 3.3 uH, 1 mOhm sense, 17 x 22 uF 25 V 0805   upstream schematic, sheet DCDC. X6S instead of X5R since ECO-16
+  20 % of nominal left on these capacitors at 16 V     assumed, typical for 0805, the same for X5R and X6S
   valley current limit 14 A (R41 = 200k, upstream) and 18 A (R41 = 499k, ECO-03), +/-20 %   SiC437 datasheet Rev B as seen in search
       excerpts, not read in the original
   half of the 3.1 A ripple added to the valley limit   calculated for 500 kHz (assumed)

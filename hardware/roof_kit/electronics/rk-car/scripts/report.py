@@ -32,7 +32,7 @@ def main(erc, drc, out):
     d = json.load(open(drc))
     dv = d['violations'] + d['schematic_parity']
     rep = dict(board=c.NAME, title=c.TITLE, rev=c.REV, layers=10, size_mm=[180.1, 100.1],
-               stackup='10 layer, 1.71 mm, ENIG, unchanged from upstream',
+               stackup='10 layers, 1.69 mm, ENIG, controlled impedance. In6 has 18 um copper like In5, upstream 35 um (ECO-18). Via holes 0.20 mm, filled and capped, upstream 0.10 mm (ECO-12)',
                upstream='Antmicro jetson-agx-thor-baseboard 1.1.3, Apache-2.0',
                pcb_bytes=os.path.getsize(os.path.join(c.BOARD_DIR, c.NAME + '.kicad_pcb')),
                erc=count(e), erc_excluded_by_upstream=excluded(e), unrouted=len(d['unconnected_items']),

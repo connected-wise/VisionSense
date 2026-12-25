@@ -6,7 +6,8 @@ NAME = 'rk-cam4'
 UP = 'gmsl-deserializer'
 TITLE = 'RK-CAM4 quad GMSL2 camera deserializer'
 REV = 'A'
-DATE = '2026-12-23'
+DATE = '2026-12-25'
+FINISH = 'ENIG'
 COMPANY = 'VisionSense RK1 roof kit'
 ORIGIN = 'Derived from Antmicro gmsl-deserializer 1.0.4 (2025-10-09), Apache-2.0'
 SHEETS = ('connectors', 'deserializer', 'power')
@@ -87,3 +88,27 @@ NEW_VALUE = {
     # series resistors of the I2C bus: every pull-up current runs through them, 100R lifted the low level at the module to 0.86 V
     'R11': 'R_0R_0402', 'R13': 'R_0R_0402', 'R66': 'R_0R_0402', 'R67': 'R_0R_0402',
 }
+
+
+def _cap(mpn, uf, volt, diel, size, tol, maker='Murata', url=None):
+    metric = {'0402': '1005', '0603': '1608'}[size]
+    return {'MPN': mpn, 'Manufacturer': maker, 'Voltage': f'{volt}V', 'Dielectric': diel,
+            'Datasheet': url or f'https://www.murata.com/products/productdetail?partno={mpn[:-1]}%23',
+            'Description': f'SMD Multilayer Ceramic Capacitor, {uf} µF, {volt} V, {size} [{metric} Metric], ± {tol}%, {diel}'}
+
+
+# same value, same footprint, another order code: (references, new value text or None, new fields)
+ORDER = [
+    # tin contacts: the harness terminals of the kit are tin plated, gold against tin wears
+    (['J1'], 'Molex_Nano-Fit_1x2_SMD_1054301102', {'MPN': '105430-1102', 'Description': 'Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit, right angle, SMT, tin'}),
+    # full order codes, the short ones of upstream name only the series and the value
+    ([f'L{n}' for n in range(1, 5)], None, {'MPN': 'MSS6132T-223MLC'}),
+    ([f'L{n}' for n in range(5, 9)], None, {'MPN': '1210POC-682MRC'}),
+    ([f'L{n}' for n in range(9, 17)], None, {'MPN': 'PFL1609-471MEW'}),
+    # capacitors for 105 degC or more. X5R ends at 85 degC
+    (['C1', 'C17', 'C18', 'C61', 'C62'], 'C_10u_25V_X6S_0603', _cap('06033W106MAT2A', 10, 25, 'X6S', '0603', 20, 'KYOCERA AVX', 'https://datasheets.kyocera-avx.com/X6SDielectric.pdf')),
+    (['C21', 'C22', 'C24', 'C25'], 'C_22u_4V_X6S_0402', _cap('GRM158C80G226ME01D', 22, 4, 'X6S', '0402', 20)),
+    (['C36', 'C37', 'C38', 'C44', 'C54', 'C55'], 'C_10u_6.3V_X6S_0402', _cap('GRM155C80J106ME11D', 10, '6.3', 'X6S', '0402', 20)),
+    ([f'C{n}' for n in (2, 3, 4, 6, 7, 8, 9, 19, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 39, 40, 41, 45, 46, 47, 52, 53, 63, 69)], 'C_100n_50V_X7R_0402',
+     _cap('GRM155R71H104KE14D', '0.1', 50, 'X7R', '0402', 10)),
+]

@@ -1,0 +1,506 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Carrier RK-CAR with RK-NET on J18. Included after the developer kit board
+ * file of the public tree, so the module part stays the vendor's.
+ *
+ * Every pin number comes from pins/module-pins.csv through rk-car-pins.h.
+ * A node that needs an open pin is left out of the build.
+ */
+
+#include "rk-car-pins.h"
+
+/ {
+	aliases {
+		/* Host tools find the buses by these names. */
+#ifdef RK_HAVE_I2C2
+		rk-sys-i2c = RK_I2C2_BUS;
+#endif
+#ifdef RK_HAVE_I2C3
+		rk-sfp-i2c = RK_I2C3_BUS;
+#endif
+#ifdef RK_HAVE_I2C4
+		rk-cam-i2c = RK_I2C4_BUS;
+#endif
+#ifdef RK_HAVE_I2C7
+		rk-net-i2c = RK_I2C7_BUS;
+#endif
+#ifdef RK_HAVE_UART2
+		rk-nav-uart = RK_UART2_BUS;
+#endif
+#ifdef RK_HAVE_UART5
+		rk-pwr-uart = RK_UART5_BUS;
+#endif
+	};
+
+	/* Developer kit parts that RK-CAR does not have. These three
+	 * regulators drive module pins high that RK-CAR uses for other things.
+	 */
+	/delete-node/ regulator-vdd-12v;
+	/delete-node/ regulator-vdd-5v0-hdmi;
+	/delete-node/ regulator-vdd-3v3-dp;
+
+	sound {
+		status = "disabled";
+	};
+
+	/* The hardware sync outputs share memory strap pins, not connected. */
+	tsc_sig_gen@c230000 {
+		status = "disabled";
+		generator@380 {
+			status = "disabled";
+		};
+	};
+
+	eeprom-manager {
+		bus@0 {
+			/delete-node/ eeprom@1;
+		};
+#ifdef RK_HAVE_I2C2
+		bus@2 {
+			i2c-bus = <RK_I2C2_BUS>;
+			eeprom@1 {
+				slave-address = <0x50>;
+				label = "cvb";
+			};
+		};
+#endif
+	};
+
+	rk_vcc: regulator-rk-vcc {
+		compatible = "regulator-fixed";
+		regulator-name = "RK_VCC_23V5";
+		regulator-min-microvolt = <23500000>;
+		regulator-max-microvolt = <23500000>;
+		regulator-always-on;
+	};
+
+	rk_5v0: regulator-rk-5v0 {
+		compatible = "regulator-fixed";
+		regulator-name = "RK_5V0";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		vin-supply = <&rk_vcc>;
+		regulator-always-on;
+	};
+
+	rk_3v3: regulator-rk-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "RK_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		vin-supply = <&rk_vcc>;
+		regulator-always-on;
+	};
+
+#ifdef RK_HAVE_I2C2
+	/* 3.3 V and 5 V of the flat cables. The board switches them on by
+	 * itself, so the driver must take them over without a gap. They feed
+	 * pull-ups of the MAX20087 too: never use them to reset the cameras.
+	 */
+	rk_cam_a_ffc: regulator-rk-cam-a-ffc {
+		compatible = "regulator-fixed";
+		regulator-name = "RK_CAM_A_FFC";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		vin-supply = <&rk_3v3>;
+		gpio = <&rk_exp 0 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	rk_cam_b_ffc: regulator-rk-cam-b-ffc {
+		compatible = "regulator-fixed";
+		regulator-name = "RK_CAM_B_FFC";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		vin-supply = <&rk_3v3>;
+		gpio = <&rk_exp 1 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+#endif
+
+	rk_can_clk: clock-rk-can {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <40000000>;
+		clock-output-names = "rk-can-40m";
+	};
+
+#ifdef RK_HAVE_GPIO57
+	/* Second time path. The first one is SDP0 of the I210. */
+	pps-rk-nav {
+		compatible = "pps-gpio";
+		gpios = <RK_GPIO57_CTRL RK_GPIO57 GPIO_ACTIVE_HIGH>;
+	};
+#endif
+
+	bus@0 {
+		/* The CAN controllers of a T5000 are not wired as CAN. */
+		mttcan@81102f0000 {
+			status = "disabled";
+		};
+
+		mttcan@8110300000 {
+			status = "disabled";
+		};
+
+		mttcan@8110330000 {
+			status = "disabled";
+		};
+
+		mttcan@8110340000 {
+			status = "disabled";
+		};
+
+		/* SFP+ cage J12, 10 Gbit/s, module with 10GBASE-T. */
+		ethernet@a808a10000 {
+			status = "okay";
+			nvidia,if-name = "uplink0";
+		};
+
+		ethernet@a808b10000 {
+			status = "disabled";
+		};
+
+		ethernet@a808d10000 {
+			status = "disabled";
+		};
+
+		ethernet@a808e10000 {
+			status = "disabled";
+		};
+
+		nvpps {
+			/delete-property/ sec-emac;
+		};
+
+		/* C1: J14 M.2 key E. Set to okay when a card is fitted. */
+		pcie@a808400000 {
+			status = "disabled";
+		};
+
+		/* C2 x1: I210 on RK-NET. No wake line on J18. The developer kit
+		 * puts the power key pin here, that must go.
+		 */
+		pcie@a808420000 {
+			status = "okay";
+			/delete-property/ interrupts;
+			/delete-property/ interrupt-names;
+		};
+
+		pcie@a808440000 {
+			status = "disabled";
+		};
+
+		pcie@a808460000 {
+			status = "disabled";
+		};
+
+		/* C5 x4: J13 M.2 key M, NVMe. */
+		pcie@a808480000 {
+			status = "okay";
+		};
+
+		/* J3 recovery: USB0 with SS0. J5 and J6 through hub U21: USB2
+		 * with SS2. J9: USB1, 2.0 only. M.2 key E: USB3, 2.0 only.
+		 */
+		padctl@a808680000 {
+			pads {
+				usb3 {
+					lanes {
+						usb3-1 {
+							status = "disabled";
+						};
+					};
+				};
+			};
+
+			ports {
+				usb3-0 {
+					nvidia,usb2-companion = <0>;
+				};
+				usb3-1 {
+					status = "disabled";
+				};
+				usb3-2 {
+					nvidia,usb2-companion = <2>;
+				};
+			};
+		};
+
+		usb@a808670000 {
+			phys = <&{/bus@0/padctl@a808680000/pads/usb2/lanes/usb2-0}>,
+			       <&{/bus@0/padctl@a808680000/pads/usb3/lanes/usb3-0}>;
+			phy-names = "usb2-0", "usb3-0";
+		};
+
+		usb@a80aa10000 {
+			phys = <&{/bus@0/padctl@a808680000/pads/usb2/lanes/usb2-0}>,
+			       <&{/bus@0/padctl@a808680000/pads/usb2/lanes/usb2-1}>,
+			       <&{/bus@0/padctl@a808680000/pads/usb2/lanes/usb2-2}>,
+			       <&{/bus@0/padctl@a808680000/pads/usb2/lanes/usb2-3}>,
+			       <&{/bus@0/padctl@a808680000/pads/usb3/lanes/usb3-0}>,
+			       <&{/bus@0/padctl@a808680000/pads/usb3/lanes/usb3-2}>;
+			phy-names = "usb2-0", "usb2-1", "usb2-2", "usb2-3",
+				    "usb3-0", "usb3-2";
+		};
+
+		/* J15 is empty. The pod fans hang on RK-PWR. */
+		tachometer@810c5c0000 {
+			status = "disabled";
+		};
+
+		/* NVMe fan and spare PWM of the developer kit. */
+		pwm@810c5f0000 {
+			status = "disabled";
+		};
+
+		pwm@810c620000 {
+			status = "disabled";
+		};
+
+		i2c@810c640000 {
+			/delete-node/ eeprom@56;
+		};
+
+		i2c@810c680000 {
+			/delete-node/ audio-codec@1c;
+		};
+
+		i2c@c600000 {
+			/delete-node/ ina238@44;
+		};
+
+		/* spidev nodes of the 40 pin header. */
+		spi@c6c0000 {
+			/delete-node/ spi@0;
+		};
+
+		spi@810c440000 {
+			/delete-node/ spi@0;
+		};
+
+		spi@810c590000 {
+			/delete-node/ spi@0;
+		};
+	};
+};
+
+&i2s4_dap {
+	/delete-property/ remote-endpoint;
+};
+
+#ifdef RK_HAVE_I2C2
+RK_I2C2_BUS {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	rk_exp: gpio@20 {
+		compatible = "nxp,pcal6408";
+		reg = <0x20>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		vcc-supply = <&rk_3v3>;
+		gpio-line-names = "RK_CAM_A_FFC_EN", "RK_CAM_B_FFC_EN",
+				  "RK_CAM_A_FFC_FAULT_N", "RK_CAM_B_FFC_FAULT_N",
+				  "", "", "", "";
+	};
+
+	tpm@2e {
+		compatible = "infineon,slb9673", "tcg,tpm-tis-i2c";
+		reg = <0x2e>;
+	};
+
+	power-monitor@41 {
+		compatible = "ti,ina219";
+		reg = <0x41>;
+		shunt-resistor = <1000>;
+		label = "RK-CAR 5V";
+	};
+
+	power-monitor@42 {
+		compatible = "ti,ina219";
+		reg = <0x42>;
+		shunt-resistor = <1000>;
+		label = "RK-CAR 3V3";
+	};
+
+	power-monitor@45 {
+		compatible = "ti,ina219";
+		reg = <0x45>;
+		shunt-resistor = <1000>;
+		label = "RK-CAR SYS_VIN_HV";
+	};
+
+	power-monitor@46 {
+		compatible = "ti,ina219";
+		reg = <0x46>;
+		shunt-resistor = <1000>;
+		label = "RK-CAR 5V_AON";
+	};
+
+	/* U54. AT24CS01 as designed. With the AT24CS02 of the audit use
+	 * atmel,24c02 and atmel,24cs02.
+	 */
+	eeprom@50 {
+		compatible = "atmel,24c01";
+		reg = <0x50>;
+		label = "rk-car";
+		vcc-supply = <&rk_3v3>;
+		read-only;
+	};
+
+	eeprom@58 {
+		compatible = "atmel,24cs01";
+		reg = <0x58>;
+		label = "rk-car-serial";
+		vcc-supply = <&rk_3v3>;
+	};
+};
+#endif
+
+#ifdef RK_HAVE_I2C3
+RK_I2C3_BUS {
+	status = "okay";
+	clock-frequency = <100000>;
+
+	/* Identification memory of the SFP+ module in J12. */
+	eeprom@50 {
+		compatible = "atmel,24c02";
+		reg = <0x50>;
+		label = "sfp-id";
+		vcc-supply = <&rk_3v3>;
+		read-only;
+	};
+};
+#endif
+
+#ifdef RK_HAVE_I2C7
+/* RK-NET. The switch at 0x5f has no node: rk1-switch-setup owns it through
+ * i2c-dev. The switch driver of the kernel would take the port over and
+ * refuses hardware time stamps on the host port.
+ */
+RK_I2C7_BUS {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	eeprom@50 {
+		compatible = "atmel,24c02";
+		reg = <0x50>;
+		label = "rk-net";
+		vcc-supply = <&rk_3v3>;
+	};
+
+	eeprom@58 {
+		compatible = "atmel,24cs02";
+		reg = <0x58>;
+		label = "rk-net-serial";
+		vcc-supply = <&rk_3v3>;
+	};
+};
+#endif
+
+#ifdef RK_HAVE_UART1
+/* Test points only. */
+RK_UART1_BUS {
+	status = "disabled";
+};
+#endif
+
+#ifdef RK_HAVE_UART2
+/* RK-NAV, 921600 baud, 8N1. */
+RK_UART2_BUS {
+	status = "okay";
+};
+#endif
+
+#ifdef RK_HAVE_UART5
+/* RK-PWR, 921600 baud, 8N1. */
+RK_UART5_BUS {
+	status = "okay";
+};
+#endif
+
+/*
+ * Radar CAN controllers. The interrupt of each one is a push-pull output,
+ * low active. SPI starts at 8 MHz; the chip and the driver allow up to 17 MHz
+ * with the 40 MHz clock.
+ */
+#define RK_CAN_COMMON						\
+	compatible = "microchip,mcp251863", "microchip,mcp2518fd"; \
+	clocks = <&rk_can_clk>;					\
+	spi-max-frequency = <8000000>;				\
+	vdd-supply = <&rk_3v3>;					\
+	xceiver-supply = <&rk_5v0>
+
+#ifdef RK_HAVE_SPI1
+RK_SPI1_BUS {
+	status = "okay";
+#ifdef RK_HAVE_GPIO50
+	rk_radar0: can@0 {
+		reg = <0>;
+		RK_CAN_COMMON;
+		interrupts-extended = <RK_GPIO50_CTRL RK_GPIO50 IRQ_TYPE_LEVEL_LOW>;
+	};
+#endif
+#ifdef RK_HAVE_GPIO59
+	rk_radar1: can@1 {
+		reg = <1>;
+		RK_CAN_COMMON;
+		interrupts-extended = <RK_GPIO59_CTRL RK_GPIO59 IRQ_TYPE_LEVEL_LOW>;
+	};
+#endif
+};
+#endif
+
+#ifdef RK_HAVE_SPI2
+RK_SPI2_BUS {
+	status = "okay";
+#ifdef RK_HAVE_GPIO60
+	rk_radar2: can@0 {
+		reg = <0>;
+		RK_CAN_COMMON;
+		interrupts-extended = <RK_GPIO60_CTRL RK_GPIO60 IRQ_TYPE_LEVEL_LOW>;
+	};
+#endif
+};
+#endif
+
+/*
+ * The module calls the second select of SPI3 CS1. The pad on the SoC is
+ * spi3_cs3, so the controller must be told chip select 3.
+ */
+#ifdef RK_HAVE_SPI3
+RK_SPI3_BUS {
+	status = "okay";
+#ifdef RK_HAVE_GPIO63
+	rk_radar3: can@0 {
+		reg = <0>;
+		RK_CAN_COMMON;
+		interrupts-extended = <RK_GPIO63_CTRL RK_GPIO63 IRQ_TYPE_LEVEL_LOW>;
+	};
+#endif
+#ifdef RK_HAVE_GPIO58
+	rk_radar4: can@3 {
+		reg = <3>;
+		RK_CAN_COMMON;
+		interrupts-extended = <RK_GPIO58_CTRL RK_GPIO58 IRQ_TYPE_LEVEL_LOW>;
+	};
+#endif
+};
+#endif
+
+/* High on this pin holds the switch of RK-NET in reset. Keep it an input. */
+#ifdef RK_HAVE_GPIO61
+RK_GPIO61_CTRL {
+	rk-switch-reset-hog {
+		gpio-hog;
+		gpios = <RK_GPIO61 GPIO_ACTIVE_HIGH>;
+		input;
+		line-name = "RK_SWITCH_RESET";
+	};
+};
+#endif

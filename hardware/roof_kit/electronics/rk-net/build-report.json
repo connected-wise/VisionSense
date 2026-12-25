@@ -15,8 +15,8 @@
  "erc": {},
  "pairs": [],
  "unrouted": 0,
- "segments": 3481,
- "vias": 1090,
+ "segments": 3485,
+ "vias": 1092,
  "drc": {},
  "ok": true
 }

@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0.381547 -0.600406 0)
 		(layer "F.SilkS")
-		(uuid "db888be6-0b9b-4301-92d0-d207c2af63d6")
+		(uuid "d5ca488a-c1e0-41d9-8439-cff9abb10a28")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -20,7 +20,7 @@
 	(property "Value" "C_0402_1005Metric"
 		(at -1.022927 2.155213 0)
 		(layer "F.Fab")
-		(uuid "5a86b16a-d559-4d50-9935-42c637647e6d")
+		(uuid "27a1944a-8a54-4809-98c1-b0b9148613f3")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -29,11 +29,11 @@
 			(justify left bottom)
 		)
 	)
-	(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+	(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "fc3f4b31-5e27-4cdc-bb5a-d251f064155a")
+		(uuid "564c483c-2378-47f6-a5ae-0b73138f03f9")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,11 +41,11 @@
 			)
 		)
 	)
-	(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+	(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "cec36d71-bd28-4b3d-8252-0ced6fe4ca70")
+		(uuid "181cb885-a625-48e9-968e-bbd0a1b791d3")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -65,7 +65,7 @@
 			)
 		)
 	)
-	(property "Dielectric" "X5R"
+	(property "Dielectric" "X7R"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -89,7 +89,7 @@
 			)
 		)
 	)
-	(property "MPN" "GRM155R61H104KE14D"
+	(property "MPN" "GRM155R71H104KE14D"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

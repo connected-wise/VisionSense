@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
+"""Waits until ts2phc steers the I210 clock, then lets the other clocks start.
+
+Reads the log of rk1-ts2phc.service. Result in /run/rk1/time:
+  locked   ten seconds in a row the clock was within 1 us of the PPS
+  free     no PPS for the whole time. The I210 clock was set from the system
+           clock and runs by itself. ts2phc is stopped, so that a late GNSS fix
+           cannot make a step in a running recording. A restart of the kit, or
+           "systemctl restart rk1-ts2phc rk1-time-ready", tries again.
+"""
+import argparse
+import os
+import re
+import select
+import subprocess
+import sys
+import time
+
+LINE = re.compile(r'\boffset\s+(-?\d+)\s+s(\d)\s+freq')     # ts2phc.c of linuxptp 4.0
+
+
+class Gate:
+    def __init__(self, limit_ns=1000, seconds=10):
+        self.limit, self.need = limit_ns, seconds
+        self.good, self.last = 0, None
+
+    def line(self, text, now):
+        """True as soon as the clock is good."""
+        m = LINE.search(text)
+        if not m:
+            return False
+        fine = abs(int(m[1])) < self.limit and m[2] in '23' and (self.last is None or now - self.last < 2.5)
+        self.last = now
+        self.good = self.good + 1 if fine else 0
+        return self.good >= self.need
+
+
+def write_state(path, state):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.new', 'w', encoding='ascii') as f:
+        f.write(state + '\n')
+    os.replace(path + '.new', path)
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('--wait', type=float, default=120)
+    a.add_argument('--clock', default='sens0')
+    a.add_argument('--state', default='/run/rk1/time')
+    a.add_argument('--follow', nargs=argparse.REMAINDER, help='last option: another command that prints the log', default=['journalctl', '-fu', 'rk1-ts2phc.service', '-n0', '-ocat'])
+    args = a.parse_args()
+    gate, end = Gate(), time.monotonic() + args.wait
+    log = subprocess.Popen(args.follow, stdout=subprocess.PIPE)
+    os.set_blocking(log.stdout.fileno(), False)
+    rest, state = b'', 'free'
+    while state == 'free' and time.monotonic() < end:
+        if not select.select([log.stdout], [], [], 0.5)[0]:
+            continue
+        data = os.read(log.stdout.fileno(), 65536)
+        if not data:
+            print('the log reader ended', file=sys.stderr)
+            return 1
+        *lines, rest = (rest + data).split(b'\n')
+        for text in lines:
+            if gate.line(text.decode(errors='replace'), time.monotonic()):
+                state = 'locked'
+    log.kill()
+    log.wait()
+    if state == 'free':
+        print('no usable PPS, the I210 clock runs free', flush=True)
+        # PTP time is TAI. phc_ctl copies the system clock, which is UTC, and adds the difference of 37 s.
+        subprocess.run(['systemctl', 'stop', 'rk1-ts2phc.service'], check=False)
+        if subprocess.run(['phc_ctl', '-q', args.clock, 'set', 'adj', '37'], check=False).returncode:
+            print('phc_ctl failed, no clock is started', file=sys.stderr)
+            return 1
+    write_state(args.state, state)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "RK-CAR compute carrier for Jetson T4000/T5000")
-		(date "2026-12-23")
+		(date "2026-12-25")
 		(rev "A")
 		(company "VisionSense RK1")
 		(comment 1 "Derived from Antmicro jetson-agx-thor-baseboard 1.1.3, Apache-2.0")
@@ -14,7 +14,7 @@
 		(comment 3 "Changes to upstream are listed in CHANGES.md")
 	)
 	(lib_symbols
-		(symbol "antmicroCapacitors0402:C_100n_0402"
+		(symbol "rk-car:C_10u_6.3V_X6S_0402"
 			(pin_numbers
 				(hide yes)
 			)
@@ -38,7 +38,7 @@
 					(justify left bottom)
 				)
 			)
-			(property "Value" "C_100n_0402"
+			(property "Value" "C_10u_6.3V_X6S_0402"
 				(at 20.32 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -64,7 +64,7 @@
 					(justify left bottom)
 				)
 			)
-			(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+			(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155C80J106ME11%23"
 				(at 20.32 -15.24 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -77,7 +77,7 @@
 					(justify left bottom)
 				)
 			)
-			(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+			(property "Description" "SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X6S, GRM Series"
 				(at 20.32 -33.02 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -89,7 +89,247 @@
 					(justify left bottom)
 				)
 			)
-			(property "MPN" "GRM155R61H104KE14D"
+			(property "MPN" "GRM155C80J106ME11D"
+				(at 20.32 -17.78 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Manufacturer" "Murata"
+				(at 20.32 -20.32 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "License" "Apache-2.0"
+				(at 20.32 -22.86 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Author" "Antmicro"
+				(at 20.32 -25.4 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Val" "10u"
+				(at 20.32 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Voltage" "6.3V"
+				(at 20.32 -27.94 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Dielectric" "X6S"
+				(at 20.32 -30.48 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "ki_keywords" "0402, SMT, CAPACITOR, PASSIVE, MLCC, CERAMIC"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_10u_6.3V_X6S_0402_0_1"
+				(polyline
+					(pts
+						(xy 2.032 -1.524) (xy 2.032 1.524)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.048 -1.524) (xy 3.048 1.524)
+					)
+					(stroke
+						(width 0.3302)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_10u_6.3V_X6S_0402_1_1"
+				(pin passive line
+					(at 0 0 0)
+					(length 2.032)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.032)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-car:C_100n_50V_X7R_0402"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 20.32 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Value" "C_100n_50V_X7R_0402"
+				(at 20.32 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Footprint" "antmicro-footprints:C_0402_1005Metric"
+				(at 20.32 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
+				(at 20.32 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
+				(at 20.32 -33.02 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "MPN" "GRM155R71H104KE14D"
 				(at 20.32 -17.78 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -165,7 +405,7 @@
 					(justify left bottom)
 				)
 			)
-			(property "Dielectric" "X5R"
+			(property "Dielectric" "X7R"
 				(at 20.32 -30.48 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -188,7 +428,7 @@
 					)
 				)
 			)
-			(symbol "C_100n_0402_0_1"
+			(symbol "C_100n_50V_X7R_0402_0_1"
 				(polyline
 					(pts
 						(xy 2.032 -1.524) (xy 2.032 1.524)
@@ -214,247 +454,7 @@
 					)
 				)
 			)
-			(symbol "C_100n_0402_1_1"
-				(pin passive line
-					(at 0 0 0)
-					(length 2.032)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.032)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "antmicroCapacitors0402:C_10u_0402"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "C"
-				(at 20.32 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Value" "C_10u_0402"
-				(at 20.32 -10.16 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Footprint" "antmicro-footprints:C_0402_1005Metric"
-				(at 20.32 -12.7 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Datasheet" "https://www.yageo.com/en/Chart/Download/pdf/CC0402MRX5R5BB106"
-				(at 20.32 -15.24 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Description" "SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X5R, CC Series"
-				(at 20.32 -33.02 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "MPN" "CC0402MRX5R5BB106"
-				(at 20.32 -17.78 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Manufacturer" "YAGEO"
-				(at 20.32 -20.32 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "License" "Apache-2.0"
-				(at 20.32 -22.86 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Author" "Antmicro"
-				(at 20.32 -25.4 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Val" "10u"
-				(at 20.32 -7.62 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(thickness 0.15)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Voltage" ""
-				(at 20.32 -27.94 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Dielectric" ""
-				(at 20.32 -30.48 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "ki_keywords" "0402, SMT, CAPACITOR, PASSIVE, MLCC, CERAMIC"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "C_10u_0402_0_1"
-				(polyline
-					(pts
-						(xy 2.032 -1.524) (xy 2.032 1.524)
-					)
-					(stroke
-						(width 0.3048)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.048 -1.524) (xy 3.048 1.524)
-					)
-					(stroke
-						(width 0.3302)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_10u_0402_1_1"
+			(symbol "C_100n_50V_X7R_0402_1_1"
 				(pin passive line
 					(at 0 0 0)
 					(length 2.032)
@@ -13944,7 +13944,7 @@
 		(uuid "f14be33e-dfc0-4b08-b044-d2537bd7c4d7")
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 264.16 39.37 90)
 		(mirror x)
 		(unit 1)
@@ -13966,7 +13966,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 274.32 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -13992,7 +13992,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 279.4 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -14005,7 +14005,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 264.16 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -14029,7 +14029,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 281.94 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -14092,7 +14092,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 294.64 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -14264,7 +14264,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 232.41 146.05 90)
 		(unit 1)
 		(body_style 1)
@@ -14287,7 +14287,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 242.57 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -14313,7 +14313,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 247.65 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -14326,7 +14326,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 232.41 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -14337,7 +14337,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 250.19 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -14413,7 +14413,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 262.89 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -16254,7 +16254,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 76.2 36.83 90)
 		(unit 1)
 		(body_style 1)
@@ -16276,7 +16276,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 99.06 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -16302,7 +16302,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 104.14 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -16315,7 +16315,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 76.2 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -16326,7 +16326,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 106.68 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -16364,7 +16364,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 88.9 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -19968,7 +19968,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 58.42 36.83 90)
 		(unit 1)
 		(body_style 1)
@@ -19990,7 +19990,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 81.28 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -20016,7 +20016,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 86.36 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -20029,7 +20029,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 58.42 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -20040,7 +20040,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 88.9 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -20078,7 +20078,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 71.12 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -23025,7 +23025,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_10u_0402")
+		(lib_id "rk-car:C_10u_6.3V_X6S_0402")
 		(at 48.26 36.83 90)
 		(unit 1)
 		(body_style 1)
@@ -23047,7 +23047,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_10u_0402"
+		(property "Value" "C_10u_6.3V_X6S_0402"
 			(at 58.42 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -23073,7 +23073,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.yageo.com/en/Chart/Download/pdf/CC0402MRX5R5BB106"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155C80J106ME11%23"
 			(at 63.5 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -23086,7 +23086,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X5R, CC Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X6S, GRM Series"
 			(at 48.26 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -23097,7 +23097,7 @@
 				)
 			)
 		)
-		(property "MPN" "CC0402MRX5R5BB106"
+		(property "MPN" "GRM155C80J106ME11D"
 			(at 66.04 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -23110,7 +23110,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Murata"
 			(at 68.58 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -23161,7 +23161,7 @@
 				(justify right)
 			)
 		)
-		(property "Voltage" "16V"
+		(property "Voltage" "6.3V"
 			(at 76.2 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -23173,7 +23173,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" ""
+		(property "Dielectric" "X6S"
 			(at 78.74 16.51 0)
 			(hide yes)
 			(show_name no)
@@ -23612,7 +23612,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 38.1 135.89 270)
 		(mirror x)
 		(unit 1)
@@ -23634,7 +23634,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 27.94 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -23660,7 +23660,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 22.86 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -23673,7 +23673,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 38.1 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -23697,7 +23697,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 20.32 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -23760,7 +23760,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 7.62 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -25486,7 +25486,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 67.31 36.83 90)
 		(unit 1)
 		(body_style 1)
@@ -25508,7 +25508,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 90.17 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -25534,7 +25534,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 95.25 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -25547,7 +25547,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 67.31 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -25558,7 +25558,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 97.79 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -25596,7 +25596,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 80.01 21.59 0)
 			(hide yes)
 			(show_name no)
@@ -27342,7 +27342,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 71.12 135.89 270)
 		(mirror x)
 		(unit 1)
@@ -27364,7 +27364,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 60.96 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -27390,7 +27390,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 55.88 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -27403,7 +27403,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 71.12 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -27427,7 +27427,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 53.34 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -27490,7 +27490,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 40.64 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -27518,7 +27518,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 290.83 129.54 90)
 		(unit 1)
 		(body_style 1)
@@ -27539,7 +27539,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 300.99 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -27565,7 +27565,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 306.07 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -27578,7 +27578,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 290.83 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -27602,7 +27602,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 308.61 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -27665,7 +27665,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 321.31 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -28569,7 +28569,7 @@
 		)
 	)
 	(symbol
-		(lib_id "antmicroCapacitors0402:C_100n_0402")
+		(lib_id "rk-car:C_100n_50V_X7R_0402")
 		(at 175.26 39.37 90)
 		(mirror x)
 		(unit 1)
@@ -28591,7 +28591,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "C_100n_0402"
+		(property "Value" "C_100n_50V_X7R_0402"
 			(at 185.42 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -28617,7 +28617,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R61H104KE14%23"
+		(property "Datasheet" "https://www.murata.com/products/productdetail?partno=GRM155R71H104KE14%23"
 			(at 190.5 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -28630,7 +28630,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series"
+		(property "Description" "SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series"
 			(at 175.26 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -28654,7 +28654,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "MPN" "GRM155R61H104KE14D"
+		(property "MPN" "GRM155R71H104KE14D"
 			(at 193.04 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -28717,7 +28717,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Dielectric" "X5R"
+		(property "Dielectric" "X7R"
 			(at 205.74 59.69 0)
 			(hide yes)
 			(show_name no)

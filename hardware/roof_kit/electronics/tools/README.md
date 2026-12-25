@@ -51,7 +51,8 @@ def build():
   connectors, ICs, inductors and power FETs by hand; leave small passives to the placer.
 - `R`, `C`, `L`, `FB` take `size='0402'` (default) up to 2512 and any `part()` option (`mpn=`, `mfr=`, `dnp=True`, `fp=`).
 - `pads={'33': 'GND'}` names pads that exist in the footprint but not in the symbol (exposed pads, shield tabs).
-- Set `mpn` and `mfr` on everything that is not a generic resistor or capacitor. Put rating, tolerance and dielectric in the value.
+- Set `mpn` and `mfr` on everything that is not a generic resistor, capacitor or bead. Those take the order code from
+  `kigen/passives.csv`, see below. Put rating, tolerance and dielectric in the value.
 - `b.hole(x, y)` is an M3 hole with a 6.4 mm ground pad; keep it at least 3.8 mm from the board edge.
 - `b.netclass('VIN', ['VIN', 'BAT*'], width=1.0, clearance=0.25, via=0.8, drill=0.4)`.
 - `b.zone('GND', 'In1.Cu')` is a full plane. `b.zone('VIN', ['F.Cu'], poly=[(x, y), ...], priority=2, solid=True)` is a shaped
@@ -68,3 +69,41 @@ def build():
 - `make_symbol(...)` and `make_footprint(...)` define parts missing from both libraries, used as `local:NAME`. Cite the source
   of every pin table in the board file.
 - Stackups: 4L, 4L-2oz, 6L, 6L-2oz, see `stackups.py`.
+
+## Order codes of passive parts
+
+`kigen/passives.csv` gives the order code for each value text and size. `b.R()`, `b.C()`, `b.L()`, `b.FB()` and `b.part()` read
+it when they get no `mpn`. The code and the maker then stand in the BOM, the schematic and the board file.
+
+- The key is the kind (R, C, L, FB), the exact value text, the size and the grade. `10k` and `10k 1%` are two lines with the same code.
+  A part of another kind, such as a pin header, has the kind `-` and its footprint name as size.
+- An `mpn` in the board file always wins over the table.
+- If one text needs two ratings, add a second line with a name in the column `Grade` and call `b.R('10k', ..., grade='power')`.
+  The only such line today is `10k` 0402 `power`, 0.2 W. It is meant for R153 on RK-PWR: 58 mW for 60 s at a 26 V jump
+  start, where the normal part may take 49 mW at 82 °C board temperature (CALC).
+- The build stops before it writes any file when a fitted part has no order code. The message names the text, the size and the
+  references. Parts that are not fitted may stay without one.
+- Net ties, solder jumpers, holes, fiducials and test points are copper. They need no code and are not in the BOM.
+
+Columns: `Rating` is the rating of the part, which can be higher than the text asks. `Max C` is the highest temperature of the part.
+`Origin` says how sure the code is:
+
+| Origin | Meaning |
+|---|---|
+| `rule` | Made with the coding system of the maker. The exact code was not looked up. |
+| `search` | A maker or shop page in a search result shows this code with these ratings. The page itself was not opened. |
+| `both` | Made with the coding system and seen in a search result. |
+
+Second sources of resistors are made with the coding system, not looked up. Second sources of capacitors come from search results.
+A line whose note says "the text says X7R, the part is X7S" uses the better available part. Both go to 125 °C. X7S may change by 22 %
+over temperature instead of 15 %. Lines marked "(memory)" are not checked. Look at the stock and the life cycle status before an order.
+
+To add a line: choose the part, add the line, then run
+
+    /opt/avkit/venv/bin/python kigen/passives.py
+
+It decodes the order codes of Bourns, YAGEO, Vishay, Panasonic, Murata, TDK, Samsung and KEMET and compares size, value, tolerance,
+voltage and dielectric with the line. It exits with 1 on a difference and names the codes that it cannot read.
+
+Rules for the choice: X7R, X7S, X7T or C0G, 125 °C. Ceramic capacitors rated at least 1.5 times the highest steady voltage. Resistors 1 % or
+better. Resistors on the battery input are 1206 or 1210, 200 V. The same part for the same need on all boards.

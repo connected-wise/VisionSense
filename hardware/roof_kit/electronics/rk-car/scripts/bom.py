@@ -42,8 +42,9 @@ def main(net, upnet, path):
     for r, p in new.items():
         if not p['mpn'] and r.startswith(('TP', 'H', 'FID', 'LOGO')):
             continue
+        why = '. '.join(x for x in (CHANGED.get(r), (c.new_part(r, old[r]['mpn']) or [''] * 5)[4] if r in old else '') if x)
         was = 'part not in upstream' if r not in old else 'no' if old[r]['dnp'] else 'yes'
-        rows[(p['value'], p['fp'], p['mpn'], p['mfr'], p['desc'], 'no' if p['dnp'] else 'yes', was, CHANGED.get(r, ''))].append(r)
+        rows[(p['value'], p['fp'], p['mpn'], p['mfr'], p['desc'], 'no' if p['dnp'] else 'yes', was, why)].append(r)
     with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Item', 'Qty', 'References', 'Value', 'MPN', 'Manufacturer', 'Footprint', 'Description', 'Fitted RK1', 'Fitted upstream', 'RK-CAR change'])

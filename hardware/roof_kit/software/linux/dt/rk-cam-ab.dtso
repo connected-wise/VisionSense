@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Cameras C0 to C5 on RK-CAM4 boards A and B. */
+/dts-v1/;
+/plugin/;
+
+#define RK_CAM_BOARD_B
+#include "rk-cam4.dtsi"
+
+/ {
+	overlay-name = "RK1 cameras, boards A and B";
+	jetson-header-name = "Jetson AGX CSI Connector";
+	compatible = "rk1,rk-car";
+};

@@ -4,15 +4,15 @@ RK-NAV is the position, motion and time board of the RK1 roof kit. It sits in th
 
 | Item | Value |
 |---|---|
-| Revision | A, 2026-12-23. **Never built.** Everything below is calculated, checked by design rules or read from documents |
+| Revision | A, 2026-12-25. **Never built.** Everything below is calculated, checked by design rules or read from documents |
 | Size | 60 x 60 mm, 4 layers, 1.6 mm |
 | Mounting | Four M3 holes on a 50 x 50 mm square centred on the board |
 | Supply | 12 V nominal, 1.96 W typical, 3.48 W peak (calculated) |
 | Parts | 133 including holes, cover strips, test points and fiducials. J1, J2 and J3 are on the underside, everything else is on the top side |
 | Shielding | Metal cover, 10 mm high, on a bare ground strip around the top side. The cover is a mechanical part and is not in the BOM of this board |
 | Schematic | [rk-nav-schematic.pdf](rk-nav-schematic.pdf) |
-| Source | [rk_nav.py](rk_nav.py), extra checks in [check_rk_nav.py](check_rk_nav.py) |
-| Fabrication files | [gerbers](fab/rk-nav-gerbers.zip), [BOM](fab/rk-nav-bom.csv), [placement](fab/rk-nav-placement.csv) |
+| Source | [rk_nav.py](rk_nav.py), stored tracks in [rk-nav.ses](rk-nav.ses), extra checks in [check_rk_nav.py](check_rk_nav.py) |
+| Fabrication files | [gerbers](fab/rk-nav-gerbers.zip), [order notes](fab/rk-nav-order-notes.txt), [BOM](fab/rk-nav-bom.csv), [placement](fab/rk-nav-placement.csv) |
 
 ![Top side](rk-nav-top.jpg)
 
@@ -38,7 +38,7 @@ Check every EX and MEM value against the full datasheet before ordering. Section
 | Requirement | Source | Result |
 |---|---|---|
 | 60 x 60 mm, four M3 holes on 50 x 50 mm | spec.yaml, task | Met, checked by script |
-| Dual antenna heading, two SMA connectors, 50 ohm | spec.yaml `gnss_coax` | J2 main, J3 heading. 50.7 ohm (CALC) |
+| Dual antenna heading, two SMA connectors, 50 ohm | spec.yaml `gnss_coax` | J2 main, J3 heading. About 46 ohm as drawn (CALC). Ordered as 50 ohm, the board maker tunes the width, see section 5 |
 | 12 V in, below 0.3 A | Task | 0.163 A typical, 0.290 A with all peaks added (CALC) |
 | J1 pinout | spec.yaml `interfaces.nav` | Met, checked by script |
 | 30 Hz camera trigger locked to PPS | spec.yaml `time_sync` | Hardware is there. Firmware is not written |
@@ -56,7 +56,7 @@ flowchart LR
   BK --> LA["U3 TPS7A9101<br/>+3V3A"]
   LA --> G["U4 mosaic-G5 P3H"]
   LA --> I["U7 IIM-42652 IMU"]
-  LD --> M["U6 STM32G474CET6"]
+  LD --> M["U6 STM32G474CET3"]
   A1["J2 main antenna"] --> G
   A2["J3 heading antenna"] --> G
   G -- "PPS1" --> M
@@ -74,10 +74,10 @@ flowchart LR
 
 ### 3.1 Power (sheet 1)
 
-**Input.** 12 V enters at J1 pin 1. F1 is a resettable fuse with 0.5 A hold current. D1 (SMAJ15A) clamps surges at 24.4 V. D2 blocks a reversed supply. All parts behind them are rated 30 V or more on the input side. C1, L1, C3 and C4 filter the converter noise.
+**Input.** 12 V enters at J1 pin 1. F1 is a resettable fuse, Littelfuse 1812L110/33MR, 33 V. It holds 1.1 A and trips at 1.95 A at room temperature (EX). It protects this board. The cable is protected by F1 on RK-NET (0.75 A hold), because this fuse sits at the far end of it. D1 (SMAJ15A) clamps surges at 24.4 V. D2 blocks a reversed supply. All parts behind them are rated 30 V or more on the input side. C1, L1, C3 and C4 filter the converter noise.
 
 - Filter corner: 2.2 µH with 10 µF gives 33.9 kHz (CALC). The two 10 µF capacitors are counted at half their value because of the 12 V bias. The converter runs at 1.2 MHz, 35 times higher.
-- Damping: the filter impedance is sqrt(2.2 µH / 11 µF) = 0.45 ohm. The resistance of F1 (up to about 1.1 ohm, EX), D2 and the cable is in series and damps it. The converter input looks like -40 ohm at full load, so the filter cannot make it unstable.
+- Damping: the filter impedance is sqrt(2.2 µH / 11 µF) = 0.45 ohm. The resistance of F1 (0.06 to 0.2 ohm, EX), D2, L1 and the cable is in series and damps it. With 0.06 ohm alone the impedance peak is 0.45² / 0.06 = 3.4 ohm (CALC). The converter input looks like -40 ohm at full load, more than ten times higher, so the filter cannot make it unstable.
 
 **Buck converter U1, TPS62933F.** It makes VPRE = 0.8 V x (1 + 40.2k / 10k) = 4.016 V. The F version stays in continuous conduction at light load, so its frequency does not wander into the IMU or GNSS band filters. RT to ground selects 1.2 MHz (EX).
 
@@ -141,7 +141,7 @@ U4 is a Septentrio mosaic-G5 P3H, order code 410502. Symbol and footprint were d
 
 ### 3.3 Microcontroller (sheet 3)
 
-U6 is an STM32G474CET6. One 32-bit timer, TIM2, does all timing. At 170 MHz one step is 5.88 ns and the counter wraps after 25.3 s (CALC).
+U6 is an STM32G474CET3, the version for -40 to 125 °C (EX). It has the same pins, package and memory as the STM32G474CET6 for 85 °C. The library symbol has the name of the CET6. One 32-bit timer, TIM2, does all timing. At 170 MHz one step is 5.88 ns and the counter wraps after 25.3 s (CALC).
 
 | TIM2 channel | Direction | Signal |
 |---|---|---|
@@ -198,13 +198,21 @@ U11 and U12 always drive. Each pair has an SM712 at the connector. The receiver 
 
 ### J1, cable to RK-NET J7
 
-Molex Nano-Fit 2 x 5, 2.50 mm, vertical, 105310-1110, on the underside. RK-NET J7 has the same order code. It is tin plated (EX).
+Molex Nano-Fit 2 x 5, 2.50 mm, vertical, **natural colour**, gold plated 0.38 µm, 105310-2210 (EX), on the underside. RK-NET J7 has the same order code. The radar connector J6 beside J7 on RK-NET is black and has another key, so the two plugs cannot be swapped.
 
-**Use tin plated terminals at both ends.** Molex says never to mate tin with gold in this family (EX). Plug: housing 105308-1210 with 105300 crimp terminals (EX). Check the key and the plating suffix in the Molex drawings before ordering.
+**Use gold plated terminals at both ends.** Molex says never to mate tin with gold in this family (EX). Plug: natural housing 105308-2210 with gold plated terminals, for 24 AWG 105300-1200 (EX).
+
+| Point | State |
+|---|---|
+| Natural mates only with natural, black only with black | Confirmed in the words of the maker, read in a search excerpt of a Molex brochure: "you cannot mix colors. Natural mates to natural, and black mates to black" (EX, [brochure](https://www.content.molex.com/dxresources/93f0/93f0a0be-dcf0-4354-95a0-5a7c41e2d59e.pdf)) |
+| Order codes of the natural header, plug housing and gold terminals | Distributor listings (EX) |
+| The holes in the board are the same for the black and the natural header | **Not confirmed.** The KiCad footprint covers 105310-xx10, all colours, and names one Molex drawing for the family |
+
+**Before the order:** open the Molex drawings of 105310 and 105308. Compare the pin holes (1.2 mm), the peg hole (1.3 mm, 1.34 mm beside the pin row) and the key of both colours with the footprint. If the holes differ, the footprint must change before the boards are made. If the key does not hold, use headers with 2 x 6 pins here and at RK-NET J7.
 
 | Pin | Signal | Direction | Note |
 |---:|---|---|---|
-| 1 | +12V | in | 0.5 A fuse on both boards |
+| 1 | +12V | in | Resettable fuse on both boards: 0.75 A hold on RK-NET, 1.1 A hold here |
 | 2 | GND | - | |
 | 3 | TX_P | out | UART data, RK-NAV to RK-NET |
 | 4 | TX_N | out | |
@@ -253,9 +261,38 @@ Samtec FTSH-105-01-L-DV, 1.27 mm, standard 10 pin layout.
 | prepreg | 0.2104 mm, er 4.4 | |
 | B.Cu | 35 µm | Signals and ground fill |
 
-Finish is ENIG. The antenna tracks are coplanar waveguides on F.Cu, 0.38 mm wide with a 0.25 mm gap and ground on In1. The calculated impedance is 50.7 ohm. At each SMA pin the planes have a round opening of 3.8 mm, see section 3.2.
+Finish is ENIG. The antenna tracks are coplanar waveguides on F.Cu, 0.38 mm wide with a 0.25 mm gap and ground on In1. At each SMA pin the planes have a round opening of 3.8 mm, see section 3.2.
 
-Order the board with controlled impedance, 50 ohm ±10 %, on this one track width. The manufacturer may change the width by up to 0.05 mm.
+| Impedance of the antenna tracks | Value (CALC) |
+|---|---:|
+| 0.38 mm wide, as drawn, field solution with 35 µm copper, 15 µm solder mask and the ground at the sides | about 46 ohm (45.4 in [check_rk_nav.py](check_rk_nav.py), 45.6 in the [signal check of all boards](../tests/signal-and-fab.md)) |
+| The same track without mask and side ground | about 49 ohm |
+| Formula for thin copper without mask | 50.7 ohm. Too high, only for comparison |
+| 0.32 mm wide, field solution with mask | about 50 ohm |
+
+The 46 ohm would do as well: the return loss of the 8.65 mm track is 26 dB or better against 50 ohm (CALC). The signal check of all boards gives 31 dB at 1.575 GHz. Order the board with controlled impedance, 50 ohm ±10 %, on these two tracks. The manufacturer changes the width to reach the target with the laminate in use.
+
+**Order notes.** The board file asks for filled and capped vias. Not every board maker reads that from the files, so the gerber zip holds these notes as plain text. They are the file [order-notes.txt](order-notes.txt). [order_notes.py](../rk-net/order_notes.py) in the RK-NET folder compares them with the drill file, the job file, the board file and this section, and then puts them into the zip:
+
+```text
+RK-NAV rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 60 x 60 mm, 4 layers, 1.6 mm, tolerance 10 %, ENIG, green mask, white print. Layer order, dielectrics and copper weights
+   stand in rk-nav-job.gbrjob. Outer copper 35 um finished, inner copper 15 um.
+2. Fill all vias: 366 holes of 0.25 mm (T1 in rk-nav-PTH.drl). Resin filled, copper capped and plated flat, IPC-4761 type VII.
+   93 of the vias open into solder pads of 57 parts, some of them only 0.25 mm wide. An open or only tented hole there is not allowed.
+3. Do not fill the holes of T2 to T6 (0.50, 1.20, 1.50, 1.70 and 3.20 mm) and the hole in rk-nav-NPTH.drl. They take pins and screws.
+4. Controlled impedance, single line, 50 ohm, 10 %, on F.Cu over In1: the two antenna tracks from J2 and J3 to U4, 0.38 mm wide with
+   ground at 0.25 mm on both sides. Our calculation with solder mask gives 45 ohm for 0.38 mm and 50 ohm for 0.32 mm. The maker may
+   adjust the width of these two tracks between 0.30 and 0.42 mm to reach the target.
+   Send the stack-up and the impedance report with the boards.
+5. Smallest track 0.15 mm, smallest gap 0.15 mm, smallest via ring 0.125 mm.
+6. The four strips without solder mask along the edges stay bare ENIG. A metal cover sits on them.
+7. Panel: a frame with conveyor rails and tooling holes. Pads end 0.3 mm from the board edge, so nothing may be cut into the board.
+8. Electrical test of every board against the netlist in the gerber attributes.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.
+```
 
 The RS-422 tracks are 13 to 28 mm long on the board. That is short against their edges at 921600 baud, so they have no controlled impedance.
 
@@ -274,6 +311,7 @@ The RS-422 tracks are 13 to 28 mm long on the board. That is short against their
 - Each supply pin of the microcontroller has its own 100 nF capacitor.
 - Both load capacitors of the crystal are next to it, on the top side.
 - Ground vias every 4 mm join the four layers. The ground strip has one every 3 mm.
+- **All vias are filled and capped** (order notes in section 5). 93 vias with a 0.25 mm drill open into solder pads of 57 parts, three of them into pads of the IMU U7. Without the filling the solder of such a small pad can run into the hole and leave the joint open.
 
 **Isolation slot around the IMU.** There is no slot in revision A. A U-shaped slot lowers the stress that reaches the IMU when the screws are tightened or the board warms up. It also makes the IMU part of a flexible tongue that can resonate, and it cuts the ground under the SPI lines. For a board this small, screwed to four posts, this design relies on distance from the screws and on a bias estimate at start. If the bench test in step 11 shows a bias change after tightening, add a slot 1.0 mm wide on three sides of a 10 x 10 mm area, with the opening towards the microcontroller, and measure the resonance.
 
@@ -330,8 +368,8 @@ With an assumed 60 °C/W, U3 is 23 °C above the board at peak. With an assumed 
 | Lidar housing, 22 W, plate with 300 cm² in the open air | 75 to 76 °C |
 | Lidar housing, 22 W, 12 mm posts only | 86 to 88 °C |
 
-- The receiver and the microcontroller are rated to 85 °C ambient. With the open air plate there may be about 10 °C left, less the rise from the board's own 2 W under a closed cover. Without that plate the limit is probably passed. Calculate this before release.
-- F1 loses hold current with heat: about 0.30 to 0.33 A at 70 °C and 0.23 to 0.29 A at 85 °C (EX). Typical input current is 0.163 A, so there is margin. A continuous 0.290 A at 75 °C could trip it. The peak must stay short.
+- The receiver is rated to 85 °C ambient. The microcontroller and the ceramic capacitors go to 125 °C. With the open air plate there may be about 10 °C left, less the rise from the board's own 2 W under a closed cover. Without that plate the limit is probably passed. Calculate this before release.
+- F1 loses hold current with heat: about 0.7 A at 70 °C and 0.50 to 0.60 A at 85 °C (EX, two copies of the maker's table for this family). The peak input current is 0.290 A, so there is margin.
 
 The board loses heat through the four posts and the ground strip into the cover. Do not press a pad on the board below the IMU.
 
@@ -370,7 +408,7 @@ The board loses heat through the four posts and the ground strip into the cover.
 - The cover hides J4, JP1, the LEDs and the test points. Load the boot loader and do the bring-up before the cover goes on.
 - Do not use conformal coating on or near U4. It voids the warranty (HM 6.7.4). Keep it off U7 too, because it adds stress. The pod has to keep water away. The dome is not part of the sealed box, so the neck needs its own protection against water and condensation.
 - Tighten the M3 screws crosswise with 0.5 Nm (assumed value for aluminium with 9 mm thread).
-- Generic resistors and capacitors have a value, a voltage and a dielectric in the BOM, but no part number. Choose parts for -40 to 85 °C or more.
+- Every fitted line of the BOM has an order code. The codes of resistors and capacitors come from [passives.csv](../tools/kigen/passives.csv). The [README](../tools/README.md) says how each code was found and lists second sources. All ceramic capacitors are made for 125 °C. C3 and C4 are up to 1.8 mm high (EX). Codes with the mark "rule" in the table were not looked up. Check the stock and the life cycle of all codes before the order.
 
 ### Metal cover
 
@@ -504,17 +542,20 @@ Copied from [build-report.json](build-report.json) after the final build on 2026
 | Vias | 366 |
 | Overall | ok: true |
 
-[check_rk_nav.py](check_rk_nav.py) on the same board file: all 36 checks PASS. It covers the J1 pinout and order code against RK-NET, termination, room in the pod neck, cover strips, nets on the underside, size, holes, receiver pads, voltage limits, crystal, antenna impedance, input current, track widths and antenna track length.
+**Changes on 2026-12-25.** The board was built again from the stored tracks. A script compared the new board file with the one before: all tracks, vias, pads, parts, positions and nets are the same. New are the mark for filled and capped vias, J1, F1, C3, C4, U6 and the order codes of the passive parts.
 
-The autorouter gives a new route on each run. A fresh route can need small corrections before DRC is clean. C30 was moved by 0.05 mm after the last autorouter run, and DRC was repeated.
+[check_rk_nav.py](check_rk_nav.py) on the same board file: all 36 checks PASS. It covers the J1 pinout and order code against RK-NET, termination, room in the pod neck, cover strips, nets on the underside, size, holes, receiver pads, voltage limits, crystal, antenna impedance, input current, track widths and antenna track length. [order_notes.py](../rk-net/order_notes.py): PASS, the order notes agree with the drill file, the job file, the board file and section 5. [fab_check.py](../tests/fab_check.py) for all boards: the gerbers and drill files match the board file, no error in BOM and placement.
 
-These are rule checks and calculations. No circuit simulation, field simulation or measurement was done.
+The tracks of the autorouter are stored in [rk-nav.ses](rk-nav.ses). With `--reuse-route` the build takes them from there, so every build gives the same board. Without it the autorouter makes a new route, and a new route can need small corrections before DRC is clean. After a change of parts, nets or positions build without `--reuse-route` and copy the new session `b.ses` from the work folder of the build to `rk-nav.ses`.
 
-Repeat them with:
+These are rule checks and calculations. Nothing was measured.
+
+Repeat them with these commands. Build RK-NET first, because the check reads its BOM:
 
 ```bash
 cd hardware/roof_kit/electronics/tools
-PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py --to out
+PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py --to out --reuse-route
+PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-net/order_notes.py ../rk-nav     # after every build, because the build writes a new zip
 PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
 ```
 
@@ -527,9 +568,9 @@ PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
 | 3 | TPS7A91: dropout at 0.56 A, resistor table, noise | Headroom is 0.51 V |
 | 4 | IIM-42652: use of pin 7, capacitors, axis drawing, WHO_AM_I | Pin 7 is tied to ground from the library symbol alone |
 | 5 | THVD1450 and THVD1451: output voltage into 100 ohm with a 3.3 V supply | The excerpt did not state the supply for the 2 V value |
-| 6 | F1: exact hold current at 75 °C | Little margin at peak |
-| 7 | J1 105310-1110 and its plug: confirm tin plating, key and mated height in the Molex drawings | All three come from excerpts. Tin and gold must not be mixed |
-| 8 | Impedance: let the manufacturer confirm the stack-up and the 50 ohm track | Calculated without copper thickness and solder mask |
+| 6 | F1: hold current at 85 °C in the present datasheet of the 1812L110/33MR | 0.50 A or more against a peak of 0.29 A, but read in excerpts only |
+| 7 | J1 105310-2210 and its plug 105308-2210: compare holes, peg, key, gold plating and mated height in the Molex drawings (section 4, J1) | The hole pattern of the natural part is not confirmed. Tin and gold must not be mixed |
+| 8 | Impedance: let the manufacturer confirm the stack-up and tune the two antenna tracks to 50 ohm | About 46 ohm as drawn (CALC) |
 | 9 | Temperature of the board in the pod neck, under the cover | Not calculated. The lidar plate above it may reach 75 °C or more, the receiver limit is 85 °C |
 | 10 | Antenna gain, cable loss and connector type of the ANN-MB2-00 | Values come from excerpts. The 5 m cables are far too long for the pod: coil them or shorten them and check the 35 dB limit |
 | 11 | IMU drift is not in the spec. Decide if holdover without GNSS needs a better IMU | The kit research named the SCH16T-K01 |

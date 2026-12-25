@@ -11,10 +11,15 @@ Coordinates in mm, x right, y down, origin at the top-left corner. Marks in comm
   [MEM] value from general knowledge, to be checked against the datasheet.
 """
 import math
+import os
 import re
 import shutil
+import sys
 
-from kigen import Board, libs, make_footprint, make_symbol
+from kigen import Board, libs, make_footprint, make_symbol, stackups
+from kigen.build import SCR
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ------------------------------------------------------------------ calculations used for part values
 
@@ -44,7 +49,8 @@ def ipc2221(i, dt=20, oz=1.0, inner=False):
 
 CALC = {
     # 4L stack-up: 0.2104 mm prepreg, er 4.4, F.Cu to In1. Core 1.065 mm to In2.
-    'rf_line_ohm': cpwg(0.38, 0.25, 0.2104, 4.4),
+    # Without copper thickness and solder mask this formula is too high. check_rk_nav.py solves the field with both: about 46 ohm.
+    'rf_line_thin_ohm': cpwg(0.38, 0.25, 0.2104, 4.4),
     # pin of the SMA jack through the board: coaxial line of the 1.5 mm hole in a 3.8 mm opening, er 4.5, and its mismatch at 1.6 GHz
     'sma_pin_ohm': 60 / math.sqrt(4.5) * math.log(3.8 / 1.5),
     'sma_pin_return_loss_db': -20 * math.log10(math.pi * 1.6e9 * 1.6e-3 / (299.8e6 / math.sqrt(4.5)) * abs(50 / (60 / math.sqrt(4.5) * math.log(3.8 / 1.5)) - 60 / math.sqrt(4.5) * math.log(3.8 / 1.5) / 50)),
@@ -156,8 +162,33 @@ PIN_OPEN = 1.9                 # radius of the plane opening around the SMA cent
 IX, IY = 30.0, 33.0            # IMU centre: 3 mm from the board centre
 
 
+def filled_vias():
+    """The board file says that all vias are filled and copper capped. order-notes.txt says the same to the board maker."""
+    if getattr(stackups.board_text, 'filled', False):
+        return
+    plain = stackups.board_text
+
+    def text(*a, **kw):
+        t = plain(*a, **kw)
+        assert t.count('(tenting front back)') == 1
+        return t.replace('(tenting front back)', '(tenting front back)\n\t\t(capping yes)\n\t\t(filling yes)')
+    text.filled = True
+    stackups.board_text = text
+
+
+def stored_route():
+    """rk-nav.ses is the autorouter session of this board. With it "kigen.build --reuse-route" gives the same tracks again. Without
+    --reuse-route the build makes a new route. Then copy the new session b.ses from the kigen work folder to rk-nav.ses."""
+    ses = os.path.join(HERE, 'rk-nav.ses')
+    if '--reuse-route' in sys.argv and os.path.exists(ses):
+        os.makedirs(os.path.join(SCR, 'kigen', 'rk-nav'), exist_ok=True)
+        shutil.copyfile(ses, os.path.join(SCR, 'kigen', 'rk-nav', 'b.ses'))
+
+
 def build():
-    b = Board('rk-nav', 'RK-NAV GNSS heading, IMU and time base', (60, 60), layers=4, stackup='4L', date='2026-12-23', rev='A',
+    filled_vias()
+    stored_route()
+    b = Board('rk-nav', 'RK-NAV GNSS heading, IMU and time base', (60, 60), layers=4, stackup='4L', date='2026-12-25', rev='A',
               desc='Dual antenna GNSS, IMU, PPS and 30 Hz camera trigger with an RS-422 link to RK-NET',
               notes=['Input 12 V nominal through J1, below 0.3 A.',
                      'GNSS and IMU run from +3V3A, logic and line drivers from +3V3D.',
@@ -165,7 +196,7 @@ def build():
                      'J1, J2 and J3 are on the underside. A metal cover sits on the bare ground strip around the top side.'])
     P = lambda *a, **k: b.part(*a, **k)
     b.rail('+12V', 'VIN', 'VIN_FLT', 'VPRE', '+3V3D', '+3V3A', '+3V3_IMU', 'GND')
-    # RF class first: 0.38 mm track with a 0.25 mm gap is 50 ohm on this stack-up
+    # RF class first: 0.38 mm track with a 0.25 mm gap. About 46 ohm with solder mask, see check_rk_nav.py. Ordered as 50 ohm, the board maker tunes the width
     b.netclass('RF', ['RF_MAIN', 'RF_HEAD'], width=0.38, clearance=0.25)
     b.netclass('Supply12', ['+12V', 'VIN_F', 'VIN', 'VIN_FLT'], width=0.6, clearance=0.2, via=0.6, drill=0.3)
     b.netclass('Switch', ['SW'], width=0.4, clearance=0.2)
@@ -175,8 +206,8 @@ def build():
     b.sheet('Power', 'J1 brings 12 V. PTC, TVS and series diode protect the board. A forced continuous buck makes 4.0 V, '
                      'two linear regulators make the digital and the low noise 3.3 V rails.')
     b.block('Input protection and filter')
-    P('F1', 'Device:Polyfuse', '0.5A hold 30V', 'Fuse:Fuse_1812_4532Metric', {'2': '+12V', '1': 'VIN_F'}, at=(30.6, 54.2), rot=0,
-      mpn='1812L050/30PR', mfr='Littelfuse', desc='Resettable fuse 0.5 A hold, 1 A trip, 30 V')
+    P('F1', 'Device:Polyfuse', '1.1A hold 33V', 'Fuse:Fuse_1812_4532Metric', {'2': '+12V', '1': 'VIN_F'}, at=(30.6, 54.2), rot=0,
+      mpn='1812L110/33MR', mfr='Littelfuse', desc='Resettable fuse 1.1 A hold, 1.95 A trip, 33 V')
     P('D1', 'Diode:SMAJ15A', 'SMAJ15A', 'Diode_SMD:D_SMA', {'1': 'VIN_F', '2': 'GND'}, at=(23.9, 54.6), rot=180,
       mpn='SMAJ15A', mfr='Littelfuse', desc='TVS 15 V stand-off, 24.4 V clamp')
     P('D2', 'Device:D_Schottky', 'PMEG3010CEJ', 'Diode_SMD:D_SOD-323F', {'2': 'VIN_F', '1': 'VIN'}, at=(21.6, 50.6), rot=0,
@@ -189,8 +220,8 @@ def build():
       'BST': 'BUCK_BST', 'SW': 'SW', 'FB': 'BUCK_FB'}, at=(10.0, 42.6), rot=90, mpn='TPS62933FDRLR', mfr='Texas Instruments',
       desc='30 V 3 A buck, forced continuous conduction, RT to ground = 1.2 MHz')
     b.C('100n 50V X7R', 'VIN_FLT', at=(10.5, 44.45), rot=0)
-    b.C('10u 50V X5R', 'VIN_FLT', size='1206', at=(10.3, 46.3), rot=0)
-    b.C('10u 50V X5R', 'VIN_FLT', size='1206', at=(10.3, 48.8), rot=0)
+    b.C('10u 50V X7R', 'VIN_FLT', size='1206', at=(10.3, 46.3), rot=0)
+    b.C('10u 50V X7R', 'VIN_FLT', size='1206', at=(10.3, 48.8), rot=0)
     b.R('300k 1%', 'VIN_FLT', 'BUCK_EN', at=(7.6, 44.2), rot=90)
     b.R('49.9k 1%', 'BUCK_EN', 'GND', at=(6.5, 44.2), rot=90)
     b.C('22n 25V X7R', 'BUCK_SS', at=(8.0, 40.35), rot=180)
@@ -267,16 +298,16 @@ def build():
     b.C('100n 16V X7R', '+3V3A', near=('U5', 'VCC'))
 
     # ================================================================ sheet 3
-    b.sheet('Microcontroller', 'STM32G474CET6. TIM2 captures GNSS PPS and IMU data-ready and makes FSYNC and the hold-over PPS on one 32-bit time base.')
-    b.block('STM32G474CET6')
-    P('U6', 'ant:STM32G474CET6', 'STM32G474CET6', 'Package_QFP:LQFP-48_7x7mm_P0.5mm', {
+    b.sheet('Microcontroller', 'STM32G474CET3. TIM2 captures GNSS PPS and IMU data-ready and makes FSYNC and the hold-over PPS on one 32-bit time base.')
+    b.block('STM32G474CET3')
+    P('U6', 'ant:STM32G474CET6', 'STM32G474CET3', 'Package_QFP:LQFP-48_7x7mm_P0.5mm', {
         '#1': '+3V3D', '#5': 'HSE_IN', '#6': 'HSE_OUT', '#7': 'NRST', '#8': 'GNSS_PPS', '#9': 'IMU_INT1', '#10': 'FSYNC_MCU', '#11': 'PPS_SYN',
         '#12': 'IMU_nCS', '#13': 'SPI_SCK_MCU', '#14': 'IMU_MISO', '#15': 'SPI_MOSI_MCU', '#16': 'VIN_SENSE', '#17': '3V3A_PG', '#18': 'IMU_INT2_MCU',
         '#19': 'GND', '#20': 'VDDA', '#21': 'VDDA', '#22': 'USART3_TX', '#23': 'GND', '#24': '+3V3D', '#25': 'USART3_RX', '#26': '3V3A_EN',
         '#27': 'LED_SYNC', '#28': 'LED_FAULT', '#31': 'LINK_TX', '#32': 'LINK_RX', '#35': 'GND', '#36': '+3V3D', '#37': 'SWDIO', '#38': 'SWCLK',
         '#39': 'I2C_SCL', '#40': 'USART2_TX', '#41': 'USART2_RX', '#42': 'GNSS_nRST', '#44': 'I2C_SDA', '#45': 'BOOT0', '#46': 'PPS_SEL', '#47': 'GND',
         '#48': '+3V3D'}, nc=('#2', '#3', '#4', '#29', '#30', '#33', '#34', '#43'), at=(28.0, 42.7), rot=270,
-      mpn='STM32G474CET6', mfr='STMicroelectronics', desc='Cortex-M4F 170 MHz, 512 KB flash')
+      mpn='STM32G474CET3', mfr='STMicroelectronics', desc='Cortex-M4F 170 MHz, 512 KB flash, -40 to 125 °C')
     b.block('MCU supply')
     for p in ('24', '36', '48', '1'):
         b.C('100n 16V X7R', '+3V3D', near=('U6', p))
@@ -349,7 +380,7 @@ def build():
     b.block('J1 to RK-NET')
     J1 = {'1': '+12V', '2': 'GND', '3': 'TX_P', '4': 'TX_N', '5': 'RX_P', '6': 'RX_N', '7': 'PPS_P', '8': 'PPS_N', '9': 'FSYNC_P', '10': 'FSYNC_N'}
     P('J1', 'Connector_Generic:Conn_02x05_Top_Bottom', 'NAV', 'Connector_Molex:Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical', J1, at=(36.0, 51.5), rot=90, side='bottom', silk=False,
-      mpn='105310-1110', mfr='Molex', desc='Nano-Fit 2x5 vertical header, tin plated, same part as RK-NET J7, on the underside')
+      mpn='105310-2210', mfr='Molex', desc='Nano-Fit 2x5 vertical header, natural colour, gold, same part as RK-NET J7, on the underside')
     b.block('Data link transceiver')
     P('U10', 'Interface_UART:THVD1451D', 'THVD1451', pins={'VCC': '+3V3D', 'GND': 'GND', 'R': 'LINK_RX', 'D': 'LINK_TX', 'Y': 'TX_P', 'Z': 'TX_N', 'A': 'RX_P', 'B': 'RX_N'},
       at=(40.0, 40.6), rot=270, mpn='THVD1451DR', mfr='Texas Instruments', desc='Full duplex RS-485/422 transceiver 50 Mbit/s')

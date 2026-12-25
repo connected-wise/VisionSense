@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 radar CAN ports on, after the time gate
+After=rk1-time-ready.service systemd-networkd.service
+Requires=rk1-time-ready.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# A missing radar must not stop the others.
+ExecStart=-/usr/bin/networkctl up radar0
+ExecStart=-/usr/bin/networkctl up radar1
+ExecStart=-/usr/bin/networkctl up radar2
+ExecStart=-/usr/bin/networkctl up radar3
+ExecStart=-/usr/bin/networkctl up radar4
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 PTP master for the lidar
+After=rk1-time-ready.service
+Requires=rk1-time-ready.service
+
+[Service]
+ExecStart=/usr/sbin/ptp4l -f /etc/linuxptp/ptp4l-rk1.conf
+# ptp4l needs a moment until it answers pmc.
+ExecStartPost=-/bin/sh -c 'sleep 2; /usr/lib/rk1/rk1-ptp-class'
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

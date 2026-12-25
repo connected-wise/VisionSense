@@ -10,7 +10,7 @@ import os
 import re
 import sys
 
-from ecn import (ADDED, BOARD, CHANNELS, COMPANY, DATE, NAME, NEW_DNP, NEW_VALUE, ORIGIN, REMOVED_REFS, REV,
+from ecn import (ADDED, BOARD, CHANNELS, COMPANY, DATE, NAME, NEW_DNP, NEW_VALUE, ORDER, ORIGIN, REMOVED_REFS, REV,
                  SHEETS, TITLE, UP, uid)
 
 sys.path.insert(0, os.path.join(os.path.dirname(BOARD), 'tools'))
@@ -203,6 +203,28 @@ class Sheet:
             old = prop(sym, str(p[1]))
             if old is not None and p[1] not in ('Reference', 'Footprint'):
                 old[2] = p[2]
+
+    def reorder(self, ref, value, fields):
+        """Another order code for a part that keeps its place, its footprint and its electrical value."""
+        sym = self.by_ref(ref)
+        lib = next(k for k in kids(self.lib, 'symbol') if str(k[1]) == str(kid(sym, 'lib_id')[1]))
+        if value:                                                       # new symbol name, the old symbol leaves the cache when nobody uses it
+            old, new = str(lib[1]).split(':', 1)[1], value
+            have = [k for k in kids(self.lib, 'symbol') if str(k[1]) == f'{NAME}:{new}']
+            if not have:
+                have = [copy.deepcopy(lib)]
+                have[0][1] = Q(f'{NAME}:{new}')
+                for u in kids(have[0], 'symbol'):
+                    u[1] = Q(str(u[1]).replace(old, new, 1))
+                self.lib.append(have[0])
+            lib = have[0]
+            kid(sym, 'lib_id')[1] = Q(f'{NAME}:{new}')
+            fields = {'Value': value, **fields}
+        for node in (lib, sym):
+            for k, v in fields.items():
+                if prop(node, k) is not None:
+                    prop(node, k)[2] = Q(v)
+        assert prop(sym, 'MPN')[2] == fields['MPN'], ref
 
     def gnd(self, x, y):
         self.n += 1
@@ -466,6 +488,9 @@ def main():
                     prop(k, 'Description')[2] = Q(INDUCTORS[ref_of(k)])
                 if ref_of(k) in ('J2', 'J3', 'J4', 'J5'):
                     prop(k, 'Value')[2] = Q('Conn_FAKRA_7-2287906-0')
+    for refs, value, fields in ORDER:
+        for ref in refs:
+            next(s for s in sheets.values() if any(ref_of(k) == ref for k in kids(s.t, 'symbol'))).reorder(ref, value, fields)
     # symbols that are no longer used leave the cache
     table = {}
     for s in [root_sheet] + list(sheets.values()):

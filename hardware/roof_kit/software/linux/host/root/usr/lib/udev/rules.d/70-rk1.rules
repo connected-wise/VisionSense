@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Fixed names for the parts of the RK1 kit.
+
+# Serial ports and I2C buses, found by the aliases of the device tree:
+# rk_pwr_uart, rk_nav, rk_i2c_sys, rk_i2c_net, rk_i2c_cam, rk_i2c_sfp
+SUBSYSTEM=="tty", KERNEL=="ttyAMA*|ttyTHS*", PROGRAM="rk1-dt-link %p", SYMLINK+="%c", ENV{ID_MM_DEVICE_IGNORE}="1", TAG+="systemd"
+SUBSYSTEM=="i2c-dev", PROGRAM="rk1-dt-link %p", SYMLINK+="%c", TAG+="systemd"
+
+# Hardware clock of the I210 on RK-NET, for ts2phc and chrony
+SUBSYSTEM=="ptp", DRIVERS=="igb", SYMLINK+="ptp_sens0"
+
+# Second PPS input of the module, GPIO57
+SUBSYSTEM=="pps", DRIVERS=="pps-gpio", SYMLINK+="pps_nav"
+
+# Cameras by the address that the device tree gives them, 0x11 to 0x16
+SUBSYSTEM=="video4linux", ATTR{name}=="*rk_isx031*-0011", SYMLINK+="rk_cam0"
+SUBSYSTEM=="video4linux", ATTR{name}=="*rk_isx031*-0012", SYMLINK+="rk_cam1"
+SUBSYSTEM=="video4linux", ATTR{name}=="*rk_isx031*-0013", SYMLINK+="rk_cam2"
+SUBSYSTEM=="video4linux", ATTR{name}=="*rk_isx031*-0014", SYMLINK+="rk_cam3"
+SUBSYSTEM=="video4linux", ATTR{name}=="*rk_isx031*-0015", SYMLINK+="rk_cam4"
+SUBSYSTEM=="video4linux", ATTR{name}=="*rk_isx031*-0016", SYMLINK+="rk_cam5"

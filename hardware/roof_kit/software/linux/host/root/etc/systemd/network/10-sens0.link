@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# I210 on RK-NET, behind it the switch with the lidar
+[Match]
+Driver=igb
+
+[Link]
+Name=sens0

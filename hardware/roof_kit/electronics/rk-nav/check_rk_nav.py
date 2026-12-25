@@ -11,6 +11,9 @@ import os
 import re
 import sys
 
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as sla
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +33,34 @@ def check(name, ok, detail=''):
     global bad
     bad += not ok
     print(f'{"PASS" if ok else "FAIL"}  {name}{": " + str(detail) if detail != "" else ""}')
+
+
+def line_ohm(w, gap, h, er, t=0.035, mask=0.015, erm=3.5, d=0.005):
+    """Impedance of a track with ground at both sides and below, with copper thickness and solder mask. Finite differences on half
+    the cross section. Mask thickness and er are assumed. Z = 1 / (c * sqrt(C * C0))."""
+    def cap(er, erm):
+        n = int(round(1.6 / d))
+        ih, it, im, iw, ig = (int(round(v / d)) for v in (h, t, mask, w / 2, w / 2 + gap))
+        eps = np.ones((n, n))
+        eps[:ih] = er
+        eps[ih:ih + im] = erm
+        eps[ih:ih + it + im, :iw + im] = eps[ih:ih + it + im, ig - im:] = erm
+        fixed, volt = np.zeros((n + 1, n + 1), bool), np.zeros((n + 1, n + 1))
+        fixed[0] = fixed[-1] = True
+        fixed[:, -1] = True
+        fixed[ih:ih + it + 1, :iw + 1] = fixed[ih:ih + it + 1, ig:] = True
+        volt[ih:ih + it + 1, :iw + 1] = 1
+        p = np.pad(eps, 1, mode='edge')
+        p[:, 0] = 0                                      # the symmetry line carries half a cell
+        ix = np.arange((n + 1) ** 2).reshape(n + 1, n + 1)
+        A = sp.csr_matrix(((n + 1) ** 2,) * 2)
+        for i, j, g in ((ix[:, :-1], ix[:, 1:], p[:-1, 1:-1] + p[1:, 1:-1]), (ix[:-1], ix[1:], p[1:-1, :-1] + p[1:-1, 1:])):
+            i, j, g = i.ravel(), j.ravel(), g.ravel() / 2
+            A = A + sp.csr_matrix((np.concatenate([-g, -g, g, g]), (np.concatenate([i, j, i, j]), np.concatenate([j, i, i, j]))), shape=A.shape)
+        v, free = volt.ravel(), ~fixed.ravel()
+        v[free] = sla.spsolve(A[free][:, free].tocsc(), -A[free][:, ~free] @ v[~free])
+        return 2 * 8.8541878e-12 * float(v @ (A @ v))    # C from the energy at 1 V
+    return 1 / (2.99792458e8 * math.sqrt(cap(er, erm) * cap(1, 1)))
 
 
 # connector J1 against spec.yaml
@@ -89,7 +120,9 @@ vlo, vhi = span(40.2, 10)
 check('regulator headroom above 0.4 V', vlo - hi > 0.4, f'VPRE {vlo:.3f} to {vhi:.3f} V, worst headroom {vlo - hi:.2f} V')
 check('crystal critical transconductance below the 1.5 mA/V limit', rk_nav.CALC['xtal_gmcrit_ma_v'] < 1.5, f"{rk_nav.CALC['xtal_gmcrit_ma_v']:.2f} mA/V")
 check('supply sense input stays below 3.3 V at the 24.4 V clamp', 24.4 / rk_nav.CALC['vin_sense_ratio'] < 3.3, f"{24.4 / rk_nav.CALC['vin_sense_ratio']:.2f} V")
-check('antenna track impedance 45 to 55 ohm (calculated)', 45 < rk_nav.CALC['rf_line_ohm'] < 55, f"{rk_nav.CALC['rf_line_ohm']:.1f} ohm")
+z = {w: line_ohm(w, 0.25 + (0.38 - w) / 2, 0.2104, 4.4) for w in (0.38, 0.32)}
+check('antenna track impedance within 10 % of 50 ohm (field solution with solder mask)', abs(z[0.38] / 50 - 1) < 0.1,
+      f"{z[0.38]:.1f} ohm at 0.38 mm, return loss {-20 * math.log10(abs(z[0.38] - 50) / (z[0.38] + 50)):.0f} dB, {z[0.32]:.1f} ohm at 0.32 mm. Thin copper without mask: {rk_nav.CALC['rf_line_thin_ohm']:.1f} ohm")
 
 # current budget in mA on the 3.3 V rails, see DESIGN.md for the sources
 A = dict(receiver=(238, 500), antennas=(30, 50), imu=(1, 2), leds=(3, 3))

@@ -1,0 +1,169 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
+"""Sets up the KSZ9567S switch of RK-NET over I2C after every start.
+
+The switch runs by itself from its straps. Three things need registers:
+  1. errata writes for the copper ports, with Energy Efficient Ethernet off
+  2. transparent clock, so that PTP frames carry the time they waited
+  3. ports without a connector off
+
+Register numbers and errata values are from the Linux 6.8 sources:
+drivers/net/phy/micrel.c (ksz9477_errata_writes) and
+drivers/net/dsa/microchip (ksz9477_reg.h, ksz_ptp_reg.h, ksz_common.h).
+The data sheet was not at hand. That one-step mode makes the hardware correct
+the frames of a master behind another port is from memory. Prove it with the
+lidar offset under load before anybody relies on it.
+"""
+import argparse
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from rk1_i2c import Bus  # noqa: E402
+
+CHIP_ID = 0x0000                # 4 bytes, 00 95 67 xx
+PTP_CLK_CTRL = 0x0500
+PTP_CLK_ENABLE = 1 << 1
+PTP_MSG_CONF1 = 0x0514
+PTP_802_1AS, PTP_ENABLE, PTP_IPV4_UDP, PTP_TC_P2P, PTP_MASTER, PTP_1STEP = 1 << 7, 1 << 6, 1 << 4, 1 << 2, 1 << 1, 1 << 0
+PORT_STATUS = 0x0030            # speed bits 4:3, full duplex bit 2
+PORT_PHY_CTRL = 0x0100          # the standard control register of a PHY
+PORT_PHY_STATUS = 0x0102        # link is bit 2, latched low
+PORT_MMD_SETUP, PORT_MMD_DATA = 0x011A, 0x011C
+PORT_MSTP_STATE = 0x0B04
+LEARN_OFF, RX_ON, TX_ON = 1 << 0, 1 << 1, 1 << 2
+BMCR_100_FULL, BMCR_ANEG_RESTART, BMCR_POWER_DOWN = 0x2100, 0x1200, 0x0800
+PHY_PORTS = range(1, 6)
+ALL_PORTS = range(1, 8)
+
+ERRATA = (
+    # receive performance
+    (0x01, 0x6f, 0xdd0b), (0x01, 0x8f, 0x6032), (0x01, 0x9d, 0x248c), (0x01, 0x75, 0x0060), (0x01, 0xd3, 0x7777),
+    (0x1c, 0x06, 0x3008), (0x1c, 0x08, 0x2000),
+    # transmit amplitude
+    (0x1c, 0x04, 0x00d0),
+    # supply current
+    (0x1c, 0x13, 0x6eff), (0x1c, 0x14, 0xe6ff), (0x1c, 0x15, 0x6eff), (0x1c, 0x16, 0xe6ff), (0x1c, 0x17, 0x00ff),
+    (0x1c, 0x18, 0x43ff), (0x1c, 0x19, 0xc3ff), (0x1c, 0x1a, 0x6fff), (0x1c, 0x1b, 0x07ff), (0x1c, 0x1c, 0x0fff),
+    (0x1c, 0x1d, 0xe7ff), (0x1c, 0x1e, 0xefff), (0x1c, 0x20, 0xeeee),
+)
+EEE_ADVERTISE = (0x07, 0x3c, 0x0000)
+
+
+class Switch:
+    def __init__(self, bus, addr=0x5f):
+        self.bus, self.addr = bus, addr
+
+    def read(self, reg, size):
+        return int.from_bytes(self.bus.transfer(self.addr, reg.to_bytes(2, 'big'), size), 'big')
+
+    def write(self, reg, value, size):
+        self.bus.transfer(self.addr, reg.to_bytes(2, 'big') + value.to_bytes(size, 'big'))
+
+    def port(self, n, reg):
+        return n << 12 | reg
+
+    def mmd(self, n, dev, reg, value=None):
+        self.write(self.port(n, PORT_MMD_SETUP), dev, 2)                # register number follows
+        self.write(self.port(n, PORT_MMD_DATA), reg, 2)
+        self.write(self.port(n, PORT_MMD_SETUP), 1 << 14 | dev, 2)      # data follows
+        if value is None:
+            return self.read(self.port(n, PORT_MMD_DATA), 2)
+        return self.write(self.port(n, PORT_MMD_DATA), value, 2)
+
+    def check_id(self):
+        ident = self.read(CHIP_ID, 4)
+        if ident >> 8 != 0x009567:
+            raise RuntimeError(f'chip number 0x{ident:08x}, not a KSZ9567')
+        return ident & 0xff
+
+    def set_up(self, used):
+        for n in PHY_PORTS:
+            if n not in used:
+                self.write(self.port(n, PORT_PHY_CTRL), BMCR_POWER_DOWN, 2)
+                continue
+            # The errata sheet asks for 100 Mbit/s without negotiation during the writes.
+            self.write(self.port(n, PORT_PHY_CTRL), BMCR_100_FULL, 2)
+            for dev, reg, value in ERRATA + (EEE_ADVERTISE,):
+                self.mmd(n, dev, reg, value)
+            self.write(self.port(n, PORT_PHY_CTRL), BMCR_ANEG_RESTART, 2)
+        for n in ALL_PORTS:
+            self.write(self.port(n, PORT_MSTP_STATE), RX_ON | TX_ON if n in used else LEARN_OFF, 1)
+        self.write(PTP_CLK_CTRL, self.read(PTP_CLK_CTRL, 2) | PTP_CLK_ENABLE, 2)
+        conf = self.read(PTP_MSG_CONF1, 2) & ~(PTP_802_1AS | PTP_TC_P2P | PTP_MASTER)
+        self.write(PTP_MSG_CONF1, conf | PTP_ENABLE | PTP_IPV4_UDP | PTP_1STEP, 2)
+
+    def ready(self):
+        """False after a start of the switch, because it forgets everything."""
+        want = PTP_ENABLE | PTP_IPV4_UDP | PTP_1STEP
+        conf = self.read(PTP_MSG_CONF1, 2) & (want | PTP_802_1AS | PTP_TC_P2P | PTP_MASTER)
+        return conf == want and bool(self.read(PTP_CLK_CTRL, 2) & PTP_CLK_ENABLE)
+
+    def faults(self, used):
+        """Settings that are not as set_up left them."""
+        bad = [] if self.ready() else ['transparent clock is off']
+        for n in sorted(used):
+            if self.mmd(n, *EEE_ADVERTISE[:2]):
+                bad.append(f'port {n}: Energy Efficient Ethernet is on')
+        return bad
+
+    def links(self, used):
+        """Port number -> Mbit/s, 0 without link."""
+        out = {}
+        for n in sorted(used):
+            self.read(self.port(n, PORT_PHY_STATUS), 2)
+            up = self.read(self.port(n, PORT_PHY_STATUS), 2) & 1 << 2
+            out[n] = {0: 10, 1: 100, 2: 1000}.get(self.read(self.port(n, PORT_STATUS), 1) >> 3 & 3, 0) if up else 0
+        return out
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('action', choices=('setup', 'status', 'watch'), help='watch: set up again when the switch has lost its settings')
+    a.add_argument('--bus', default='/dev/rk_i2c_net')
+    a.add_argument('--ports', default='1,2', help='ports in use. 1 is the I210, 2 is LIDAR-A, 3 to 5 are not fitted in the compact pod')
+    args = a.parse_args()
+    used = {int(n) for n in args.ports.split(',')}
+    sw = Switch(Bus(args.bus))
+    if args.action == 'status':
+        print(f'KSZ9567, revision byte 0x{sw.check_id():02x}')
+        for n, speed in sw.links(used).items():
+            print(f'port {n}: {speed} Mbit/s' if speed else f'port {n}: no link')
+        bad = sw.faults(used)
+        print('\n'.join(bad) or 'settings are complete')
+        return 1 if bad else 0
+    if args.action == 'setup':
+        sw.check_id()
+        sw.set_up(used)
+        return 0
+    return watch(sw, used)
+
+
+def watch(sw, used, period=10.0, rounds=None):
+    """Sets the switch up after each of its starts. A set-up breaks the links for a second, so it is not tried for ever."""
+    tries, told = 0, None
+    while rounds is None or rounds > 0:
+        text = None
+        try:
+            sw.check_id()
+            if sw.ready():
+                tries = 0
+            elif tries < 3:
+                tries += 1
+                print('switch has started, setting it up', flush=True)
+                sw.set_up(used)
+            else:
+                text = 'the switch does not keep its settings, giving up'
+        except (OSError, RuntimeError) as e:
+            tries, text = 0, str(e)
+        if text and text != told:
+            print(text, file=sys.stderr, flush=True)
+        told = text
+        rounds = None if rounds is None else rounds - 1
+        time.sleep(period)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

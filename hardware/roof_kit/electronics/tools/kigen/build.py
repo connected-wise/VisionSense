@@ -152,6 +152,7 @@ def main():
     a = ap.parse_args()
     t0 = time.time()
     b = load_board(a.src)
+    b.check()       # before the old files go
     d = b.dir
     tmp = os.path.join(SCR, 'kigen', b.name)
     os.makedirs(tmp, exist_ok=True)
@@ -261,7 +262,7 @@ def render(b, pcb, stem, w=1600):
 def bom(b, path):
     rows = {}
     for p in b.parts:
-        if p.ref.startswith(('H', 'FID', 'TP')) and not p.mpn:
+        if not p.ordered:
             continue
         rows.setdefault((p.value, p.fp.name, p.mpn, p.mfr, p.dnp), []).append(p)
     def key(r):

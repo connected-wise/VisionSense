@@ -56,15 +56,20 @@ compare() {     # copper, mask, paste, drill and netlist against the upstream bo
     mkdir -p "$S/verification"
     "$PY" -B "$S/scripts/verify_copper.py" "$W" "$S/verification/copper-comparison.json" > "$W/compare.log"
     "$PY" -B "$S/scripts/lengths.py" "$W" "$S/verification/lengths.json"
+    "$PY" -B "$S/scripts/check_holes.py" "$W/final.pkl" "$S/verification/holes.json"
 }
 
 fab() {         # fabrication outputs, schematic PDF, pictures
     rm -rf "$S/fab" "$W/fab"; mkdir -p "$S/fab" "$W/fab"
     k10 kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,In7.Cu,In8.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts -o "$X/fab/" "$R/rk-car.kicad_pcb" | tail -1
     k10 kicad-cli pcb export drill --format excellon --excellon-separate-th --generate-map --map-format gerberx2 -o "$X/fab/" "$R/rk-car.kicad_pcb" | tail -1
+    python3 -B "$S/scripts/check_order_notes.py" "$W/fab"
+    cp "$S/scripts/order-notes.txt" "$W/fab/rk-car-order-notes.txt"
+    cp "$S/scripts/order-notes.txt" "$S/fab/rk-car-order-notes.txt"
     (cd "$W/fab" && python3 -m zipfile -c "$S/fab/rk-car-gerbers.zip" ./*)
     cp "$W"/fab/*.drl "$S/fab/"
     k10 kicad-cli pcb export pos --format csv --units mm --side both --exclude-dnp -o "$R/fab/rk-car-placement.csv" "$R/rk-car.kicad_pcb" | tail -1
+    sed -i '/^"TP[0-9]/d' "$S/fab/rk-car-placement.csv"           # test points are copper, not parts
     python3 -B "$S/scripts/bom.py" "$W/rk-car.net" "$W/up.net" "$S/fab/rk-car-bom.csv"
     k10 kicad-cli sch export pdf -o "$R/rk-car-schematic.pdf" "$R/rk-car.kicad_sch" | tail -1
     for side in top bottom; do
@@ -73,9 +78,10 @@ fab() {         # fabrication outputs, schematic PDF, pictures
     done
 }
 
-sim() {         # module peak load on SYS_VIN_HV, automatic start after a gap of the supply
+sim() {         # module peak load on SYS_VIN_HV, automatic start after a gap of the supply, input ripple
     "$PY" -B "$S/sim/peak_load.py" "$W/sim"
     "$PY" -B "$S/sim/start_chain.py" "$W/start"
+    "$PY" -B "$S/sim/vcc_input.py"
 }
 
 doc() {         # pin and length tables of DESIGN.md

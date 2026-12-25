@@ -1,0 +1,29 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Called by 70-rk1.rules with the sysfs path of a serial port or an I2C bus.
+# Prints the fixed name if an rk-... alias of the device tree points to it.
+set -eu
+sys=${RK1_SYSFS:-/sys}
+dt=${RK1_DT:-/proc/device-tree}
+
+# Newer kernels put port devices between the tty and the controller.
+dir=$(readlink -f "$sys$1/device") || exit 1
+while [ ! -e "$dir/of_node" ]; do
+	[ "$dir" != / ] || exit 1
+	dir=$(dirname "$dir")
+done
+node=$(readlink -f "$dir/of_node")
+
+for alias in "$dt"/aliases/rk-*; do
+	[ -e "$alias" ] || continue
+	path=$(tr -d '\0' <"$alias")
+	[ "$(readlink -f "$dt$path")" = "$node" ] || continue
+	case ${alias##*/} in
+	rk-pwr-uart) echo rk_pwr_uart ;;
+	rk-nav-uart) echo rk_nav ;;
+	rk-*-i2c) name=${alias##*/rk-}; echo "rk_i2c_${name%-i2c}" ;;
+	*) exit 1 ;;
+	esac
+	exit 0
+done
+exit 1

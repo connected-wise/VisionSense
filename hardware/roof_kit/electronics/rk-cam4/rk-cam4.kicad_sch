@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "RK-CAM4 quad GMSL2 camera deserializer")
-		(date "2026-12-23")
+		(date "2026-12-25")
 		(rev "A")
 		(company "VisionSense RK1 roof kit")
 		(comment 1 "Derived from Antmicro gmsl-deserializer 1.0.4 (2025-10-09), Apache-2.0")

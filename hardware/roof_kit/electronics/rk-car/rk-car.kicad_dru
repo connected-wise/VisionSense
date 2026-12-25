@@ -35,3 +35,14 @@
 	(condition "(A.NetClass == '*diff*')&&(B.Type == 'Zone')&&(A.Layer == B.Layer)&&(A.NetName != '*USB*')")
 	(constraint clearance (min 1mm))
 )
+
+#-------------- larger holes keep the upstream clearance (RK-CAR ECO-12) --------------
+
+(rule "pad_holes_above_0.20_mm"
+	(condition "A.Type == 'Pad' && A.Hole_Size_X > 0.25mm")
+	(constraint hole_clearance (min 0.22mm))
+)
+(rule "via_holes_above_0.20_mm"
+	(condition "A.Type == 'Via' && A.Hole > 0.25mm")
+	(constraint hole_clearance (min 0.22mm))
+)

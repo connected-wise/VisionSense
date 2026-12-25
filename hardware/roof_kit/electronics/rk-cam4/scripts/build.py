@@ -18,7 +18,7 @@ import sys
 import time
 import zipfile
 
-from ecn import ADDED, BOARD, NAME, REMOVED, REMOVED_REFS, REV, TITLE, UP
+from ecn import ADDED, BOARD, FINISH, NAME, REMOVED, REMOVED_REFS, REV, TITLE, UP
 
 sys.path.insert(0, os.path.join(os.path.dirname(BOARD), 'tools'))
 from kigen.build import SCR, inner, k10, show, summarize             # noqa: E402
@@ -168,7 +168,7 @@ def main():
     show('DRC', gd, a.n)
     cu = json.load(open(f'{WORK}/copper.json'))
     count = lambda g: {f'{k[0]}:{k[1]}': len(v) for k, v in sorted(g.items())}
-    rep = dict(board=NAME, title=TITLE, rev=REV, layers=4, stackup='4 layers, 1.6 mm, 35 um copper, as upstream', size_mm=cu['size_mm'], parts=len(nl['parts']),
+    rep = dict(board=NAME, title=TITLE, rev=REV, layers=4, stackup=f'4 layers, 1.6 mm, 35 um copper, as upstream, finish {FINISH}', size_mm=cu['size_mm'], parts=len(nl['parts']),
                parts_removed=len(REMOVED_REFS), parts_added=len(ADDED), removed=REMOVED, erc_overrides={}, drc_overrides={},
                nets=len({n for n in nl['nets'].values() if not n.startswith('unconnected-')}), erc=count(ge), unrouted=len(js['unconnected_items']), schematic_parity=len(js['schematic_parity']),
                segments=cu['segments'], vias=cu['vias'], drc=count(gd), netlist_against_upstream=json.load(open(f'{WORK}/netcheck.json')), high_speed_copper=cu['high_speed'], i2c_low_level=json.load(open(f'{WORK}/i2c.json')), pcb_file_mb=round(os.path.getsize(pcb) / 1e6, 2))

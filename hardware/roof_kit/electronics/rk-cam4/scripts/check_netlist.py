@@ -8,7 +8,7 @@ The list of parts that may change is fixed here; anything else fails the build.
 import json
 import sys
 
-from ecn import ADDED, NEW_DNP, NEW_VALUE, REMOVED_REFS
+from ecn import ADDED, NEW_DNP, NEW_VALUE, ORDER, REMOVED_REFS
 
 ALLOWED = {
     'PoC feed split into four protected feeds': {'L1', 'L2', 'L3', 'L4', 'R19', 'R20', 'R21', 'R22', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13'},
@@ -35,7 +35,8 @@ assert set(a) == set(b), sorted(set(a) ^ set(b))[:10]
 changed = sorted(p for p in a if a[p][1] != b[p][1] and b[p][0] not in GROUP)
 moved = {p.split('.')[0] for p in a if a[p][1] != b[p][1]} & set().union(*ALLOWED.values())
 bad = [p for p in changed if p.split('.')[0] not in set().union(*ALLOWED.values())]
-VALUES = sorted(['J2', 'J3', 'J4', 'J5', *NEW_VALUE])     # J2 to J5: upstream value names another maker's jack, the part number was right
+# J2 to J5: upstream value names another maker's jack, the part number was right. ORDER: same electrical value, the text names the new part
+VALUES = sorted({'J2', 'J3', 'J4', 'J5', *NEW_VALUE, *(r for refs, value, _ in ORDER if value for r in refs if r not in ADDED)})
 vals = sorted(r for r in kept if up['parts'][r]['value'] != new['parts'][r]['value'])
 dnp = sorted(r for r in kept if up['parts'][r]['dnp'] != new['parts'][r]['dnp'])
 ok = not bad and vals == VALUES and dnp == sorted(NEW_DNP) and moved == set().union(*ALLOWED.values())

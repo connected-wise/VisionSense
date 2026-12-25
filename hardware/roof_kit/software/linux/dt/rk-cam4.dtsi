@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * RK-CAM4 boards behind the multiplexer U43 of RK-CAR.
+ *
+ * Board A sits on channel 0 and board B on channel 2. The two boards carry the
+ * same addresses. The multiplexer opens one channel at a time and closes it
+ * after every transfer.
+ *
+ * Define RK_CAM_BOARD_B before the include to add board B.
+ */
+
+#include "rk-car-pins.h"
+
+#ifdef RK_CAM_BOARD_B
+#define RK_NUM_CAMS 6
+#else
+#define RK_NUM_CAMS 4
+#endif
+
+#define RK_STR(x_) RK_STR2(x_)
+#define RK_STR2(x_) #x_
+
+/*
+ * One camera: board letter, number, position, alias, link, CSI index and name,
+ * virtual channel, capture channel.
+ *
+ * serdes_pix_clk_hz is the lane rate of the deserializer: 1200 Mbit/s x 4
+ * lanes / 16 bit. The blanking of the camera is not published, so line_length
+ * is the active width and pix_clk_hz a round value above 1920 x 1536 x 30 Hz.
+ * They only size memory bandwidth.
+ */
+#define RK_CAMERA(board_, n_, al_, lnk_, csi_, serial_, vc_)			\
+	cam_c##n_: camera@al_ {						\
+		compatible = "rk1,isx031-gmsl2";			\
+		reg = <0x##al_>;						\
+		rk1,deserializer = <&des_##board_>;			\
+		rk1,link = <lnk_>;					\
+		sensor_model = "isx031";				\
+		use_sensor_mode_id = "false";				\
+		mode0 {							\
+			mclk_khz = "24000";				\
+			num_lanes = "4";				\
+			tegra_sinterface = serial_;			\
+			vc_id = #vc_;					\
+			phy_mode = "DPHY";				\
+			discontinuous_clk = "no";			\
+			dpcm_enable = "false";				\
+			cil_settletime = "0";				\
+			mode_type = "yuv";				\
+			pixel_phase = "uyvy";				\
+			csi_pixel_bit_depth = "16";			\
+			dynamic_pixel_bit_depth = "16";			\
+			active_w = "1920";				\
+			active_h = "1536";				\
+			readout_orientation = "0";			\
+			line_length = "1920";				\
+			inherent_gain = "1";				\
+			mclk_multiplier = "4";				\
+			pix_clk_hz = "100000000";			\
+			serdes_pix_clk_hz = "300000000";		\
+			gain_factor = "1";				\
+			min_gain_val = "1";				\
+			max_gain_val = "1";				\
+			step_gain_val = "1";				\
+			default_gain = "1";				\
+			min_hdr_ratio = "1";				\
+			max_hdr_ratio = "1";				\
+			framerate_factor = "1000000";			\
+			min_framerate = "30000000";			\
+			max_framerate = "30000000";			\
+			step_framerate = "1";				\
+			default_framerate = "30000000";			\
+			exposure_factor = "1000000";			\
+			min_exp_time = "1";				\
+			max_exp_time = "33000";				\
+			step_exp_time = "1";				\
+			default_exp_time = "10000";			\
+			embedded_metadata_height = "0";			\
+		};							\
+		ports {							\
+			#address-cells = <1>;				\
+			#size-cells = <0>;				\
+			port@0 {					\
+				reg = <0>;				\
+				cam_c##n_##_out: endpoint {		\
+					vc-id = <vc_>;			\
+					port-index = <csi_>;		\
+					bus-width = <4>;		\
+					remote-endpoint = <&csi_c##n_##_in>; \
+				};					\
+			};						\
+		};							\
+	}
+
+#define RK_CSI_CHANNEL(n_, csi_, vc_)					\
+	channel@n_ {							\
+		reg = <n_>;						\
+		ports {							\
+			#address-cells = <1>;				\
+			#size-cells = <0>;				\
+			port@0 {					\
+				reg = <0>;				\
+				csi_c##n_##_in: endpoint {		\
+					vc-id = <vc_>;			\
+					port-index = <csi_>;		\
+					bus-width = <4>;		\
+					remote-endpoint = <&cam_c##n_##_out>; \
+				};					\
+			};						\
+			port@1 {					\
+				reg = <1>;				\
+				csi_c##n_##_out: endpoint {		\
+					remote-endpoint = <&vi_c##n_##_in>; \
+				};					\
+			};						\
+		};							\
+	}
+
+#define RK_VI_PORT(n_, csi_, vc_)						\
+	port@n_ {							\
+		reg = <n_>;						\
+		vi_c##n_##_in: endpoint {				\
+			vc-id = <vc_>;					\
+			port-index = <csi_>;				\
+			bus-width = <4>;				\
+			remote-endpoint = <&csi_c##n_##_out>;		\
+		};							\
+	}
+
+#define RK_MODULE(n_, chan_, al_, pos_)					\
+	module##n_ {							\
+		badge = RK_STR(rk1_c##n_##_isx031);			\
+		position = pos_;						\
+		orientation = "0";					\
+		drivernode0 {						\
+			pcl_id = "v4l2_sensor";				\
+			sysfs-device-tree = RK_STR(RK_I2C4_SYSFS/i2c-mux@70/i2c@chan_/camera@al_); \
+		};							\
+	}
+
+/*
+ * One GMSL2 link. The baseline camera has a MAX96717F, which runs at 3 Gbit/s
+ * only. Its native addresses are from the maker's overlay and datasheet:
+ * serializer 0x40, control 0x5d (0x1a in the datasheet), memory 0x51.
+ */
+#define RK_LINK(n_, ser_, cam_, mem_, ctl_, vc_)				\
+	link@n_ {							\
+		reg = <n_>;						\
+		rk1,serializer = "max96717f";				\
+		rk1,rate-gbps = <3>;					\
+		rk1,serializer-addr = <0x40 ser_>;			\
+		rk1,camera-addr = <0x5d cam_>;				\
+		rk1,memory-addr = <0x51 mem_>;				\
+		rk1,sync-mfp = <7>;					\
+		rk1,csi-controller = <ctl_>;				\
+		rk1,virtual-channel = <vc_>;				\
+	}
+
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			/* 12 V of the camera boards. RK-PWR switches it, the
+			 * module cannot. It is off until RK-PWR hears READY.
+			 */
+			rk_cam_a_12v: regulator-rk-cam-a-12v {
+				compatible = "regulator-fixed";
+				regulator-name = "RK_CAM_A_12V";
+				regulator-min-microvolt = <12000000>;
+				regulator-max-microvolt = <12000000>;
+				regulator-always-on;
+			};
+
+#ifdef RK_CAM_BOARD_B
+			rk_cam_b_12v: regulator-rk-cam-b-12v {
+				compatible = "regulator-fixed";
+				regulator-name = "RK_CAM_B_12V";
+				regulator-min-microvolt = <12000000>;
+				regulator-max-microvolt = <12000000>;
+				regulator-always-on;
+			};
+#endif
+
+			tegra-capture-vi {
+				num-channels = <RK_NUM_CAMS>;
+				ports {
+					#address-cells = <1>;
+					#size-cells = <0>;
+					RK_VI_PORT(0, 2, 0);
+					RK_VI_PORT(1, 2, 1);
+					RK_VI_PORT(2, 0, 0);
+					RK_VI_PORT(3, 0, 1);
+#ifdef RK_CAM_BOARD_B
+					RK_VI_PORT(4, 4, 0);
+					RK_VI_PORT(5, 4, 1);
+#endif
+				};
+			};
+
+			tegra-camera-platform {
+				compatible = "nvidia, tegra-camera-platform";
+				modules {
+					RK_MODULE(0, 0, 11, "front");
+					RK_MODULE(1, 0, 12, "fronttele");
+					RK_MODULE(2, 0, 13, "left");
+					RK_MODULE(3, 0, 14, "right");
+#ifdef RK_CAM_BOARD_B
+					RK_MODULE(4, 2, 15, "rear");
+					RK_MODULE(5, 2, 16, "reartele");
+#endif
+				};
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/bus@0/host1x@8181200000/nvcsi@8188000000";
+		__overlay__ {
+			num-channels = <RK_NUM_CAMS>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			RK_CSI_CHANNEL(0, 2, 0);
+			RK_CSI_CHANNEL(1, 2, 1);
+			RK_CSI_CHANNEL(2, 0, 0);
+			RK_CSI_CHANNEL(3, 0, 1);
+#ifdef RK_CAM_BOARD_B
+			RK_CSI_CHANNEL(4, 4, 0);
+			RK_CSI_CHANNEL(5, 4, 1);
+#endif
+		};
+	};
+
+	fragment@2 {
+		target-path = RK_I2C4_PATH;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+			/* 400 kHz only after the levels and edges were measured. */
+			clock-frequency = <100000>;
+
+			i2c-mux@70 {
+				compatible = "nxp,pca9548";
+				reg = <0x70>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				i2c-mux-idle-disconnect;
+
+				i2c@0 {
+					reg = <0>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					poc_a: poc@28 {
+						compatible = "maxim,max20087";
+						reg = <0x28>;
+						in-supply = <&rk_cam_a_12v>;
+						vdd-supply = <&rk_cam_a_ffc>;
+
+						regulators {
+							poc_a1: OUT1 {
+								regulator-name = "RK_POC_C0";
+							};
+							poc_a2: OUT2 {
+								regulator-name = "RK_POC_C1";
+							};
+							poc_a3: OUT3 {
+								regulator-name = "RK_POC_C2";
+							};
+							poc_a4: OUT4 {
+								regulator-name = "RK_POC_C3";
+							};
+						};
+					};
+
+					des_a: deserializer@27 {
+						compatible = "rk1,max96724";
+						reg = <0x27>;
+						#address-cells = <1>;
+						#size-cells = <0>;
+						label = "RK-CAM4-A";
+						rk1,poc-monitor = <&poc_a>;
+						rk1,lane-rate-mbps = <1200>;
+						rk1,sync-mfp = <2>;
+						link0-supply = <&poc_a1>;
+						link1-supply = <&poc_a2>;
+						link2-supply = <&poc_a3>;
+						link3-supply = <&poc_a4>;
+						RK_LINK(0, 0x41, 0x11, 0x61, 1, 0);
+						RK_LINK(1, 0x42, 0x12, 0x62, 1, 1);
+						RK_LINK(2, 0x43, 0x13, 0x63, 2, 0);
+						RK_LINK(3, 0x44, 0x14, 0x64, 2, 1);
+					};
+
+					RK_CAMERA(a, 0, 11, 0, 2, "serial_c", 0);
+					RK_CAMERA(a, 1, 12, 1, 2, "serial_c", 1);
+					RK_CAMERA(a, 2, 13, 2, 0, "serial_a", 0);
+					RK_CAMERA(a, 3, 14, 3, 0, "serial_a", 1);
+				};
+
+#ifdef RK_CAM_BOARD_B
+				i2c@2 {
+					reg = <2>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					/* Links C and D are free. Nothing uses
+					 * OUT3 and OUT4, so the kernel turns
+					 * them off.
+					 */
+					poc_b: poc@28 {
+						compatible = "maxim,max20087";
+						reg = <0x28>;
+						in-supply = <&rk_cam_b_12v>;
+						vdd-supply = <&rk_cam_b_ffc>;
+
+						regulators {
+							poc_b1: OUT1 {
+								regulator-name = "RK_POC_C4";
+							};
+							poc_b2: OUT2 {
+								regulator-name = "RK_POC_C5";
+							};
+							OUT3 {
+								regulator-name = "RK_POC_B3";
+							};
+							OUT4 {
+								regulator-name = "RK_POC_B4";
+							};
+						};
+					};
+
+					des_b: deserializer@27 {
+						compatible = "rk1,max96724";
+						reg = <0x27>;
+						#address-cells = <1>;
+						#size-cells = <0>;
+						label = "RK-CAM4-B";
+						rk1,poc-monitor = <&poc_b>;
+						rk1,lane-rate-mbps = <1200>;
+						rk1,sync-mfp = <2>;
+						link0-supply = <&poc_b1>;
+						link1-supply = <&poc_b2>;
+						RK_LINK(0, 0x45, 0x15, 0x65, 1, 0);
+						RK_LINK(1, 0x46, 0x16, 0x66, 1, 1);
+					};
+
+					RK_CAMERA(b, 4, 15, 0, 4, "serial_e", 0);
+					RK_CAMERA(b, 5, 16, 1, 4, "serial_e", 1);
+				};
+#endif
+			};
+		};
+	};
+};

@@ -1,0 +1,106 @@
+{
+ "holes": {
+  "0.20 mm plated": 3285,
+  "0.30 mm plated": 33,
+  "0.60 mm plated": 20,
+  "0.80 mm plated": 4,
+  "0.85 mm plated": 1,
+  "0.90 mm not plated": 2,
+  "0.95 mm not plated": 9,
+  "0.99 mm not plated": 6,
+  "1.00 mm not plated": 5,
+  "1.10 mm not plated": 7,
+  "1.10 mm plated": 7,
+  "1.27 mm not plated": 2,
+  "1.30 mm not plated": 4,
+  "1.60 mm not plated": 4,
+  "1.80 mm plated": 6,
+  "3.00 mm not plated": 2,
+  "3.20 mm not plated": 2,
+  "3.70 mm plated": 9,
+  "4.40 mm plated": 4
+ },
+ "holes_smaller_than_the_new_tool": 0,
+ "board_thickness_mm": 1.694,
+ "aspect_ratio": 8.47,
+ "smallest_ring_mm": {
+  "value": 0.1249,
+  "at": "via 100.050 55.900",
+  "limit": 0.125
+ },
+ "small_holes_that_open_into_a_solder_pad": {
+  "holes": 1059,
+  "pads": 968,
+  "pads_of_J1": 366,
+  "pads_of_J18": 321
+ },
+ "larger_plated_via_holes_in_a_solder_pad": 0,
+ "hole_wall_to_foreign_copper_mm": {
+  "limit": 0.17,
+  "smallest": 0.1704,
+  "layers": {
+   "F.Cu": {
+    "value": 0.2242,
+    "hole": "via 60.600 85.900 GND",
+    "copper": "pad C157.1 +3V3"
+   },
+   "In1.Cu": {
+    "value": 0.1704,
+    "hole": "via 161.400 76.460 +20V",
+    "copper": "zone GND"
+   },
+   "In2.Cu": {
+    "value": 0.1704,
+    "hole": "via 132.825 56.750 GND",
+    "copper": "zone +3V3"
+   },
+   "In3.Cu": {
+    "value": 0.1704,
+    "hole": "via 161.400 76.460 +20V",
+    "copper": "zone GND"
+   },
+   "In4.Cu": {
+    "value": 0.1704,
+    "hole": "via 182.509 124.897 /DCDC/3V3_OUT",
+    "copper": "zone +5V"
+   },
+   "In5.Cu": {
+    "value": 0.1704,
+    "hole": "via 170.450 81.900 GND",
+    "copper": "zone VCC"
+   },
+   "In6.Cu": {
+    "value": 0.1704,
+    "hole": "via 161.400 76.460 +20V",
+    "copper": "zone GND"
+   },
+   "In7.Cu": {
+    "value": 0.175,
+    "hole": "via 132.825 56.750 GND",
+    "copper": "track /Recovery USB/USB0.D-"
+   },
+   "In8.Cu": {
+    "value": 0.1704,
+    "hole": "via 161.400 76.460 +20V",
+    "copper": "zone GND"
+   },
+   "B.Cu": {
+    "value": 0.225,
+    "hole": "via 175.095 64.575 +12V",
+    "copper": "track /DCDC/CARRIER_PWR_ON"
+   }
+  }
+ },
+ "places_below_0.22_mm": 1440,
+ "holes_that_touch_copper_of_another_net": [],
+ "hole_to_hole_mm": {
+  "limit": 0.29,
+  "value": 0.2909,
+  "between": [
+   "via 161.860 92.696",
+   "via 162.200 93.050"
+  ],
+  "pairs_below_limit": 0
+ },
+ "ok": true
+}
