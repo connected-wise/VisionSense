@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 2.604588 -5.512148 180)
 		(layer "F.SilkS")
-		(uuid "6353d64e-feb4-40e5-b635-6d0cd376d5cb")
+		(uuid "0eb194c8-2333-48c8-b63f-5b1c2d11e5c3")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -20,7 +20,7 @@
 	(property "Value" "Conn_Molex_Nano-Fit_1x2_SMD_1054301202"
 		(at 0 7.1 180)
 		(layer "F.Fab")
-		(uuid "7f57550c-09bb-40e4-aea5-2f4f34450ffe")
+		(uuid "cd8d0985-162e-4e0b-9a73-5c6922fa4830")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -33,7 +33,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "aa35016c-25f9-45ad-9804-f72926dff8b3")
+		(uuid "f03bc37c-f4dc-418a-94d0-4d18d366b009")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "ff118092-a297-4549-8faa-96ffe61299a1")
+		(uuid "30376b4a-3d31-4967-a8f0-434a1636c357")
 		(effects
 			(font
 				(size 1.27 1.27)

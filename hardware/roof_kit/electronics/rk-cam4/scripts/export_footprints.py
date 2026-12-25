@@ -36,5 +36,6 @@ for f in sorted(b.GetFootprints(), key=lambda f: (f.IsFlipped(), f.GetOrientatio
     c.SetSheetfile('')
     c.SetDNP(False)
     c.SetExcludedFromBOM(False)
+    c.SetExcludedFromPosFiles(False)
     io.FootprintSave(dst, c)
 print(f'library: {len(done)} footprints')

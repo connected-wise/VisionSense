@@ -468,6 +468,10 @@ def main():
         f.SetFPID(pcbnew.LIB_ID(NAME, str(f.GetFPID().GetLibItemName())))
         f.SetDNP(part['dnp'])
         f.SetExcludedFromBOM(part['no_bom'])
+        f.SetExcludedFromPosFiles(part['dnp'] or part['no_bom'] or ref.startswith('TP'))     # nothing to place: not fitted, or a bare test pad
+        if ref in NEW_DNP and ref[0] == 'H':       # no solder paste where the standoff and the screw head sit
+            for p in [p for p in f.Pads() if not p.GetNumber()]:
+                f.Delete(p)
         name = str(f.GetFPID().GetLibItemName())
         f.Models().clear()
         if name in MODELS or name in OWN_MODELS:

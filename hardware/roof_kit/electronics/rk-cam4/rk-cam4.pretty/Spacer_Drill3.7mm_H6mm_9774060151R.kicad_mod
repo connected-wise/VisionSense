@@ -7,7 +7,7 @@
 	(property "Reference" "REF**"
 		(at 0 -3.2 0)
 		(layer "F.SilkS")
-		(uuid "60d3a0b7-7519-416b-9905-2a3739e10fac")
+		(uuid "522670a4-b286-4361-95f8-db1de91bd195")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -19,7 +19,7 @@
 	(property "Value" "Spacer_Drill3.7mm_H6mm_9774060151R"
 		(at 0 4 0)
 		(layer "F.Fab")
-		(uuid "a7ef5ad6-391f-44d7-bbb5-1e21f6c35a6d")
+		(uuid "3647ea79-2f63-4c2e-90ca-bd8709d550f1")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -32,7 +32,7 @@
 		(at 0 0 0)
 		(layer "B.Fab")
 		(hide yes)
-		(uuid "4a924eda-f16c-480a-9d22-83f5ab425a2b")
+		(uuid "16c241f8-6350-4fc6-8459-76126762231d")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(at 0 0 0)
 		(layer "B.Fab")
 		(hide yes)
-		(uuid "7f3ffc9e-6038-4e59-becd-fe678b5cca9a")
+		(uuid "fcc83ee8-733b-4d46-ab71-1fba4f5b59cc")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -126,338 +126,6 @@
 		(fill no)
 		(layer "F.Fab")
 		(uuid "92bbbbb0-998c-4717-8567-e95aa5dae650")
-	)
-	(pad "" smd custom
-		(at -1.7 -1.7)
-		(size 0.62 0.62)
-		(layers "F.Paste")
-		(thermal_bridge_angle 90)
-		(options
-			(clearance outline)
-			(anchor circle)
-		)
-		(primitives
-			(gr_arc
-				(start -0.250195 1.279127)
-				(mid 0.285453 0.294389)
-				(end 1.266786 -0.24747)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.34334 1.279127)
-				(mid 0.218448 0.232562)
-				(end 1.259603 -0.339191)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.436309 1.279127)
-				(mid 0.152481 0.169693)
-				(end 1.255279 -0.431435)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.529126 1.279127)
-				(mid 0.087543 0.105785)
-				(end 1.253811 -0.524161)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.621807 1.279127)
-				(mid 0.0309 0.033527)
-				(end 1.275473 -0.621136)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.71437 1.279127)
-				(mid -0.037759 -0.026651)
-				(end 1.263664 -0.711602)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.806826 1.279127)
-				(mid -0.105837 -0.087395)
-				(end 1.253435 -0.802342)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.899187 1.279127)
-				(mid -0.165236 -0.156885)
-				(end 1.267475 -0.897258)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.991463 1.279127)
-				(mid -0.228522 -0.222449)
-				(end 1.270645 -0.990112)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -1.083663 1.279127)
-				(mid -0.294507 -0.285313)
-				(end 1.266278 -1.081674)
-				(width 0.2)
-			)
-			(gr_line
-				(start 1.279127 -0.250195)
-				(end 1.279127 -1.083663)
-				(width 0.2)
-			)
-			(gr_line
-				(start -0.250195 1.279127)
-				(end -1.083663 1.279127)
-				(width 0.2)
-			)
-		)
-		(uuid "5f8c8acb-d626-4fe3-91e8-32c92c6858a5")
-	)
-	(pad "" smd custom
-		(at -1.7 1.7 90)
-		(size 0.62 0.62)
-		(layers "F.Paste")
-		(thermal_bridge_angle 90)
-		(options
-			(clearance outline)
-			(anchor circle)
-		)
-		(primitives
-			(gr_arc
-				(start -0.250195 1.279127)
-				(mid 0.285453 0.294389)
-				(end 1.266786 -0.24747)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.34334 1.279127)
-				(mid 0.218448 0.232562)
-				(end 1.259603 -0.339191)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.436309 1.279127)
-				(mid 0.152481 0.169693)
-				(end 1.255279 -0.431435)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.529126 1.279127)
-				(mid 0.087543 0.105785)
-				(end 1.253811 -0.524161)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.621807 1.279127)
-				(mid 0.0309 0.033527)
-				(end 1.275473 -0.621136)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.71437 1.279127)
-				(mid -0.037759 -0.026651)
-				(end 1.263664 -0.711602)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.806826 1.279127)
-				(mid -0.105837 -0.087395)
-				(end 1.253435 -0.802342)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.899187 1.279127)
-				(mid -0.165236 -0.156885)
-				(end 1.267475 -0.897258)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.991463 1.279127)
-				(mid -0.228522 -0.222449)
-				(end 1.270645 -0.990112)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -1.083663 1.279127)
-				(mid -0.294507 -0.285313)
-				(end 1.266278 -1.081674)
-				(width 0.2)
-			)
-			(gr_line
-				(start 1.279127 -0.250195)
-				(end 1.279127 -1.083663)
-				(width 0.2)
-			)
-			(gr_line
-				(start -0.250195 1.279127)
-				(end -1.083663 1.279127)
-				(width 0.2)
-			)
-		)
-		(uuid "81dad7dd-1bca-4515-8868-91f793e5f02e")
-	)
-	(pad "" smd custom
-		(at 1.7 -1.7 270)
-		(size 0.62 0.62)
-		(layers "F.Paste")
-		(thermal_bridge_angle 90)
-		(options
-			(clearance outline)
-			(anchor circle)
-		)
-		(primitives
-			(gr_arc
-				(start -0.250195 1.279127)
-				(mid 0.285453 0.294389)
-				(end 1.266786 -0.24747)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.34334 1.279127)
-				(mid 0.218448 0.232562)
-				(end 1.259603 -0.339191)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.436309 1.279127)
-				(mid 0.152481 0.169693)
-				(end 1.255279 -0.431435)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.529126 1.279127)
-				(mid 0.087543 0.105785)
-				(end 1.253811 -0.524161)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.621807 1.279127)
-				(mid 0.0309 0.033527)
-				(end 1.275473 -0.621136)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.71437 1.279127)
-				(mid -0.037759 -0.026651)
-				(end 1.263664 -0.711602)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.806826 1.279127)
-				(mid -0.105837 -0.087395)
-				(end 1.253435 -0.802342)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.899187 1.279127)
-				(mid -0.165236 -0.156885)
-				(end 1.267475 -0.897258)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.991463 1.279127)
-				(mid -0.228522 -0.222449)
-				(end 1.270645 -0.990112)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -1.083663 1.279127)
-				(mid -0.294507 -0.285313)
-				(end 1.266278 -1.081674)
-				(width 0.2)
-			)
-			(gr_line
-				(start 1.279127 -0.250195)
-				(end 1.279127 -1.083663)
-				(width 0.2)
-			)
-			(gr_line
-				(start -0.250195 1.279127)
-				(end -1.083663 1.279127)
-				(width 0.2)
-			)
-		)
-		(uuid "dfa7208f-5147-481f-ac9f-3aa5a7d9c822")
-	)
-	(pad "" smd custom
-		(at 1.7 1.7 180)
-		(size 0.62 0.62)
-		(layers "F.Paste")
-		(thermal_bridge_angle 90)
-		(options
-			(clearance outline)
-			(anchor circle)
-		)
-		(primitives
-			(gr_arc
-				(start -0.250195 1.279127)
-				(mid 0.285453 0.294389)
-				(end 1.266786 -0.24747)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.34334 1.279127)
-				(mid 0.218448 0.232562)
-				(end 1.259603 -0.339191)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.436309 1.279127)
-				(mid 0.152481 0.169693)
-				(end 1.255279 -0.431435)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.529126 1.279127)
-				(mid 0.087543 0.105785)
-				(end 1.253811 -0.524161)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.621807 1.279127)
-				(mid 0.0309 0.033527)
-				(end 1.275473 -0.621136)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.71437 1.279127)
-				(mid -0.037759 -0.026651)
-				(end 1.263664 -0.711602)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.806826 1.279127)
-				(mid -0.105837 -0.087395)
-				(end 1.253435 -0.802342)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.899187 1.279127)
-				(mid -0.165236 -0.156885)
-				(end 1.267475 -0.897258)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -0.991463 1.279127)
-				(mid -0.228522 -0.222449)
-				(end 1.270645 -0.990112)
-				(width 0.2)
-			)
-			(gr_arc
-				(start -1.083663 1.279127)
-				(mid -0.294507 -0.285313)
-				(end 1.266278 -1.081674)
-				(width 0.2)
-			)
-			(gr_line
-				(start 1.279127 -0.250195)
-				(end 1.279127 -1.083663)
-				(width 0.2)
-			)
-			(gr_line
-				(start -0.250195 1.279127)
-				(end -1.083663 1.279127)
-				(width 0.2)
-			)
-		)
-		(uuid "5daf8daa-4e4c-4318-8400-8c64f264ccc3")
 	)
 	(pad "1" thru_hole circle
 		(at 0 0)

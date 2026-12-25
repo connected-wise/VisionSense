@@ -1,7 +1,9 @@
 # RK-CAM4 rev A: quad GMSL2 camera deserializer and the camera link
 
 RK-CAM4 takes four automotive cameras over coax, powers them through the same coax and hands the video to the Jetson carrier as two
-four-lane CSI-2 ports. Each kit has two identical boards: board A for cameras C0 to C3, board B for C4 to C6 and one spare input.
+four-lane CSI-2 ports. Each kit has two identical boards. Board A serves cameras C0 to C3. Board B serves C4 and C5 and has two free inputs.
+
+This document describes the board in the compact pod: about 420 x 400 mm, six cameras, no cabin unit. Where `spec.yaml` still describes the larger roof unit with seven cameras, this document follows the pod.
 
 Status: engineering release for a prototype. The board has not been built. The rule checks in section 14 passed. No electrical test has been done.
 
@@ -26,21 +28,26 @@ Source numbers in square brackets point to section 16.
 | Deserializer | U7, MAX96724GTN/VY+ | D |
 | Camera supply | 12 V on each coax, four separate switches with a 362 mA limit, U9 MAX20087ATPA/VY+ | D, C |
 | Board supply | 9 to 15 V on J1. The kit feeds 12 V from RK-PWR J3 (board A) or J4 (board B) | D |
-| Board current at 12 V | 0.95 A with four 2.4 W cameras, 1.71 A if all four outputs sit at the highest limit | C |
+| Board current at 12 V | Board A: 0.95 A with four 2.4 W cameras. Board B: 0.55 A with two. 1.71 A if all four outputs sit at the highest limit | C |
 | Frame sync | 3.3 V logic on J7, 30 Hz, from RK-NET J8 (board A) or J9 (board B) | D |
 | I2C | 3.3 V on the FFC. MAX96724 at 0x27, MAX20087 at 0x28 (7 bit) | D, E |
-| Size | 75.0 x 60.0 mm outline, 4 layers, 1.6 mm, 227 parts | D |
+| Size | 75.0 x 60.0 mm outline, 4 layers, 1.6 mm, 227 footprints, 184 parts fitted | D |
 
 `spec.yaml` gives 75.1 x 60.1 mm. That figure includes the width of the outline drawing line. The board did not grow.
 
 The PoC input range ends at 15 V, not at the 16 V that some cameras accept. The MAX20087 is specified for 3 to 15 V at its input [6] (E). The kit bus is regulated to 12 V, so this has no effect in the kit.
+
+### Operation without a cabin unit
+
+RK-CAM4 has no input from a cabin unit, the ignition or a stop loop (D, from the netlist). It runs when two things are present: 12 V on J1 from RK-PWR and the two FFC supplies from RK-CAR. Neither needs a cabin unit. An open stop loop
+takes the 12 V away only if jumper JP3 on RK-PWR is closed. JP3 is open as built.
 
 ### What is ours and what is Antmicro's
 
 | Block | Origin |
 |---|---|
 | MAX96724 circuit, straps, crystal, decoupling, GMSL2 inputs, ESD arrays, CSI-2 routing, FFC pinout | Antmicro, unchanged |
-| PoC filters, buck converters, reverse polarity protection, I2C level shifter, buffers U1 and U2 | Antmicro. Three LED resistors and two enable divider resistors have new values |
+| PoC filters, buck converters, reverse polarity protection, I2C level shifter, buffers U1 and U2 | Antmicro. Three LED resistors, two enable divider resistors and four I2C resistors have new values. Four I2C resistors and the four spacers are not fitted |
 | Camera power protector U9 with its parts, four separate feeds, frame sync input J7 | Ours |
 | Removed: 12 V boost converter, FFC 5 V limiter | Ours |
 
@@ -74,7 +81,7 @@ flowchart LR
   J6 -- "3.3 V, I2C" --> U9
   NET["RK-NET J8 or J9, FSYNC"] --> U2
   U2 -- "MFP2, MFP3" --> U7
-  J6 --> CAR["RK-CAR J11 (A) or J10 (B)"]
+  J6 --> CAR["RK-CAR J11 (A) or J10 (B)<br/>U71 switches the 3.3 V and 5 V"]
 ```
 
 ## 3. Connectors
@@ -92,10 +99,12 @@ Mating housing 105307-1202, rated 6.5 A per contact (E). The connector matches `
 
 | Connector | Channel | MAX96724 link | MAX20087 output | Board A | Board B |
 |---|---|---|---|---|---|
-| J2 | A | A | OUT1 | C0 front wide | C4 rear left |
-| J3 | B | B | OUT2 | C1 front tele | C5 rear right |
-| J4 | C | C | OUT3 | C2 left cross | C6 rear tele |
-| J5 | D | D | OUT4 | C3 right cross | spare |
+| J2 | A | A | OUT1 | C0 front wide | C4 rear wide |
+| J3 | B | B | OUT2 | C1 front long range | C5 rear long range |
+| J4 | C | C | OUT3 | C2 left | free |
+| J5 | D | D | OUT4 | C3 right | free |
+
+J4 and J5 of board B carry 12 V after power-up like every other output. Switch OUT3 and OUT4 of board B off in software and put caps on the two jacks.
 
 Code Z and 50 ohm agree with excerpts from TE and a distributor [10].
 
@@ -117,14 +126,16 @@ Pin N of J6 goes to pin N of the carrier connector. The table was read from the 
 | 28, 29 | CSI1.CLK N, P | CAM1, CSI0_CLK | CAM3, CSI6_CLK |
 | 32 | Trigger to MFP0 and MFP1 | VSYNC_CAM0, GPIO45 | VSYNC_CAM2, GPIO47 |
 | 34 | Open, R10 not fitted | VSYNC_CAM1, GPIO46 | VSYNC_CAM3, GPIO48 |
-| 39, 40 | SDA, SCL through R11, R13 | Mux U43 channel 0 | Mux U43 channel 2 |
-| 41, 42 | SDA, SCL through R12, R14, same bus | Mux U43 channel 1 | Mux U43 channel 3 |
-| 47, 48 | 3.3 V in | CSIA_3V3 | CSIB_3V3 |
-| 49, 50 | 5 V in | CSIA_5V | CSIB_5V |
+| 39, 40 | SDA, SCL through R11, R13 (0 ohm) | Mux U43 channel 0 | Mux U43 channel 2 |
+| 41, 42 | Open, R12 and R14 not fitted | Mux U43 channel 1 | Mux U43 channel 3 |
+| 47, 48 | 3.3 V in, switched on RK-CAR | CSIA_3V3 from U45 | CSIB_3V3 from U47 |
+| 49, 50 | 5 V in, switched on RK-CAR | CSIA_5V from U44 | CSIB_5V from U46 |
 | 9, 12, 15, 18, 27, 30, MP1, MP2 | GND | GND | GND |
 | 13, 14, 16, 17, 31, 33, 35 to 38, 43 to 46 | Not connected | | |
 
-The 3.3 V feeds U8, the logic of U9 and one LED. The 5 V only feeds LEDs. The FFC carries no camera power.
+The 3.3 V feeds U8, the logic of U9 and one LED. The 5 V only feeds LEDs. The FFC carries no camera power. Both supplies are **off** after a reset of the carrier. Section 4 says how to switch them on.
+
+Board B uses only CSI0 on carrier port CAM2. CSI1 on carrier port CAM3 has no camera in the pod.
 
 ### J7, frame sync input, JST SM04B-SRSS-TB
 
@@ -137,19 +148,29 @@ The 3.3 V feeds U8, the logic of U9 and one LED. The 5 V only feeds LEDs. The FF
 
 The same pinout is on RK-NET J8 and J9. The cable is one to one.
 
-### FFC and board position in the enclosure
+### FFC and board position in the pod
 
 The two FFC connectors have the contacts on the board side. J6 is on the top face of RK-CAM4. J10 and J11 are on the bottom face of RK-CAR. The
 cable must therefore have its **contacts on opposite sides** at the two ends. A cable with contacts on the same side does not make contact at one end.
 
-Positions were compared in carrier coordinates (C, from both board files and `board_layout_in_carrier_coords`):
+The two boards need these positions, so that the connectors face each other. All numbers are carrier coordinates (C, from the board files of RK-CAM4 and RK-CAR).
 
-| Board | Finding | Recommendation |
+| | Board A | Board B |
 |---|---|---|
-| A | J6 centre is at y = 108.0 with the spec position, J11 centre at y = 103.7. The cable would run 4.3 mm out of line over a gap of about 9 mm | Move board A by 4.3 mm, to y from 69.7 to 129.7 |
-| B | J6 opens to +x, but J10 opens to -y. A straight cable cannot join them | Either fold the cable once by 180 degrees and once by 45 degrees (pin 1 still meets pin 1, opposite-side contacts still right, about 100 mm), or turn board B by 90 degrees clockwise to x from 179.9 to 239.9 and y from -29 to 46. The FAKRA jacks then face +x |
+| Board x | -24 to 51 | 179.9 to 239.9 |
+| Board y | 69.7 to 129.7 | -29 to 46 |
+| Turned, seen from the top | no | 90 degrees clockwise |
+| Centre of J6 | y = 103.72 | x = 205.88 |
+| Centre of the carrier connector | J11, y = 103.71 | J10, x = 205.91 |
+| Pin 1 of J6 and of the carrier connector | y = 115.97 and 115.96 | x = 193.63 and 193.66 |
+| Gap between the two connectors | about 8.8 mm | about 7.6 mm |
+| FAKRA jacks face | front of the car | right side of the car |
 
-The spec position of board B stays usable with the folded cable. The mechanical design must choose. Keep the fold radius above the cable maker's limit.
+`board_layout_in_carrier_coords` in `spec.yaml` still has the old positions, and `mechanical/pod/pod.py` uses them. There J6 of board A sits 4.3 mm beside J11, and J6 of board B looks to the side while J10 looks to the front. A 25 mm wide cable cannot
+bridge either. The pod model must take the positions of this table (section 15, item 3).
+
+Cable: 50 ways, 0.5 mm pitch, contacts on opposite sides. Wuerth 687750050002 is a stock part of this kind, 50 mm long (E, [18]). About 42 mm of it stay outside the connectors (A). In the gap they form an arc about 19 mm high (C). The pod leaves 28 mm above
+the board. A 30 mm cable made to order gives a flatter arc. The cable is not on this board's parts list. It belongs on the list of the kit, twice.
 
 ## 4. Power
 
@@ -159,8 +180,8 @@ flowchart LR
   P12 --> U9["U9 MAX20087"] --> PoC["4 x PoC filter"]
   P12 --> U4["U4 AP62301"] --> V18["1.8 V: VDD18, VDDIO, U1, U2, U8"]
   P12 --> U5["U5 AP62301"] --> V12["1.2 V: VDD, VTERM"]
-  FFC["FFC 3.3 V"] --> LOG["U9 logic and enable, U8 B side"]
-  FFC5["FFC 5 V"] --> LED["LEDs"]
+  U71["U71 on RK-CAR, P0 (A) or P1 (B)"] -. switches .-> FFC["FFC 3.3 V"] --> LOG["U9 logic and enable, U8 B side"]
+  U71 -. switches .-> FFC5["FFC 5 V"] --> LED["LEDs"]
 ```
 
 | Load at 12 V | Current | Basis |
@@ -168,7 +189,8 @@ flowchart LR
 | Four cameras at 2.4 W | 0.80 A | C, camera power from the spec |
 | U4 and U5 | 0.14 A | C: 0.725 A at 1.2 V and 0.325 A at 1.8 V (highest values, E), 85 % efficiency (A) |
 | Three LEDs | 0.006 A | C |
-| Sum | 0.95 A, 11.4 W | C |
+| Sum, board A | 0.95 A, 11.4 W | C |
+| Sum, board B with two cameras | 0.55 A, 6.6 W | C |
 | All four outputs at the highest limit | 1.71 A | C: 4 x 391 mA + 0.14 A |
 
 Coordination: the electronic fuse on RK-PWR limits at 2.64 A (D). It acts before F1 (4 A). F1 is the backup for a supply without a limiter.
@@ -180,8 +202,25 @@ Input faults:
 - **Reverse polarity.** Q2 blocks. D1 conducts and the limiter on RK-PWR trips.
 - **Undervoltage.** U4 and U5 stop at about 3.6 V (E). A 2.4 W camera draws 267 mA at 9 V, still below the lowest current limit (section 5).
 
-Order at power-up: U9 needs the 3.3 V from the FFC for its logic and its enable pin. Without the carrier there is no camera power, even with 12 V present. With both supplies present
-all four camera outputs switch on without software, because the enable bits of U9 are set after reset (E, [6]: CONFIG resets to 0x1F).
+### Switching the board on
+
+U9 needs the 3.3 V of the FFC for its logic and its enable pin. U8 needs it for the carrier side of the I2C bus. RK-CAR switches this 3.3 V, and it is **off after every reset of the carrier**. Until software switches it on, no camera has power and nothing on RK-CAM4 answers on I2C,
+even with 12 V present.
+
+| | Board A on J11 | Board B on J10 |
+|---|---|---|
+| Output of the GPIO expander U71 on RK-CAR that must go **high** | P0, net CSIA_PEN | P1, net CSIB_PEN |
+| Switches on RK-CAR | U45 (3.3 V), U44 (5 V) | U47 (3.3 V), U46 (5 V) |
+| Fault flag, low is a fault | P2, net CSIA_FLG | P3, net CSIB_FLG |
+| Why it is off after reset | R166, 100 kohm to GND. The 10 kohm pull-up R165 is not fitted | R175, 100 kohm to GND. R174 is not fitted |
+
+The table was read from the RK-CAR netlist (D). U71 is a PCAL6408A on module bus I2C2 at address 0x20 (from rk-car/DESIGN.md). Its pins are inputs after reset (E, [17]). The switches AP22615A turn on with a high level (E).
+
+Order in software: P0 or P1 of U71 high, wait 20 ms (A), open the channel of mux U43, then talk to U9 and U7. Section 10 gives the device tree part.
+
+All four camera outputs switch on as soon as the 3.3 V arrives, because the enable bits of U9 are set after reset (E, [6]: CONFIG resets to 0x1F).
+
+The other way is a change on RK-CAR: fit R165 and R174. Then the FFC supplies come up with the 3.3 V of the carrier and the cameras get power without software. U71 can still switch them off. This is a decision for RK-CAR (section 15, item 10).
 
 ## 5. Power over coax
 
@@ -255,7 +294,7 @@ A straight line through these two points gives (C):
 | Loss per metre | 0.65 dB | 0.88 dB |
 | Fixed part, boards and connectors | 3.0 dB | 5.2 dB |
 
-The kit has one more connector pair at the enclosure panel. The table adds 0.5 dB at 1.5 GHz and 1.0 dB at 3 GHz for it (A).
+The table adds 0.5 dB at 1.5 GHz and 1.0 dB at 3 GHz for one more connector pair, in case a camera lead needs a feed-through at its pocket in the pod (A).
 
 | Coax length | Loss at 1.5 GHz | Margin at 3 Gbit/s | Loss at 3 GHz | Margin at 6 Gbit/s |
 |---|---|---|---|---|
@@ -266,7 +305,8 @@ The kit has one more connector pair at the enclosure panel. The table adds 0.5 d
 | 10 m | 10.0 dB | 9.5 dB | 15.0 dB | 6.0 dB |
 | 15 m | 13.3 dB | 6.2 dB | 19.4 dB | 1.6 dB |
 
-Kit cables are shorter than 3 m (A, from camera positions up to 0.55 m from the centre and routing around the frame). Even a thin cable with twice the loss per metre keeps 9.6 dB at 3 m and 6 Gbit/s (C). Loss is not the limit in this kit. Bad crimps, kinks and
+All six cameras sit in the pod with the boards. The straight distance from a jack to its camera is 87 mm (C2) to 366 mm (C4) (C, from the camera positions in `mechanical/pod/pod.py` and the board positions of section 3), so a routed lead stays below 1 m (A). Even a thin cable with
+twice the loss per metre keeps 13 dB at 1 m and 6 Gbit/s (C). Loss is not the limit in this kit. Bad crimps, kinks and
 water in a connector are. Analog Devices quotes a reach of 15 m at 6 Gbit/s and 20 m at 3 Gbit/s on 3.2 mm foam coax (E, [5]).
 
 Rules for the harness:
@@ -292,14 +332,14 @@ One camera: 1920 x 1536 x 30 x 16 bit = 1.416 Gbit/s of active video (C). Analog
 
 ## 7. CSI-2 output
 
-Two cameras share each four-lane port. They are told apart by the virtual channel.
+Two cameras share a four-lane port. They are told apart by the virtual channel. The six cameras use three of the four ports.
 
 | Board | Links | Port | Carrier | Virtual channels |
 |---|---|---|---|---|
 | A | A, B: C0, C1 | CSI0 (MAX96724 port A) | J11 CAM0, module CSI2 + CSI3 | 0, 1 |
 | A | C, D: C2, C3 | CSI1 (port B) | J11 CAM1, module CSI0 + CSI1 | 0, 1 |
 | B | A, B: C4, C5 | CSI0 (port A) | J10 CAM2, module CSI4 + CSI5 | 0, 1 |
-| B | C, D: C6, spare | CSI1 (port B) | J10 CAM3, module CSI6 + CSI7 | 0, 1 |
+| B | C, D: free | CSI1 (port B), not used | J10 CAM3, module CSI6 + CSI7 | none |
 
 Lane order and polarity are straight from the chip to the module on all 40 lines. Lane map 0xE4, no polarity inversion. Note that CAM0 lands on module bricks CSI2 and CSI3, and CAM1 on CSI0 and CSI1. The device tree must follow this order.
 
@@ -333,10 +373,10 @@ Trace lengths, unchanged from upstream (C, from the board file):
 
 ## 8. I2C addresses
 
-The module bus I2C4 goes to the multiplexer U43 on RK-CAR (PI4MSD5V9548A, 0x70). Board A hangs on channels 0 and 1, board B on channels 2 and 3 (D). RK-CAM4 joins the two channel pairs of its connector through R11 to R14. Both boards have the
+The module bus I2C4 goes to the multiplexer U43 on RK-CAR (PI4MSD5V9548A, 0x70). Board A hangs on channel 0, board B on channel 2 (D). Both boards have the
 same addresses and do **not** clash, because they are on different mux channels. The two boards can be built and stocked as one item.
 
-**Rule:** use channel 0 for board A and channel 2 for board B. Never enable channels 0 and 1 together, or 2 and 3 together. Put no device nodes on channels 1 and 3. Never enable a board A and a board B channel at the same time.
+**Rule:** use channel 0 for board A and channel 2 for board B, and never enable both at the same time. Channels 1 and 3 end at R12 and R14 of RK-CAM4, which are not fitted. Put no device nodes on them.
 
 | Device | 7-bit address | Where |
 |---|---|---|
@@ -357,14 +397,53 @@ The cameras answer at the same native addresses. The driver gives each one an al
 | C3 | A, D | 0x44 | 0x14 | 0x64 |
 | C4 | B, A | 0x45 | 0x15 | 0x65 |
 | C5 | B, B | 0x46 | 0x16 | 0x66 |
-| C6 | B, C | 0x47 | 0x17 | 0x67 |
-| spare | B, D | 0x48 | 0x18 | 0x68 |
+| free | B, C | 0x47 | 0x17 | 0x67 |
+| free | B, D | 0x48 | 0x18 | 0x68 |
 
 No alias collides with 0x27, 0x28, 0x40 or 0x70 (C).
 
 How an alias is made: enable one link only, write the new address to serializer register 0x0000, then set the translation pairs of the serializer: source (alias) in 0x0042 and 0x0044, destination (native) in 0x0043 and 0x0045 (S, [2]). Then enable the next link.
 
-Pull-ups: 2.2 kohm on the 1.8 V side on this board, 2.2 kohm per channel on RK-CAR on the 3.3 V side. R61 and R63 are not fitted. Run the bus at 100 kHz first, 400 kHz after a check of the edges.
+### Levels on the bus
+
+There is no buffer between the module and U7:
+
+U7, R66, U8, R11, FFC, U43 on RK-CAR, module (SDA; for SCL read R67 and R13)
+
+U8 and U43 are switches. A chip that pulls the line low must sink the current of every pull-up on the line, and every resistor in the path lifts the low level at the far end. The module accepts up to 0.36 V as low (0.2 x 1.8 V, E [14]).
+
+| Pull-up | Value | Fitted | Mark |
+|---|---|---|---|
+| On the module, I2C4 to 1.8 V | 1 kohm | | E [14], sources do not agree |
+| RK-CAR, each mux channel to 3.3 V: R391, R390 (board A), R171, R392 (board B) | 2.2 kohm | yes | D |
+| Inside U8, on each side to its own supply | 10 kohm | | E [15] |
+| Inside U7, to 1.8 V | 40 kohm | | E [3] |
+| R58, R59 on this board to 1.8 V | 2.2 kohm | **no** | D |
+| R61, R63 on this board to 3.3 V | 2.2 kohm | no, as upstream | D |
+
+`scripts/check_i2c_level.py` solves the bus as a resistor network with the fitted values of the netlist (C):
+
+| | As built | With the upstream values |
+|---|---|---|
+| U7 pulls low, level at the module | **0.22 V** | 0.86 V |
+| Same, if the module has no pull-up | 0.10 V | 0.64 V |
+| U9 pulls low, level at the module | 0.14 V | 0.45 V |
+| Module pulls low, level at U7 (limit 0.54 V, A) | 0.15 V | 0.48 V |
+| Current that U7 sinks | 3.5 mA | 4.2 mA |
+| U7 pulls low, every part at its limit at the same time | 0.53 V | 1.10 V |
+
+The first five rows use 30 ohm in the chip that pulls (A), 25 ohm in U8 (A) and 20 ohm in U43. The last row uses 100 ohm, 50 ohm (A) and 70 ohm. 100 ohm follows from 0.4 V at 4 mA (E, [3]). 20 and 70 ohm are the 1.8 V row of the sister part PI4MSD5V9544A (E, [16]).
+
+What was changed against upstream:
+
+- R11, R13, R66 and R67 are 0 ohm. They were 100 ohm.
+- R12 and R14 are not fitted. They tied the second mux channel to the same bus, and its pull-up added 1.5 mA.
+- R58 and R59 are not fitted. With them U7 would have to sink up to 4.7 mA, more than the 4 mA at which its datasheet promises 0.4 V. Without them it is at most 3.9 mA. U7 needs a pull-up outside the chip (E, [3]), and the 10 kohm in U8 is one.
+
+The typical case meets the limit with 0.14 V to spare. The case with every part at its limit does not. No part on this board can change that, because 1.8 mA come from the module and 1.5 mA from RK-CAR. If the scope shows more than 0.30 V in step 4 of section 13, take R391 and R390 (board A) or R171 and R392 (board B)
+off RK-CAR. That gives 0.15 V in the typical case and 0.38 V with every part at its limit (C).
+
+Rise time, 30 % to 70 %: 0.23 us on the 3.3 V side with 150 pF, 0.20 us on the 1.8 V side with 30 pF (C, capacitance A, without the edge boosters of U8). The I2C limit is 1 us at 100 kHz and 0.3 us at 400 kHz. Run the bus at 100 kHz first, and at 400 kHz only after a check of levels and edges.
 
 ## 9. Frame sync
 
@@ -411,6 +490,28 @@ Gaps to close in either case:
 2. **Camera power.** The mainline `max20086` driver supports the MAX20087 only as four on/off regulators. It turns the interrupts off and reads neither current nor faults (S). Read the registers from user space or extend the driver.
 3. **Camera control.** The ISX031 module needs its own driver for trigger mode and start.
 
+### Supplies in the device tree
+
+The FFC supplies of section 4 must be in the device tree. Otherwise U9 and U7 do not answer when their drivers start. Outline for board A. It has not been compiled or run:
+
+```dts
+csia_3v3: regulator-csia {
+    compatible = "regulator-fixed";
+    regulator-name = "csia_3v3";
+    regulator-min-microvolt = <3300000>;
+    regulator-max-microvolt = <3300000>;
+    gpio = <&u71 0 GPIO_ACTIVE_HIGH>;    /* PCAL6408A on RK-CAR, P0. Board B: P1 */
+    enable-active-high;
+    startup-delay-us = <20000>;
+    regulator-always-on;
+};
+```
+
+- The MAX20087 node takes `vdd-supply = <&csia_3v3>` and the 12 V bus as `in-supply`.
+- The MAX96724 node takes the four outputs of the MAX20087 as `port0-poc-supply` to `port3-poc-supply`. It has no property for its own supply, so these links are what puts it after the 3.3 V.
+- `regulator-always-on` is needed, because the MAX20087 driver only asks for its 12 V input and never for the 3.3 V (S, [2]).
+- A vendor driver without regulator support still works, because the 3.3 V is always on once U71 is up. Load the driver of U71 before the camera drivers.
+
 ### Register outline for the MAX96724
 
 Addresses and bits come from the mainline driver [1] unless marked E. The values for this board are worked out from those definitions (C). They have **not** run on hardware. Check them against the user guide [3].
@@ -455,6 +556,8 @@ Frame sync forwarding:
 | Deserializer | 0x04A0 | 0x08 | Internal sync generator off, external pin (E, [3]) |
 | Deserializer | 0x0306 (pin MFP2) | 0x83, with compensation 0xA3 | Send the pin over the links. 0x83 is E [3]. Bit 5 as compensation is taken from the same layout in the serializer (S), so check it |
 | Deserializer | 0x0307 | 0xA1 | Transmit ID 1, links A to D (E, [3]) |
+
+**Board B in the pod** has only links A and B. End step 4 with 0x3, write 0x13 in step 8, set only pipes 0 and 1 in the table above and leave port B off (C, from the definitions in the tables). Set CONFIG of U9 to 0x23 instead of 0x2F.
 
 Test pattern without a camera: the generator starts at 0x1050 (S). Use it to prove the CSI-2 path first.
 
@@ -509,11 +612,32 @@ Origin is the top left corner of the board seen from the top, x to the right, y 
 | J7 centre | right edge | 13.69 |
 | J6 centre | right edge | 34.02 |
 
-H1 to H4 are steel spacers, Wuerth 9774060151R, soldered to the **bottom**, 6 mm high, M2.5 thread. The hole in the board is 3.7 mm, the ground pad 6.0 mm. Screws come from below through the shelf. The enclosure model has 4 mm standoffs on the shelf of board A and bosses that
-reach the underside of board B. Both collide with the 6 mm spacers. Two ways out:
+The holes are 3.7 mm wide with a bare ground pad of 6.0 mm on both faces. Upstream solders steel spacers to the bottom (H1 to H4, Wuerth 9774060151R, 6 mm high). **They are not fitted here.** They do not work for board A: H1 and H2 sit above the edge of RK-NET, and the top of RK-NET is only 10.1 mm
+below the bottom of RK-CAM4. After 6 mm of spacer and a 2 mm shelf, 2.1 mm are left for a screw head from below. RK-NET also blocks a post from the floor of the pod.
 
-- Lower the shelf and the bosses to 6 mm below the board and use the spacers.
-- Leave H1 to H4 off the board and screw M3 screws from the top through the 3.7 mm holes into the standoffs.
+Mounting in the pod, the same for both boards:
+
+| Item | Value | Mark |
+|---|---|---|
+| Screw | M3 x 6 from the top, through the board | A |
+| Head or washer | 7.0 mm wide at most. The nearest pad is 4.34 mm from the centre of H1 (GND), the nearest pad on another net 4.95 mm from H4 | C |
+| Support | 4 mm standoff with M3 thread, 6 mm wide, on a 2 mm shelf | A |
+| Room between shelf and RK-NET, board A | 10.1 - 4 - 2 = 4.1 mm | C |
+| RK-NET parts below H1 and H2 of board A | Chips and small capacitors, and the mounting screw H1 of RK-NET 4.6 mm beside H2. Its head must be lower than 4 mm | C |
+
+- Fit RK-NET before the shelf of board A. The shelf covers its screw.
+- An M3 x 6 screw reaches 4.4 mm into standoff and shelf and does not come out below. M3 x 8 would stick out by 0.4 mm (C).
+- The solder pins of J2 to J5 stick out at the bottom. Keep the shelf open there, or check their length against the 4 mm.
+- The solder paste openings of the spacers are removed, so that the pads stay flat under the standoffs.
+
+Position of the holes in the pod, from the board positions of section 3 (C). Kit frame: x forward, y left, `x_kit = 97 - y_carrier`, `y_kit = 157 - x_carrier`.
+
+| Hole | Board A, kit x, y | Board B, kit x, y |
+|---|---|---|
+| H1 | -26.6, 112.1 | 57.1, -29.0 |
+| H2 | 20.4, 112.1 | 57.1, -76.0 |
+| H3 | 22.3, 176.0 | 121.0, -77.9 |
+| H4 | -26.6, 173.1 | 118.1, -29.0 |
 
 All mounting holes connect to GND.
 
@@ -536,23 +660,29 @@ Test points:
 | TP2, TP3, TP4 | MFP5, MFP7, MFP8 | |
 | TP5, TP15, TP26 | GND | |
 
-LEDs at the bottom edge: DC_UNF (D2), DC_IN (D15), 12V (D17), 1V8_OUT (D20), 1V2_OUT (D19), 5V_FFC (D13), 3V3_FFC (D12), LOCK (D14). D14, D19 and D20 need the 5 V of the FFC. Without the FFC only the three 12 V LEDs light.
+LEDs at the bottom edge: DC_UNF (D2), DC_IN (D15), 12V (D17), 1V8_OUT (D20), 1V2_OUT (D19), 5V_FFC (D13), 3V3_FFC (D12), LOCK (D14). D14, D19 and D20 need the 5 V of the FFC. Without the FFC, or before U71 on RK-CAR switches its supplies on, only the three 12 V LEDs light.
 
 ## 13. Bring-up
 
 Needed: bench supply with current limit, multimeter, 200 MHz oscilloscope, one camera with a 1 m coax, RK-CAR or an Antmicro Thor baseboard, FFC with contacts on opposite sides.
 
-1. **Look.** Check pin 1 of U7, U9, U8, Q2 and the direction of D1 and D21 to D24. R8, R10, R18, R48, R50, R61, R63, R68 and R69 must be empty.
+1. **Look.** Check pin 1 of U7, U9, U8, Q2 and the direction of D1 and D21 to D24. H1 to H4, R8, R10, R12, R14, R18, R48, R50, R58, R59, R61, R63, R68 and R69 must be empty.
 2. **Resistance, power off.** TP10, TP13, TP14 and TP8 to GND: no short. Centre pin of J2 to J5 to GND: no short.
 3. **12 V only.** J1, limit 0.2 A, no FFC, no camera. LEDs DC_UNF, DC_IN and 12V light. Measure 1.79 V at TP13 and 1.20 V at TP14, both within 3 %. The jacks J2 to J5 carry no voltage, because U9 has no logic supply.
-4. **Carrier, no camera.** Power off. Fit the FFC. Power on. All eight LEDs except LOCK light. Enable mux channel 0 (J11) or 2 (J10). `i2cdetect` must show 0x27 and 0x28. Read register 0x02 of U9 and check the ID bits. The four jacks now carry 12 V,
-   because the outputs are on after reset. Hold TP29 at GND: all four go to 0 V. If 0x27 is missing, look at TP24, TP25 and at the 1.8 V.
+4. **Carrier, no camera.** Power off. Fit the FFC. Power on.
+   - **Switch on the FFC supplies.** They are off after reset, so still only the three 12 V LEDs light and `i2cdetect` finds nothing. Set P0 (board A on J11) or P1 (board B on J10) of U71 on RK-CAR high. Without a driver for U71, on module bus I2C2:
+     `i2cset -y <bus> 0x20 0x01 0x03`, then `i2cset -y <bus> 0x20 0x03 0xFC` for both boards. The first command writes the output register, the second makes P0 and P1 outputs (register numbers A, the common layout of this chip family).
+     All eight LEDs except LOCK light. TP8 shows 3.3 V.
+   - **Find the chips.** Enable mux channel 0 (J11) or 2 (J10). `i2cdetect` must show 0x27 and 0x28. Read register 0x02 of U9 and check the ID bits. If 0x27 is missing, look at TP24, TP25 and at the 1.8 V.
+   - **I2C levels.** Read a register of U7 in a loop at 100 kHz. Put the scope on pad 2 of R162 (SDA) and R163 (SCL) on RK-CAR, the module side of the mux. The low of the ACK bit and of the read data comes from U7. It must be below 0.36 V, the target is below 0.30 V. Repeat with a read from U9.
+     At TP24 and TP25 the low that the module drives must be below 0.54 V. The rise time must be below 1 us, and below 0.3 us before you go to 400 kHz. If a low is too high, see section 8.
+   - **Camera outputs.** The four jacks now carry 12 V, because the outputs are on after reset. Hold TP29 at GND: all four go to 0 V.
 5. **Camera power.** Set CONFIG of U9 to 0x20 (all off). Check for 0 V at J2, then fit one camera there. Set CONFIG to 0x21. Record the current at switch-on with a probe, then the ADC1 reading. Below 200 mA at 12 V is right for the baseline camera.
 6. **Short test, without a camera.** Put 10 ohm, 20 W across the centre and shield of a FAKRA lead on one port at a time. The output must limit at 333 to 391 mA, report overcurrent for that channel only, and the other three stay at 12 V. Repeat with a hard short.
 7. **Link and video.** Set 3 Gbit/s, reset the link, read the lock bit. Then run the pattern generator and prove the CSI-2 path. Then the camera. Read the error counters of the link and the capture driver for 10 minutes: zero errors. Then two cameras per port, then four.
 8. **Frame sync.** Feed 30 Hz at J7. Compare J7 pin 1 with the serializer pin or with the frame start on CSI-2. Record delay and jitter on all links. Enter the delay in the time model.
-9. **Heat.** Run four cameras for one hour in the closed box at the highest inside temperature. Measure the case of U7, U9, U4 and L1 to L4.
-10. **Second board.** Repeat 4 to 8 on J10. Then run both boards.
+9. **Heat.** Run four cameras for one hour in the closed pod at the highest inside temperature. Measure the case of U7, U9, U4 and L1 to L4.
+10. **Second board.** Repeat 4 to 8 on J10 with C4 and C5. Then run both boards.
 
 If a link does not lock: check the rate first (3 or 6 Gbit/s), then the coax with a second cable, then the 12 V at the camera end.
 
@@ -562,7 +692,7 @@ These are checks by scripts on the design files. They replace no measurement. Co
 
 `/opt/avkit/venv/bin/python scripts/build.py`
 
-It rebuilds the whole board from the untouched upstream files, runs all checks and writes the fabrication files. It takes about one minute. Results are in [build-report.json](build-report.json).
+It rebuilds the whole board from the untouched upstream files, runs all checks and writes the fabrication files. It takes about 40 seconds. Results are in [build-report.json](build-report.json).
 
 | Check | Result |
 |---|---|
@@ -570,7 +700,9 @@ It rebuilds the whole board from the untouched upstream files, runs all checks a
 | Design rule check | 0 errors, 5 warnings: silkscreen overlaps in the LED legend. Upstream has the same five and excluded them |
 | Unrouted connections | 0 |
 | Schematic parity | 0 differences |
-| Netlist against upstream | 205 kept parts, 548 pins compared, 16 pins on new nets, all expected. 9 parts with another value text or value, 1 part not fitted, all expected |
+| Netlist against upstream | 205 kept parts, 548 pins compared, 16 pins on new nets, all expected. 13 parts with another value text or value, 9 parts not fitted any more, all expected |
+| I2C low level at the module (`scripts/check_i2c_level.py`) | 0.22 V when U7 pulls, 0.14 V when U9 pulls, typical, limit 0.36 V. The build fails above the limit. With every part at its limit 0.53 V, reported only |
+| Placement file against BOM | 184 parts in the placement file, the same 184 fitted parts in the BOM, no unfitted part and no test point. The build fails if they differ |
 | GMSL2 and CSI-2 copper against upstream | 1162 tracks, 40 vias, 84 pads, 72 keepouts: 0 lost, 0 new |
 | Reference planes under these tracks | 946.89 mm2 on In1 and 468.45 mm2 on In2, both unchanged |
 | New copper within 0.5 mm of these tracks | None |
@@ -584,23 +716,23 @@ Rules that are switched off. The upstream project ignores these, and we kept tha
 
 A separate run of the electrical rule check with every rule switched on found no pin-to-pin conflict. It added only notes on four-way junctions, footprint filters and library links. That run was made by hand on a copy and is not part of the script.
 
-Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers and drill files), `rk-cam4-placement.csv`, `rk-cam4-bom.csv` (49 lines, each with manufacturer and part number). Drawings: `rk-cam4-schematic.pdf`, `rk-cam4-top.jpg`, `rk-cam4-bottom.jpg`. The FAKRA jacks in the pictures are plain shapes with an assumed height.
+Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers and drill files), `rk-cam4-placement.csv`, `rk-cam4-bom.csv` (49 lines, each with manufacturer and part number, column "Fitted" says no for H1 to H4, R10, R12, R14, R58 and R59). The eight parts that Antmicro leaves off (R8, R18, R48, R50, R61, R63, R68, R69) are in neither file. Drawings: `rk-cam4-schematic.pdf`, `rk-cam4-top.jpg`, `rk-cam4-bottom.jpg`. The FAKRA jacks in the pictures are plain shapes with an assumed height.
 
 ## 15. Open items
 
 | No. | Item | Who |
 |---|---|---|
-| 1 | Open the current datasheets of the MAX96724, MAX20087, MAX96717F and AP62301 and confirm every value marked E. First: current limit table, absolute maximum input of U9, address 0x28, enable pin limit of U4 and U5 | Electronics |
-| 2 | Driver: backport or vendor source, frame sync forwarding, telemetry of U9 | Software |
-| 3 | FFC with opposite-side contacts, length and folds. Position of board A, position or fold for board B | Mechanical |
-| 4 | Spacers of 6 mm against the standoffs of the enclosure model | Mechanical |
+| 1 | Open the current datasheets of the MAX96724, MAX20087, MAX96717F and AP62301 and confirm every value marked E. First: current limit table, absolute maximum input of U9, address 0x28, enable pin limit of U4 and U5. For the I2C levels: input limit and pull-up of I2C4 in the Thor datasheet, switch resistance of U43 at 1.8 V and of U8 | Electronics |
+| 2 | Driver: backport or vendor source, frame sync forwarding, telemetry of U9, U71 of RK-CAR as the switch of the FFC supplies (sections 4 and 10) | Software |
+| 3 | `spec.yaml` and `mechanical/pod/pod.py` must take the board positions of section 3: board A at y 69.7 to 129.7, board B turned by 90 degrees at x 179.9 to 239.9, y -29 to 46. Two FFC with opposite-side contacts must go on the kit parts list | Mechanical |
+| 4 | The pod model has no support for the two boards yet. It needs the 4 mm standoffs and shelves of section 12 | Mechanical |
 | 5 | Native addresses and trigger pulse of the camera that is bought | Software |
 | 6 | Measure the loading of the PoC chain at 1.5 and 3 GHz, and the return loss at the jack | Electronics |
 | 7 | Decide on an ESD clamp at the 12 V side of the coax for rev B, together with the immunity tests of the kit | Electronics |
 | 8 | D1 clamps at up to 24.4 V, above the ratings of U4, U5 and maybe U9. Accept because RK-PWR regulates the bus, or add a cut-off | Electronics |
 | 9 | Clearance of mated FAKRA plugs. Use the real model of the TE part | Mechanical |
-| 10 | RK-CAR must keep J10, J11, U43, U48 and U49 as they are in the Antmicro baseboard. On 2026-12-23 position and nets of these parts were equal | RK-CAR |
-| 11 | Add 0x28 to the address table in the software document | Software |
+| 10 | RK-CAR, two decisions. Fit R165 and R174 (10 kohm), so that the FFC supplies come up without software. Leave R390, R391, R171 and R392 off if the measured I2C low level is above 0.30 V | RK-CAR |
+| 11 | `docs/software-integration.md`: add 0x28 to the address table, add U71 as supply switch, change C4 and C5 to rear wide and rear long range, remove C6. Channels 1 and 3 of the mux no longer reach RK-CAM4 | Software |
 | 12 | The LED and test point branch of the input before the fuse is a 0.187 mm track of 114 mm on an inner layer (from upstream). A short on it is only covered by the limiter on RK-PWR | Electronics, rev B |
 
 ## 16. Sources
@@ -620,3 +752,8 @@ Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers and drill files), `r
 | 11 | [SMF4L15A listing](https://www.arrow.com/en/products/smf4l15a/littelfuse), [AP62301 datasheet](https://www.diodes.com/assets/Datasheets/AP62300_AP62301_AP62300T.pdf) | Excerpt |
 | 12 | [SN74LV1T125 datasheet](https://www.ti.com/lit/ds/symlink/sn74lv1t125.pdf) | Excerpt |
 | 13 | [Antmicro GMSL deserializer](https://github.com/antmicro/gmsl-deserializer), [Antmicro Jetson AGX Thor baseboard](https://github.com/antmicro/jetson-agx-thor-baseboard) | Read |
+| 14 | [Jetson Thor modules datasheet DS-11945-001 v1.5](https://developer.nvidia.com/downloads/assets/embedded/secure/jetson/thor/docs/jetson-thor-series-modules-datasheet_ds-11945-001.pdf), [carrier board specification SP-12533-001](https://developer.nvidia.com/downloads/assets/embedded/secure/jetson/thor/docs/jetson-thor-developer-kit-carrier-board-specification.pdf) | Excerpt |
+| 15 | [NTS0102 datasheet](https://www.nxp.com/docs/en/data-sheet/NTS0102.pdf) | Excerpt |
+| 16 | [PI4MSD5V9548A datasheet](https://www.diodes.com/assets/Datasheets/PI4MSD5V9548A.pdf) and the datasheet of its four-channel sister PI4MSD5V9544A. A distributor lists 70 ohm as the highest value of the 9548A | Excerpt |
+| 17 | [PCAL6408A datasheet](https://www.nxp.com/docs/en/data-sheet/PCAL6408A.pdf), [AP22615 product page](https://www.digikey.ca/en/product-highlight/d/diodes/ap22815-and-ap22615-power-switches) | Excerpt |
+| 18 | [Wuerth 687750050002](https://www.we-online.com/components/products/datasheet/687750050002.pdf) | Excerpt |

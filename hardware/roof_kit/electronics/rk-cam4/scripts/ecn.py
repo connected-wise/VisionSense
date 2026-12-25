@@ -70,11 +70,20 @@ ADDED = {
     'R84': ('connectors', 'ant:R_10k_0402', 'R_0402_1005Metric'),
 }
 # not fitted on rev A in addition to the parts Antmicro already marks as not fitted
-NEW_DNP = {'R10': 'isolates the carrier GPIO from the external frame sync'}
+NEW_DNP = {
+    'R10': 'isolates the carrier GPIO from the external frame sync',
+    # the I2C low level at the module must stay below 0.36 V, see check_i2c_level.py
+    'R12': 'second mux channel of the carrier off the bus, its pull-up adds 1.5 mA', 'R14': 'same for SCL',
+    'R58': 'U8 has 10 kohm inside, R58 adds 0.8 mA that U7 must sink', 'R59': 'same for SCL',
+    # 6 mm spacers do not fit above RK-NET, the pod uses M3 screws from the top
+    'H1': 'M3 screw', 'H2': 'M3 screw', 'H3': 'M3 screw', 'H4': 'M3 screw',
+}
 # kept parts with another value: reference to the symbol of a part with that value
 NEW_VALUE = {
     # LED series resistors on 12 V nets: upstream's 470R would burn 0.21 W in an 0402, its 1k65 0.10 W at 15 V
     'R7': 'R_4k99_0402', 'R75': 'R_4k99_0402', 'R76': 'R_4k99_0402',
     # lower half of the enable dividers of U4 and U5: 4.0 V at 12 V input instead of 6.0 V, older datasheets allow 6.0 V
     'R64': 'R_4k99_0402', 'R65': 'R_4k99_0402',
+    # series resistors of the I2C bus: every pull-up current runs through them, 100R lifted the low level at the module to 0.86 V
+    'R11': 'R_0R_0402', 'R13': 'R_0R_0402', 'R66': 'R_0R_0402', 'R67': 'R_0R_0402',
 }

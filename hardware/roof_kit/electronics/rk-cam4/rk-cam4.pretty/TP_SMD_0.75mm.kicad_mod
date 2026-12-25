@@ -7,7 +7,7 @@
 		(at -0.6096 -0.5588 180)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "85a70a74-d79a-4124-a32c-b88da7c49343")
+		(uuid "6439d473-9cf4-42b9-bed3-62a1afcf773a")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -19,7 +19,7 @@
 	(property "Value" "TP_SMD_0.75mm"
 		(at 0 1.2 0)
 		(layer "F.Fab")
-		(uuid "2079fbe7-66d8-4cc0-ae57-4ab130bfd407")
+		(uuid "e4135200-8d6c-4d30-850b-6d49cf541354")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -32,7 +32,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "abca7e91-54fc-447d-9db5-f05d2ab04e55")
+		(uuid "5e5a66f7-efb1-44e5-926d-8778d20029af")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -44,7 +44,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "b8ec0fcb-76f4-46a9-a471-61509f84c1eb")
+		(uuid "e12ab5a7-be4c-4353-926d-d466294ac161")
 		(effects
 			(font
 				(size 1.27 1.27)

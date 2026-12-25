@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 1.957953 0.923594 90)
 		(layer "F.SilkS")
-		(uuid "1e5258fe-d1d8-4276-b69b-2aa5193babae")
+		(uuid "021e7a71-f9a6-4b0e-a8a8-d5b4d491c427")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -20,7 +20,7 @@
 	(property "Value" "Vishay_PowerPAK_1212-8_Single"
 		(at 0 2.7 0)
 		(layer "F.Fab")
-		(uuid "89640282-eba7-494c-8c0c-f619e702b5fd")
+		(uuid "e5160de9-9d96-405b-953e-c11548fd621d")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -33,7 +33,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "b3774789-4ecf-44cd-b9cd-39c7c245905f")
+		(uuid "2e89753a-8ccf-4cc4-b64c-9a56d0e2ed9e")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "94ea229f-d4ff-4bf5-bdb2-0c3e7d081804")
+		(uuid "37d6096c-2a50-40a5-880a-ff6999e8bee4")
 		(effects
 			(font
 				(size 1.27 1.27)

@@ -1,0 +1,150 @@
+"""Runs the RK-PWR ngspice simulations, checks the results against the part limits and draws the plots.
+
+    python run_sims.py [work folder]      needs ngspice, numpy and matplotlib
+
+Netlists: load_dump.cir (front end) and converter_step.cir (averaged two phase converter). Each case replaces the first .param line.
+The models are behavioural. They check the design equations and the interaction of the blocks, not the silicon.
+"""
+import json
+import math
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+WORK = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
+WORK.mkdir(parents=True, exist_ok=True)
+BLUE, ORANGE, AQUA, INK, MUTED, GRID = '#257de0', '#f47230', '#00b894', '#1f2328', '#5b6470', '#e4e7eb'
+plt.rcParams.update({'font.size': 9, 'axes.edgecolor': '#b8bec6', 'axes.labelcolor': INK, 'text.color': INK, 'xtick.color': MUTED, 'ytick.color': MUTED,
+                     'axes.grid': True, 'grid.color': GRID, 'axes.spines.top': False, 'axes.spines.right': False, 'lines.linewidth': 1.6,
+                     'axes.titlesize': 10, 'axes.titleweight': 'bold', 'axes.titlelocation': 'left', 'legend.frameon': False})
+out, bad = {}, []
+
+
+def run(cir, names, tag, **par):
+    s = (HERE / cir).read_text()
+    first = re.search(r'^\.param .*$', s, re.M).group(0)
+    vals = dict(re.findall(r'(\w+)=(\S+)', first))
+    vals.update({k: str(v) for k, v in par.items()})
+    dat = WORK / f'{tag}.dat'
+    s = s.replace(first, '.param ' + ' '.join(f'{k}={v}' for k, v in vals.items()), 1).replace('OUTFILE', str(dat))
+    f = WORK / f'{tag}.cir'
+    f.write_text(s)
+    dat.unlink(missing_ok=True)
+    r = subprocess.run(['ngspice', '-b', str(f)], capture_output=True, text=True, timeout=600)
+    if not dat.exists():
+        raise SystemExit(f'{tag}: ngspice failed\n{r.stdout[-2000:]}{r.stderr[-2000:]}')
+    d = np.loadtxt(dat)
+    return d[:, 0] * 1e3, {n: d[:, i + 1] for i, n in enumerate(names)}
+
+
+def chk(tag, ok, text):
+    print(f"  {'ok  ' if ok else 'FAIL'} {text}")
+    if not ok:
+        bad.append(f'{tag}: {text}')
+
+
+# ------------------------------------------------------------------------------------------------ front end
+N = 'raw vprot vsby vds iq pq tmr on ss vcc pby vin mid'.split()
+CASES = [('test_a_101v_5ms', 'Test A, 101 V, 0.5 ohm, 5 ms rise, 400 ms', dict(VPK=101, TR='5m', TD='400m', RI=0.5)),
+         ('test_a_101v_10ms', 'Test A, 101 V, 0.5 ohm, 10 ms rise, 400 ms', dict(VPK=101, TR='10m', TD='400m', RI=0.5)),
+         ('test_a_79v_4ohm', 'Test A, 79 V, 4 ohm, 10 ms rise, 40 ms, kit at 60 W', dict(VPK=79, TR='10m', TD='40m', RI=4, PLOAD=60)),
+         ('test_a_no_cut', 'Test A, 101 V, 5 ms, with the U36 cut disabled (single fault)', dict(VPK=101, TR='5m', TD='400m', RI=0.5, CUT=0)),
+         ('test_b_35v', 'Test B, 35 V clamped at the terminal, 5 ms rise, 400 ms', dict(VPK=35, TR='5m', TD='400m', RI=0.05, FLAT=1)),
+         ('jump_26v', 'Jump start, 26 V (first 0.5 s of 60 s)', dict(VPK=26, TR='10m', TD='600m', RI=0.05, FLAT=1))]
+runs = {}
+for tag, title, par in CASES:
+    t, d = run('load_dump.cir', N, tag, **par)
+    runs[tag] = (t, d)
+    w = t > 5
+    lin = d['pq'] > 20                                                    # FET in its linear region
+    e = float(np.trapezoid(np.clip(d['pq'], 0, None)[w & (t < 100)], t[w & (t < 100)] * 1e-3))
+    hot = d['pq'][w].max()
+    ton = float(np.trapezoid(lin[w & (t < 100)].astype(float), t[w & (t < 100)]))
+    soa = 10.8 * 56 * math.sqrt(10 / max(ton, 0.1)) * 0.5                  # 10.8 A at 56 V, 10 ms, 25 C; half at 100 C case
+    ride = d['on'][w].min() > 0.5 and d['ss'][w].min() > 0.95
+    down = t[w][d['ss'][w] < 0.95]
+    r = dict(title=title, battery_max=float(d['raw'][w].max()), vprot_max=float(d['vprot'][w].max()), standby_min=float(d['vsby'][w].min()),
+             standby_max=float(d['vsby'][w].max()), fet_vds_max=float(d['vds'][w].max()), fet_peak_w=float(hot), fet_energy_j=e, fet_linear_ms=ton, fet_soa_w=soa,
+             vcc_max=float(d['vcc'][w].max()), bypass_peak_w=float(d['pby'][w].max()), main_bus_rides_through=bool(ride),
+             converters_off_ms=float(down.max() - down.min()) if len(down) else 0.0, input_a_max=float(d['iq'][w].max()))
+    out[tag] = r
+    print(f"\n{title}\n  battery {r['battery_max']:.1f} V, VPROT {r['vprot_max']:.1f} V, standby input {r['standby_min']:.1f} to {r['standby_max']:.1f} V, "
+          f"FET {r['fet_vds_max']:.0f} V, {hot:.0f} W, {e * 1e3:.0f} mJ, main bus {'rides through' if ride else 'shuts off, converters off for %.0f ms' % r['converters_off_ms']}")
+    chk(tag, r['vprot_max'] < 40, 'VPROT stays below 40 V (50 V parts, LM5176 rated 55 V)')
+    chk(tag, r['fet_vds_max'] < 120, 'Q1 and Q2 VDS below 80 % of 150 V')
+    chk(tag, hot < soa, f'Q1 or Q2 alone: {hot:.0f} W for {ton:.1f} ms against {soa:.0f} W allowed at 100 C case')
+    chk(tag, 6.0 < r['standby_min'] and r['standby_max'] < 60, 'standby buck input stays between 6 V and 60 V, so 5 V and 3.3 V ride through')
+    chk(tag, r['vcc_max'] < 80, 'LTC4364 VCC below 80 V')
+    chk(tag, ride == (tag in ('test_b_35v', 'jump_26v')), 'main bus behaviour as designed')
+
+fig, ax = plt.subplots(3, 2, figsize=(10, 7.6), sharex='col', gridspec_kw=dict(hspace=0.28, wspace=0.18))
+t, d = runs['test_a_101v_5ms']
+for c, (lo, hi) in enumerate(((15, 45), (0, 600))):
+    a = ax[0, c]
+    a.plot(t, d['raw'], color=BLUE, label='battery terminal')
+    a.plot(t, d['vprot'], color=ORANGE, label='VPROT (after Q3)')
+    a.plot(t, d['vsby'], color=AQUA, label='standby buck input')
+    a.set_xlim(lo, hi), a.set_ylim(0, 110), a.set_ylabel('V')
+    a.set_title('ISO 16750-2 Test A, 101 V, 0.5 ohm, 5 ms rise' if c == 0 else 'the whole event')
+    b = ax[1, c]
+    b.plot(t, np.clip(d['pq'], 0, None), color=BLUE)
+    b.set_ylim(0, 120), b.set_ylabel('W'), b.set_title('Q1 + Q2 dissipation')
+    e = ax[2, c]
+    e.plot(t, d['iq'], color=BLUE)
+    e.set_ylim(-2, 32), e.set_ylabel('A'), e.set_xlabel('ms'), e.set_title('battery current into the converters')
+ax[0, 0].legend(loc='center right', fontsize=8)
+fig.savefig(HERE / 'load_dump.png', dpi=130, bbox_inches='tight')
+plt.close(fig)
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True, gridspec_kw=dict(wspace=0.08))
+for a, tag, ttl in ((ax[0], 'test_b_35v', 'Test B, 35 V: main bus rides through'), (ax[1], 'jump_26v', 'Jump start, 26 V: main bus rides through')):
+    t, d = runs[tag]
+    a.plot(t, d['raw'], color=BLUE, label='battery terminal')
+    a.plot(t, d['vprot'], color=ORANGE, label='VPROT (after Q3)')
+    a.set_xlim(0, 600), a.set_ylim(0, 45), a.set_xlabel('ms'), a.set_title(ttl)
+ax[0].set_ylabel('V'), ax[0].legend(loc='upper right', fontsize=8)
+fig.savefig(HERE / 'ride_through.png', dpi=130, bbox_inches='tight')
+plt.close(fig)
+
+# ------------------------------------------------------------------------------------------------ converter
+M = 'bus voa vob share ia ib compa compb'.split()
+steps = {}
+for tag, title, par in (('step_9v5', '9.5 V in, matched within 1 %', dict(VIN=9.5)), ('step_13v5', '13.5 V in', dict(VIN=13.5)), ('step_26v', '26 V in', dict(VIN=26)),
+                        ('step_9v5_worst', '9.5 V in, references at opposite limits (0.788 and 0.812 V)', dict(VIN=9.5, VRA=0.788, VRB=0.812))):
+    t, d = run('converter_step.cir', M, tag, **par)
+    steps[tag] = (t, d)
+    pre = d['bus'][(t > 78) & (t < 80)].mean()
+    st, rel = (t > 80) & (t < 100), t > 100
+    r = dict(title=title, before=float(pre), dip=float(pre - d['bus'][st].min()), after=float(d['bus'][(t > 98) & (t < 100)].mean()), peak_after_release=float(d['bus'][rel].max()),
+             startup_max=float(d['bus'][t < 40].max()), share_error_a=float(np.abs((d['ia'] - d['ib'])[(t > 98) & (t < 100)]).max()),
+             share_error_step_a=float(np.abs((d['ia'] - d['ib'])[st]).max()))
+    settled = np.abs(d['bus'][st] - r['after']) < 0.01 * 23.5
+    r['settle_1pct_us'] = float((t[st][~settled].max() - 80) * 1e3) if (~settled).any() else 0.0
+    out[tag] = r
+    print(f"\nLoad step 4.7 to 11 A, {title}\n  bus {pre:.3f} V, dip {r['dip'] * 1e3:.0f} mV, then {r['after']:.3f} V, highest {max(r['peak_after_release'], r['startup_max']):.3f} V, "
+          f"phase current difference {r['share_error_a'] * 1e3:.0f} mA settled, {r['share_error_step_a'] * 1e3:.0f} mA during the step")
+    chk(tag, 23.5 * 0.96 < d['bus'][st].min(), 'bus stays above -4 % during the step')
+    chk(tag, max(r['peak_after_release'], r['startup_max']) < 24.61, 'below the lowest overvoltage trip (24.61 V)')
+    chk(tag, r['share_error_a'] < 0.3, 'phases share within 0.3 A')
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw=dict(wspace=0.2))
+t, d = steps['step_9v5']
+ax[0].plot(t - 80, d['bus'], color=BLUE)
+ax[0].set_xlim(-1, 5), ax[0].set_ylim(23.2, 23.6), ax[0].set_ylabel('V'), ax[0].set_xlabel('ms after the step'), ax[0].set_title('23.5 V bus, 4.7 A to 11 A at 9.5 V in')
+ax[1].plot(t, d['ia'], color=BLUE, label='phase A')
+ax[1].plot(t, d['ib'], color=ORANGE, label='phase B', lw=1.0)
+ax[1].set_xlim(0, 120), ax[1].set_ylabel('A'), ax[1].set_xlabel('ms'), ax[1].set_title('Phase output currents: start, 4.7 A, step, release')
+ax[1].legend(loc='upper left', fontsize=8)
+fig.savefig(HERE / 'converter_step.png', dpi=130, bbox_inches='tight')
+json.dump(out, open(HERE / 'results.json', 'w'), indent=1)
+print()
+if bad:
+    raise SystemExit('FAILED\n' + '\n'.join(bad))
+print('all simulation checks pass')

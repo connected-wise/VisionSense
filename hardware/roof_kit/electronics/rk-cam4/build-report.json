@@ -79,14 +79,26 @@
    "J3",
    "J4",
    "J5",
+   "R11",
+   "R13",
    "R64",
    "R65",
+   "R66",
+   "R67",
    "R7",
    "R75",
    "R76"
   ],
   "fit_changes": [
-   "R10"
+   "H1",
+   "H2",
+   "H3",
+   "H4",
+   "R10",
+   "R12",
+   "R14",
+   "R58",
+   "R59"
   ]
  },
  "high_speed_copper": {
@@ -132,6 +144,88 @@
    1.6
   ]
  },
- "pcb_file_mb": 2.3,
- "ok": true
+ "i2c_low_level": {
+  "limit_at_module_V": 0.36,
+  "SDA": {
+   "typical": {
+    "u7_low_at_module": 0.22,
+    "u7_low_at_module_without_module_pull_up": 0.1,
+    "u7_low_at_u7": 0.11,
+    "u7_sink_mA": 3.52,
+    "u9_low_at_module": 0.14,
+    "module_low_at_u7": 0.15
+   },
+   "limit": {
+    "u7_low_at_module": 0.53,
+    "u7_low_at_module_without_module_pull_up": 0.27,
+    "u7_low_at_u7": 0.3,
+    "u7_sink_mA": 3.04,
+    "u9_low_at_module": 0.42,
+    "module_low_at_u7": 0.45
+   }
+  },
+  "SCL": {
+   "typical": {
+    "u7_low_at_module": 0.22,
+    "u7_low_at_module_without_module_pull_up": 0.1,
+    "u7_low_at_u7": 0.11,
+    "u7_sink_mA": 3.52,
+    "u9_low_at_module": 0.14,
+    "module_low_at_u7": 0.15
+   },
+   "limit": {
+    "u7_low_at_module": 0.53,
+    "u7_low_at_module_without_module_pull_up": 0.27,
+    "u7_low_at_u7": 0.3,
+    "u7_sink_mA": 3.04,
+    "u9_low_at_module": 0.42,
+    "module_low_at_u7": 0.45
+   }
+  },
+  "upstream_values": {
+   "typical": {
+    "u7_low_at_module": 0.86,
+    "u7_low_at_module_without_module_pull_up": 0.64,
+    "u7_low_at_u7": 0.13,
+    "u7_sink_mA": 4.23,
+    "u9_low_at_module": 0.45,
+    "module_low_at_u7": 0.48
+   },
+   "limit": {
+    "u7_low_at_module": 1.1,
+    "u7_low_at_module_without_module_pull_up": 0.86,
+    "u7_low_at_u7": 0.37,
+    "u7_sink_mA": 3.65,
+    "u9_low_at_module": 0.75,
+    "module_low_at_u7": 0.87
+   }
+  },
+  "ok": true
+ },
+ "pcb_file_mb": 2.27,
+ "ok": true,
+ "placement": {
+  "ok": true,
+  "placed": 184,
+  "fitted_in_bom": 184,
+  "not_fitted": [
+   "H1",
+   "H2",
+   "H3",
+   "H4",
+   "R8",
+   "R10",
+   "R12",
+   "R14",
+   "R18",
+   "R48",
+   "R50",
+   "R58",
+   "R59",
+   "R61",
+   "R63",
+   "R68",
+   "R69"
+  ]
+ }
 }

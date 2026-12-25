@@ -8,7 +8,7 @@ The list of parts that may change is fixed here; anything else fails the build.
 import json
 import sys
 
-from ecn import ADDED, NEW_VALUE, REMOVED_REFS
+from ecn import ADDED, NEW_DNP, NEW_VALUE, REMOVED_REFS
 
 ALLOWED = {
     'PoC feed split into four protected feeds': {'L1', 'L2', 'L3', 'L4', 'R19', 'R20', 'R21', 'R22', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13'},
@@ -38,7 +38,7 @@ bad = [p for p in changed if p.split('.')[0] not in set().union(*ALLOWED.values(
 VALUES = sorted(['J2', 'J3', 'J4', 'J5', *NEW_VALUE])     # J2 to J5: upstream value names another maker's jack, the part number was right
 vals = sorted(r for r in kept if up['parts'][r]['value'] != new['parts'][r]['value'])
 dnp = sorted(r for r in kept if up['parts'][r]['dnp'] != new['parts'][r]['dnp'])
-ok = not bad and vals == VALUES and dnp == ['R10'] and moved == set().union(*ALLOWED.values())
+ok = not bad and vals == VALUES and dnp == sorted(NEW_DNP) and moved == set().union(*ALLOWED.values())
 res = dict(ok=ok, kept=len(kept), removed=len(REMOVED_REFS), added=len(ADDED), pins_compared=len(a), pins_with_new_peers=len(changed), unexpected=bad, value_changes=vals, fit_changes=dnp)
 json.dump(res, open(sys.argv[3], 'w'), indent=1)
 print(f'netlist against upstream: {len(kept)} parts kept, {len(a)} pins compared, {len(changed)} pins on new nets, all expected: {ok}; not fitted now: {dnp}; value text changed: {vals}')

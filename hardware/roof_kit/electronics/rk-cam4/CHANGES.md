@@ -8,8 +8,11 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | | Upstream | RK-CAM4 rev A |
 |---|---|---|
 | Footprints on the board | 237 | 227: 31 parts and one stray test point removed, 22 parts added, 205 kept |
+| Parts that upstream fits and this board does not | | 9: H1 to H4, R10, R12, R14, R58, R59 |
 | Outline | 75.0 x 60.0 mm | same |
-| Mounting holes, FAKRA jacks, FFC connector, power connector | | same place, same part |
+| FAKRA jacks, FFC connector, power connector | | same place, same part |
+| Mounting | Steel spacers soldered to the bottom, 6 mm high | Same holes, no spacers. M3 screws from the top into standoffs |
+| I2C between the module and U7 | 100 ohm in each series position, two mux channels tied together | 0 ohm, one mux channel |
 | Layers and stackup | 4 layers, 1.6 mm | same |
 | GMSL and CSI-2 copper | | same, checked by `scripts/verify_copper.py` |
 | Camera supply | 12 V from a boost converter or from J1, one shared feed | 12 V from J1, four switched and current-limited feeds |
@@ -28,6 +31,10 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | 7 | R10 not fitted | R10 | The carrier GPIO on J6 pin 34 can no longer drive against J7 |
 | 8 | R7, R75 and R76 changed to 4.99 kohm (were 470 ohm, 1.65 kohm, 1.65 kohm) | R7, R75, R76 | At 12 V the 470 ohm part would burn 0.21 W in a resistor rated 0.0625 W. At 15 V the 1.65 kohm parts would burn 0.10 W |
 | 9 | R64 and R65 changed from 10 kohm to 4.99 kohm | R64, R65 | The enable pins of U4 and U5 sat at 6.0 V with 12 V input. Older AP62301 datasheets give 6.0 V as the limit, revision 4 gives 8.0 V. They now sit at 4.0 V, and at 5.0 V with 15 V input |
+| 10 | R11, R13, R66 and R67 changed from 100 ohm to 0 ohm | R11, R13, R66, R67 | No buffer sits between U7 and the module. With the upstream values a low from U7 reaches the module at 0.86 V (calculated, typical case). The module takes up to 0.36 V as low (datasheet excerpt). With items 10 to 12 it is 0.22 V |
+| 11 | Second I2C mux channel cut off | R12, R14 not fitted | Both channels were tied to one bus. The pull-up of the second channel added 1.5 mA. Pins 41 and 42 of J6 are now open, so mux channels 1 and 3 of RK-CAR do not reach this board |
+| 12 | I2C pull-ups on the 1.8 V side not fitted | R58, R59 | U7 would have to sink up to 4.7 mA. Its datasheet gives 0.4 V at 4 mA (excerpt). The 10 kohm inside U8 is the pull-up now |
+| 13 | Spacers not fitted | H1 to H4 | 6 mm spacers do not fit above RK-NET in the pod. Section 12 of DESIGN.md has the mounting |
 
 ## 3. Layout changes
 
@@ -35,6 +42,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 - U9 and its parts sit on the left side, where the boost converter was. The script adds 179 tracks and vias.
 - J7 sits on the right edge between H2 and J6.
 - No new copper comes closer than 0.5 mm to a GMSL or CSI-2 track. The reference planes under those tracks are the same.
+- The solder paste openings of H1 to H4 on the bottom are removed. Holes, copper and mask are the same.
 - Net classes, their assignments and the design rules are the same as upstream.
 
 ## 4. Marking and files
@@ -47,6 +55,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 - Artwork for photo-like renders on User.5 and User.9 is removed. The board file shrinks from 11.9 MB to 2.3 MB.
 - The value text of J2 to J5 named a jack of another maker. It now matches the part number that upstream orders, TE 7-2287906-0.
 - The library description of L1 to L16 belonged to other parts. It is corrected. The part numbers are the same.
+- The placement file lists only fitted parts. Unfitted parts and bare test points are left out, and `scripts/build.py` checks that it matches the BOM.
 - Symbols, footprints and 3D shapes are in this folder, so the project opens without the Antmicro library. The FAKRA jacks have no 3D shape in the source library. The
   shape here is a plain box and tube with an assumed height.
 - The four schematic parity rules of the board checker are raised from warning to error. All other rule settings are the upstream ones. Section 14 of [DESIGN.md](DESIGN.md) lists the rules that upstream ignores.
@@ -58,4 +67,5 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 - The PoC filter inductors and damping resistors
 - The ideal diode Q2, Q3, the fuse F1 and the clamp D1
 - The converters U4 (1.8 V) and U5 (1.2 V), apart from item 9
-- The I2C level shifter U8 and all pins of J6
+- The I2C level shifter U8 with its supplies and enable. The resistors around it changed, see items 10 to 12
+- The pinout of J6. Pins 34, 41 and 42 are open because R10, R12 and R14 are not fitted

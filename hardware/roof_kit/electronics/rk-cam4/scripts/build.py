@@ -89,6 +89,16 @@ def bom(parts, path):
     return len(rows)
 
 
+def check_placement(path, parts):
+    """The placement file must hold exactly the parts that the BOM lists as fitted."""
+    with open(path, newline='') as fh:
+        placed = [r['Ref'] for r in csv.DictReader(fh)]
+    want = {r for r, p in parts.items() if not (p['dnp'] or p['no_bom'] or r.startswith('TP'))}
+    res = dict(ok=set(placed) == want and len(placed) == len(want), placed=len(placed), fitted_in_bom=len(want), not_fitted=sorted((r for r, p in parts.items() if p['dnp']), key=key))
+    print(f"  placement file: {len(placed)} parts, fitted parts in the BOM: {len(want)}, {'equal' if res['ok'] else 'DIFFERENT ' + str(sorted(set(placed) ^ want))}")
+    return res
+
+
 def outputs(d, tmp, parts):
     pcb = f'{d}/{NAME}.kicad_pcb'
     fab, g = f'{d}/fab', f'{tmp}/gerber'
@@ -100,7 +110,8 @@ def outputs(d, tmp, parts):
     with zipfile.ZipFile(f'{fab}/{NAME}-gerbers.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         for f in sorted(os.listdir(g)):
             z.write(f'{g}/{f}', f)
-    k10('kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '-o', inner(f'{fab}/{NAME}-placement.csv'), inner(pcb))
+    k10('kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--exclude-dnp', '-o', inner(f'{fab}/{NAME}-placement.csv'), inner(pcb))
+    placement = check_placement(f'{fab}/{NAME}-placement.csv', parts)
     n = bom(parts, f'{fab}/{NAME}-bom.csv')
     k10('kicad-cli', 'sch', 'export', 'pdf', '-o', inner(f'{d}/{NAME}-schematic.pdf'), inner(f'{d}/{NAME}.kicad_sch'))
     render(pcb, f'{tmp}/out')
@@ -108,6 +119,7 @@ def outputs(d, tmp, parts):
     for s in ('top', 'bottom'):
         Image.open(f'{tmp}/out-{s}.png').convert('RGB').save(f'{d}/{NAME}-{s}.jpg', quality=88)
     print(f'  outputs written, BOM has {n} lines')
+    return placement
 
 
 def render(pcb, stem, w=1800):
@@ -134,6 +146,7 @@ def main():
     host('netlist_json.py', net, f'{WORK}/netlist.json')
     host('check_classes.py', f'{UPSTREAM}/{UP}.kicad_pro', f'{d}/{NAME}.kicad_pro')
     host('check_netlist.py', f'{up}/netlist.json', f'{WORK}/netlist.json', f'{WORK}/netcheck.json')
+    host('check_i2c_level.py', f'{WORK}/netlist.json', f'{WORK}/i2c.json')
     nl = json.load(open(f'{WORK}/netlist.json'))
     pcb = f'{d}/{NAME}.kicad_pcb'
     if a.to != 'sch':
@@ -158,13 +171,14 @@ def main():
     rep = dict(board=NAME, title=TITLE, rev=REV, layers=4, stackup='4 layers, 1.6 mm, 35 um copper, as upstream', size_mm=cu['size_mm'], parts=len(nl['parts']),
                parts_removed=len(REMOVED_REFS), parts_added=len(ADDED), removed=REMOVED, erc_overrides={}, drc_overrides={},
                nets=len({n for n in nl['nets'].values() if not n.startswith('unconnected-')}), erc=count(ge), unrouted=len(js['unconnected_items']), schematic_parity=len(js['schematic_parity']),
-               segments=cu['segments'], vias=cu['vias'], drc=count(gd), netlist_against_upstream=json.load(open(f'{WORK}/netcheck.json')), high_speed_copper=cu['high_speed'], pcb_file_mb=round(os.path.getsize(pcb) / 1e6, 2))
-    rep['ok'] = not any(k[0] == 'error' for g in (ge, gd) for k in g) and rep['unrouted'] == 0 and rep['schematic_parity'] == 0 and cu['ok']
-    json.dump(rep, open(f'{d if a.to == "out" else WORK}/build-report.json', 'w'), indent=1)
+               segments=cu['segments'], vias=cu['vias'], drc=count(gd), netlist_against_upstream=json.load(open(f'{WORK}/netcheck.json')), high_speed_copper=cu['high_speed'], i2c_low_level=json.load(open(f'{WORK}/i2c.json')), pcb_file_mb=round(os.path.getsize(pcb) / 1e6, 2))
+    rep['ok'] = not any(k[0] == 'error' for g in (ge, gd) for k in g) and rep['unrouted'] == 0 and rep['schematic_parity'] == 0 and cu['ok'] and rep['i2c_low_level']['ok']
     if a.to == 'out':
         shutil.copy(f'{UPSTREAM}/LICENSE', f'{d}/LICENSE')
-        outputs(d, WORK, nl['parts'])
-    else:
+        rep['placement'] = outputs(d, WORK, nl['parts'])
+        rep['ok'] = rep['ok'] and rep['placement']['ok']
+    json.dump(rep, open(f'{d if a.to == "out" else WORK}/build-report.json', 'w'), indent=1)
+    if a.to != 'out':
         render(pcb, f'{WORK}/try')
     for f in glob.glob(f'{d}/*.kicad_prl') + glob.glob(f'{d}/fp-info-cache'):
         os.remove(f)

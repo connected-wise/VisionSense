@@ -7,7 +7,7 @@
 	(property "Reference" "REF**"
 		(at 5.054 5.3 0)
 		(layer "F.SilkS")
-		(uuid "12d53734-c93d-4f77-9607-99540db366b4")
+		(uuid "a53e3bd6-9f8e-4a9b-a741-5592c22752d4")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -19,7 +19,7 @@
 	(property "Value" "Conn_FAKRA_7-2287906-0"
 		(at -6.55 15.019 0)
 		(layer "F.Fab")
-		(uuid "d01544da-91d5-4fe1-8fe9-60a81f012708")
+		(uuid "e2b0dff4-ba7c-414b-a6d0-acc66e635364")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -31,7 +31,7 @@
 	(property "Datasheet" "https://www.te.com/en/product-7-2287906-0.html"
 		(at 0 2.715 0)
 		(layer "F.Fab")
-		(uuid "24dd5127-6d2e-4328-a29f-c8ade45bca44")
+		(uuid "64716cce-00f4-4729-bbcf-004fd2afa30a")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -43,7 +43,7 @@
 	(property "Description" "FAKRA, 1 POS, ASSY EDGE MOUNT, 12OCLOCK"
 		(at 0 2.715 0)
 		(layer "F.Fab")
-		(uuid "6485c7d9-dec8-45ff-ae16-4d9bc286fa13")
+		(uuid "497bc2d1-db18-4b79-8aec-d9f544301788")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -56,7 +56,7 @@
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "325c733f-ae07-4b07-b2d3-003e2a60d741")
+		(uuid "9ef78971-d823-4422-8eb7-643207c6a471")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -68,7 +68,7 @@
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "0d3f43a0-b644-4517-a4f3-a3fa509f4d54")
+		(uuid "90f21b47-6080-4a13-b2e8-f9f4a29d0e43")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -80,7 +80,7 @@
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "39cb0823-ba1d-482a-9c5c-5c9a5a2d9193")
+		(uuid "ae6cf1a9-5b06-4d8f-8240-ec0f296c7be9")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -92,7 +92,7 @@
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "61b63734-456d-4035-8742-6fcb223149bb")
+		(uuid "3842bc68-727f-47c9-be9d-ee7f9ac31926")
 		(effects
 			(font
 				(size 1.27 1.27)

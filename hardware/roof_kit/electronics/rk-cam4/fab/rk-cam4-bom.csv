@@ -13,7 +13,7 @@ Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 12,6,D6 D7 D8 D9 D10 D11,ESD5B5_0ST1G,ESD5B5.0ST1G,ON Semiconductor,SOD-523_NP,"Bidirectional TVS, 30 kV,  SOD-523, 5 V, 32 pF",yes
 13,4,D21 D22 D23 D24,"PMEG3010CEJ,115","PMEG3010CEJ,115",Nexperia,D_SOD-323F,"Schottky Rectifier, 30 V, 1 A, Single, SOD-323F, 2 Pins, 520 mV",yes
 14,1,F1,F_4A_1206,0466004.NR,Littelfuse,F_1206_3216Metric,"Fuse, Surface Mount, 4 A, Very Fast Acting, 32 V, 32 V, 1206 (3216 Metric), 466",yes
-15,4,H1 H2 H3 H4,Spacer_Drill3.7mm_H6mm_9774060151R,9774060151R,Würth Elektronik,Spacer_Drill3.7mm_H6mm_9774060151R,"Spacer, SMT, Non Stop, Steel, Swage Round, 5.1 mm x 6 mm, M2.5 Thread, WA-SMSI Series",yes
+15,4,H1 H2 H3 H4,Spacer_Drill3.7mm_H6mm_9774060151R,9774060151R,Würth Elektronik,Spacer_Drill3.7mm_H6mm_9774060151R,"Spacer, SMT, Non Stop, Steel, Swage Round, 5.1 mm x 6 mm, M2.5 Thread, WA-SMSI Series",no
 16,1,J1,Molex_Nano-Fit_1x2_SMD_1054301202,105430-1202,Molex,Conn_Molex_Nano-Fit_1x2_SMD_1054301202,"Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit",yes
 17,4,J2 J3 J4 J5,Conn_FAKRA_7-2287906-0,7-2287906-0,TE Connectivity,Conn_FAKRA_7-2287906-0,"FAKRA, 1 POS, ASSY EDGE MOUNT, 12OCLOCK",yes
 18,1,J6,Conn_FFC_WE_68715014522,68715014522,Würth Elektronik,Conn_FFC_WE_68715014x22,FFC connector,yes
@@ -26,10 +26,10 @@ Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 25,1,Q3,DZDH0401DW,DZDH0401DW,Diodes Incorporated,SOT-363,OR Controller N+1 ORing Controller P-Channel 1:1 SOT-363,yes
 26,3,Q4 Q5 Q6,DMG1012T-7,DMG1012T-7,Diodes Incorporated,SOT-523,"Power MOSFET, N Channel, 20 V, 630 mA, 0.3 ohm, SOT-523, Surface Mount",yes
 27,13,R1 R4 R31 R32 R36 R38 R49 R51 R55 R60 R84 R85 R86,R_10k_0402,CR0402-FX-1002GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 10 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
-28,9,R2 R3 R5 R6 R47 R52 R53 R56 R57,R_0R_0402,ERJ2GE0R00X,Panasonic,R_0402_1005Metric,"SMD Chip Resistor, Jumper, 0 ohm, 100 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
+28,13,R2 R3 R5 R6 R11 R13 R47 R52 R53 R56 R57 R66 R67,R_0R_0402,ERJ2GE0R00X,Panasonic,R_0402_1005Metric,"SMD Chip Resistor, Jumper, 0 ohm, 100 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
 29,6,R7 R37 R64 R65 R75 R76,R_4k99_0402,CR0402-FX-4991GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 4.99 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
-30,8,R9 R11 R12 R13 R14 R66 R67 R83,R_100R_0402,CR0402-FX-1000GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 100 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
-31,1,R10,R_100R_0402,CR0402-FX-1000GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 100 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",no
+30,2,R9 R83,R_100R_0402,CR0402-FX-1000GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 100 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
+31,3,R10 R12 R14,R_100R_0402,CR0402-FX-1000GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 100 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",no
 32,3,R17 R72 R74,R_100k_0402,CR0402-FX-1003GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 100 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
 33,8,R19 R20 R21 R22 R24 R25 R26 R27,R_5k1_0402,CR0402-FX-5101GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 5.1 kohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
 34,1,R23,R_1M_0402,CR0402-FX-1004GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 1 Mohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
@@ -37,7 +37,7 @@ Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 36,2,R40 R41,R_0R_22.4A_0603,PMR03EZPJ000,ROHM Semiconductor,R_0603_1608Metric,SMD Chip Resistor,yes
 37,4,R43 R44 R45 R46,R_49R9_0402,CR0402-FX-49R9GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 49.9 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
 38,1,R54,R_402R_0402,CR0402-FX-4020GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 402 ohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
-39,2,R58 R59,R_2k2_0402,CR0402-FX-2201GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 2.2 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
+39,2,R58 R59,R_2k2_0402,CR0402-FX-2201GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 2.2 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",no
 40,1,R70,R_200R_0402,CR0402-FX-2000GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 200 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
 41,4,R71 R80 R81 R82,R_470R_0402,CR0402-FX-4700GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 470 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes
 42,1,R73,R_40k2_0402,CR0402-FX-4022GLF,Bourns,R_0402_1005Metric,"SMD Chip Resistor, 40.2 kohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",yes

@@ -6,7 +6,7 @@
 	(property "Reference" "REF**"
 		(at -1.75 -1.75 180)
 		(layer "F.SilkS")
-		(uuid "889d99f7-087c-46ad-8c32-7920812be3c9")
+		(uuid "544eedae-f386-42dc-802d-67bc4f472272")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -18,7 +18,7 @@
 	(property "Value" "Resonator_SMD_Abracon_ABM8G_3.2x2.5mm"
 		(at -1.75 2.548 0)
 		(layer "F.Fab")
-		(uuid "5840a152-4bbf-4532-935a-918d06743848")
+		(uuid "23bd41d0-510a-41e7-b3bc-6c6d86fe0534")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -31,7 +31,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "090dc417-7f83-4ca4-843b-3f6613068eab")
+		(uuid "7105f3ea-3217-469a-98f7-1b434ad64690")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -43,7 +43,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "10d4e3e0-afd2-4c9c-9c71-f28cc1ca2e96")
+		(uuid "0b7fbc77-d7cd-4704-bef3-f9a21dc741cf")
 		(effects
 			(font
 				(size 1.27 1.27)

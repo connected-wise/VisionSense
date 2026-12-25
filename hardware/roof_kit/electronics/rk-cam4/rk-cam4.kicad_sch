@@ -723,7 +723,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "2902fc3e-793c-4254-8a72-8574712286cc")
 		(property "Reference" "H1"
@@ -860,7 +860,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "6203fcd3-f3e9-47be-91c6-a6bf222ef542")
 		(property "Reference" "H2"
@@ -1107,7 +1107,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "d13d6767-7347-483f-9cfe-49b2f1692240")
 		(property "Reference" "H3"
@@ -1244,7 +1244,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "da50236b-2f13-4d48-8a0d-d40c35fa85ae")
 		(property "Reference" "H4"
@@ -2504,6 +2504,28 @@
 		)
 		(uuid "9e87411b-3431-5896-9af1-0f296bc41b7a")
 	)
+	(text "H1 to H4 are not fitted. Mount the board with M3 screws"
+		(exclude_from_sim no)
+		(at 318 207 0)
+		(effects
+			(font
+				(size 1.778 1.778)
+			)
+			(justify left bottom)
+		)
+		(uuid "1c8ce2a5-de8e-523f-a2b9-d25f268bc1c2")
+	)
+	(text "from the top into 4 mm standoffs."
+		(exclude_from_sim no)
+		(at 318 211 0)
+		(effects
+			(font
+				(size 1.778 1.778)
+			)
+			(justify left bottom)
+		)
+		(uuid "cc7d8372-80d1-5d8a-8545-ed212621df31")
+	)
 	(text "CSI-2, 2 x 4 lanes"
 		(exclude_from_sim no)
 		(at 190 107 0)
@@ -2513,7 +2535,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1c8ce2a5-de8e-523f-a2b9-d25f268bc1c2")
+		(uuid "f0d8eba8-65a8-57c5-b2c7-8cb5085b100c")
 	)
 	(text "GMSL2, AC coupled"
 		(exclude_from_sim no)
@@ -2524,7 +2546,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "cc7d8372-80d1-5d8a-8545-ed212621df31")
+		(uuid "d573b00f-ffa4-52fd-b3a8-ebd68decd02f")
 	)
 	(sheet_instances
 		(path "/"

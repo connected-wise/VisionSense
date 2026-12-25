@@ -357,8 +357,6 @@ def edit_connectors(s):
     s.label('SDA_CAM', 292.1, 175.26, 180, 'bidirectional')
     s.label('SCL_CAM', 292.1, 177.8, 180, 'output')
     s.label('FFC_3V3', 294.64, 195.58, 180, 'output')
-    for r in NEW_DNP:
-        kid(s.by_ref(r), 'dnp')[1] = 'yes'
     # J7 block
     s.line((229.87, 229.87), (409, 229.87))
     s.text('External frame sync input', 243.84, 238.76, 4, True, .8)
@@ -384,7 +382,10 @@ def edit_connectors(s):
             'Frame sync input J7: 1 FSYNC 3.3 V, 2 GND, 3 GND, 4 not connected.',
             'VSYNC_CAM1 goes through U2 (1.8 V) to MFP2 and MFP3 of the MAX96724.',
             'R10 is not fitted, so the carrier GPIO cannot drive against J7.',
-            'Fit R8 (200 R) to feed the same signal to MFP0 and MFP1 as well; remove R9 first.')):
+            'Fit R8 (200 R) to feed the same signal to MFP0 and MFP1 as well; remove R9 first.',
+            'I2C: R11, R13, R66 and R67 are 0 R, so that a low from U7 or U9 stays below 0.36 V at the module.',
+            'R12 and R14 are not fitted: only mux channel 0 (board A) or 2 (board B) of the carrier is used.',
+            'R58 and R59 are not fitted: U8 has 10 k pull-ups on both sides.')):
         s.text(line, 234.95, 21.59 + 5.08 * i, 1.778)
 
 
@@ -426,6 +427,8 @@ def edit_root(s):
     s.line((160, 108), (262, 108))
     s.line((78, 146), (100, 146))
     s.line((130, 134), (130, 116))
+    s.text('H1 to H4 are not fitted. Mount the board with M3 screws', 318, 207, 1.778)
+    s.text('from the top into 4 mm standoffs.', 318, 211, 1.778)
     s.text('CSI-2, 2 x 4 lanes', 190, 107, 1.8)
     s.text('GMSL2, AC coupled', 190, 95, 1.8)
 
@@ -441,6 +444,10 @@ def main():
     edit_power(sheets['power'])
     edit_connectors(sheets['connectors'])
     edit_root(root_sheet)
+    for s in [root_sheet] + list(sheets.values()):
+        for k in kids(s.t, 'symbol'):
+            if ref_of(k) in NEW_DNP:
+                kid(k, 'dnp')[1] = 'yes'
     for ref, name in NEW_VALUE.items():
         cached = next(k for s in sheets.values() for k in kids(s.lib, 'symbol') if str(k[1]) == f'{NAME}:{name}')
         next(s for s in sheets.values() if any(ref_of(k) == ref for k in kids(s.t, 'symbol'))).revalue(ref, cached)

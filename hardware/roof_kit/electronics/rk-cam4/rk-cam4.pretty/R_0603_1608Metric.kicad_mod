@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at -1.454542 0.649954 180)
 		(layer "F.SilkS")
-		(uuid "2a6ee62b-6cfd-4dc8-a72a-afa722914259")
+		(uuid "8d76c500-d5dd-49af-b7ff-fe3758c17b3c")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -20,7 +20,7 @@
 	(property "Value" "R_0603_1608Metric"
 		(at 0 1.6 180)
 		(layer "F.Fab")
-		(uuid "501e116a-b6f5-474e-923f-ff92161a3b24")
+		(uuid "3f4cddd0-93fe-4352-9924-80cedcd8ce76")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -33,7 +33,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "92a194f8-1f06-40d1-895e-eae2509043f3")
+		(uuid "3bbbae75-b27c-41ce-bc9f-20e1a5a5a838")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "4e2e14ac-cce6-4923-9c02-2c41b9d479f7")
+		(uuid "31f2d62b-7bc9-40c4-b4ed-71ce9f64fc4b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -137,7 +137,7 @@
 			)
 		)
 	)
-	(attr smd exclude_from_pos_files)
+	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -0.15 -0.4)
