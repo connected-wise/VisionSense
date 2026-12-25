@@ -206,8 +206,26 @@ for name, ven, isb_, ihy_ in (('typical', 1.22, 2e-6, 3.15e-6), ('low', 1.17, 3e
 u = R['uvlo']
 chk('UVLO', u['high'][0] < 9.0 and u['high'][1] < 9.5 - .5, f"starts below 9 V, and {u['high'][1]:.2f} V is the highest turn-off point")
 chk('UVLO before the U1 limit', PBUS / .94 / u['low'][1] < ilim[0], f"300 W at {u['low'][1]:.2f} V takes {PBUS / .94 / u['low'][1]:.0f} A, lowest U1 limit {ilim[0]:.0f} A")
-ven_max = clamp * 1.28 / 1.25 * 1.015 * RU2 / (RU1 + RU2) + 2 * 5.15e-6 * RU1 * RU2 / (RU1 + RU2)
-chk('EN pin at the clamp level', ven_max < 5.5, f'{ven_max:.2f} V, the LMV331 output on this net is a 5.5 V part [m]')
+# EN_UVLO at the clamp level. The open outputs of the LMV331 on this net stand 5.5 V [m], 5 % margin gives 5.22 V
+v_hi = clamp * 1.28 / 1.25 * 1.015
+ven = lambda v, tol, ien: (v / (RU1 * (1 - tol)) + 2 * ien) / (1 / (RU1 * (1 - tol)) + 1 / (RU2 * (1 + tol)))
+ven_nom, ven_hi = ven(v_hi, 0, 5.15e-6), ven(v_hi, .01, 7.25e-6)
+VD_D114 = 0.9                                    # BAS416 forward voltage at 1 mA, highest value [m]
+v3hi = 3.3 * 1.02
+i_d114 = lambda v: v / (RU1 * .99) - (v3hi + .4) / (RU2 * 1.01) + 2 * 7.25e-6      # current that is left for D114 when it conducts
+R['en_uvlo'] = (ven_nom, ven_hi, v3hi + VD_D114, i_d114(v_hi))
+print(f'  EN_UVLO with VIN_PWR at {v_hi:.1f} V: {ven_nom:.2f} V nominal, {ven_hi:.2f} V with 1 % resistors and the highest EN currents if D114 were missing: {(1 - ven_hi / 5.5) * 100:+.1f} % margin to 5.5 V')
+chk('EN_UVLO at the clamp level', v3hi + VD_D114 < 5.5 * .95 and i_d114(v_hi) < 1e-3, f'D114 to +3V3S holds it below {v3hi + VD_D114:.2f} V, it carries {i_d114(v_hi) * 1e3:.2f} mA, {i_d114(49.1) * 1e3:.2f} mA with VIN_PWR at 49.1 V')
+i_3v3s = (3.3 - 1.24) / 2.2e3                    # R55 between +3V3S and the reference U8 (1.24 V) is a load that never stops
+chk('D114 cannot lift +3V3S', i_d114(49.1) < i_3v3s, f'R55 alone takes {i_3v3s * 1e3:.1f} mA from +3V3S')
+dv_leak = 5e-9 * RU1                             # BAS416 reverse current 5 nA at most at 75 V, 25 C [s]
+chk('D114 leakage', dv_leak * 100 < .05, f'5 nA moves the UVLO points by {dv_leak * 1e3:.1f} mV at VIN_PWR, 100 times that when hot is still {dv_leak * 1e5:.0f} mV')
+print('  D113 on VIN_PWR: SMCJ40A, stand-off 40 V, breakdown 44.4 to 49.1 V at 1 mA, 64.5 V at 23.3 A [s]')
+chk('D113 silent at the clamp level', v_hi * 1.05 < 40, f'{v_hi:.1f} V highest clamp level, 40 V stand-off')
+r_tvs = (64.5 - 49.1) / 23.3
+R['tvs'] = {i: 49.1 + i * r_tvs for i in (1, 2, 4)}
+print('  highest voltage over D113 (straight line through the two points): ' + ', '.join(f'{v:.0f} V at {i} A' for i, v in R['tvs'].items()))
+chk('D113 below the ratings on VIN_PWR', R['tvs'][4] < 55, 'at 4 A (2 A per phase flowing back) below the 55 V operating limit of the LM5176 [m]; the FETs stand 60 V, the hybrids 63 V, the ceramics 100 V')
 tss = 220e-9 * 0.8 / (2 * 5e-6)
 print(f'  soft start: {tss * 1e3:.0f} ms (220 nF, two 5 uA sources [s]), {4 * 470e-6 * VBUS / tss:.1f} A into the bus capacitors')
 ig = 4 * QG * fsw
@@ -340,7 +358,7 @@ print(f'  microcontroller running at 16 MHz adds about {4 * 5 / 12 / .8:.1f} mA,
 head('Switch-off order')
 VT = (0.8, 1.5)                                  # BSS138 threshold [m]
 late = 1e6 * 1.05 * 1.1e-6 * math.log(VT[1] / VT[0])
-c_eff = 2.2e-6 * .5                              # tolerance, 3.3 V bias and temperature of an 0402 X5R [m]
+c_eff = 2.2e-6 * .5                              # tolerance, 3.3 V bias and temperature of an 0402 X7S [m]
 v0_ = 3.3 * 1000 / 1001
 stay = [1e6 * .99 * c * math.log(v0_ / v) for c, v in ((c_eff, 1.4), (2.2e-6 * 1.1, .5))]   # Q16 still conducts at 1.4 V, is off for certain at 0.5 V [m]
 R['hold'] = (late, *stay)
@@ -358,14 +376,24 @@ for n, t, bt, vm in (('V_BAT', 300, 10, 101), ('V_PROT', 150, 10, 37.7), ('V_23'
 print(f'  IMON_BAT {RS1 * 50 * 1e3:.1f} mV/A, IMON_A and IMON_B {6e-3 * 50:.2f} V/A, IMON_CAR {RSC * 50:.2f} V/A')
 ig1 = 12 * 0.2 * 100 / 400
 print(f'  IGN_SENSE: RK-CAB sends 0.2 V per volt, 12 V ignition reads {ig1:.2f} V; a direct 12 V feed reads {12 * 100 / 400:.1f} V; 101 V pushes {(101 - 3.6) / 300e3 * 1e3:.2f} mA into the clamp')
-# PWR_EN: 33k in series, 1M to ground, 100k to +3V3 through JP4. PB9 limits: low below 0.99 V, high above 2.31 V (0.3 and 0.7 VDD)
+# PWR_EN: R160 15k in series, R161 1M to ground, R162 47k to +3V3 through JP4. PB9 limits: low below 0.99 V, high above 2.31 V (0.3 and 0.7 VDD)
 par = lambda a, c: a * c / (a + c)
-pe_auto = 3.3 * 1000 / 1100
-pe_off = 3.3 * par(33, 1000) / (par(33, 1000) + 100)
-pe_cab = 4.5 * 1000 / 1033.5
-print(f'  PWR_EN with JP4 closed: pin 7 open {pe_auto:.2f} V, pin 7 to ground {pe_off:.2f} V. JP4 open: pin 7 open 0 V, RK-CAB (4.5 V behind 470 ohm) {pe_cab:.2f} V')
-chk('PWR_EN levels', pe_auto > 2.31 + .1 and pe_off < 0.99 and pe_cab < 5.1, 'open means run, ground means off, and the 5.1 V clamp stays quiet at the RK-CAB level')
-print(f'  PWR_EN pin 7 at 12 V: {(12 - 5.1) / 33:.2f} mA into the clamp; at 101 V: {(101 - 5.1) / 33:.1f} mA, {(101 - 5.1) ** 2 / 33e3:.2f} W in the 1206 resistor for 0.4 s')
+RSER, RGND, RPU = 15.0, 1000.0, 47.0
+pe_auto = 3.3 * RGND / (RGND + RPU)
+pe_off = [3.3 * p / (p + q) for p, q in ((par(RSER, RGND), RPU), (par(RSER * 1.01, RGND * 1.01), RPU * .99))]
+pe_cab = 4.5 * RGND / (RGND + RSER + .47)
+leak = lambda vdd, tol: (vdd - .7 * vdd) / (RPU * (1 + tol)) * 1e3 - .7 * vdd / (RGND * (1 - tol)) * 1e3       # uA that may leak out of PB9
+R['pwr_en'] = dict(open=pe_auto, off=pe_off, cab=pe_cab, leak=(leak(3.3, 0), leak(3.3 * .98, .01)))
+print(f'  PWR_EN with JP4 closed: pin 7 open {pe_auto:.2f} V, pin 7 to ground {pe_off[0]:.2f} V ({pe_off[1]:.2f} V with 1 % resistors). JP4 open: pin 7 open 0 V, RK-CAB (4.5 V behind 470 ohm) {pe_cab:.2f} V')
+chk('PWR_EN levels', pe_auto > 2.31 + .1 and pe_off[1] < 0.99 - .1 and pe_cab < 5.1, 'open means run, ground means off, and the 5.1 V clamp stays quiet at the RK-CAB level')
+chk('PWR_EN leakage', leak(3.3 * .98, .01) > 15, f'{leak(3.3, 0):.1f} uA may leak from the net before "open" falls below 2.31 V, {leak(3.3 * .98, .01):.1f} uA with tolerances (100 k gave {(.99 / 100 - 2.31 / 1000) * 1e3:.1f} uA)')
+print(f'  PWR_EN pin 7 to ground, JP4 closed: {3.3 / (RPU + par(RSER, RGND)) * 1e3:.0f} uA from +3V3 while the kit is off, {3.3 / (RPU + par(RSER, RGND)) * 1e3 * 5 / 12 / .8:.0f} uA at the battery')
+p_dump, i_dump = (V_DUMP - 5.1) ** 2 / (RSER * 1e3), (V_DUMP - 5.1) / (RSER * 1e3)
+R['pwr_en']['dump'] = (i_dump, p_dump)
+print(f'  PWR_EN pin 7 at 12 V: {(12 - 5.1) / RSER:.2f} mA into the clamp; at 101 V: {i_dump * 1e3:.1f} mA, {p_dump:.2f} W in the 1206 resistor for {T_DUMP} s, {i_dump * 5.1 * 1e3:.0f} mW in the clamp')
+chk('R160 in a load dump', p_dump < 6.25 * .25 and V_DUMP < 200, f'{p_dump:.2f} W for {T_DUMP} s; the short time overload test of a 0.25 W 1206 resistor is {6.25 * .25:.2f} W for 5 s [m]')
+p_153 = (26 - 2.0) ** 2 / 10e3                    # LED on VPROT, 0402 type of 0.2 W, full power to 70 C, none at 155 C [s]
+chk('R153 at the 26 V jump start', p_153 < .2 * (155 - 82) / (155 - 70), f'{p_153 * 1e3:.0f} mW, a 0.2 W part may take {200 * (155 - 82) / (155 - 70):.0f} mW at 82 C board temperature, a 0.063 W part (125 C type) only {63 * (125 - 82) / (125 - 70):.0f} mW')
 # stop loop with 470 ohm in RK-CAB
 il_ = (5 - 0.05 - 0.4 - 1.2) / (150 + 470 + 470)
 vret = 1.2 + il_ * 470 + .02
@@ -378,16 +406,19 @@ chk('PhotoMOS drive', il_ > 2e-3, f'{il_ * 1e3:.1f} mA into the CPC1017N LED, 1 
 
 # ================================================================================================ load and fuse
 head('Input current and battery fuse')
-other = 14 + 8 + 3 + 8 + 2 + 22 + 23 + 17 / 0.93 + 26 + 2          # spec power.budget_w at the 23.5 V bus, without the module
+other = 14 + 8 + 3 + 8 + 2 + 22 + 23 + 17 / 0.93 + 26 + 2          # everything but the module at the 23.5 V bus, W. Budget of the first, larger roof unit, kept as the worse case
+spec_ = 5 + 8 + 3 + 7.6 + 3.48 + 22 + 23 + (14.4 + 3.4) / 0.93 + 17.3 + 2      # the same from power.budget_w of spec.yaml, compact pod
 for name, wm, fuse in (('T4000', 90, 40), ('T5000', 130, 50)):
     pb = wm / 0.95 + other
     ib = pb / 0.94 / VBAT_FULL
     R[f'load_{name}'] = dict(bus_w=pb, input_a=ib, fuse_a=fuse)
     print(f'  {name}: {pb:.0f} W on the bus, {ib:.1f} A from the battery at 9.5 V, {pb / 0.96 / 13.5:.1f} A at 13.5 V, {ib / fuse * 100:.0f} % of the {fuse} A fuse')
     chk(f'{name} budget', pb < PBUS and ib < 0.75 * fuse, 'inside 300 W and below 75 % of the fuse')
+print(f'  budget of the compact pod in spec.yaml: T4000 {90 / .95 + spec_:.0f} W, T5000 {130 / .95 + spec_:.0f} W on the bus')
 print(f'  board limit 300 W: {i_in:.1f} A at 9.5 V, {i_in / 50 * 100:.0f} % of a 50 A fuse, {i_in / 40 * 100:.0f} % of a 40 A fuse')
-awg10 = 3.28e-3
-print(f'  kit wiring, two 10 AWG per pole: {awg10 * 1e3:.2f} mOhm per metre of cable (out and back), {i_in * awg10:.2f} V per metre at {i_in:.1f} A')
+awg8 = 2.06e-3
+print(f'  kit wiring, two 8 AWG per pole: {awg8 * 1e3:.2f} mOhm per metre of cable (out and back), {i_in * awg8:.2f} V per metre at {i_in:.1f} A')
+print(f'  loop inductance: about 0.36 uH per metre with the four wires in one bundle, {8 * .36:.1f} uH at 8 m; about 1.5 uH per metre with the poles 100 mm apart, 4 uH after {4 / 1.5:.1f} m')
 
 # ================================================================================================ copper
 head('Copper, IPC-2221, 2 oz (70 um) on every layer')

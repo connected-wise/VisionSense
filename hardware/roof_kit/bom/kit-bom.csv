@@ -1,0 +1,575 @@
+assembly,id,item,maker,order_code,unit,qty,qty_from,used_for,state,first_stage
+Compute,COMP-T5000,"Jetson T5000 module, 128 GB",NVIDIA,900-13834-0080-000,piece,1,items.csv,"computer of the pod. First on the bought carrier, then on RK-CAR",confirmed in an excerpt,A
+Compute,COMP-NVME,"NVMe drive 1 TB, M.2 2280, chips on one side, -40 to 85 C",Transcend,TS1TMTE770A-I,piece,1,items.csv,"system disk and recording. Bench first, then RK-CAR J13",confirmed in an excerpt,A
+Compute,COMP-SFP,"SFP+ module 10GBASE-T, -40 to 85 C",FS,SFP-10G-T-I,piece,1,items.csv,"10G network to the car computer, in RK-CAR J12",confirmed in an excerpt,B2
+Sensors,SENS-LIDAR,"Lidar OS1, 128 lines, REV8 (REV7 accepted)",Ouster,OS1-128,piece,1,spec.yaml,main lidar,confirmed in an excerpt,A
+Sensors,SENS-LIDAR-CABLE,Cable of the lidar with angled connector and open ends,Ouster,,piece,1,spec.yaml,lidar to RK-PWR J5 (W7) and RK-NET J2 (W8),not confirmed,A
+Sensors,SENS-RADAR-F,"Front radar, 76 GHz, 240 m",smartmicro,DRVEGRD 171,piece,1,spec.yaml,R0,confirmed in an excerpt,A
+Sensors,SENS-RADAR-C,"Corner radar, 79 GHz, 130 degrees",smartmicro,DRVEGRD 169,piece,4,spec.yaml,R1 to R4,confirmed in an excerpt,A
+Sensors,SENS-RADAR-PLUG,"Cable with 8 way sealed plug for a radar, angled",smartmicro,,piece,5,spec.yaml,"W9.0 to W9.4. One of the first two is for the 171, one for the 169",not confirmed,A
+Sensors,SENS-CAM-W,"Camera 3 MP, GMSL2, lens 118 degrees",Sensing,SG3S-ISX031C-GMSL2F-H120UA,piece,4,spec.yaml,"C0, C2, C3, C4",confirmed in an excerpt,A
+Sensors,SENS-CAM-L,"Camera 3 MP, GMSL2, lens 30 degrees",Sensing,SG3S-ISX031C-GMSL2F-H30X,piece,2,spec.yaml,"C1, C5",confirmed in an excerpt,A
+Sensors,SENS-ANT,"GNSS antenna, all bands, SMA, 5 m cable",u-blox,ANN-MB2-00,piece,2,spec.yaml,position and heading. The cable is cut for the pod (W16),confirmed in an excerpt,A
+RK-NET,RK-NET-BARE,"RK-NET bare board. 64 x 150 mm, 6 layers, 1.6 mm, all vias filled and capped, controlled impedance",board maker,rk-net-gerbers.zip,piece,1,spec.yaml,order data: electronics/rk-net/fab/rk-net-gerbers.zip and electronics/rk-net/fab/rk-net-order-notes.txt,from a drawing in this repository,B1
+RK-NET,RK-NET-ASSEMBLED,"RK-NET assembly: stencils, placing and soldering of both sides, X-ray",assembler,rk-net-placement.csv,piece,1,spec.yaml,"order data: electronics/rk-net/fab/rk-net-bom.csv and rk-net-placement.csv. Two pieces: one to test, one spare",from a drawing in this repository,B1
+RK-NET,GRM21BZ71E106KE15L,"10u 25V X7R, Unpolarized capacitor",Murata,GRM21BZ71E106KE15L,piece,5,BOM of RK-NET,RK-NET C1 C2 C8 C13 C162,not confirmed,B1
+RK-NET,GRM155R71H104KE14D,"100n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H104KE14D,piece,100,BOM of RK-NET,RK-NET C3 C9 C14 C22 C23 C24 C25 C26 C28 C29 C30 C31,not confirmed,B1
+RK-NET,CL05B332KB5NNNC,"3.3n 50V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL05B332KB5NNNC,piece,3,BOM of RK-NET,RK-NET C4 C10 C15,not confirmed,B1
+RK-NET,GRM21BZ71A226ME15L,"22u 10V X7R, Unpolarized capacitor",Murata,GRM21BZ71A226ME15L,piece,8,BOM of RK-NET,RK-NET C5 C6 C7 C11 C12 C16 C17 C18,not confirmed,B1
+RK-NET,CL21B106KPQNNNE,"10u 10V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL21B106KPQNNNE,piece,8,BOM of RK-NET,RK-NET C19 C20 C21 C73 C74 C75 C76 C77,not confirmed,B1
+RK-NET,GRM188Z71A106KA73D,"10u 10V X7R, Unpolarized capacitor",Murata,GRM188Z71A106KA73D,piece,4,BOM of RK-NET,RK-NET C27 C32 C33 C36,not confirmed,B1
+RK-NET,C0402C393K3RACTU,"39n 25V X7R, Unpolarized capacitor",KEMET,C0402C393K3RACTU,piece,1,BOM of RK-NET,RK-NET C37,not confirmed,B1
+RK-NET,CL05C270JB5NNNC,"27p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C270JB5NNNC,piece,4,BOM of RK-NET,RK-NET C38 C39 C78 C79,not confirmed,B1
+RK-NET,GRM155R71H103KA88D,"10n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H103KA88D,piece,6,BOM of RK-NET,RK-NET C80 C122 C127 C132 C137 C142,not confirmed,B1
+RK-NET,C1206C102KGRACTU,"1n 2kV X7R, Unpolarized capacitor",KEMET,C1206C102KGRACTU,piece,2,BOM of RK-NET,RK-NET C97 C113,not confirmed,B1
+RK-NET,GRM155C71C105KE11D,"1u 16V X7S, Unpolarized capacitor",Murata,GRM155C71C105KE11D,piece,6,BOM of RK-NET,RK-NET C117 C119 C124 C129 C134 C139,not confirmed,B1
+RK-NET,GRM155R71H472KA01D,"4.7n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H472KA01D,piece,5,BOM of RK-NET,RK-NET C143 C144 C145 C146 C147,not confirmed,B1
+RK-NET,LTST-C190GKT,"green, Light emitting diode",Lite-On,LTST-C190GKT,piece,3,BOM of RK-NET,RK-NET D1 D2 D3,not confirmed,B1
+RK-NET,ESD2CAN24DBZRQ1,"ESD2CAN24DBZRQ1, Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks",Texas Instruments,ESD2CAN24DBZRQ1,piece,5,BOM of RK-NET,RK-NET D10 D11 D12 D13 D14,not confirmed,B1
+RK-NET,MF-NSMF075/16X-2,"0.75 A hold 16 V, Resettable fuse, polymeric positive temperature coefficient",Bourns,MF-NSMF075/16X-2,piece,1,BOM of RK-NET,RK-NET F1,not confirmed,B1
+RK-NET,BLM18PG121SN1D,"120R 2A, Ferrite bead",Murata,BLM18PG121SN1D,piece,2,BOM of RK-NET,RK-NET FB1 FB2,not confirmed,B1
+RK-NET,ASP-184329-01,"ASP-184329-01, FMC+ 14 x 40 array socket, mates with ASP-184330-01 or ASP-208571-01 on the carrier, 10 mm stack",Samtec,ASP-184329-01,piece,1,BOM of RK-NET,RK-NET J1,confirmed in an excerpt,B1
+RK-NET,09452812561,"LIDAR-A ix A, ix Industrial type A jack, 1000BASE-T, horizontal",HARTING,09452812561,piece,1,BOM of RK-NET,RK-NET J2,confirmed in an excerpt,B1
+RK-NET,105310-1110,"RADAR CAN Nano-Fit 2x5, Nano-Fit 2x5 vertical header, black, tin",Molex,105310-1110,piece,1,BOM of RK-NET,RK-NET J6,confirmed in an excerpt,B1
+RK-NET,105310-2210,"NAV Nano-Fit 2x5, Nano-Fit 2x5 vertical header, natural colour, gold. Not the same part as J6",Molex,105310-2210,piece,1,BOM of RK-NET,RK-NET J7,not confirmed,B1
+RK-NET,BM04B-SRSS-TB(LF)(SN),"FSYNC CAM4-A, SH 1.0 mm 4 way top entry header",JST,BM04B-SRSS-TB(LF)(SN),piece,3,BOM of RK-NET,RK-NET J8 J9 J12,not confirmed,B1
+RK-NET,XFL4020-222MEC,"2.2u 8A, Inductor",Coilcraft,XFL4020-222MEC,piece,3,BOM of RK-NET,RK-NET L1 L2 L3,not confirmed,B1
+RK-NET,ACT1210D-131-2P-TL00,"ACT1210D-131-2P, Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm",TDK,ACT1210D-131-2P-TL00,piece,5,BOM of RK-NET,RK-NET L10 L11 L12 L13 L14,confirmed in an excerpt,B1
+RK-NET,BSS138,"BSS138, 50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",onsemi,BSS138,piece,2,BOM of RK-NET,RK-NET Q1 Q2,not confirmed,B1
+RK-NET,CR0402-FX-4703GLF,"470k 1%, Resistor",Bourns,CR0402-FX-4703GLF,piece,1,BOM of RK-NET,RK-NET R1,not confirmed,B1
+RK-NET,CR0402-FX-7502GLF,"75k 1%, Resistor",Bourns,CR0402-FX-7502GLF,piece,1,BOM of RK-NET,RK-NET R2,not confirmed,B1
+RK-NET,CR0402-FX-3163GLF,"316k 1%, Resistor",Bourns,CR0402-FX-3163GLF,piece,1,BOM of RK-NET,RK-NET R3,not confirmed,B1
+RK-NET,CR0402-FX-1003GLF,"100k 1%, Resistor",Bourns,CR0402-FX-1003GLF,piece,6,BOM of RK-NET,RK-NET R4 R7 R10 R5 R8 R119,not confirmed,B1
+RK-NET,CR0402-FX-5233GLF,"523k 1%, Resistor",Bourns,CR0402-FX-5233GLF,piece,1,BOM of RK-NET,RK-NET R6,not confirmed,B1
+RK-NET,CR0402-FX-4992GLF,"49.9k 1%, Resistor",Bourns,CR0402-FX-4992GLF,piece,1,BOM of RK-NET,RK-NET R9,not confirmed,B1
+RK-NET,CR0402-FX-1002GLF,"10k, Resistor",Bourns,CR0402-FX-1002GLF,piece,33,BOM of RK-NET,RK-NET R11 R13 R14 R16 R17 R18 R19 R20 R21 R22 R24 R25,not confirmed,B1
+RK-NET,CR0402-FX-4991GLF,"4.99k 1%, Resistor",Bourns,CR0402-FX-4991GLF,piece,1,BOM of RK-NET,RK-NET R12,not confirmed,B1
+RK-NET,CR0402-FX-3301GLF,"3.3k, Resistor",Bourns,CR0402-FX-3301GLF,piece,2,BOM of RK-NET,RK-NET R15 R26,not confirmed,B1
+RK-NET,CR0402-FX-1001GLF,"1k, Resistor",Bourns,CR0402-FX-1001GLF,piece,4,BOM of RK-NET,RK-NET R23 R32 R33 R121,not confirmed,B1
+RK-NET,CR0402-FX-4700GLF,"470, Resistor",Bourns,CR0402-FX-4700GLF,piece,3,BOM of RK-NET,RK-NET R27 R40 R41,not confirmed,B1
+RK-NET,CR0402-FX-33R0GLF,"33, Resistor",Bourns,CR0402-FX-33R0GLF,piece,13,BOM of RK-NET,RK-NET R28 R29 R68 R69 R73 R77 R81 R85 R104 R114 R115 R116,not confirmed,B1
+RK-NET,CR0402-FX-6041GLF,"6.04k 1%, Resistor",Bourns,CR0402-FX-6041GLF,piece,1,BOM of RK-NET,RK-NET R30,not confirmed,B1
+RK-NET,CR0402-FX-1910GLF,"191 1%, Resistor",Bourns,CR0402-FX-1910GLF,piece,1,BOM of RK-NET,RK-NET R31,not confirmed,B1
+RK-NET,CR0402-FX-4701GLF,"4.7k, Resistor",Bourns,CR0402-FX-4701GLF,piece,2,BOM of RK-NET,RK-NET R34 R35,not confirmed,B1
+RK-NET,CR0402-FX-1742GLF,"17.4k 1%, Resistor",Bourns,CR0402-FX-1742GLF,piece,1,BOM of RK-NET,RK-NET R36,not confirmed,B1
+RK-NET,CR0402-FX-2003GLF,"200k, Resistor",Bourns,CR0402-FX-2003GLF,piece,1,BOM of RK-NET,RK-NET R45,not confirmed,B1
+RK-NET,CR0402-FX-2201GLF,"2.2k, Resistor",Bourns,CR0402-FX-2201GLF,piece,4,BOM of RK-NET,RK-NET R46 R47 R48 R49,not confirmed,B1
+RK-NET,CR0402-FX-75R0GLF,"75 1%, Resistor",Bourns,CR0402-FX-75R0GLF,piece,4,BOM of RK-NET,RK-NET R51 R52 R53 R54,not confirmed,B1
+RK-NET,CR1206-FX-1004ELF,"1M, Resistor",Bourns,CR1206-FX-1004ELF,piece,1,BOM of RK-NET,RK-NET R67,not confirmed,B1
+RK-NET,CR0402-FX-4702GLF,"47k, Resistor",Bourns,CR0402-FX-4702GLF,piece,3,BOM of RK-NET,RK-NET R89 R90 R91,not confirmed,B1
+RK-NET,RC0603FR-0760R4L,"60.4 1% 0.1W, Resistor",YAGEO,RC0603FR-0760R4L,piece,10,BOM of RK-NET,RK-NET R92 R93 R94 R95 R96 R97 R98 R99 R100 R101,not confirmed,B1
+RK-NET,ERJ-PA2F1200X,"120 1%, Resistor",Panasonic,ERJ-PA2F1200X,piece,3,BOM of RK-NET,RK-NET R105 R108 R111,not confirmed,B1
+RK-NET,CR0402-FX-6800GLF,"680, Resistor",Bourns,CR0402-FX-6800GLF,piece,6,BOM of RK-NET,RK-NET R106 R107 R109 R110 R112 R113,not confirmed,B1
+RK-NET,CR0402-FX-1000GLF,"100, Resistor",Bourns,CR0402-FX-1000GLF,piece,1,BOM of RK-NET,RK-NET R118,not confirmed,B1
+RK-NET,HX5120NLT,"HX5120NL, Audio Transformers / Signal Transformers 1000Base-T NonPoE 350uH .65Ohms 1-Port",Pulse Electronics,HX5120NLT,piece,2,BOM of RK-NET,RK-NET T1 T5,confirmed in an excerpt,B1
+RK-NET,WGI210IT,"WGI210IT, PCIe gigabit Ethernet controller with PTP, -40 to 85 °C, QFN-64",Intel,WGI210IT,piece,1,BOM of RK-NET,RK-NET U1,confirmed in an excerpt,B1
+RK-NET,KSZ9567STXI,"KSZ9567STXI, Ethernet ICs 7-Port Gigabit Ethernet Switch with SGMII, IEEE 1588 v2, AVB, EEE, WOL, QoS, LinkMD, Industrial temp.",Microchip,KSZ9567STXI,piece,1,BOM of RK-NET,RK-NET U2,confirmed in an excerpt,B1
+RK-NET,TPS62130RGTR,"TPS62130RGTR, 3A Step-Down Converter with DCS-Control, Adjustable Output Voltage, 3-17V Input Voltage, QFN-16",Texas Instruments,TPS62130RGTR,piece,3,BOM of RK-NET,RK-NET U3 U4 U5,not confirmed,B1
+RK-NET,TLV75725PDRVR,"TLV75725PDRVR, 1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 2.5V, WSON6",Texas Instruments,TLV75725PDRVR,piece,1,BOM of RK-NET,RK-NET U6,not confirmed,B1
+RK-NET,W25Q16JVSNIQ,"W25Q16JVSNIQ, SPI flash, 16 Mbit. PROGRAM BEFORE ASSEMBLY: Intel copper image for the I210-IT, with one MAC address of its own for each board",Winbond,W25Q16JVSNIQ,piece,1,BOM of RK-NET,RK-NET U7,not confirmed,B1
+RK-NET,TPS3808G01DBVR,"TPS3808G01DBVR, Low-Quiescent-Current, Programmable-Delay Supervisory Circuit, SOT-23-6",Texas Instruments,TPS3808G01DBVR,piece,1,BOM of RK-NET,RK-NET U8,not confirmed,B1
+RK-NET,PCA9306DCUR,"PCA9306DCUR, Dual bidirectional I2C Bus and SMBus voltage level translator",Texas Instruments,PCA9306DCUR,piece,1,BOM of RK-NET,RK-NET U9,not confirmed,B1
+RK-NET,MCP251863T-E/9PX,MCP251863T-E/9PX,Microchip,MCP251863T-E/9PX,piece,5,BOM of RK-NET,RK-NET U10 U11 U12 U13 U14,confirmed in an excerpt,B1
+RK-NET,5PB1108PGGI,"5PB1108PGGI, 1:8 LVCMOS High-Performance Clock Buffer, 1.8V to 3.3V, TSSOP-16",Renesas,5PB1108PGGI,piece,1,BOM of RK-NET,RK-NET U15,confirmed in an excerpt,B1
+RK-NET,AT24CS02-STUM-T,"AT24CS02-STUM, 2 kbit EEPROM with 128 bit serial number, I2C 0x50 (data) and 0x58 (serial number)",Microchip,AT24CS02-STUM-T,piece,1,BOM of RK-NET,RK-NET U20,not confirmed,B1
+RK-NET,TXU0304BQAR,"TXU0304BQAR, Logic translator/level shifter",Texas Instruments,TXU0304BQAR,piece,5,BOM of RK-NET,RK-NET U21 U22 U23 U24 U25,not confirmed,B1
+RK-NET,TXU0204BQAR,TXU0204BQAR,Texas Instruments,TXU0204BQAR,piece,1,BOM of RK-NET,RK-NET U26,not confirmed,B1
+RK-NET,SN74LVC1T45DBVR,"SN74LVC1T45DBVR, Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6",Texas Instruments,SN74LVC1T45DBVR,piece,1,BOM of RK-NET,RK-NET U27,not confirmed,B1
+RK-NET,AM26LV32EIPWR,"AM26LV32EIPWR, 32Mbps 3.3V RS485 Quad Line Receivers, SOIC-16",Texas Instruments,AM26LV32EIPWR,piece,1,BOM of RK-NET,RK-NET U28,not confirmed,B1
+RK-NET,THVD1450DRBR,"THVD1450DRBR, 3.3-V to 5-V RS-422/RS-485 Interface Transceivers with Auto-direction Control",Texas Instruments,THVD1450DRBR,piece,1,BOM of RK-NET,RK-NET U29,not confirmed,B1
+RK-NET,"74LVC2G34GW,125","74LVC2G34GW, Dual Buffer, Low-Voltage CMOS",Nexperia,"74LVC2G34GW,125",piece,1,BOM of RK-NET,RK-NET U30,not confirmed,B1
+RK-NET,ABM8G-25.000MHZ-18-D2Y-T3,"25 MHz 18 pF, Crystal, 25 MHz, SMD, 3.2mm x 2.5mm, 30 ppm, 18 pF, 20 ppm, ABM8G",Abracon,ABM8G-25.000MHZ-18-D2Y-T3,piece,2,BOM of RK-NET,RK-NET Y1 Y2,not confirmed,B1
+RK-NET,ECS-2520MVLC-400-CN-TR,"40 MHz 3.3 V, Oscillator, 40 MHz, CMOS, 25 ppm, -40 to 85 °C, 2.5 x 2.0 mm",ECS,ECS-2520MVLC-400-CN-TR,piece,1,BOM of RK-NET,RK-NET Y3,not confirmed,B1
+RK-CAR,RK-CAR-BARE,"RK-CAR bare board. 180.1 x 100.1 mm, 10 layers, 1.69 mm, 3285 vias filled and capped, controlled impedance",board maker,rk-car-gerbers.zip,piece,1,spec.yaml,order data: electronics/rk-car/fab/rk-car-gerbers.zip and electronics/rk-car/fab/rk-car-order-notes.txt,from a drawing in this repository,B2
+RK-CAR,RK-CAR-ASSEMBLED,"RK-CAR assembly: stencils, placing and soldering of both sides, X-ray",assembler,rk-car-placement.csv,piece,1,spec.yaml,"order data: electronics/rk-car/fab/rk-car-bom.csv and rk-car-placement.csv. Two pieces: one to test, one spare",from a drawing in this repository,B2
+RK-CAR,GRM155R71H104KE14D,"100n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H104KE14D,piece,175,BOM of RK-CAR,RK-CAR C1 C2 C5 C6 C9 C10 C11 C17 C18 C33 C36 C39,not confirmed,B2
+RK-CAR,GRM155R71H103KA88D,"10n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H103KA88D,piece,1,BOM of RK-CAR,RK-CAR C215,not confirmed,B2
+RK-CAR,LTST-C190GKT,"green, Light emitting diode",Lite-On,LTST-C190GKT,piece,34,BOM of RK-CAR,RK-CAR D3 D4 D10 D12 D14 D18 D19 D20 D21 D24 D25 D26,not confirmed,B2
+RK-CAR,CR0402-FX-1003GLF,"100k 1%, Resistor",Bourns,CR0402-FX-1003GLF,piece,23,BOM of RK-CAR,RK-CAR R1 R11 R20 R47 R95 R97 R115 R116 R117 R166 R175 R194,not confirmed,B2
+RK-CAR,CR0402-FX-4992GLF,"49.9k 1%, Resistor",Bourns,CR0402-FX-4992GLF,piece,5,BOM of RK-CAR,RK-CAR R75 R82 R92 R262 R296,not confirmed,B2
+RK-CAR,CR0402-FX-1002GLF,"10k, Resistor",Bourns,CR0402-FX-1002GLF,piece,66,BOM of RK-CAR,RK-CAR R14 R18 R53 R55 R67 R68 R70 R72 R81 R83 R84 R86,not confirmed,B2
+RK-CAR,CR0402-FX-4991GLF,"4.99k 1%, Resistor",Bourns,CR0402-FX-4991GLF,piece,1,BOM of RK-CAR,RK-CAR R251,not confirmed,B2
+RK-CAR,CR0402-FX-1001GLF,"1k, Resistor",Bourns,CR0402-FX-1001GLF,piece,11,BOM of RK-CAR,RK-CAR R113 R114 R129 R133 R137 R141 R188 R189 R192 R197 R265,not confirmed,B2
+RK-CAR,CR0402-FX-4700GLF,"470, Resistor",Bourns,CR0402-FX-4700GLF,piece,16,BOM of RK-CAR,RK-CAR R35 R50 R56 R59 R60 R61 R64 R74 R178 R183 R240 R257,not confirmed,B2
+RK-CAR,CR0402-FX-33R0GLF,"33, Resistor",Bourns,CR0402-FX-33R0GLF,piece,4,BOM of RK-CAR,RK-CAR R2 R3 R8 R190,not confirmed,B2
+RK-CAR,CR0402-FX-4701GLF,"4.7k, Resistor",Bourns,CR0402-FX-4701GLF,piece,7,BOM of RK-CAR,RK-CAR R105 R107 R172 R173 R179 R180 R225,not confirmed,B2
+RK-CAR,CR0402-FX-2003GLF,"200k, Resistor",Bourns,CR0402-FX-2003GLF,piece,10,BOM of RK-CAR,RK-CAR R42 R43 R80 R91 R255 R279 R280 R310 R322 R324,not confirmed,B2
+RK-CAR,CR0402-FX-2201GLF,"2.2k, Resistor",Bourns,CR0402-FX-2201GLF,piece,23,BOM of RK-CAR,RK-CAR R6 R73 R146 R153 R164 R171 R259 R270 R360 R361 R362 R373,not confirmed,B2
+RK-CAR,CR0402-FX-4702GLF,"47k, Resistor",Bourns,CR0402-FX-4702GLF,piece,4,BOM of RK-CAR,RK-CAR R203 R220 R422 R433,not confirmed,B2
+RK-CAR,CR0402-FX-1000GLF,"100, Resistor",Bourns,CR0402-FX-1000GLF,piece,1,BOM of RK-CAR,RK-CAR R350,not confirmed,B2
+RK-CAR,GRM155R61A106ME11D,"SMD Multilayer Ceramic Capacitor, 10 µF, 10 V, 0402 [1005 Metric], ± 20%, X5R, GRM Series",Murata,GRM155R61A106ME11D,piece,11,BOM of RK-CAR,RK-CAR C3 C4 C12 C13 C14 C15 C16 C25 C139 C147 C231,not confirmed,B2
+RK-CAR,GRM188C81A226ME01D,"SMD Multilayer Ceramic Capacitor, 22 µF, 10 V, 0603 [1608 Metric], ± 20%, X6S, GRM Series",Murata,GRM188C81A226ME01D,piece,16,BOM of RK-CAR,RK-CAR C7 C19 C20 C21 C22 C23 C24 C31 C32 C35 C62 C63 and 4 more,not confirmed,B2
+RK-CAR,GRM21BC81E226ME44L,"SMD Multilayer Ceramic Capacitor, 22 µF, 25 V, 0805 [2012 Metric], ± 20%, X6S, GRM Series",Murata,GRM21BC81E226ME44L,piece,36,BOM of RK-CAR,RK-CAR C26 C27 C50 C68 C78 C105 C115 C123 C151 C222 C227 C228 and 24 more,not confirmed,B2
+RK-CAR,GRM21BC8YA106KE11L,"SMD Multilayer Ceramic Capacitor, 10 µF, 35 V, 0805 [2012 Metric], ± 10%, X6S, GRM Series",Murata,GRM21BC8YA106KE11L,piece,24,BOM of RK-CAR,RK-CAR C28 C29 C42 C43 C45 C46 C241 C242 C267 C268 C269 C270 and 12 more,not confirmed,B2
+RK-CAR,C1608X5R1V475M080AC,"SMD Multilayer Ceramic Capacitor, 4.7 µF, 35 V, 0603 [1608 Metric], ± 20%, X5R, C",TDK,C1608X5R1V475M080AC,piece,2,BOM of RK-CAR,RK-CAR C30 C34,not confirmed,B2
+RK-CAR,GRM188C80J226ME15D,"SMD Multilayer Ceramic Capacitor, 22 µF, 6.3 V, 0603 [1608 Metric], ± 20%, X6S, GRM Series",Murata,GRM188C80J226ME15D,piece,19,BOM of RK-CAR,RK-CAR C37 C64 C67 C70 C71 C73 C74 C168 C170 C190 C191 C192 and 7 more,not confirmed,B2
+RK-CAR,C1005X6S1A105K050BC,"SMD Multilayer Ceramic Capacitor, 1 µF, 10 V, 0402 [1005 Metric], ± 10%, X6S, C",TDK,C1005X6S1A105K050BC,piece,10,BOM of RK-CAR,RK-CAR C52 C53 C54 C160 C161 C164 C165 C244 C360 C375,not confirmed,B2
+RK-CAR,GRM155D71A475ME15J,"SMD Multilayer Ceramic Capacitor, 4.7 µF, 10 V, 0402 [1005 Metric], ± 20%, X7T, GRM Series",Murata,GRM155D71A475ME15J,piece,5,BOM of RK-CAR,RK-CAR C55 C56 C218 C245 C376,not confirmed,B2
+RK-CAR,GRM155C80J106ME11D,"SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X6S, GRM Series",Murata,GRM155C80J106ME11D,piece,7,BOM of RK-CAR,RK-CAR C75 C118 C120 C121 C124 C135 C207,not confirmed,B2
+RK-CAR,GRM155R61E105KE11J,"SMD Multilayer Ceramic Capacitor, 1 µF, 25 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series",Murata,GRM155R61E105KE11J,piece,5,BOM of RK-CAR,RK-CAR C84 C359 C365 C366 C404,not confirmed,B2
+RK-CAR,GRM155C61E475ME15J,SMD Multilayer Ceramic Capacitor,Murata,GRM155C61E475ME15J,piece,4,BOM of RK-CAR,RK-CAR C138 C146 C226 C251,not confirmed,B2
+RK-CAR,C0402C470J5GACTU,"SMD Multilayer Ceramic Capacitor, 47 pF, 50 V, 0402 [1005 Metric], ± 5%, C0G / NP0, C Series KEMET",KEMET,C0402C470J5GACTU,piece,2,BOM of RK-CAR,RK-CAR C149 C150,not confirmed,B2
+RK-CAR,CC0402KRX5R6BB224,"SMD Multilayer Ceramic Capacitor, 0.22 µF, 10 V, 0402 [1005 Metric], ± 10%, X5R, CC Series",YAGEO,CC0402KRX5R6BB224,piece,16,BOM of RK-CAR,RK-CAR C181 C182 C183 C184 C185 C186 C187 C188 C194 C196 C211 C212 and 4 more,not confirmed,B2
+RK-CAR,GRM1555C1H102JA01D,"SMD Multilayer Ceramic Capacitor, 1000 pF, 50 V, 0402 [1005 Metric], ± 5%, C0G / NP0, GRM Series",Murata,GRM1555C1H102JA01D,piece,1,BOM of RK-CAR,RK-CAR C195,not confirmed,B2
+RK-CAR,EEHZU1E102UP,"SMD conductive polymer hybrid aluminium capacitor, 1000 uF, +/-20%, 25 V, 8 mohm at 100 kHz, 10 x 16.8 mm",Panasonic,EEHZU1E102UP,piece,3,BOM of RK-CAR,RK-CAR C405 C406 C407,confirmed in an excerpt,B2
+RK-CAR,RB521S30T1G,"RB521S30T1G, Small Signal Schottky Diode, Single, 30 V, 200 mA, 500 mV, 1 A, 125 °C",ON Semiconductor,RB521S30T1G,piece,8,BOM of RK-CAR,RK-CAR D1 D15 D16 D17 D57 D58 D59 D60,not confirmed,B2
+RK-CAR,"PTVS26VS1UR,115","PTVS26VS1UR,115, Unidirectional TVS, 8 kV, SOD-123F, 26 V, 400 W",Nexperia,"PTVS26VS1UR,115",piece,1,BOM of RK-CAR,RK-CAR D2,not confirmed,B2
+RK-CAR,TPD1E0B04DPYR,"Bidirectional TVS, 8 kV, XDFN-2, 3.6 V, 0.18 pF",Texas Instruments,TPD1E0B04DPYR,piece,5,BOM of RK-CAR,RK-CAR D5 D37 D38 D46 D54,not confirmed,B2
+RK-CAR,ESDA25P35-1U1M,"ESDA25P35-1U1M, Unidirectional TVS, 30 kV, QFN-2L, 22 V, 195 pF",STMicroelectronics,ESDA25P35-1U1M,piece,5,BOM of RK-CAR,RK-CAR D7 D13 D22 D23 D64,not confirmed,B2
+RK-CAR,PESD5Z5.0F,"PESD5Z5.0F, Unidirectional TVS, 30 kV, SOD-523, 5 V, 89 pF",Nexperia,PESD5Z5.0F,piece,9,BOM of RK-CAR,RK-CAR D8 D9 D11 D39 D45 D48 D50 D55 D62,not confirmed,B2
+RK-CAR,LTST-C191KSKT,"LED, Yellow, SMD, 0603, 30 mA, 2.1 V, 588 nm",Lite-On,LTST-C191KSKT,piece,1,BOM of RK-CAR,RK-CAR D30,not confirmed,B2
+RK-CAR,1N4148WS,"1N4148WS, Fast Switching Diode, Single, 75 V, 150 mA, 1 V, 4 ns, 2 A",ON Semiconductor,1N4148WS,piece,2,BOM of RK-CAR,RK-CAR D66 D67,not confirmed,B2
+RK-CAR,"PMEG3010CEJ,115","PMEG3010CEJ,115, Schottky Rectifier, 30 V, 1 A, Single, SOD-323F, 2 Pins, 520 mV",Nexperia,"PMEG3010CEJ,115",piece,1,BOM of RK-CAR,RK-CAR D68,not confirmed,B2
+RK-CAR,"PZU6.2B,115","PZU6.2B, Zener Single Diode, General Purpose, 6.2 V, 550 mW, SOD-323F, 2 Pins, 150 °C, Surface Mount",Nexperia,"PZU6.2B,115",piece,1,BOM of RK-CAR,RK-CAR D69,not confirmed,B2
+RK-CAR,9774080151R,"Spacer, SMT, Non Stop, Steel, Swage Round, 5.1 mm x 8 mm, M2.5 Thread, WA-SMSI Series",Würth Elektronik,9774080151R,piece,7,BOM of RK-CAR,RK-CAR H1 H2 H3 H4 H11 H12 H13,confirmed in an excerpt,B2
+RK-CAR,9774040360R,"Standoff, SMT, Non Stop, Steel, Round Female, M3, 6 mm x 4 mm, 4 mm Overall, WA_SMSI Series",Würth Elektronik,9774040360R,piece,4,BOM of RK-CAR,RK-CAR H5 H6 H7 H8,not confirmed,B2
+RK-CAR,9774025151R,"Spacer, SMT, Non Stop, Steel, Swage Round, 5.1 mm x 2.5 mm, M2.5 Thread, WA-SMSI Series",Würth Elektronik,9774025151R,piece,2,BOM of RK-CAR,RK-CAR H9 H10,not confirmed,B2
+RK-CAR,SLP3-150-150-F,"LED Light Pipe, Rigid Board, Horizontal",BIVAR,SLP3-150-150-F,piece,2,BOM of RK-CAR,RK-CAR H14 H15,not confirmed,B2
+RK-CAR,203456-0008,"Mirror Mezz Hermaphroditic Connector, 5.50mm Connector Height, BGA-Attach Mounting, 7 Pair, 11 Row, 699 Circuits, 0.76µm Gold Plating, without Pegs",Molex,203456-0008,piece,1,BOM of RK-CAR,RK-CAR J1,confirmed in an excerpt,B2
+RK-CAR,50362462,"Pin Header, Wire-to-Board, 2 Rows, 6 Contacts, Through Hole Right-Angle, Mini-Fit, 13A/pin, 600V, 4.2mm",Molex,50362462,piece,1,BOM of RK-CAR,RK-CAR J2,confirmed in an excerpt,B2
+RK-CAR,KUSBX-SL2-CS1N24-B-TR,"USB-C (USB TYPE-C) USB 3.2 Gen 2 (USB 3.1 Gen 2, Superspeed + (USB 3.1)) USB PD Receptacle Connector 24 Position Surface Mount",Kycon,KUSBX-SL2-CS1N24-B-TR,piece,5,BOM of RK-CAR,RK-CAR J3 J5 J6 J7 J9,confirmed in an excerpt,B2
+RK-CAR,UMPT-06-02.5-L-V-S-W-TR,"2.00 mm mPOWER® Ultra Micro Power Terminal, Vertical",Samtec,UMPT-06-02.5-L-V-S-W-TR,piece,1,BOM of RK-CAR,RK-CAR J8,confirmed in an excerpt,B2
+RK-CAR,68715014522,FFC connector,Würth Elektronik,68715014522,piece,2,BOM of RK-CAR,RK-CAR J10 J11,confirmed in an excerpt,B2
+RK-CAR,UE763GA202600T,"20 Position SFP28 Receptacle with no Cage, Right Angle",Amphenol,UE763GA202600T,piece,1,BOM of RK-CAR,RK-CAR J12,confirmed in an excerpt,B2
+RK-CAR,1-2199230-6,"Key M Card Edge Connector, 0, Dual Side, 67 Contacts, Surface Mount, Right Angle, Solder",TE Connectivity,1-2199230-6,piece,1,BOM of RK-CAR,RK-CAR J13,confirmed in an excerpt,B2
+RK-CAR,2199230-2,"Key E, PCI connector",TE Connectivity,2199230-2,piece,1,BOM of RK-CAR,RK-CAR J14,confirmed in an excerpt,B2
+RK-CAR,0533980471,"Pin Header, Vertical, Signal, 1.25 mm, 1 Rows, 4 Contacts, Surface Mount Straight",Molex,0533980471,piece,1,BOM of RK-CAR,RK-CAR J15,not confirmed,B2
+RK-CAR,SM04B-SRSS-TB(LF)(SN),"Pin Header, Right Angle, Wire-to-Board, 1 mm, 1 Rows, 4 Contacts, Surface Mount Right Angle, SH",JST Automotive Connectors,SM04B-SRSS-TB(LF)(SN),piece,2,BOM of RK-CAR,RK-CAR J16 J17,not confirmed,B2
+RK-CAR,ASP-184330-01,"FMC+ connector, VITA 57.4, 560 positions, lead-free solder balls",Samtec,ASP-184330-01,piece,1,BOM of RK-CAR,RK-CAR J18,confirmed in an excerpt,B2
+RK-CAR,U773GC16382071,SFP28 Receptacle Cage,Amphenol,U773GC16382071,piece,1,BOM of RK-CAR,RK-CAR J19,confirmed in an excerpt,B2
+RK-CAR,SRP6050CA-1R0M,"Power Inductor (SMT), 1 µH, 20 A, Shielded, 23 A, SRP6050CA",Bourns,SRP6050CA-1R0M,piece,1,BOM of RK-CAR,RK-CAR L1,not confirmed,B2
+RK-CAR,SRP5030CA-R56M,"Power Inductor (SMT), 560 nH, 17.7 A, Shielded, 22.2 A, SRP5030CA",Bourns,SRP5030CA-R56M,piece,1,BOM of RK-CAR,RK-CAR L2,not confirmed,B2
+RK-CAR,XAL7070-332MEB,"Power Inductor (SMD), 3.3 µH, 15.1 A, Shielded, 19.4 A, XAL7070",Coilcraft,XAL7070-332MEB,piece,1,BOM of RK-CAR,RK-CAR L3,not confirmed,B2
+RK-CAR,74438356018,Power Inductors - SMD WE-MAPI 1.8uH 4.6A DCR=30mOhms AEC-Q200,Würth Elektronik,74438356018,piece,2,BOM of RK-CAR,RK-CAR L5 L7,not confirmed,B2
+RK-CAR,MPL-AL5050-6R8,"Power Inductor (SMT), 6.8 µH, 6.1 A, Shielded, 7.6 A, MPL-AL",Monolithic Power Systems,MPL-AL5050-6R8,piece,1,BOM of RK-CAR,RK-CAR L6,confirmed in an excerpt,B2
+RK-CAR,SRP7028A-3R3M,"Power Inductor (SMD), 3.3 µH, 6 A, Shielded, 12 A, SRP7028A Series",Bourns,SRP7028A-3R3M,piece,1,BOM of RK-CAR,RK-CAR L8,not confirmed,B2
+RK-CAR,74438335330,"Power Inductor (SMT), 33 µH, 0.7 A, Shielded, 0.9 A, WE-MAPI",Wurth Elektronik,74438335330,piece,1,BOM of RK-CAR,RK-CAR L9,not confirmed,B2
+RK-CAR,DMG1012T-7,"DMG1012T-7, Power MOSFET, N Channel, 20 V, 630 mA, 0.3 ohm, SOT-523, Surface Mount",Diodes Incorporated,DMG1012T-7,piece,30,BOM of RK-CAR,RK-CAR Q1 Q2 Q3 Q4 Q6 Q7 Q8 Q10 Q11 Q12 Q13 Q14,not confirmed,B2
+RK-CAR,SISS05DN-T1-GE3,"SISS05DN-T1-GE3, Power MOSFET, P Channel, 30 V, 108 A, 0.0035 ohm, PowerPAK 1212, Surface Mount",Vishay,SISS05DN-T1-GE3,piece,5,BOM of RK-CAR,RK-CAR Q9 Q32 Q33 Q41 Q42,confirmed in an excerpt,B2
+RK-CAR,DMC2400UV-7,"DMC2400UV-7, Dual MOSFET, Complementary N and P Channel, 20 V, 20 V, 1.03 A, 1.03 A, 0.3 ohm",Diodes Incorporated,DMC2400UV-7,piece,4,BOM of RK-CAR,RK-CAR Q21 Q26 Q27 Q29,confirmed in an excerpt,B2
+RK-CAR,CR0402-FX-49R9GLF,"SMD Chip Resistor, 49.9 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-49R9GLF,piece,4,BOM of RK-CAR,RK-CAR R4 R5 R191 R193,not confirmed,B2
+RK-CAR,PMR03EZPJ000,SMD Chip Resistor,ROHM Semiconductor,PMR03EZPJ000,piece,9,BOM of RK-CAR,RK-CAR R7 R10 R22 R63 R76 R213 R247 R248 R249,not confirmed,B2
+RK-CAR,CR0402-FX-1102GLF,"SMD Chip Resistor, 11 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1102GLF,piece,2,BOM of RK-CAR,RK-CAR R9 R66,not confirmed,B2
+RK-CAR,CR0402-FX-4993GLF,"SMD Chip Resistor, 499 kohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-4993GLF,piece,5,BOM of RK-CAR,RK-CAR R13 R19 R37 R39 R41,not confirmed,B2
+RK-CAR,CR0402-FX-5102GLF,"SMD Chip Resistor, 51 kohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-5102GLF,piece,2,BOM of RK-CAR,RK-CAR R15 R410,not confirmed,B2
+RK-CAR,CR0402-FX-1202GLF,"SMD Chip Resistor, 12 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1202GLF,piece,2,BOM of RK-CAR,RK-CAR R16 R85,not confirmed,B2
+RK-CAR,CR0402-FX-3002GLF,"SMD Chip Resistor, 30 kohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-3002GLF,piece,2,BOM of RK-CAR,RK-CAR R17 R317,not confirmed,B2
+RK-CAR,ERJ2GE0R00X,"SMD Chip Resistor, Jumper, 0 ohm, 100 mW, 0402 [1005 Metric], Thick Film, General Purpose",Panasonic,ERJ2GE0R00X,piece,76,BOM of RK-CAR,RK-CAR R21 R25 R44 R46 R48 R49 R57 R58 R62 R93 R106 R110,not confirmed,B2
+RK-CAR,CR0402-FX-1502GLF,"SMD Chip Resistor, 15 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1502GLF,piece,2,BOM of RK-CAR,RK-CAR R31 R318,not confirmed,B2
+RK-CAR,CR0402-FX-2000GLF,"SMD Chip Resistor, 200 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-2000GLF,piece,23,BOM of RK-CAR,RK-CAR R32 R79 R108 R109 R119 R120 R177 R182 R204 R205 R211 R221,not confirmed,B2
+RK-CAR,CR0402-FX-3921GLF,"SMD Chip Resistor, 3.92 kohm, ± 1%, 100 mW, 0402 [1005 Metric], Thick Film, Precision",Bourns,CR0402-FX-3921GLF,piece,1,BOM of RK-CAR,RK-CAR R45,not confirmed,B2
+RK-CAR,CR0402-FX-7322GLF,SMD Chip Resistor,Bourns,CR0402-FX-7322GLF,piece,2,BOM of RK-CAR,RK-CAR R52 R312,not confirmed,B2
+RK-CAR,CR0402-FX-4532GLF,SMD Chip Resistor,Bourns,CR0402-FX-4532GLF,piece,1,BOM of RK-CAR,RK-CAR R54,not confirmed,B2
+RK-CAR,MSMA0805R0010FSM,"Current Sense Resistors - SMD MSMA, 0805 SIZE, 1/2 Watt, 1 mohm, 50 TCR MnCu Metal AEC-Q",Eaton,MSMA0805R0010FSM,piece,4,BOM of RK-CAR,RK-CAR R65 R77 R258 R366,not confirmed,B2
+RK-CAR,CR0402-FX-2553GLF,"SMD Chip Resistor, 255 kohm, ± 1%, 100 mW, 0402 [1005 Metric], Thick Film, Precision",Bourns,CR0402-FX-2553GLF,piece,3,BOM of RK-CAR,RK-CAR R69 R156 R372,not confirmed,B2
+RK-CAR,CR1206-FX-2200ELF,"SMT Chip Resistor, 220 ohm, ± 1%, 250 mW, 1206 [3216 Metric]",Bourns,CR1206-FX-2200ELF,piece,1,BOM of RK-CAR,RK-CAR R102,not confirmed,B2
+RK-CAR,CR0402-FX-27R0GLF,"SMD Chip Resistor, 27 ohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-27R0GLF,piece,10,BOM of RK-CAR,RK-CAR R147 R148 R314 R315 R316 R364 R367 R368 R369 R370,not confirmed,B2
+RK-CAR,RC0402FR-072ML,"SMD Chip Resistor, 2 Mohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",YAGEO,RC0402FR-072ML,piece,2,BOM of RK-CAR,RK-CAR R154 R155,not confirmed,B2
+RK-CAR,CR0402-FX-3300GLF,"SMD Chip Resistor, 330 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-3300GLF,piece,1,BOM of RK-CAR,RK-CAR R200,not confirmed,B2
+RK-CAR,CR0402-FX-4302GLF,SMD Chip Resistor,Bourns,CR0402-FX-4302GLF,piece,2,BOM of RK-CAR,RK-CAR R261 R263,not confirmed,B2
+RK-CAR,ERJ-2RKF8873X,SMD Chip Resistor,Panasonic,ERJ-2RKF8873X,piece,1,BOM of RK-CAR,RK-CAR R267,not confirmed,B2
+RK-CAR,CR0402-FX-1913GLF,"SMD Chip Resistor, 191 kohm, ± 1%, 100 mW, 0402 [1005 Metric], Thick Film, Precision",Bourns,CR0402-FX-1913GLF,piece,1,BOM of RK-CAR,RK-CAR R326,not confirmed,B2
+RK-CAR,CR0402-FX-2R20GLF,"SMD Chip Resistor, 2.2 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-2R20GLF,piece,4,BOM of RK-CAR,RK-CAR R330 R331 R336 R337,not confirmed,B2
+RK-CAR,CR0402-FX-1243GLF,"SMD Chip Resistor, 124 kohm, ± 1%, 100 mW, 0402 [1005 Metric], Thick Film, Precision",Bourns,CR0402-FX-1243GLF,piece,1,BOM of RK-CAR,RK-CAR R408,not confirmed,B2
+RK-CAR,RT0402FRE07232KL,SMD Chip Resistor,YAGEO,RT0402FRE07232KL,piece,1,BOM of RK-CAR,RK-CAR R409,not confirmed,B2
+RK-CAR,CR0402-FX-1182GLF,"SMD Chip Resistor, 11.8 kohm, ± 1%, 100 mW, 0402 [1005 Metric], Thick Film, Precision",Bourns,CR0402-FX-1182GLF,piece,1,BOM of RK-CAR,RK-CAR R411,not confirmed,B2
+RK-CAR,CR0402-FX-1372GLF,"SMD Chip Resistor, Ceramic, 13.7 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film",Bourns,CR0402-FX-1372GLF,piece,1,BOM of RK-CAR,RK-CAR R414,not confirmed,B2
+RK-CAR,CR0402-FX-3162GLF,SMD Chip Resistor,Bourns,CR0402-FX-3162GLF,piece,1,BOM of RK-CAR,RK-CAR R416,not confirmed,B2
+RK-CAR,KMR211NGLFS,"Tactile Switch, KMR 2 Series, Top Actuated, Surface Mount, Oval Button, 120 gf, 50mA at 32VDC",C&K,KMR211NGLFS,piece,5,BOM of RK-CAR,RK-CAR S1 S2 S3 S5 S6,not confirmed,B2
+RK-CAR,NTS0104BQ,Voltage Level Translator Bidirectional 1 Circuit 4 Channel 50Mbps 14-DHVQFN (2.5x3),NXP,NTS0104BQ,piece,2,BOM of RK-CAR,RK-CAR U1 U80,not confirmed,B2
+RK-CAR,AT24CS01-SSHM-B,"EEPROM, 1 Kbit, 128 x 8bit, Serial I2C (2-Wire), 1 MHz, SOIC-8",Microchip Technology,AT24CS01-SSHM-B,piece,2,BOM of RK-CAR,RK-CAR U2 U54,not confirmed,B2
+RK-CAR,LTC6994HDCB-1#TRMPBF,"Programmable delay block, H grade, -40 to 125 °C",Analog Devices,LTC6994HDCB-1#TRMPBF,piece,1,BOM of RK-CAR,RK-CAR U3,confirmed in an excerpt,B2
+RK-CAR,SN74AXC8T245RJWR,8-bit dual-supply bus transceiver,Texas Instruments,SN74AXC8T245RJWR,piece,2,BOM of RK-CAR,RK-CAR U5 U78,confirmed in an excerpt,B2
+RK-CAR,SN74LVC1G04DBVR,Logic gate,Texas Instruments,SN74LVC1G04DBVR,piece,1,BOM of RK-CAR,RK-CAR U6,not confirmed,B2
+RK-CAR,TPS564247DRLR,"TPS564247DRLR, Switching Voltage Regulators 3-V to 16-V input voltage, 4-A FCCM mode, synchronous buck converter in SOT-563 package 6-SOT-5X3 -40 to 125",Texas Instruments,TPS564247DRLR,piece,2,BOM of RK-CAR,RK-CAR U7 U69,not confirmed,B2
+RK-CAR,SIC437AED-T1-GE3,"SIC437AED-T1-GE3, DC/DC Buck Step Down Regulator Adjustable, 4.5-28V In, 0.6V to 20V/12A Out, 1MHz, PowerPAK MLP44-24",Vishay,SIC437AED-T1-GE3,piece,5,BOM of RK-CAR,RK-CAR U8 U11 U12 U13 U75,confirmed in an excerpt,B2
+RK-CAR,MAX16013TT-T,"MAX16013, Over voltage, reverse voltage protection",Analog Devices,MAX16013TT-T,piece,1,BOM of RK-CAR,RK-CAR U9,confirmed in an excerpt,B2
+RK-CAR,LT1616ES6#TRMPBF,"LT1616, Switching Voltage Regulators 600mA, 1.4MHz Buck in SOT-23",Analog Devices,LT1616ES6#TRMPBF,piece,1,BOM of RK-CAR,RK-CAR U10,not confirmed,B2
+RK-CAR,SLB9673AU20FW2610XTMA1,"SLB9673AU20FW2610XTMA1, Security ICs / Authentication ICs",Infineon,SLB9673AU20FW2610XTMA1,piece,1,BOM of RK-CAR,RK-CAR U14,confirmed in an excerpt,B2
+RK-CAR,LMV321AIDBVR,Low-Voltage Rail-to-Rail Output Operational Amplifier,Texas Instruments,LMV321AIDBVR,piece,1,BOM of RK-CAR,RK-CAR U15,not confirmed,B2
+RK-CAR,TPD4E05U06QDQARQ1,"TPD4E05U06QDQARQ1, TVS diode array, 12 kV, USON-10, 5.5 V, 0.5 pF",Texas Instruments,TPD4E05U06QDQARQ1,piece,18,BOM of RK-CAR,RK-CAR U16 U17 U19 U24 U25 U26 U27 U28 U36 U37 U38 U41 and 6 more,not confirmed,B2
+RK-CAR,AP22615AWU-7,"Power Load Distribution Switch, High Side, Active High, 1 Output, 5.5 V, 3.6 A, 0.04 ohm, TSOT-26-6",Diodes Incorporated,AP22615AWU-7,piece,11,BOM of RK-CAR,RK-CAR U18 U20 U23 U35 U40 U44 U45 U46 U47 U53 U55,not confirmed,B2
+RK-CAR,USB7252CT-I/KDX,"USB7252C, 4-Port USB 3.2 Hub, 2x Type-C with Power Delivery support, 1x USB 3.2, 1x USB 2.0",Microchip Technology,USB7252CT-I/KDX,piece,1,BOM of RK-CAR,RK-CAR U21,confirmed in an excerpt,B2
+RK-CAR,INA219AIDCNR,"INA219AIDCNR, Zerø-Drift, Bidirectional Current/Power Monitor With I2C Interface",Texas Instruments,INA219AIDCNR,piece,4,BOM of RK-CAR,RK-CAR U22 U50 U60 U76,not confirmed,B2
+RK-CAR,W25Q80DVUXIE TR,FLASH - NOR Memory IC 8Mbit SPI - Quad I/O 104 MHz 8-USON (2x3),Winbond,W25Q80DVUXIE TR,piece,1,BOM of RK-CAR,RK-CAR U29,not confirmed,B2
+RK-CAR,TPS65988DHRSHR,"TPS65988DHRSHR, USB, Type-C Controller PMIC 56-VQFN (7x7)",Texas Instruments,TPS65988DHRSHR,piece,1,BOM of RK-CAR,RK-CAR U30,confirmed in an excerpt,B2
+RK-CAR,NTS0102GT,"Transceiver, 1.65 V to 3.6 V, XSON-8",NXP,NTS0102GT,piece,4,BOM of RK-CAR,RK-CAR U31 U48 U49 U51,not confirmed,B2
+RK-CAR,NCP718BSN330T1G,"NCP718BSN330T1G, Linear Voltage Regulator IC Positive Fixed 1 Output 300mA TSOT-23-5",ON Semiconductor,NCP718BSN330T1G,piece,1,BOM of RK-CAR,RK-CAR U32,not confirmed,B2
+RK-CAR,FT230XQ-R,"USB Interface, USB-UART Converter, USB 2.0, 2.97 V, 5.5 V, QFN, 16 Pins",FTDI Chip,FT230XQ-R,piece,1,BOM of RK-CAR,RK-CAR U34,not confirmed,B2
+RK-CAR,PI4MSD5V9548AZDEX,"PI4MSD5V9548AZDEX, Logic signal switch/multiplexer/decoder",Diodes Incorporated,PI4MSD5V9548AZDEX,piece,1,BOM of RK-CAR,RK-CAR U43,not confirmed,B2
+RK-CAR,HD3SS3220IRNHR,"HD3SS3220IRNHR, USB Interface IC 10-Gbps USB 3.1 Type-C 2:1 mux with DRP Controller 30-WQFN -40°C to 85°C",Texas Instruments,HD3SS3220IRNHR,piece,1,BOM of RK-CAR,RK-CAR U56,confirmed in an excerpt,B2
+RK-CAR,MAX16150AUT+T,"Pushbutton On/Off Controller, Latched Output, 1.3 to 5.5 V Supply, 50 ms Debounce Time, SOT-23-6",Maxim Integrated Products,MAX16150AUT+T,piece,1,BOM of RK-CAR,RK-CAR U70,confirmed in an excerpt,B2
+RK-CAR,PCAL6408ABSHP,"I/O Expander, 8 bit, I2C, 1.65-5.5 V, HVQFN, 16 Pins",NXP,PCAL6408ABSHP,piece,1,BOM of RK-CAR,RK-CAR U71,not confirmed,B2
+RK-CAR,TPS3840PL30DBVR,"TPS3840PL30DBVR, Voltage supervisor",Texas Instruments,TPS3840PL30DBVR,piece,1,BOM of RK-CAR,RK-CAR U72,not confirmed,B2
+RK-CAR,SN74LVC2G07DCKR,"Buffer / Line Driver, SN74LVC2G07DCKR, 1.65 V to 5.5 V, SC-70-5",Texas Instruments,SN74LVC2G07DCKR,piece,1,BOM of RK-CAR,RK-CAR U74,not confirmed,B2
+RK-CAR,LD39100PUR,"LD39100PUR, LDO Voltage Regulator 1A Low Quiescent Reg 1.5 to 5.5 V 200mV",STMicroelectronics,LD39100PUR,piece,1,BOM of RK-CAR,RK-CAR U79,not confirmed,B2
+RK-CAR,NX3241E0100.000000,"100 MHz XO (Standard) HCSL Oscillator 3.3V Enable/Disable 6-SMD, No Lead",Diodes Incorporated,NX3241E0100.000000,piece,1,BOM of RK-CAR,RK-CAR Y1,confirmed in an excerpt,B2
+RK-CAR,ECS-2016MV-250-CN-TR,"Oscillator, 25 MHz, HCMOS, SMD, 2mm x 1.6mm, MultiVolt ECS-2016MV Series",ECS Inc. International,ECS-2016MV-250-CN-TR,piece,1,BOM of RK-CAR,RK-CAR Y2,not confirmed,B2
+RK-CAR,ECS-327MVATX-2-CN-TR3,"32.768 kHz XO (Standard) CMOS Oscillator 1.6V ~ 3.6V Enable/Disable 4-SMD, No Lead",ECS Inc. International,ECS-327MVATX-2-CN-TR3,piece,1,BOM of RK-CAR,RK-CAR Y3,not confirmed,B2
+RK-CAR,AK3LPHEF1-156.2500T,"156.25 MHz XO (Standard) HCSL Oscillator 3.3V Enable/Disable 6-SMD, +/-25ppm",Abracon,AK3LPHEF1-156.2500T,piece,1,BOM of RK-CAR,RK-CAR Y5,confirmed in an excerpt,B2
+RK-PWR,RK-PWR-BARE,"RK-PWR bare board. 160 x 90 mm, 4 layers, 1.6 mm, 70 um copper on all layers, 210 vias filled and capped",board maker,rk-pwr-gerbers.zip,piece,1,spec.yaml,order data: electronics/rk-pwr/fab/rk-pwr-gerbers.zip and electronics/rk-pwr/fab/rk-pwr-order-notes.txt,from a drawing in this repository,B3
+RK-PWR,RK-PWR-ASSEMBLED,"RK-PWR assembly: stencils, placing and soldering of both sides, X-ray",assembler,rk-pwr-placement.csv,piece,1,spec.yaml,"order data: electronics/rk-pwr/fab/rk-pwr-bom.csv and rk-pwr-placement.csv. Two pieces: one to test, one spare",from a drawing in this repository,B3
+RK-PWR,GRM155R71H104KE14D,"100n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H104KE14D,piece,37,BOM of RK-PWR,RK-PWR C8 C34 C39 C61 C66 C67 C68 C69 C70 C72 C74 C100,not confirmed,B3
+RK-PWR,CL21B106KPQNNNE,"10u 10V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL21B106KPQNNNE,piece,1,BOM of RK-PWR,RK-PWR C85,not confirmed,B3
+RK-PWR,GRM155R71H103KA88D,"10n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H103KA88D,piece,15,BOM of RK-PWR,RK-PWR C4 C88 C103 C115 C119 C123 C127 C131 C135 C140 C145 C149,not confirmed,B3
+RK-PWR,GRM155R71H472KA01D,"4.7n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H472KA01D,piece,1,BOM of RK-PWR,RK-PWR C181,not confirmed,B3
+RK-PWR,BSS138,"BSS138, 50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",onsemi,BSS138,piece,14,BOM of RK-PWR,RK-PWR Q12 Q13 Q14 Q17 Q18 Q20 Q21 Q22 Q23 Q25 Q26 Q27,not confirmed,B3
+RK-PWR,CR0402-FX-1003GLF,"100k 1%, Resistor",Bourns,CR0402-FX-1003GLF,piece,20,BOM of RK-PWR,RK-PWR R11 R12 R73 R81 R113 R120 R169 R170 R175 R177 R178 R179,not confirmed,B3
+RK-PWR,CR0402-FX-1002GLF,"10k, Resistor",Bourns,CR0402-FX-1002GLF,piece,20,BOM of RK-PWR,RK-PWR R28 R44 R58 R74 R82 R110 R117 R129 R137 R166 R131 R133,not confirmed,B3
+RK-PWR,CR0402-FX-4991GLF,"4.99k 1%, Resistor",Bourns,CR0402-FX-4991GLF,piece,1,BOM of RK-PWR,RK-PWR R9,not confirmed,B3
+RK-PWR,CR0402-FX-1001GLF,"1k, Resistor",Bourns,CR0402-FX-1001GLF,piece,9,BOM of RK-PWR,RK-PWR R52 R54 R63 R111 R118 R152 R157 R158 R159,not confirmed,B3
+RK-PWR,CR0402-FX-4701GLF,"4.7k, Resistor",Bourns,CR0402-FX-4701GLF,piece,2,BOM of RK-PWR,RK-PWR R127 R128,not confirmed,B3
+RK-PWR,CR0402-FX-2003GLF,"200k, Resistor",Bourns,CR0402-FX-2003GLF,piece,2,BOM of RK-PWR,RK-PWR R19 R35,not confirmed,B3
+RK-PWR,CR0402-FX-2201GLF,"2.2k, Resistor",Bourns,CR0402-FX-2201GLF,piece,2,BOM of RK-PWR,RK-PWR R55 R156,not confirmed,B3
+RK-PWR,CR0402-FX-4702GLF,"47k, Resistor",Bourns,CR0402-FX-4702GLF,piece,2,BOM of RK-PWR,RK-PWR R144 R162,not confirmed,B3
+RK-PWR,CR0402-FX-1000GLF,"100, Resistor",Bourns,CR0402-FX-1000GLF,piece,7,BOM of RK-PWR,RK-PWR R26 R27 R42 R43 R112 R119 R180,not confirmed,B3
+RK-PWR,SM04B-SRSS-TB(LF)(SN),"Pin Header, Right Angle, Wire-to-Board, 1 mm, 1 Rows, 4 Contacts, Surface Mount Right Angle, SH",JST Automotive Connectors,SM04B-SRSS-TB(LF)(SN),piece,1,BOM of RK-PWR,RK-PWR J12,not confirmed,B3
+RK-PWR,CR0402-FX-49R9GLF,"SMD Chip Resistor, 49.9 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-49R9GLF,piece,4,BOM of RK-PWR,RK-PWR R24 R25 R40 R41,not confirmed,B3
+RK-PWR,CR0402-FX-1102GLF,"SMD Chip Resistor, 11 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1102GLF,piece,7,BOM of RK-PWR,RK-PWR R92 R95 R98 R101 R104 R107 R114,not confirmed,B3
+RK-PWR,ERJ2GE0R00X,"SMD Chip Resistor, Jumper, 0 ohm, 100 mW, 0402 [1005 Metric], Thick Film, General Purpose",Panasonic,ERJ2GE0R00X,piece,1,BOM of RK-PWR,RK-PWR R136,not confirmed,B3
+RK-PWR,CR0402-FX-1502GLF,"SMD Chip Resistor, 15 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1502GLF,piece,2,BOM of RK-PWR,RK-PWR R84 R154,not confirmed,B3
+RK-PWR,CR0402-FX-7322GLF,SMD Chip Resistor,Bourns,CR0402-FX-7322GLF,piece,1,BOM of RK-PWR,RK-PWR R134,not confirmed,B3
+RK-PWR,CR0402-FX-3300GLF,"SMD Chip Resistor, 330 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-3300GLF,piece,2,BOM of RK-PWR,RK-PWR R181 R182,not confirmed,B3
+RK-PWR,CR0402-FX-1182GLF,"SMD Chip Resistor, 11.8 kohm, ± 1%, 100 mW, 0402 [1005 Metric], Thick Film, Precision",Bourns,CR0402-FX-1182GLF,piece,1,BOM of RK-PWR,RK-PWR R50,not confirmed,B3
+RK-PWR,C3216X7R2E104K160AA,"100n 250V X7R HV, Unpolarized capacitor",TDK,C3216X7R2E104K160AA,piece,2,BOM of RK-PWR,RK-PWR C1 C2,not confirmed,B3
+RK-PWR,C2012X7R2A104K125AA,"100n 100V X7R, Unpolarized capacitor",TDK,C2012X7R2A104K125AA,piece,1,BOM of RK-PWR,RK-PWR C3,not confirmed,B3
+RK-PWR,CL05B102KB5NNNC,"1n 50V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL05B102KB5NNNC,piece,5,BOM of RK-PWR,RK-PWR C5 C73 C75 C138 C143,not confirmed,B3
+RK-PWR,C0603C223K5RACTU,"22n 50V X7R, Unpolarized capacitor",KEMET,C0603C223K5RACTU,piece,1,BOM of RK-PWR,RK-PWR C6,not confirmed,B3
+RK-PWR,C0603C682K1RACTU,"6.8n 100V X7R, Unpolarized capacitor",KEMET,C0603C682K1RACTU,piece,1,BOM of RK-PWR,RK-PWR C7,not confirmed,B3
+RK-PWR,CL32B106KBJNNNE,"10u 50V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL32B106KBJNNNE,piece,17,BOM of RK-PWR,RK-PWR C9 C10 C11 C16 C17 C18 C19 C44 C45 C46 C47 C90 and 5 more,not confirmed,B3
+RK-PWR,CL32B475KCVZW6E,"4.7u 100V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL32B475KCVZW6E,piece,8,BOM of RK-PWR,RK-PWR C12 C13 C14 C15 C40 C41 C42 C43,not confirmed,B3
+RK-PWR,GRM188R72A104KA35D,"100n 100V X7R, Unpolarized capacitor",Murata,GRM188R72A104KA35D,piece,4,BOM of RK-PWR,RK-PWR C20 C31 C48 C59,not confirmed,B3
+RK-PWR,CL10B104KB8NNNC,"100n 50V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL10B104KB8NNNC,piece,18,BOM of RK-PWR,RK-PWR C21 C26 C27 C49 C54 C55 C81 C92 C93 C98 C102 C114 and 6 more,not confirmed,B3
+RK-PWR,EEHZC1J560P,"56u 63V hybrid, Polarized capacitor",Panasonic,EEHZC1J560P,piece,4,BOM of RK-PWR,RK-PWR C22 C23 C50 C51,confirmed in an excerpt,B3
+RK-PWR,EEHZU1V471UP,"470u 35V hybrid, Polarized capacitor",Panasonic,EEHZU1V471UP,piece,4,BOM of RK-PWR,RK-PWR C24 C25 C52 C53,confirmed in an excerpt,B3
+RK-PWR,GRM21BR71C475KE51L,"4.7u 16V X7R, Unpolarized capacitor",Murata,GRM21BR71C475KE51L,piece,2,BOM of RK-PWR,RK-PWR C28 C56,not confirmed,B3
+RK-PWR,C1608X7R1H105K080AB,"1u 50V X7R, Unpolarized capacitor",TDK,C1608X7R1H105K080AB,piece,5,BOM of RK-PWR,RK-PWR C29 C57 C89 C144 C148,not confirmed,B3
+RK-PWR,C2012X7S2A105K125AB,"1u 100V X7S, Unpolarized capacitor",TDK,C2012X7S2A105K125AB,piece,2,BOM of RK-PWR,RK-PWR C30 C58,not confirmed,B3
+RK-PWR,CL05C471JB5NNNC,"470p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C471JB5NNNC,piece,2,BOM of RK-PWR,RK-PWR C32 C60,not confirmed,B3
+RK-PWR,GRM155R71C224KA12D,"220n 16V X7R, Unpolarized capacitor",Murata,GRM155R71C224KA12D,piece,1,BOM of RK-PWR,RK-PWR C33,not confirmed,B3
+RK-PWR,CL05C181JB5NNNC,"180p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C181JB5NNNC,piece,2,BOM of RK-PWR,RK-PWR C35 C62,not confirmed,B3
+RK-PWR,CL05C101JB5NNNC,"100p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C101JB5NNNC,piece,2,BOM of RK-PWR,RK-PWR C37 C64,not confirmed,B3
+RK-PWR,CL05C221JB5NNNC,"220p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C221JB5NNNC,piece,2,BOM of RK-PWR,RK-PWR C38 C65,not confirmed,B3
+RK-PWR,CL10B105KO8NNNC,"1u 16V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL10B105KO8NNNC,piece,5,BOM of RK-PWR,RK-PWR C71 C80 C84 C165 C183,not confirmed,B3
+RK-PWR,GRM188R72A103KA01D,"10n 100V X7R, Unpolarized capacitor",Murata,GRM188R72A103KA01D,piece,1,BOM of RK-PWR,RK-PWR C76,not confirmed,B3
+RK-PWR,C3225X7R2A225K230AB,"2.2u 100V X7R, Unpolarized capacitor",TDK,C3225X7R2A225K230AB,piece,2,BOM of RK-PWR,RK-PWR C77 C78,not confirmed,B3
+RK-PWR,GRM21AR72A224KAC5L,"220n 100V X7R, Unpolarized capacitor",Murata,GRM21AR72A224KAC5L,piece,1,BOM of RK-PWR,RK-PWR C79,not confirmed,B3
+RK-PWR,CL32B226KAJNNNE,"22u 16V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL32B226KAJNNNE,piece,6,BOM of RK-PWR,RK-PWR C82 C83 C94 C95 C96 C97,not confirmed,B3
+RK-PWR,GRM155C71A225KE11D,"2.2u 10V X7S, Unpolarized capacitor",Murata,GRM155C71A225KE11D,piece,1,BOM of RK-PWR,RK-PWR C86,not confirmed,B3
+RK-PWR,GRM188Z71A475KE15D,"4.7u 10V X7R, Unpolarized capacitor",Murata,GRM188Z71A475KE15D,piece,2,BOM of RK-PWR,RK-PWR C87 C164,not confirmed,B3
+RK-PWR,CL10B224KO8NNNC,"220n 16V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL10B224KO8NNNC,piece,1,BOM of RK-PWR,RK-PWR C99,not confirmed,B3
+RK-PWR,GRM155R71H473KE14D,"47n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H473KE14D,piece,8,BOM of RK-PWR,RK-PWR C104 C116 C120 C124 C128 C132 C136 C141,not confirmed,B3
+RK-PWR,CL21B105KBFNNNE,"1u 50V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL21B105KBFNNNE,piece,8,BOM of RK-PWR,RK-PWR C105 C117 C121 C125 C129 C133 C137 C142,not confirmed,B3
+RK-PWR,GRM155R71H223KA12D,"22n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H223KA12D,piece,2,BOM of RK-PWR,RK-PWR C146 C150,not confirmed,B3
+RK-PWR,CL31B106KBHNNNE,"10u 25V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL31B106KBHNNNE,piece,2,BOM of RK-PWR,RK-PWR C147 C151,not confirmed,B3
+RK-PWR,CL05C100JB5NNNC,"10p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C100JB5NNNC,piece,2,BOM of RK-PWR,RK-PWR C168 C169,not confirmed,B3
+RK-PWR,PMEG6010CEH,"PMEG6010CEH, 60V, 1A very low Vf MEGA Schottky barrier rectifier, SOD-123F",Nexperia,PMEG6010CEH,piece,5,BOM of RK-PWR,RK-PWR D1 D2 D3 D4 D110,not confirmed,B3
+RK-PWR,BZT52B10,"BZT52B10, 500mW Zener Diode, SOD-123F",Diotec,BZT52B10,piece,1,BOM of RK-PWR,RK-PWR D5,not confirmed,B3
+RK-PWR,BAT54WS,"BAT54WS, Schottky diode",Diodes Inc,BAT54WS,piece,2,BOM of RK-PWR,RK-PWR D6 D29,not confirmed,B3
+RK-PWR,BZT52B27,"BZT52B27, 500mW Zener Diode, SOD-123F",Diotec,BZT52B27,piece,1,BOM of RK-PWR,RK-PWR D7,not confirmed,B3
+RK-PWR,BZT52B12,"BZT52B12, 500mW Zener Diode, SOD-123F",Diotec,BZT52B12,piece,1,BOM of RK-PWR,RK-PWR D8,not confirmed,B3
+RK-PWR,SMF26A,"SMF26A, Zener diode",Littelfuse,SMF26A,piece,8,BOM of RK-PWR,RK-PWR D9 D12 D13 D14 D15 D16 D17 D18,not confirmed,B3
+RK-PWR,SMF15A,"SMF15A, Zener diode",Littelfuse,SMF15A,piece,2,BOM of RK-PWR,RK-PWR D19 D20,not confirmed,B3
+RK-PWR,LTST-C191KGKT,"green, Light emitting diode",Lite-On,LTST-C191KGKT,piece,6,BOM of RK-PWR,RK-PWR D21 D22 D23 D24 D25 D26,not confirmed,B3
+RK-PWR,LTST-C191KRKT,"red ERR, Light emitting diode",Lite-On,LTST-C191KRKT,piece,1,BOM of RK-PWR,RK-PWR D27,not confirmed,B3
+RK-PWR,BZT52B5V1,"BZT52B5V1, 500mW Zener Diode, SOD-123F",Diotec,BZT52B5V1,piece,1,BOM of RK-PWR,RK-PWR D28,not confirmed,B3
+RK-PWR,SMCJ120A,"SMCJ120A, Zener diode",Littelfuse,SMCJ120A,piece,1,BOM of RK-PWR,RK-PWR D101,not confirmed,B3
+RK-PWR,SMCJ18A,"SMCJ18A, Zener diode",Littelfuse,SMCJ18A,piece,1,BOM of RK-PWR,RK-PWR D102,not confirmed,B3
+RK-PWR,SMAJ58A,"SMAJ58A, Zener diode",Littelfuse,SMAJ58A,piece,1,BOM of RK-PWR,RK-PWR D103,not confirmed,B3
+RK-PWR,ES1D,"ES1D 200V, Diode",onsemi,ES1D,piece,1,BOM of RK-PWR,RK-PWR D104,not confirmed,B3
+RK-PWR,SS1H10-E3/61T,"SS1H10, Schottky diode",Vishay,SS1H10-E3/61T,piece,2,BOM of RK-PWR,RK-PWR D105 D106,not confirmed,B3
+RK-PWR,SMBJ26A,"SMBJ26A, Zener diode",Littelfuse,SMBJ26A,piece,1,BOM of RK-PWR,RK-PWR D107,not confirmed,B3
+RK-PWR,SMF18A,"SMF18A, Zener diode",Littelfuse,SMF18A,piece,3,BOM of RK-PWR,RK-PWR D108 D111 D112,not confirmed,B3
+RK-PWR,NUP2105LT1G,"NUP2105L, Dual Line CAN Bus Protector, 24Vrwm",onsemi,NUP2105LT1G,piece,1,BOM of RK-PWR,RK-PWR D109,not confirmed,B3
+RK-PWR,SMCJ40A,"SMCJ40A, Zener diode",Littelfuse,SMCJ40A,piece,1,BOM of RK-PWR,RK-PWR D113,not confirmed,B3
+RK-PWR,"BAS416,115","BAS416, Diode",Nexperia,"BAS416,115",piece,1,BOM of RK-PWR,RK-PWR D114,not confirmed,B3
+RK-PWR,BLM18AG601SN1D,"600R 500mA, Ferrite bead",Murata,BLM18AG601SN1D,piece,1,BOM of RK-PWR,RK-PWR FB1,not confirmed,B3
+RK-PWR,7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm, ring lug 8 AWG",Wuerth Elektronik,7466005R,piece,2,BOM of RK-PWR,RK-PWR J1 J101,confirmed in an excerpt,B3
+RK-PWR,39-30-1060,"CARRIER +23V5, Mini-Fit Jr 5569, 2x3, right angle",Molex,39-30-1060,piece,1,BOM of RK-PWR,RK-PWR J2,confirmed in an excerpt,B3
+RK-PWR,105313-1102,"CAM A 12V, Nano-Fit 1x2 right angle",Molex,105313-1102,piece,2,BOM of RK-PWR,RK-PWR J3 J4,confirmed in an excerpt,B3
+RK-PWR,105314-1104,"LIDAR A, Nano-Fit 2x2 right angle, black",Molex,105314-1104,piece,3,BOM of RK-PWR,RK-PWR J5 J9 J10,confirmed in an excerpt,B3
+RK-PWR,105314-1112,"RADAR 0..4, Nano-Fit 2x6 right angle, black",Molex,105314-1112,piece,1,BOM of RK-PWR,RK-PWR J8,confirmed in an excerpt,B3
+RK-PWR,43045-0800,"CABIN, Micro-Fit 3.0 2x4 right angle",Molex,43045-0800,piece,1,BOM of RK-PWR,RK-PWR J11,confirmed in an excerpt,B3
+RK-PWR,FTSH-105-01-L-DV-K,"Cortex Debug Connector, standard ARM Cortex-M SWD and JTAG interface",Samtec,FTSH-105-01-L-DV-K,piece,1,BOM of RK-PWR,RK-PWR J13,not confirmed,B3
+RK-PWR,43045-0200,"MOTION PERMITTED, Micro-Fit 3.0 2x1 right angle",Molex,43045-0200,piece,1,BOM of RK-PWR,RK-PWR J14,not confirmed,B3
+RK-PWR,61300211121,"FORCE ON (bench), Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)",Wuerth Elektronik,61300211121,piece,1,BOM of RK-PWR,RK-PWR JP1,not confirmed,B3
+RK-PWR,XAL1010-451MED,"0.45u 40A, Inductor",Coilcraft,XAL1010-451MED,piece,1,BOM of RK-PWR,RK-PWR L1,not confirmed,B3
+RK-PWR,XAL1510-472MED,"4.7u 39A, Inductor",Coilcraft,XAL1510-472MED,piece,2,BOM of RK-PWR,RK-PWR L2 L3,confirmed in an excerpt,B3
+RK-PWR,XAL5050-223MEC,"22u 3.6A, Inductor",Coilcraft,XAL5050-223MEC,piece,1,BOM of RK-PWR,RK-PWR L4,not confirmed,B3
+RK-PWR,XAL1010-103MED,"10u 17.5A, Inductor",Coilcraft,XAL1010-103MED,piece,1,BOM of RK-PWR,RK-PWR L5,not confirmed,B3
+RK-PWR,IPB048N15N5LFATMA1,"IPB048N15N5LF, 150 V 4.8 mOhm linear FET, D2PAK",Infineon,IPB048N15N5LFATMA1,piece,3,BOM of RK-PWR,RK-PWR Q1 Q2 Q19,confirmed in an excerpt,B3
+RK-PWR,IPB020N10N5ATMA1,"IPB020N10N5, 100 V 2.0 mOhm FET, D2PAK",Infineon,IPB020N10N5ATMA1,piece,1,BOM of RK-PWR,RK-PWR Q3,confirmed in an excerpt,B3
+RK-PWR,CSD18540Q5B,"CSD18540Q5B, 100A Id, 60V Vds, NexFET N-Channel Power MOSFET, 2.2mOhm Ron, 41nC Qg(typ), SON8 5x6mm",Texas Instruments,CSD18540Q5B,piece,8,BOM of RK-PWR,RK-PWR Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11,confirmed in an excerpt,B3
+RK-PWR,IRFR220NTRPBF,"IRFR220N, N-MOSFET transistor, gate/drain/source",Infineon,IRFR220NTRPBF,piece,1,BOM of RK-PWR,RK-PWR Q15,not confirmed,B3
+RK-PWR,AO3401A,"AO3401A, -4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23",Alpha & Omega,AO3401A,piece,2,BOM of RK-PWR,RK-PWR Q16 Q24,not confirmed,B3
+RK-PWR,RC0603FR-0710RL,"10, Resistor",YAGEO,RC0603FR-0710RL,piece,5,BOM of RK-PWR,RK-PWR R1 R2 R17 R33 R75,not confirmed,B3
+RK-PWR,CRCW12102K20FKEAHP,"2.2k 1% 0.5W HV, Resistor",Vishay,CRCW12102K20FKEAHP,piece,1,BOM of RK-PWR,RK-PWR R3,not confirmed,B3
+RK-PWR,CR1206-FX-1873ELF,"187k 1% HV, Resistor",Bourns,CR1206-FX-1873ELF,piece,1,BOM of RK-PWR,RK-PWR R4,not confirmed,B3
+RK-PWR,CR0402-FX-4422GLF,"44.2k 1%, Resistor",Bourns,CR0402-FX-4422GLF,piece,1,BOM of RK-PWR,RK-PWR R5,not confirmed,B3
+RK-PWR,CR0402-FX-2101GLF,"2.1k 1%, Resistor",Bourns,CR0402-FX-2101GLF,piece,1,BOM of RK-PWR,RK-PWR R6,not confirmed,B3
+RK-PWR,CR0402-FX-7871GLF,"7.87k 1%, Resistor",Bourns,CR0402-FX-7871GLF,piece,1,BOM of RK-PWR,RK-PWR R7,not confirmed,B3
+RK-PWR,RC0603FR-07140KL,"140k 1%, Resistor",YAGEO,RC0603FR-07140KL,piece,1,BOM of RK-PWR,RK-PWR R8,not confirmed,B3
+RK-PWR,RC0603FR-0733RL,"33, Resistor",YAGEO,RC0603FR-0733RL,piece,1,BOM of RK-PWR,RK-PWR R10,not confirmed,B3
+RK-PWR,RC0603FR-072R2L,"2.2, Resistor",YAGEO,RC0603FR-072R2L,piece,8,BOM of RK-PWR,RK-PWR R13 R14 R15 R16 R29 R30 R31 R32,not confirmed,B3
+RK-PWR,CR0402-FX-10R0GLF,"10, Resistor",Bourns,CR0402-FX-10R0GLF,piece,2,BOM of RK-PWR,RK-PWR R18 R34,not confirmed,B3
+RK-PWR,CR0402-FX-3242GLF,"32.4k 1%, Resistor",Bourns,CR0402-FX-3242GLF,piece,2,BOM of RK-PWR,RK-PWR R20 R36,not confirmed,B3
+RK-PWR,CR0402-FX-2702GLF,"27k 1%, Resistor",Bourns,CR0402-FX-2702GLF,piece,2,BOM of RK-PWR,RK-PWR R21 R37,not confirmed,B3
+RK-PWR,RT0603BRD07102KL,"102k 0.1%, Resistor",YAGEO,RT0603BRD07102KL,piece,2,BOM of RK-PWR,RK-PWR R22 R38,not confirmed,B3
+RK-PWR,RT0402BRD073K6L,"3.6k 0.1%, Resistor",YAGEO,RT0402BRD073K6L,piece,2,BOM of RK-PWR,RK-PWR R23 R39,not confirmed,B3
+RK-PWR,CR0402-FX-1503GLF,"150k 1%, Resistor",Bourns,CR0402-FX-1503GLF,piece,1,BOM of RK-PWR,RK-PWR R45,not confirmed,B3
+RK-PWR,CR0402-FX-1693GLF,"169k 1%, Resistor",Bourns,CR0402-FX-1693GLF,piece,1,BOM of RK-PWR,RK-PWR R48,not confirmed,B3
+RK-PWR,RC0603FR-0771K5L,"71.5k 1%, Resistor",YAGEO,RC0603FR-0771K5L,piece,1,BOM of RK-PWR,RK-PWR R49,not confirmed,B3
+RK-PWR,RC0603FR-07470KL,"470k, Resistor",YAGEO,RC0603FR-07470KL,piece,1,BOM of RK-PWR,RK-PWR R51,not confirmed,B3
+RK-PWR,CR0402-FX-1004GLF,"1M, Resistor",Bourns,CR0402-FX-1004GLF,piece,3,BOM of RK-PWR,RK-PWR R53 R62 R161,not confirmed,B3
+RK-PWR,RT0603BRD07189KL,"189k 0.1%, Resistor",YAGEO,RT0603BRD07189KL,piece,1,BOM of RK-PWR,RK-PWR R56,not confirmed,B3
+RK-PWR,RT0402BRD0710KL,"10k 0.1%, Resistor",YAGEO,RT0402BRD0710KL,piece,1,BOM of RK-PWR,RK-PWR R57,not confirmed,B3
+RK-PWR,CR1206-FX-4703ELF,"470k HV, Resistor",Bourns,CR1206-FX-4703ELF,piece,1,BOM of RK-PWR,RK-PWR R59,not confirmed,B3
+RK-PWR,CR0402-FX-2492GLF,"24.9k 1%, Resistor",Bourns,CR0402-FX-2492GLF,piece,1,BOM of RK-PWR,RK-PWR R61,not confirmed,B3
+RK-PWR,CR0402-FX-4022GLF,"40.2k 1%, Resistor",Bourns,CR0402-FX-4022GLF,piece,1,BOM of RK-PWR,RK-PWR R65,not confirmed,B3
+RK-PWR,CR0402-FX-2402GLF,"24k 1%, Resistor",Bourns,CR0402-FX-2402GLF,piece,1,BOM of RK-PWR,RK-PWR R66,not confirmed,B3
+RK-PWR,CR0402-FX-3012GLF,"30.1k 1%, Resistor",Bourns,CR0402-FX-3012GLF,piece,8,BOM of RK-PWR,RK-PWR R67 R93 R96 R99 R102 R105 R108 R115,not confirmed,B3
+RK-PWR,CR0402-FX-7151GLF,"7.15k 1%, Resistor",Bourns,CR0402-FX-7151GLF,piece,1,BOM of RK-PWR,RK-PWR R69,not confirmed,B3
+RK-PWR,CR0402-FX-3482GLF,"34.8k 1%, Resistor",Bourns,CR0402-FX-3482GLF,piece,1,BOM of RK-PWR,RK-PWR R70,not confirmed,B3
+RK-PWR,CR0402-FX-7501GLF,"7.5k 1%, Resistor",Bourns,CR0402-FX-7501GLF,piece,1,BOM of RK-PWR,RK-PWR R72,not confirmed,B3
+RK-PWR,CR0402-FX-9532GLF,"95.3k 1%, Resistor",Bourns,CR0402-FX-9532GLF,piece,1,BOM of RK-PWR,RK-PWR R76,not confirmed,B3
+RK-PWR,CR0402-FX-1652GLF,"16.5k 1%, Resistor",Bourns,CR0402-FX-1652GLF,piece,1,BOM of RK-PWR,RK-PWR R77,not confirmed,B3
+RK-PWR,RT0402BRD0747KL,"47k 0.1%, Resistor",YAGEO,RT0402BRD0747KL,piece,1,BOM of RK-PWR,RK-PWR R78,not confirmed,B3
+RK-PWR,RT0402BRD075K23L,"5.23k 0.1%, Resistor",YAGEO,RT0402BRD075K23L,piece,1,BOM of RK-PWR,RK-PWR R79,not confirmed,B3
+RK-PWR,CR0402-FX-2612GLF,"26.1k 1%, Resistor",Bourns,CR0402-FX-2612GLF,piece,1,BOM of RK-PWR,RK-PWR R80,not confirmed,B3
+RK-PWR,CR0402-FX-5621GLF,"5.62k 1%, Resistor",Bourns,CR0402-FX-5621GLF,piece,1,BOM of RK-PWR,RK-PWR R83,not confirmed,B3
+RK-PWR,CR0402-FX-2202GLF,"22k, Resistor",Bourns,CR0402-FX-2202GLF,piece,12,BOM of RK-PWR,RK-PWR R85 R94 R97 R100 R103 R106 R109 R116 R123 R126 R176 R174,not confirmed,B3
+RK-PWR,CR0402-FX-6811GLF,"6.81k 1%, Resistor",Bourns,CR0402-FX-6811GLF,piece,2,BOM of RK-PWR,RK-PWR R121 R124,not confirmed,B3
+RK-PWR,CR0402-FX-3322GLF,"33.2k 1%, Resistor",Bourns,CR0402-FX-3322GLF,piece,2,BOM of RK-PWR,RK-PWR R122 R125,not confirmed,B3
+RK-PWR,CR0402-FX-1403GLF,"140k 1%, Resistor",Bourns,CR0402-FX-1403GLF,piece,2,BOM of RK-PWR,RK-PWR R130 R132,not confirmed,B3
+RK-PWR,CR0402-FX-22R0GLF,"22, Resistor",Bourns,CR0402-FX-22R0GLF,piece,2,BOM of RK-PWR,RK-PWR R138 R139,not confirmed,B3
+RK-PWR,RC0603FR-07150KL,"150k 1%, Resistor",YAGEO,RC0603FR-07150KL,piece,1,BOM of RK-PWR,RK-PWR R140,not confirmed,B3
+RK-PWR,RC0603FR-07100KL,"100k 1%, Resistor",YAGEO,RC0603FR-07100KL,piece,2,BOM of RK-PWR,RK-PWR R142 R173,not confirmed,B3
+RK-PWR,CR1206-FX-1503ELF,"150k 1% HV, Resistor",Bourns,CR1206-FX-1503ELF,piece,4,BOM of RK-PWR,RK-PWR R146 R147 R163 R164,not confirmed,B3
+RK-PWR,ERJ-PA2F1002X,"10k, Resistor",Panasonic,ERJ-PA2F1002X,piece,1,BOM of RK-PWR,RK-PWR R153,not confirmed,B3
+RK-PWR,CR0402-FX-6801GLF,"6.8k, Resistor",Bourns,CR0402-FX-6801GLF,piece,1,BOM of RK-PWR,RK-PWR R155,not confirmed,B3
+RK-PWR,CRCW120615K0FKEAHP,"15k 1% HV, Resistor",Vishay,CRCW120615K0FKEAHP,piece,1,BOM of RK-PWR,RK-PWR R160,not confirmed,B3
+RK-PWR,RC0805FR-0760R4L,"60.4 1%, Resistor",YAGEO,RC0805FR-0760R4L,piece,2,BOM of RK-PWR,RK-PWR R167 R168,not confirmed,B3
+RK-PWR,CRCW1210150RFKEAHP,"150 0.5W, Resistor",Vishay,CRCW1210150RFKEAHP,piece,1,BOM of RK-PWR,RK-PWR R171,not confirmed,B3
+RK-PWR,CRCW1210470RFKEAHP,"470 0.5W, Resistor",Vishay,CRCW1210470RFKEAHP,piece,1,BOM of RK-PWR,RK-PWR R172,not confirmed,B3
+RK-PWR,WSLP2512L7500FEA,"0.75m 1% 3W, Resistor",Vishay,WSLP2512L7500FEA,piece,1,BOM of RK-PWR,RK-PWR R201,confirmed in an excerpt,B3
+RK-PWR,WSLP25124L000FEA,"4m 1% 3W, Resistor",Vishay,WSLP25124L000FEA,piece,2,BOM of RK-PWR,RK-PWR R202 R203,not confirmed,B3
+RK-PWR,WSLP25126L000FEA,"6m 1% 3W, Resistor",Vishay,WSLP25126L000FEA,piece,2,BOM of RK-PWR,RK-PWR R204 R205,not confirmed,B3
+RK-PWR,WSLP25122L000FEA,"2m 1% 3W, Resistor",Vishay,WSLP25122L000FEA,piece,1,BOM of RK-PWR,RK-PWR R206,not confirmed,B3
+RK-PWR,NCP15XH103F03RC,"10k B3435, Temperature dependent resistor, negative temperature coefficient",Murata,NCP15XH103F03RC,piece,3,BOM of RK-PWR,RK-PWR TH1 TH2 TH3,not confirmed,B3
+RK-PWR,LTC4364HMS-2#PBF,"LTC4364HMS-2, Surge stopper with ideal diode, UV and OV protection -40V to +80V, -40°C to +125°C, MSOP-16",Analog Devices,LTC4364HMS-2#PBF,piece,1,BOM of RK-PWR,RK-PWR U1,confirmed in an excerpt,B3
+RK-PWR,INA290A2IDCKR,"INA290A2 (50 V/V), Current Sense Amplifier, 2.7-V to 120-V Common Mode, 1.1-MHz, Ultra Precise, Gain 50 V/V, SC-70",Texas Instruments,INA290A2IDCKR,piece,4,BOM of RK-PWR,RK-PWR U2 U5 U6 U15,confirmed in an excerpt,B3
+RK-PWR,LM5176PWPR,"LM5176PWP, 55-V wide Vin synchronous 4-switch Buck-Boost controller, HTSSOP-28 package",Texas Instruments,LM5176PWPR,piece,2,BOM of RK-PWR,RK-PWR U3 U4,confirmed in an excerpt,B3
+RK-PWR,TLV9061IDBVR,"TLV9061IDBVR, 10-MHz, RRIO, CMOS Operational Amplifiers for Cost-Sensitive Systems, SOT-23-5",Texas Instruments,TLV9061IDBVR,piece,1,BOM of RK-PWR,RK-PWR U7,not confirmed,B3
+RK-PWR,LMV431BIM5/NOPB,"LMV431BIM5, VOLTAGE REF, SHUNT, 1.24V-30V, SOT-23-5",Texas Instruments,LMV431BIM5/NOPB,piece,1,BOM of RK-PWR,RK-PWR U8,not confirmed,B3
+RK-PWR,LMV331IDBVR,"LMV331IDBVR, Single General-Purpose Low-Voltage Comparator, SOT-23-5/SC-70-5",Texas Instruments,LMV331IDBVR,piece,2,BOM of RK-PWR,RK-PWR U9 U36,not confirmed,B3
+RK-PWR,LMR36510ADDAR,"LMR36510ADDAR, Simple Switcher Synchronous Buck Regulator, Vin=4.2-65V, Iout=1A, F=400kHz, Adjustable output voltage, HSOP-8",Texas Instruments,LMR36510ADDAR,piece,1,BOM of RK-PWR,RK-PWR U10,confirmed in an excerpt,B3
+RK-PWR,TLV75533PDBVR,"TLV75533PDBVR, 500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5",Texas Instruments,TLV75533PDBVR,piece,1,BOM of RK-PWR,RK-PWR U11,not confirmed,B3
+RK-PWR,TPS26600PWPR,"TPS26600PWPR, 60V, 2A Current Limiting, Industrial eFuse, Reverse Current Blocking, Adjustable Overvoltage cut-off, Active Current Limiting, Circuit Breaker with auto-retry, HTSSOP-16",Texas Instruments,TPS26600PWPR,piece,9,BOM of RK-PWR,RK-PWR U12 U16 U19 U20 U21 U22 U23 U24 U25,confirmed in an excerpt,B3
+RK-PWR,LMR51460SQDRRRQ1,"LMR51460SQDRRRQ1, Switching Voltage Regulators Automotive 36V 6A Synchronous Buck Converter",Texas Instruments,LMR51460SQDRRRQ1,piece,1,BOM of RK-PWR,RK-PWR U13,confirmed in an excerpt,B3
+RK-PWR,LM5069MM-2/NOPB,"LM5069MM-2, Hot swap & Inrush current controller with power limiting, auto retry on fault, 9V to 80Vin, UVLO & OVLO, VSSOP-10",Texas Instruments,LM5069MM-2/NOPB,piece,1,BOM of RK-PWR,RK-PWR U14,confirmed in an excerpt,B3
+RK-PWR,TPS26631PWPR,"TPS26631PWPR, 60V, 6A Power Limiting, Surge Protection Industrial eFuse, Adjustable Overvoltage cut-off, Active Current Limiting with Pulse current support, HTTSOP-20",Texas Instruments,TPS26631PWPR,piece,2,BOM of RK-PWR,RK-PWR U26 U27,confirmed in an excerpt,B3
+RK-PWR,"PCAL6416APW,118","PCAL6416APW, IO expander 16 GPIO, I2C 400kHz, Interrupt, 1.65 - 5.5V, TSSOP-24",NXP,"PCAL6416APW,118",piece,2,BOM of RK-PWR,RK-PWR U28 U29,not confirmed,B3
+RK-PWR,TCA9534PWR,"TCA9534PWR, 8-bit I/O Expander, I2C / SMBus interface, interrupt output, fixed address bits 0b0100xxx, TSSOP-16 / SOIC-16",Texas Instruments,TCA9534PWR,piece,1,BOM of RK-PWR,RK-PWR U30,not confirmed,B3
+RK-PWR,TMUX1208PWR,"TMUX1208PWR, 5V, 8:1 General Purpose Analog Multiplexer, 5 Ohm Ron, 65 Mhz, TSSOP-16",Texas Instruments,TMUX1208PWR,piece,2,BOM of RK-PWR,RK-PWR U31 U32,not confirmed,B3
+RK-PWR,STM32G474CET6,"STM32G474CET6, ARM MCU, STM32 Family STM32G4 Series Microcontrollers, ARM Cortex-M4F, 32 bit, 170 MHz, 512 KB",STMicroelectronics,STM32G474CET6,piece,1,BOM of RK-PWR,RK-PWR U33,confirmed in an excerpt,B3
+RK-PWR,TCAN3413DR,"TCAN3413DR, CAN FD transceiver, 8 Mbps, Vcc: 3-3.6V, Vio: 1.7-3.6V, SOIC-8, ±58 V bus fault protection, ±10 kV ESD protection, Stand-by mode",Texas Instruments,TCAN3413DR,piece,1,BOM of RK-PWR,RK-PWR U34,not confirmed,B3
+RK-PWR,CPC1017NTR,"CPC1017N, Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4",Littelfuse,CPC1017NTR,piece,1,BOM of RK-PWR,RK-PWR U35,not confirmed,B3
+RK-PWR,ABM8-24.000MHZ-8-D1X-T,"24 MHz 8 pF, Four pin crystal, GND on pins 2 and 4",Abracon,ABM8-24.000MHZ-8-D1X-T,piece,1,BOM of RK-PWR,RK-PWR Y1,not confirmed,B3
+RK-CAM4,RK-CAM4-BARE,"RK-CAM4 bare board. 75 x 60 mm, 4 layers, 1.6 mm, controlled impedance",board maker,rk-cam4-gerbers.zip,piece,2,spec.yaml,order data: electronics/rk-cam4/fab/rk-cam4-gerbers.zip and electronics/rk-cam4/DESIGN.md section 11,from a drawing in this repository,B4
+RK-CAM4,RK-CAM4-ASSEMBLED,"RK-CAM4 assembly: stencils, placing and soldering of both sides, X-ray",assembler,rk-cam4-placement.csv,piece,2,spec.yaml,"order data: electronics/rk-cam4/fab/rk-cam4-bom.csv and rk-cam4-placement.csv. Three pieces: two for the pod, one spare",from a drawing in this repository,B4
+RK-CAM4,GRM155R71H104KE14D,"100n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H104KE14D,piece,58,BOM of RK-CAM4,RK-CAM4 C2 C3 C4 C6 C7 C8 C9 C19 C20 C26 C27 C28,not confirmed,B4
+RK-CAM4,GRM155R71H103KA88D,"10n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H103KA88D,piece,20,BOM of RK-CAM4,RK-CAM4 C10 C11 C12 C13 C42 C43 C48 C49 C50 C51,not confirmed,B4
+RK-CAM4,LTST-C190GKT,"green, Light emitting diode",Lite-On,LTST-C190GKT,piece,16,BOM of RK-CAM4,RK-CAM4 D2 D12 D13 D14 D15 D17 D19 D20,not confirmed,B4
+RK-CAM4,CR0402-FX-1003GLF,"100k 1%, Resistor",Bourns,CR0402-FX-1003GLF,piece,6,BOM of RK-CAM4,RK-CAM4 R17 R72 R74,not confirmed,B4
+RK-CAM4,CR0402-FX-1002GLF,"10k, Resistor",Bourns,CR0402-FX-1002GLF,piece,26,BOM of RK-CAM4,RK-CAM4 R1 R4 R31 R32 R36 R38 R49 R51 R55 R60 R84 R85,not confirmed,B4
+RK-CAM4,CR0402-FX-4991GLF,"4.99k 1%, Resistor",Bourns,CR0402-FX-4991GLF,piece,12,BOM of RK-CAM4,RK-CAM4 R7 R37 R64 R65 R75 R76,not confirmed,B4
+RK-CAM4,CR0402-FX-4700GLF,"470, Resistor",Bourns,CR0402-FX-4700GLF,piece,8,BOM of RK-CAM4,RK-CAM4 R71 R80 R81 R82,not confirmed,B4
+RK-CAM4,CR0402-FX-1000GLF,"100, Resistor",Bourns,CR0402-FX-1000GLF,piece,4,BOM of RK-CAM4,RK-CAM4 R9 R83,not confirmed,B4
+RK-CAM4,ABM8G-25.000MHZ-18-D2Y-T3,"25 MHz 18 pF, Crystal, 25 MHz, SMD, 3.2mm x 2.5mm, 30 ppm, 18 pF, 20 ppm, ABM8G",Abracon,ABM8G-25.000MHZ-18-D2Y-T3,piece,2,BOM of RK-CAM4,RK-CAM4 Y1,not confirmed,B4
+RK-CAM4,C1005X6S1A105K050BC,"SMD Multilayer Ceramic Capacitor, 1 µF, 10 V, 0402 [1005 Metric], ± 10%, X6S, C",TDK,C1005X6S1A105K050BC,piece,6,BOM of RK-CAM4,RK-CAM4 C5 C58 C68,not confirmed,B4
+RK-CAM4,GRM155C80J106ME11D,"SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X6S, GRM Series",Murata,GRM155C80J106ME11D,piece,12,BOM of RK-CAM4,RK-CAM4 C36 C37 C38 C44 C54 C55,not confirmed,B4
+RK-CAM4,"PMEG3010CEJ,115","PMEG3010CEJ,115, Schottky Rectifier, 30 V, 1 A, Single, SOD-323F, 2 Pins, 520 mV",Nexperia,"PMEG3010CEJ,115",piece,8,BOM of RK-CAM4,RK-CAM4 D21 D22 D23 D24,not confirmed,B4
+RK-CAM4,68715014522,FFC connector,Würth Elektronik,68715014522,piece,2,BOM of RK-CAM4,RK-CAM4 J6,confirmed in an excerpt,B4
+RK-CAM4,SM04B-SRSS-TB(LF)(SN),"Pin Header, Right Angle, Wire-to-Board, 1 mm, 1 Rows, 4 Contacts, Surface Mount Right Angle, SH",JST Automotive Connectors,SM04B-SRSS-TB(LF)(SN),piece,2,BOM of RK-CAM4,RK-CAM4 J7,not confirmed,B4
+RK-CAM4,DMG1012T-7,"DMG1012T-7, Power MOSFET, N Channel, 20 V, 630 mA, 0.3 ohm, SOT-523, Surface Mount",Diodes Incorporated,DMG1012T-7,piece,6,BOM of RK-CAM4,RK-CAM4 Q4 Q5 Q6,not confirmed,B4
+RK-CAM4,CR0402-FX-49R9GLF,"SMD Chip Resistor, 49.9 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-49R9GLF,piece,8,BOM of RK-CAM4,RK-CAM4 R43 R44 R45 R46,not confirmed,B4
+RK-CAM4,PMR03EZPJ000,SMD Chip Resistor,ROHM Semiconductor,PMR03EZPJ000,piece,4,BOM of RK-CAM4,RK-CAM4 R40 R41,not confirmed,B4
+RK-CAM4,ERJ2GE0R00X,"SMD Chip Resistor, Jumper, 0 ohm, 100 mW, 0402 [1005 Metric], Thick Film, General Purpose",Panasonic,ERJ2GE0R00X,piece,26,BOM of RK-CAM4,RK-CAM4 R2 R3 R5 R6 R11 R13 R47 R52 R53 R56 R57 R66,not confirmed,B4
+RK-CAM4,CR0402-FX-2000GLF,"SMD Chip Resistor, 200 ohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-2000GLF,piece,2,BOM of RK-CAM4,RK-CAM4 R70,not confirmed,B4
+RK-CAM4,CR0402-FX-1004GLF,"1M, Resistor",Bourns,CR0402-FX-1004GLF,piece,2,BOM of RK-CAM4,RK-CAM4 R23,not confirmed,B4
+RK-CAM4,CR0402-FX-4022GLF,"40.2k 1%, Resistor",Bourns,CR0402-FX-4022GLF,piece,2,BOM of RK-CAM4,RK-CAM4 R73,not confirmed,B4
+RK-CAM4,06033W106MAT2A,"SMD Multilayer Ceramic Capacitor, 10 µF, 25 V, 0603 [1608 Metric], ± 20%, X6S",KYOCERA AVX,06033W106MAT2A,piece,10,BOM of RK-CAM4,RK-CAM4 C1 C17 C18 C61 C62,not confirmed,B4
+RK-CAM4,GRM158C80G226ME01D,"SMD Multilayer Ceramic Capacitor, 22 µF, 4 V, 0402 [1005 Metric], ± 20%, X6S",Murata,GRM158C80G226ME01D,piece,8,BOM of RK-CAM4,RK-CAM4 C21 C22 C24 C25,not confirmed,B4
+RK-CAM4,04025A330FAT2A,"SMD Multilayer Ceramic Capacitor, 33 pF, 50 V, 0402 [1005 Metric], ± 5%, C0G / NP0, MC",KYOCERA AVX,04025A330FAT2A,piece,4,BOM of RK-CAM4,RK-CAM4 C56 C57,not confirmed,B4
+RK-CAM4,GRM188D72A105KE01J,"SMD Multilayer Ceramic Capacitor, 1uF, 100V, 0603, ±10%, X7T",Murata,GRM188D72A105KE01J,piece,8,BOM of RK-CAM4,RK-CAM4 C64 C65 C66 C67,not confirmed,B4
+RK-CAM4,SMF4L15A,"SMF4L15A, Unidirectional TVS, 30 kV, SOD-123FL, 15 V, 600 pF",Littelfuse,SMF4L15A,piece,2,BOM of RK-CAM4,RK-CAM4 D1,not confirmed,B4
+RK-CAM4,PESD4USB5U-TTS,"PESD4USB5U-TTS, TVS diode array, 15kV, DFN-10, 5 V, 0.5 pF",Nexperia,PESD4USB5U-TTS,piece,4,BOM of RK-CAM4,RK-CAM4 D4 D5,not confirmed,B4
+RK-CAM4,ESD5B5.0ST1G,"Bidirectional TVS, 30 kV, SOD-523, 5 V, 32 pF",ON Semiconductor,ESD5B5.0ST1G,piece,12,BOM of RK-CAM4,RK-CAM4 D6 D7 D8 D9 D10 D11,not confirmed,B4
+RK-CAM4,0466004.NR,"Fuse, Surface Mount, 4 A, Very Fast Acting, 32 V, 32 V, 1206 (3216 Metric), 466",Littelfuse,0466004.NR,piece,2,BOM of RK-CAM4,RK-CAM4 F1,not confirmed,B4
+RK-CAM4,105430-1102,"Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit, right angle, SMT, tin",Molex,105430-1102,piece,2,BOM of RK-CAM4,RK-CAM4 J1,confirmed in an excerpt,B4
+RK-CAM4,7-2287906-0,"FAKRA, 1 POS, ASSY EDGE MOUNT, 12OCLOCK",TE Connectivity,7-2287906-0,piece,8,BOM of RK-CAM4,RK-CAM4 J2 J3 J4 J5,confirmed in an excerpt,B4
+RK-CAM4,MSS6132T-223MLC,"Power inductor, 22 uH, shielded, MSS6132T series, PoC filter",Coilcraft,MSS6132T-223MLC,piece,8,BOM of RK-CAM4,RK-CAM4 L1 L2 L3 L4,confirmed in an excerpt,B4
+RK-CAM4,1210POC-682MRC,"Power over coax inductor, 6.8 uH, 1210POC series",Coilcraft,1210POC-682MRC,piece,8,BOM of RK-CAM4,RK-CAM4 L5 L6 L7 L8,confirmed in an excerpt,B4
+RK-CAM4,PFL1609-471MEW,"Power inductor, 0.47 uH, 0603, PFL1609 series, PoC filter",Coilcraft,PFL1609-471MEW,piece,16,BOM of RK-CAM4,RK-CAM4 L9 L10 L11 L12 L13 L14 L15 L16,confirmed in an excerpt,B4
+RK-CAM4,SRP2010-1R0M,"Wirewound Inductor, 1 µH, 0.072 ohm, 2.6 A, SRP2010",Bourns,SRP2010-1R0M,piece,4,BOM of RK-CAM4,RK-CAM4 L18 L19,not confirmed,B4
+RK-CAM4,SQS401EN-T1_BE3,"MOSFET, P Channel, 40 V, 16A, 0.047 ohm, PowerPAK 1212-8, Surface Mount",Vishay,SQS401EN-T1_BE3,piece,2,BOM of RK-CAM4,RK-CAM4 Q2,confirmed in an excerpt,B4
+RK-CAM4,DZDH0401DW,"DZDH0401DW, OR Controller N+1 ORing Controller P-Channel 1:1 SOT-363",Diodes Incorporated,DZDH0401DW,piece,2,BOM of RK-CAM4,RK-CAM4 Q3,not confirmed,B4
+RK-CAM4,CR0402-FX-5101GLF,"SMD Chip Resistor, 5.1 kohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-5101GLF,piece,16,BOM of RK-CAM4,RK-CAM4 R19 R20 R21 R22 R24 R25 R26 R27,not confirmed,B4
+RK-CAM4,CR0402-FX-1242GLF,"SMD Chip Resistor, 12.4 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1242GLF,piece,2,BOM of RK-CAM4,RK-CAM4 R35,not confirmed,B4
+RK-CAM4,CR0402-FX-4020GLF,"SMD Chip Resistor, 402 ohm, ± 1%, 63 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-4020GLF,piece,2,BOM of RK-CAM4,RK-CAM4 R54,not confirmed,B4
+RK-CAM4,CR0402-FX-6042GLF,SMD Chip Resistor,Bourns,CR0402-FX-6042GLF,piece,2,BOM of RK-CAM4,RK-CAM4 R88,not confirmed,B4
+RK-CAM4,SN74LV1T125DBVR,"SN74LV1T125DBVR, Buffer, 74LV1T125, 1.6 V to 5.5 V, SOT-23-5",Texas Instruments,SN74LV1T125DBVR,piece,4,BOM of RK-CAM4,RK-CAM4 U1 U2,not confirmed,B4
+RK-CAM4,AP62301WU-7,"DC-DC Switching Synchronous Buck Regulator, Adjustable, 4.2V-18Vin, 0.8V-7V/3A out, TSOT-26-6",Diodes Incorporated,AP62301WU-7,piece,4,BOM of RK-CAM4,RK-CAM4 U4 U5,not confirmed,B4
+RK-CAM4,MAX96724GTN/VY+,ADI GMSL2/1 Tunneling Quad Deserializer 6GHz with 2x4 or 4x2 MIPI DPHY/CPHY Outputs,Analog Devices,MAX96724GTN/VY+,piece,2,BOM of RK-CAM4,RK-CAM4 U7,confirmed in an excerpt,B4
+RK-CAM4,NTS0102DP,"Transceiver, 1.65 V to 3.6 V, TSSOP-8",NXP,NTS0102DP,piece,2,BOM of RK-CAM4,RK-CAM4 U8,not confirmed,B4
+RK-CAM4,MAX20087ATPA/VY+,Dual/Quad Camera Power Protector,Analog Devices,MAX20087ATPA/VY+,piece,2,BOM of RK-CAM4,RK-CAM4 U9,confirmed in an excerpt,B4
+RK-NAV,RK-NAV-BARE,"RK-NAV bare board. 60 x 60 mm, 4 layers, 1.6 mm, all vias filled and capped, 50 ohm antenna tracks",board maker,rk-nav-gerbers.zip,piece,1,spec.yaml,order data: electronics/rk-nav/fab/rk-nav-gerbers.zip and electronics/rk-nav/fab/rk-nav-order-notes.txt,from a drawing in this repository,B5
+RK-NAV,RK-NAV-ASSEMBLED,"RK-NAV assembly: stencils, placing and soldering of both sides, X-ray",assembler,rk-nav-placement.csv,piece,1,spec.yaml,"order data: electronics/rk-nav/fab/rk-nav-bom.csv and rk-nav-placement.csv. Two pieces: one to test, one spare",from a drawing in this repository,B5
+RK-NAV,GRM155R71H104KE14D,"100n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H104KE14D,piece,18,BOM of RK-NAV,RK-NAV C2 C6 C17 C20 C22 C23 C24 C25 C26 C29 C32 C33,not confirmed,B5
+RK-NAV,CL21B106KPQNNNE,"10u 10V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL21B106KPQNNNE,piece,5,BOM of RK-NAV,RK-NAV C10 C11 C19 C27 C42,not confirmed,B5
+RK-NAV,GRM155R71H103KA88D,"10n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H103KA88D,piece,2,BOM of RK-NAV,RK-NAV C14 C37,not confirmed,B5
+RK-NAV,105310-2210,"NAV Nano-Fit 2x5, Nano-Fit 2x5 vertical header, natural colour, gold. Not the same part as J6",Molex,105310-2210,piece,1,BOM of RK-NAV,RK-NAV J1,not confirmed,B5
+RK-NAV,CR0402-FX-1003GLF,"100k 1%, Resistor",Bourns,CR0402-FX-1003GLF,piece,1,BOM of RK-NAV,RK-NAV R24,not confirmed,B5
+RK-NAV,CR0402-FX-4992GLF,"49.9k 1%, Resistor",Bourns,CR0402-FX-4992GLF,piece,1,BOM of RK-NAV,RK-NAV R2,not confirmed,B5
+RK-NAV,CR0402-FX-1002GLF,"10k, Resistor",Bourns,CR0402-FX-1002GLF,piece,10,BOM of RK-NAV,RK-NAV R4 R7 R8 R10 R12 R15 R16 R17 R19 R28,not confirmed,B5
+RK-NAV,CR0402-FX-1001GLF,"1k, Resistor",Bourns,CR0402-FX-1001GLF,piece,8,BOM of RK-NAV,RK-NAV R9 R13 R14 R20 R22 R26 R27 R31,not confirmed,B5
+RK-NAV,CR0402-FX-33R0GLF,"33, Resistor",Bourns,CR0402-FX-33R0GLF,piece,6,BOM of RK-NAV,RK-NAV R11 R18 R21 R23 R29 R30,not confirmed,B5
+RK-NAV,CR0402-FX-4701GLF,"4.7k, Resistor",Bourns,CR0402-FX-4701GLF,piece,2,BOM of RK-NAV,RK-NAV R32 R33,not confirmed,B5
+RK-NAV,"PMEG3010CEJ,115","PMEG3010CEJ,115, Schottky Rectifier, 30 V, 1 A, Single, SOD-323F, 2 Pins, 520 mV",Nexperia,"PMEG3010CEJ,115",piece,1,BOM of RK-NAV,RK-NAV D2,not confirmed,B5
+RK-NAV,CR0402-FX-1502GLF,"SMD Chip Resistor, 15 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose",Bourns,CR0402-FX-1502GLF,piece,1,BOM of RK-NAV,RK-NAV R25,not confirmed,B5
+RK-NAV,CL05C101JB5NNNC,"100p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C101JB5NNNC,piece,2,BOM of RK-NAV,RK-NAV C18 C21,not confirmed,B5
+RK-NAV,CL10B105KO8NNNC,"1u 16V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL10B105KO8NNNC,piece,2,BOM of RK-NAV,RK-NAV C9 C28,not confirmed,B5
+RK-NAV,CL21B105KBFNNNE,"1u 50V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL21B105KBFNNNE,piece,1,BOM of RK-NAV,RK-NAV C1,not confirmed,B5
+RK-NAV,GRM155R71H223KA12D,"22n 50V X7R, Unpolarized capacitor",Murata,GRM155R71H223KA12D,piece,1,BOM of RK-NAV,RK-NAV C5,not confirmed,B5
+RK-NAV,CL31B106KBHNNNE,"10u 25V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL31B106KBHNNNE,piece,2,BOM of RK-NAV,RK-NAV C3 C4,not confirmed,B5
+RK-NAV,CL05C100JB5NNNC,"10p 50V C0G, Unpolarized capacitor",Samsung Electro-Mechanics,CL05C100JB5NNNC,piece,2,BOM of RK-NAV,RK-NAV C30 C31,not confirmed,B5
+RK-NAV,BLM18AG601SN1D,"600R 500mA, Ferrite bead",Murata,BLM18AG601SN1D,piece,1,BOM of RK-NAV,RK-NAV FB1,not confirmed,B5
+RK-NAV,CR0402-FX-4022GLF,"40.2k 1%, Resistor",Bourns,CR0402-FX-4022GLF,piece,1,BOM of RK-NAV,RK-NAV R3,not confirmed,B5
+RK-NAV,TLV75533PDBVR,"TLV75533PDBVR, 500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5",Texas Instruments,TLV75533PDBVR,piece,1,BOM of RK-NAV,RK-NAV U2,not confirmed,B5
+RK-NAV,CL31B226KPHNNNE,"22u 10V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL31B226KPHNNNE,piece,5,BOM of RK-NAV,RK-NAV C7 C8 C12 C15 C16,not confirmed,B5
+RK-NAV,CL10B474KO8NNNC,"470n 16V X7R, Unpolarized capacitor",Samsung Electro-Mechanics,CL10B474KO8NNNC,piece,1,BOM of RK-NAV,RK-NAV C13,not confirmed,B5
+RK-NAV,C1608X7R1A225K080AC,"2u2 10V X7R, Unpolarized capacitor",TDK,C1608X7R1A225K080AC,piece,1,BOM of RK-NAV,RK-NAV C35,not confirmed,B5
+RK-NAV,SMAJ15A,"SMAJ15A, TVS 15 V stand-off, 24.4 V clamp",Littelfuse,SMAJ15A,piece,1,BOM of RK-NAV,RK-NAV D1,not confirmed,B5
+RK-NAV,LTST-C190KGKT,"green, Power LED",Lite-On,LTST-C190KGKT,piece,4,BOM of RK-NAV,RK-NAV D3 D6 D7 D8,not confirmed,B5
+RK-NAV,SESD0402X1BN-0010-098,"SESD0402X1BN, ESD diode 0.10 pF, named in the mosaic-G5 Hardware Manual appendix C",Littelfuse,SESD0402X1BN-0010-098,piece,2,BOM of RK-NAV,RK-NAV D4 D5,not confirmed,B5
+RK-NAV,LTST-C190KRKT,"red, Fault LED",Lite-On,LTST-C190KRKT,piece,1,BOM of RK-NAV,RK-NAV D9,not confirmed,B5
+RK-NAV,SM712-02HTG,"SM712, RS-485 TVS +12/-7 V",Littelfuse,SM712-02HTG,piece,4,BOM of RK-NAV,RK-NAV D10 D11 D12 D13,not confirmed,B5
+RK-NAV,1812L110/33MR,"1.1A hold 33V, Resettable fuse 1.1 A hold, 1.95 A trip, 33 V",Littelfuse,1812L110/33MR,piece,1,BOM of RK-NAV,RK-NAV F1,not confirmed,B5
+RK-NAV,BLM15AG601SN1D,"600R 0.3A, Ferrite bead 600 ohm at 100 MHz",Murata,BLM15AG601SN1D,piece,2,BOM of RK-NAV,RK-NAV FB2 FB3,not confirmed,B5
+RK-NAV,132134,"SMA MAIN, SMA jack, straight, through hole, 50 ohm, on the underside",Amphenol RF,132134,piece,2,BOM of RK-NAV,RK-NAV J2 J3,confirmed in an excerpt,B5
+RK-NAV,FTSH-105-01-L-DV,SWD header 1.27 mm,Samtec,FTSH-105-01-L-DV,piece,1,BOM of RK-NAV,RK-NAV J4,not confirmed,B5
+RK-NAV,SRP3212A-2R2M,"2u2 4A, Input filter inductor 2.2 uH",Bourns,SRP3212A-2R2M,piece,1,BOM of RK-NAV,RK-NAV L1,not confirmed,B5
+RK-NAV,SRP4020TA-3R3M,"3u3 3.5A, Buck inductor 3.3 uH, 76 mohm max",Bourns,SRP4020TA-3R3M,piece,1,BOM of RK-NAV,RK-NAV L2,not confirmed,B5
+RK-NAV,CR0402-FX-3003GLF,"300k 1%, Resistor",Bourns,CR0402-FX-3003GLF,piece,1,BOM of RK-NAV,RK-NAV R1,not confirmed,B5
+RK-NAV,CR0402-FX-1152GLF,"11.5k 1%, Resistor",Bourns,CR0402-FX-1152GLF,piece,1,BOM of RK-NAV,RK-NAV R5,not confirmed,B5
+RK-NAV,CR0402-FX-3651GLF,"3.65k 1%, Resistor",Bourns,CR0402-FX-3651GLF,piece,1,BOM of RK-NAV,RK-NAV R6,not confirmed,B5
+RK-NAV,ERJ-PA3F1000V,"100 1%, Resistor",Panasonic,ERJ-PA3F1000V,piece,1,BOM of RK-NAV,RK-NAV R34,not confirmed,B5
+RK-NAV,TPS62933FDRLR,"TPS62933F, 30 V 3 A buck, forced continuous conduction, RT to ground = 1.2 MHz",Texas Instruments,TPS62933FDRLR,piece,1,BOM of RK-NAV,RK-NAV U1,not confirmed,B5
+RK-NAV,TPS7A9101DSKR,"TPS7A9101, 1 A low noise LDO, adjustable",Texas Instruments,TPS7A9101DSKR,piece,1,BOM of RK-NAV,RK-NAV U3,not confirmed,B5
+RK-NAV,410502,"mosaic-G5 P3H, Dual antenna multi-band GNSS receiver module with heading",Septentrio,410502,piece,1,BOM of RK-NAV,RK-NAV U4,confirmed in an excerpt,B5
+RK-NAV,SN74LVC2G34DCKR,"74LVC2G34, Dual buffer with Ioff",Texas Instruments,SN74LVC2G34DCKR,piece,1,BOM of RK-NAV,RK-NAV U5,not confirmed,B5
+RK-NAV,STM32G474CET3,"STM32G474CET3, Cortex-M4F 170 MHz, 512 KB flash, -40 to 125 °C",STMicroelectronics,STM32G474CET3,piece,1,BOM of RK-NAV,RK-NAV U6,confirmed in an excerpt,B5
+RK-NAV,IIM-42652,"IIM-42652, Six axis IMU, industrial grade",TDK InvenSense,IIM-42652,piece,1,BOM of RK-NAV,RK-NAV U7,confirmed in an excerpt,B5
+RK-NAV,TMP102AIDRLR,"TMP102, I2C temperature sensor, address 0x48",Texas Instruments,TMP102AIDRLR,piece,1,BOM of RK-NAV,RK-NAV U8,not confirmed,B5
+RK-NAV,74LVC1G157GV-Q100,"74LVC1G157, 2-input multiplexer",Nexperia,74LVC1G157GV-Q100,piece,1,BOM of RK-NAV,RK-NAV U9,not confirmed,B5
+RK-NAV,THVD1451DR,"THVD1451, Full duplex RS-485/422 transceiver 50 Mbit/s",Texas Instruments,THVD1451DR,piece,1,BOM of RK-NAV,RK-NAV U10,not confirmed,B5
+RK-NAV,THVD1450DR,"THVD1450, RS-485/422 transceiver used as line driver",Texas Instruments,THVD1450DR,piece,2,BOM of RK-NAV,RK-NAV U11 U12,not confirmed,B5
+RK-NAV,ABM11W-16.0000MHZ-8-D1X-T3,"16MHz, Crystal 16 MHz, 8 pF, 10 ppm, -40 to 85 C",Abracon,ABM11W-16.0000MHZ-8-D1X-T3,piece,1,BOM of RK-NAV,RK-NAV Y1,confirmed in an excerpt,B5
+Inside harness,HAR-NF1x2,"Nano-Fit plug housing 1x2, black",Molex,105307-1202,piece,4,cable.json,"W6a, W6b, both ends. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF2x2,"Nano-Fit plug housing 2x2, black",Molex,105308-1204,piece,3,cable.json,"W7 at RK-PWR J5, W10a at J9, W10b at J10. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF2x6,"Nano-Fit plug housing 2x6, black",Molex,105308-1212,piece,1,cable.json,"W9p at RK-PWR J8. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF2x5,"Nano-Fit plug housing 2x5, black",Molex,105308-1210,piece,1,cable.json,"W9c at RK-NET J6. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF2x5G,"Nano-Fit plug housing 2x5, natural",Molex,105308-2210,piece,2,cable.json,"W11, RK-NET J7 to RK-NAV J1. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF-GOLD,"Nano-Fit contact, gold, 24 to 26 AWG",Molex,105300-1200,piece,20,cable.json,"W11. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF-TIN22,"Nano-Fit contact, tin, 20 to 22 AWG",Molex,105300-2100,piece,20,cable.json,"W6 (8), W7 (2), W9p (10). One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-NF-TIN26,"Nano-Fit contact, tin, 24 to 26 AWG",Molex,105300-1100,piece,18,cable.json,"W9c (10), W10 (8). One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-CANTERM,"Resistor 120 ohm, 1 %, 0.25 W, with wires",any,120 ohm 1 % 0.25 W,piece,5,spec.yaml,"end of the CAN pair at each radar in W9, below heat shrink. One set for the bench, one for the pod",not confirmed,B2
+Inside harness,HAR-MF2x3,Mini-Fit Jr plug housing 2x3,Molex,39-01-2060,piece,2,cable.json,"W5, RK-PWR J2 to RK-CAR J2. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-MF-C,"Mini-Fit Plus contact, 16 AWG",Molex,45750-3111,piece,12,cable.json,"W5. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-UF2x4,Micro-Fit plug housing 2x4,Molex,43025-0800,piece,1,cable.json,"W3a at RK-PWR J11. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-UF2x1,Micro-Fit plug housing 2x1,Molex,43025-0200,piece,1,cable.json,"W3b at RK-PWR J14. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-UF-C,"Micro-Fit contact, tin, 20 to 24 AWG",Molex,43030-0007,piece,10,cable.json,"W3a (8), W3b (2). One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-SH4,"SH plug housing, 4 way",JST,SHR-04V-S,piece,6,cable.json,"W12a, W12b, W13. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-SH-C,"SH contact, 28 to 32 AWG",JST,SSH-003T-P0.2-H,piece,14,cable.json,"W12a, W12b, W13. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-PB4,"PicoBlade plug housing, 4 way",Molex,51021-0400,piece,1,cable.json,"W17, inside fan at RK-CAR J15. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-PB-C,"PicoBlade contact, 26 to 28 AWG",Molex,50079-8000,piece,4,cable.json,"W17. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-IX,"ix Industrial type A plug, 90 degrees, solder contacts, AWG 28 to 22",HARTING,09451812580XL,piece,1,cable.json,"W8, lidar data at RK-NET J2",confirmed in an excerpt,C2
+Inside harness,HAR-LUG,"Ring lug 8 AWG, M5",TE Connectivity,160013,piece,4,cable.json,W1a and W1b at the terminals of RK-PWR,confirmed in an excerpt,B3
+Inside harness,HAR-RJ45,"RJ45 plug for own cable, Cat 6A, screened, 22 to 26 AWG",Panduit,FPS6X88MTG,piece,1,cable.json,"W2, car connector to the SFP+ module",confirmed in an excerpt,B2
+Inside harness,HAR-USBC,"USB-C plug with moulded cable, USB 2.0, cut to length",any,,piece,1,cable.json,"W4, console of RK-CAR to the car connector",not confirmed,C2
+Inside harness,HAR-COAX1,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 305 mm",Amphenol RF,095FJZFJZAH-012,piece,1,cable.json,"W15.0, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
+Inside harness,HAR-COAX2,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 610 mm",Amphenol RF,095FJZFJZAH-024,piece,4,cable.json,"W15.1 W15.2 W15.3 W15.5, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
+Inside harness,HAR-COAX3,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 1 m",Amphenol RF,095FJZFJZAHM100,piece,1,cable.json,"W15.4, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
+Inside harness,HAR-FFC,"Flat cable 50 ways, 0.5 mm, 50 mm, contacts on opposite sides",Wuerth Elektronik,687750050002,piece,2,spec.yaml,"W14, RK-CAM4 J6 to RK-CAR J10 and J11",confirmed in an excerpt,B4
+Inside harness,HAR-SHOP,"Inside harness W1 to W13 and W17, crimped from our housings and contacts, wire included. One set for the bench, one for the pod",cable shop,mechanical/cable,set,1,items.csv,saves the hand tools of four plug families,from a drawing in this repository,B2
+Inside harness,HAR-TIES,"Base for a cable tie, M3 screw",any,,piece,10,items.csv,holds the harness in the box,not confirmed,C2
+Inside harness,HAR-SMA,"SMA plug, angled, 13 mm high at most, for the antenna cable",,,piece,2,spec.yaml,antenna cables at RK-NAV J2 and J3,not confirmed,C1
+Car cable,CAR-RECEPT,"Car connector, pod side, 25-17, key A, nickel-PTFE",Amphenol,TVP00QDT-25-17PA-LC,piece,1,items.csv,the one plug to the car. First in the printed model,not confirmed,C1
+Car cable,CAR-PLUG,"Car connector, cable side, 25-17, key A",Amphenol,TV06QDT-25-17SA,piece,1,items.csv,plug of the car cable,confirmed in an excerpt,C1
+Car cable,CAR-PWR-P,"Power pin size 8, 8 AWG",Amphenol,10-497448-075,piece,4,items.csv,"pod side, battery (W1)",confirmed in an excerpt,C2
+Car cable,CAR-PWR-S,"Power socket size 8, 8 AWG",Amphenol,10-497446-075,piece,4,items.csv,"cable side, battery",confirmed in an excerpt,C2
+Car cable,CAR-OCTA-P,"Octaxial contact for 10G network, pin",Amphenol,21-032904-051,piece,1,items.csv,pod side (W2),not confirmed,C2
+Car cable,CAR-OCTA-S,"Octaxial contact for 10G network, socket",Amphenol,21-032905-051,piece,1,items.csv,cable side,not confirmed,C2
+Car cable,CAR-SIG-P,Signal pin 22D,any,M39029/58-360,piece,16,items.csv,"pod side (W3, W4)",confirmed in an excerpt,C2
+Car cable,CAR-SIG-S,Signal socket 22D,any,M39029/56-348,piece,15,items.csv,cable side,confirmed in an excerpt,C2
+Car cable,CAR-SEAL22,Sealing plug for an empty 22D hole,any,10-405996-022,piece,41,items.csv,both halves,not confirmed,C2
+Car cable,CAR-SEAL8,Sealing plug for an empty size 8 hole,any,MS27488-8-3,piece,2,items.csv,both halves,not confirmed,C2
+Car cable,CAR-BOOT,Boot for a size 8 contact,any,D38999/62,piece,10,items.csv,as in the list of mechanical/cable/README.md,not confirmed,C2
+Car cable,CAR-SHELL,"Backshell, shell 25, 90 degrees, screen band",Glenair,443HN042,piece,1,items.csv,"cable side, strain relief and screen",not confirmed,C2
+Car cable,CAR-CAP-P,Cap for the pod side,Amphenol,D38999/33Z25N,piece,1,items.csv,closes the connector without a cable,confirmed in an excerpt,C2
+Car cable,CAR-CAP-C,Cap for the cable side,Amphenol,D38999/32Z25N,piece,1,items.csv,closes the cable plug,not confirmed,C2
+Car cable,CAR-GASKET,"Flange gasket, conductive, shell 25",any,930-2599-844,piece,1,items.csv,between connector and base plate,not confirmed,C2
+Car cable,CAR-CABLE,"Finished car cable to the drawing, wire, crimps and test included",cable shop,mechanical/cable,piece,1,items.csv,"battery, network and signals to the car. 2.5 m to the split, then 2 m or 5.5 m to the battery, 3 m for network and ignition",from a drawing in this repository,C2
+Car cable,CAR-ENDS,Plugs and lugs of the car cable on the car side,cable shop,,set,1,items.csv,"RJ45 plug Cat 6A for 26 AWG, 9 way D-sub socket with hood, USB-A plug, 4 way and 2 way sealed plugs with their mating halves, 4 ring lugs, splices for 25 mm2 with a front battery",not confirmed,C2
+Car cable,CAR-FUSE50,"Fuse 50 A, 32 V, bolted (T5000)",Littelfuse,0498050.M,piece,1,items.csv,"in the car, close to the battery",confirmed in an excerpt,C2
+Car cable,CAR-HOLDER,Fuse holder with cover,Littelfuse,04980900ZXT,piece,1,items.csv,holds the fuse,confirmed in an excerpt,C2
+Car cable,CAR-IGN,"Fuse holder for one blade fuse, sealed, in the wire",Littelfuse,FHAC0001ZXJA,piece,1,items.csv,ignition tap,confirmed in an excerpt,C2
+Car cable,CAR-IGNF,"Blade fuse 1 A, type ATO",any,ATO 1 A,piece,1,items.csv,ignition tap,not confirmed,C2
+Cooling,COOL-FAN,"Fan 80 x 80 x 25 mm, 24 V, water proof",Sanyo Denki,9WPA0824P4G001,piece,2,spec.yaml,air over the fins,confirmed in an excerpt,C2
+Cooling,COOL-FAN-IN,"Inside fan 60 x 60 x 25 mm, 12 V",Sanyo Denki,9GT0612P4G001,piece,1,items.csv,moves the air in the box. Also cools RK-CAR on the bench,confirmed in an excerpt,B2
+Cooling,COOL-FANPLUG,"Sensor cable M8, 4 ways, plug and socket, 1 m, cut in two",L-com,TR8402-C4B-1M,piece,2,spec.yaml,opens the cable of each fan,confirmed in an excerpt,C2
+Cooling,COOL-GEL,"Heat gel 7.5 W/mK, cartridge 30 ml",Parker Chomerics,65-02-GEL75-0030,cartridge,1,items.csv,"module to the lid, gap 0.6 mm, about 5 ml",confirmed in an excerpt,C2
+Cooling,COOL-PAD1,"Gap pad 2.0 mm, 3.5 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GP3500ULM-0.080-02-0816,sheet,1,items.csv,"pads P3, P4, P5, P8, P10, P11, P12",confirmed in an excerpt,C2
+Cooling,COOL-PAD2,"Gap pad 3.2 mm, 3.5 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GP3500ULM-G-0.125-12,sheet,1,items.csv,"pads P2, P6, P7, P9",confirmed in an excerpt,C2
+Cooling,COOL-PAD3,"Gap pad 1.5 mm, 6 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GPTGP6000ULM-0.060-12-0816,sheet,1,items.csv,pad P1,confirmed in an excerpt,C2
+Cooling,COOL-PAD4,"Gap pad 1.0 mm, 6 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GPTGP6000ULM-0.040-12-0816,sheet,1,items.csv,"pads P13 and P14, and two layers for the pad of the drive",not confirmed,C2
+Housing,H-BODY,"Housing, milled from one block of EN AW-6061-T6, 422 x 402 x 142 mm, hard anodised, powder coated outside",machine shop,RK1-101,piece,1,items.csv,the sealed box of the road pod,from a drawing in this repository,D
+Housing,H-MILL,"Milled aluminium parts of lid, lidar plate, RK-NAV cup, camera holders and caps",machine shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,H-TURN,Turned posts and spacers,machine shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,H-SHEET,"Sheet metal: cover sheet, antenna plates, radar carriers, camera shelves",sheet metal shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,H-DOME,"Dome, vacuum formed ASA, 3 mm, trimmed",thermoforming shop,RK1-110,piece,1,items.csv,"cover of lidar, antennas and radars",from a drawing in this repository,D
+Housing,H-MESH,Intake mesh with frame,sheet metal shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
+Housing,H-PRINT,"Printed parts in PA12 and ASA: screw caps, window frames, fan shroud, rear grille",print service,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
+Housing,H-FOAM,"Cut foam, rubber and tape: seam strip, light baffles, camera clamps, pads below the radars, foam below the fan shroud, tape below the antennas",any,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,H-MARKS,"Plugs in the cover sheet, word marks and type plate",any,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
+Housing,H-GLAND12,"Cable gland M12 x 1.5, brass, 3 to 7 mm",Lapp,53112000,piece,8,items.csv,radars and RK-NAV,confirmed in an excerpt,C1
+Housing,H-GLAND16,"Cable gland M16 x 1.5, brass, 4.5 to 10 mm",Lapp,53112010,piece,2,items.csv,cables through the lid,confirmed in an excerpt,C1
+Housing,H-GLAND16D,"Seal insert for two cables of 4 mm, for a gland M16",Lapp,53316240,piece,1,items.csv,"both fan cables. Needs one more gland 53112010, the spare ones serve",confirmed in an excerpt,C1
+Housing,H-VENT,Pressure membrane M12 x 1.5,Gore,PMF100585,piece,1,items.csv,lets the box breathe,confirmed in an excerpt,C2
+Housing,H-EARTH,"Earth stud M5 x 20 with two nuts, stainless",any,M5 x 20,piece,1,items.csv,earth point of the housing,not confirmed,C2
+Housing,H-DOWEL,"Dowel pin 3 x 8 mm, hardened",any,ISO 8734 3 x 8,piece,6,spec.yaml,position of the camera holders,not confirmed,C1
+Housing,H-STUD,"Set screw M2.5 x 12, stainless",any,ISO 4026 M2.5 x 12,piece,1,items.csv,fifth fixing point of RK-CAR below the SFP cage,not confirmed,C1
+Housing,H-POST,"Hexagon spacer M3 x 25 with stud, stainless, 6 mm wide",RAF Electronic Hardware,M2160-3005-SS,piece,1,items.csv,covered corner of RK-PWR,not confirmed,C1
+Seals and windows,S-CORD3,"Silicone cord 3 mm, 60 Shore",Dichtomatik,67026557,m,1.25,items.csv,"lid seal, one for the working pod and one for the road pod",confirmed in an excerpt,C2
+Seals and windows,S-CORD18,"Silicone cord 1.78 mm, 5 m",RS PRO,232-5747,m,0.9,items.csv,seals of the six camera well caps,confirmed in an excerpt,C2
+Seals and windows,S-WIN,"Camera window 32 x 32 x 2 mm, hardened glass, coated on both sides",optics shop,RK1-119,piece,6,spec.yaml,front of each camera,from a drawing in this repository,D
+Seals and windows,S-GLUE,"Silicone adhesive, black, 310 ml",Dow,DOWSIL 7091,cartridge,1,items.csv,windows into the housing,confirmed in an excerpt,C2
+Seals and windows,S-LOCK,"Thread lock, medium strength",any,,bottle,1,items.csv,screws marked in the screw list,not confirmed,C1
+Seals and windows,S-LOCK-S,"Thread lock, strong",any,,bottle,1,items.csv,studs in the lid,not confirmed,C2
+Rails and holding,R-TUBE,"Rails, clamp feet and sleeves, sawn and drilled",machine shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,R-HOLD,"Hooks, stops, levers, cams, catch and rear tie",machine shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,R-LAM,"Insulating plates of glass fibre laminate, 2 mm and 1 mm",plastics shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,R-CAP,Steel cap of the lever shoe,machine shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,R-LINER,Liners of POM and rubber pads,plastics shop,,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,R-END,End cap for square tube,any,for 40 x 40 x 3 mm,piece,,waits for mechanical/pod/parts.csv,numbers as in mechanical/pod,not confirmed,C2
+Rails and holding,R-TBOLT,"T-bolt M8 for the slot of the crossbar, with washer and lock nut",Menabo or Thule,,piece,8,items.csv,clamp feet on the crossbars,not confirmed,C2
+Rails and holding,R-RIVET6,"Rivet nut M6, stainless, flat head, knurled",any,M6 x 14.5,piece,4,items.csv,rear tie on the rails,confirmed in an excerpt,C2
+Rails and holding,R-RIVET5,"Rivet nut M5, stainless, flat head, knurled",any,M5 x 12,piece,2,items.csv,cable clamps on the rail,confirmed in an excerpt,C2
+Rails and holding,R-SLING,"Sling 25 mm, 0.5 to 0.6 m, 20 kN or more, with snap hook",SpanSet,"EN 566, 25 mm, 600 mm",piece,1,items.csv,second hold of the pod,not confirmed,C2
+Screws,SCREWS,"All screws of the pod, stainless",any,,piece,,waits for mechanical/pod/parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,X-MODULE,Screw M3 for the module,any,,piece,4,items.csv,module with its plate on the spacers H5 to H8 of RK-CAR,not confirmed,B2
+Screws,X-NVME,"Screw M2.5 x 4, low head",any,M2.5 x 4,piece,1,items.csv,end of the NVMe drive on spacer H9 or H10 of RK-CAR,not confirmed,B2
+Screws,X-LIDAR,Screws of the lidar,any,,piece,4,items.csv,lidar on its plate RK1-105,not confirmed,C2
+Screws,X-RADAR,Screws of the radars,any,,piece,20,items.csv,five radars on their carriers RK1-126 and RK1-127,not confirmed,C2
+Screws,X-TAB,Screw M3 for the release tab,any,,piece,2,items.csv,tab RK1-218 on the rear catch,not confirmed,C2
+Printing,P-INS4,"Threaded inserts M4 x 8.1, brass, sold by 50",ruthex,RX-M4x8.1,piece,8,items.csv,fan shroud and other printed parts,confirmed in an excerpt,C1

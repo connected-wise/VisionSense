@@ -1,22 +1,22 @@
 {
  "board": "rk-pwr",
  "title": "RK-PWR vehicle power and supervisor",
- "rev": "A",
+ "rev": "B",
  "layers": 4,
  "stackup": "4 layer, 1.6 mm, 2 oz on all layers, ENIG",
  "size_mm": [
   160,
   90
  ],
- "parts": 546,
+ "parts": 549,
  "erc_overrides": {},
  "drc_overrides": {},
  "nets": 295,
  "erc": {},
  "pairs": [],
  "unrouted": 0,
- "segments": 4522,
- "vias": 1594,
+ "segments": 4675,
+ "vias": 1624,
  "drc": {},
  "ok": true
 }

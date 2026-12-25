@@ -1,7 +1,7 @@
-"""Cleans the two assembly files after every build with --to out:
+"""Finishes the two assembly files after every build with --to out and compares them:
 
-* fab/rk-pwr-bom.csv: drops net ties and solder jumpers. They are copper, not parts.
 * fab/rk-pwr-placement.csv: written again without the parts that are marked "do not populate". The build lists all parts.
+* fab/rk-pwr-bom.csv: must not hold net ties and solder jumpers. They are copper, not parts. The build leaves them out, a line that slips in is dropped.
 
     python placement.py
 """
