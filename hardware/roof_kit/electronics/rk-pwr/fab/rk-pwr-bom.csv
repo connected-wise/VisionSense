@@ -1,11 +1,11 @@
 Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 1,2,C1 C2,100n 250V X7R HV,,,C_1206_3216Metric,Unpolarized capacitor,yes
 2,1,C3,100n 100V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
-3,19,C4 C34 C61 C70 C86 C88 C103 C115 C119 C123 C127 C131 C135 C140 C145 C149 C157 C158 C159,10n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+3,15,C4 C88 C103 C115 C119 C123 C127 C131 C135 C140 C145 C149 C157 C158 C159,10n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
 4,5,C5 C73 C75 C138 C143,1n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
 5,1,C6,22n 50V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
 6,1,C7,6.8n 100V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
-7,32,C8 C39 C66 C67 C68 C69 C72 C74 C100 C152 C153 C154 C155 C156 C160 C161 C162 C163 C166 C167 C170 C171 C172 C173 C174 C175 C176 C177 C178 C179 C180 C182,100n 16V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+7,35,C8 C34 C39 C61 C66 C67 C68 C69 C70 C72 C74 C100 C152 C153 C154 C155 C156 C160 C161 C162 C163 C166 C167 C170 C171 C172 C173 C174 C175 C176 C177 C178 C179 C180 C182,100n 16V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
 8,17,C9 C10 C11 C16 C17 C18 C19 C44 C45 C46 C47 C90 C91 C101 C184 C185 C186,10u 50V X7R,,,C_1210_3225Metric,Unpolarized capacitor,yes
 9,8,C12 C13 C14 C15 C40 C41 C42 C43,4.7u 100V X7R,,,C_1210_3225Metric,Unpolarized capacitor,yes
 10,4,C20 C31 C48 C59,100n 100V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
@@ -27,100 +27,100 @@ Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 26,1,C79,220n 100V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
 27,2,C82 C83,22u 16V X7R,,,C_1210_3225Metric,Unpolarized capacitor,yes
 28,1,C85,10u 10V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
-29,2,C87 C164,4.7u 10V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
-30,4,C94 C95 C96 C97,22u 25V X7R,,,C_1210_3225Metric,Unpolarized capacitor,yes
-31,1,C99,220n 16V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
-32,8,C104 C116 C120 C124 C128 C132 C136 C141,47n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
-33,8,C105 C117 C121 C125 C129 C133 C137 C142,1u 50V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
-34,2,C106 C110,100n 50V X7R,,,C_0603_1608Metric,Unpolarized capacitor,no
-35,2,C107 C111,10n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,no
-36,2,C108 C112,47n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,no
-37,2,C109 C113,1u 50V X7R,,,C_0805_2012Metric,Unpolarized capacitor,no
-38,2,C146 C150,22n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
-39,2,C147 C151,10u 25V X7R,,,C_1206_3216Metric,Unpolarized capacitor,yes
-40,2,C168 C169,10p 50V C0G,,,C_0402_1005Metric,Unpolarized capacitor,yes
-41,1,C181,4.7n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
-42,5,D1 D2 D3 D4 D110,PMEG6010CEH,PMEG6010CEH,Nexperia,D_SOD-123F,"60V, 1A very low Vf MEGA Schottky barrier rectifier, SOD-123F",yes
-43,1,D5,BZT52B10,BZT52B10,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
-44,2,D6 D29,BAT54WS,BAT54WS,Diodes Inc,D_SOD-323,Schottky diode,yes
-45,1,D7,BZT52B27,BZT52B27,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
-46,1,D8,BZT52B12,BZT52B12,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
-47,8,D9 D12 D13 D14 D15 D16 D17 D18,SMF26A,SMF26A,Littelfuse,D_SOD-123F,Zener diode,yes
-48,2,D10 D11,SMF26A,SMF26A,Littelfuse,D_SOD-123F,Zener diode,no
-49,2,D19 D20,SMF15A,SMF15A,Littelfuse,D_SOD-123F,Zener diode,yes
-50,5,D21 D22 D23 D24 D25,green,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
-51,1,D26,green RUN,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
-52,1,D27,red ERR,LTST-C191KRKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
-53,1,D28,BZT52B5V1,BZT52B5V1,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
-54,1,D101,SMCJ120A,SMCJ120A,Littelfuse,D_SMC,Zener diode,yes
-55,1,D102,SMCJ18A,SMCJ18A,Littelfuse,D_SMC,Zener diode,yes
-56,1,D103,SMAJ58A,SMAJ58A,Littelfuse,D_SMA,Zener diode,yes
-57,1,D104,ES1D 200V,ES1D,onsemi,D_SMA,Diode,yes
-58,2,D105 D106,SS1H10,SS1H10-E3/61T,Vishay,D_SMA,Schottky diode,yes
-59,1,D107,SMBJ26A,SMBJ26A,Littelfuse,D_SMB,Zener diode,yes
-60,3,D108 D111 D112,SMF18A,SMF18A,Littelfuse,D_SOD-123F,Zener diode,yes
-61,1,D109,NUP2105L,NUP2105LT1G,onsemi,SOT-23,"Dual Line CAN Bus Protector, 24Vrwm",yes
-62,1,FB1,600R 500mA,,,L_0603_1608Metric,Ferrite bead,yes
-63,1,J1,M5 terminal BAT_IN (70 A),7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm, ring lug 8 AWG",yes
-64,1,J2,CARRIER +23V5,39-30-1060,Molex,Molex_Mini-Fit_Jr_5569-06A2_2x03_P4.20mm_Horizontal,"Mini-Fit Jr 5569, 2x3, right angle",yes
-65,1,J3,CAM A 12V,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,yes
-66,1,J4,CAM B 12V,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,yes
-67,1,J5,LIDAR A,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,yes
-68,1,J6,LIDAR B,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,no
-69,1,J7,LIDAR C,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,no
-70,1,J8,RADAR 0..4,105314-1110,Molex,Molex_Nano-Fit_105314-xx10_2x05_P2.50mm_Horizontal,Nano-Fit 2x5 right angle,yes
-71,1,J9,FAN 1,105314-1104,Molex,Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal,Nano-Fit 2x2 right angle,yes
-72,1,J10,FAN 2,105314-1104,Molex,Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal,Nano-Fit 2x2 right angle,yes
-73,1,J11,CABIN,43045-0800,Molex,Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal,Micro-Fit 3.0 2x4 right angle,yes
-74,1,J12,SERVICE UART,SM04B-SRSS-TB(LF)(SN),JST,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,"Generic connectable mounting pin connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)",yes
-75,1,J13,SWD,FTSH-105-01-L-DV-K,Samtec,PinHeader_2x05_P1.27mm_Vertical_SMD,"Cortex Debug Connector, standard ARM Cortex-M SWD and JTAG interface",yes
-76,1,J14,MOTION PERMITTED,43045-0200,Molex,Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal,Micro-Fit 3.0 2x1 right angle,yes
-77,1,J101,M5 terminal GND (70 A),7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm, ring lug 8 AWG",yes
-78,1,JP1,FORCE ON (bench),,,PinHeader_1x02_P2.54mm_Vertical,"Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)",yes
-79,1,L1,0.45u 40A,XAL1010-451MED,Coilcraft,L_Coilcraft_XAL1010-XXX,Inductor,yes
-80,2,L2 L3,4.7u 39A,XAL1510-472MED,Coilcraft,L_Coilcraft_XAL1510-472,Inductor,yes
-81,1,L4,22u 3.6A,XAL5050-223MEC,Coilcraft,L_Coilcraft_XAL5050-XXX,Inductor,yes
-82,1,L5,10u 17.5A,XAL1010-103MED,Coilcraft,L_Coilcraft_XAL1010-XXX,Inductor,yes
-83,3,Q1 Q2 Q19,IPB048N15N5LF,IPB048N15N5LFATMA1,Infineon,TO-263-3_TabPin2,"150 V 4.8 mOhm linear FET, D2PAK",yes
-84,1,Q3,IPB020N10N5,IPB020N10N5ATMA1,Infineon,TO-263-3_TabPin2,"100 V 2.0 mOhm FET, D2PAK",yes
-85,8,Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11,CSD18540Q5B,CSD18540Q5B,Texas Instruments,TDSON-8-1,"100A Id, 60V Vds, NexFET N-Channel Power MOSFET, 2.2mOhm Ron, 41nC Qg(typ), SON8 5x6mm",yes
-86,14,Q12 Q13 Q14 Q17 Q18 Q20 Q21 Q22 Q23 Q25 Q26 Q27 Q28 Q29,BSS138,BSS138,onsemi,SOT-23,"50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",yes
-87,1,Q15,IRFR220N,IRFR220NTRPBF,Infineon,TO-252-2,"N-MOSFET transistor, gate/drain/source",yes
-88,2,Q16 Q24,AO3401A,AO3401A,Alpha & Omega,SOT-23,"-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23",yes
-89,5,R1 R2 R17 R33 R75,10,,,R_0603_1608Metric,Resistor,yes
-90,1,R3,2.2k 1% 0.5W HV,,,R_1210_3225Metric,Resistor,yes
-91,1,R4,187k 1% HV,,,R_1206_3216Metric,Resistor,yes
-92,1,R5,44.2k 1%,,,R_0402_1005Metric,Resistor,yes
-93,1,R6,2.1k 1%,,,R_0402_1005Metric,Resistor,yes
-94,1,R7,7.87k 1%,,,R_0402_1005Metric,Resistor,yes
-95,1,R8,140k 1%,,,R_0603_1608Metric,Resistor,yes
-96,1,R9,4.99k 1%,,,R_0402_1005Metric,Resistor,yes
-97,1,R10,33,,,R_0603_1608Metric,Resistor,yes
-98,14,R11 R12 R62 R73 R81 R113 R120 R169 R170 R175 R177 R178 R179 R183,100k,,,R_0402_1005Metric,Resistor,yes
-99,8,R13 R14 R15 R16 R29 R30 R31 R32,2.2,,,R_0603_1608Metric,Resistor,yes
-100,2,R18 R34,10,,,R_0402_1005Metric,Resistor,yes
-101,2,R19 R35,93.1k 1%,,,R_0402_1005Metric,Resistor,yes
-102,2,R20 R36,32.4k 1%,,,R_0402_1005Metric,Resistor,yes
-103,2,R21 R37,27k 1%,,,R_0402_1005Metric,Resistor,yes
-104,2,R22 R38,102k 0.1%,,,R_0603_1608Metric,Resistor,yes
-105,2,R23 R39,3.6k 0.1%,,,R_0402_1005Metric,Resistor,yes
-106,4,R24 R25 R40 R41,49.9,,,R_0402_1005Metric,Resistor,yes
-107,7,R26 R27 R42 R43 R112 R119 R180,100,,,R_0402_1005Metric,Resistor,yes
-108,11,R28 R44 R58 R74 R82 R110 R117 R129 R137 R153 R166,10k,,,R_0402_1005Metric,Resistor,yes
-109,1,R45,150k 1%,,,R_0402_1005Metric,Resistor,yes
-110,8,R46 R47 R60 R64 R68 R71 R162 R165,100k 1%,,,R_0402_1005Metric,Resistor,yes
-111,1,R48,169k 1%,,,R_0402_1005Metric,Resistor,yes
-112,1,R49,84.5k 1%,,,R_0603_1608Metric,Resistor,yes
-113,1,R50,13.7k 1%,,,R_0402_1005Metric,Resistor,yes
-114,1,R51,470k,,,R_0603_1608Metric,Resistor,yes
-115,8,R52 R54 R111 R118 R152 R157 R158 R159,1k,,,R_0402_1005Metric,Resistor,yes
-116,1,R53,1M,,,R_0402_1005Metric,Resistor,yes
-117,2,R55 R156,2.2k,,,R_0402_1005Metric,Resistor,yes
-118,1,R56,191k 0.1%,,,R_0603_1608Metric,Resistor,yes
-119,1,R57,10k 0.1%,,,R_0402_1005Metric,Resistor,yes
-120,1,R59,470k HV,,,R_1206_3216Metric,Resistor,yes
-121,1,R61,24.9k 1%,,,R_0402_1005Metric,Resistor,yes
-122,3,R63 R127 R128,4.7k,,,R_0402_1005Metric,Resistor,yes
+29,1,C86,2.2u 10V X5R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+30,2,C87 C164,4.7u 10V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
+31,4,C94 C95 C96 C97,22u 25V X7R,,,C_1210_3225Metric,Unpolarized capacitor,yes
+32,1,C99,220n 16V X7R,,,C_0603_1608Metric,Unpolarized capacitor,yes
+33,8,C104 C116 C120 C124 C128 C132 C136 C141,47n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+34,8,C105 C117 C121 C125 C129 C133 C137 C142,1u 50V X7R,,,C_0805_2012Metric,Unpolarized capacitor,yes
+35,2,C106 C110,100n 50V X7R,,,C_0603_1608Metric,Unpolarized capacitor,no
+36,2,C107 C111,10n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,no
+37,2,C108 C112,47n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,no
+38,2,C109 C113,1u 50V X7R,,,C_0805_2012Metric,Unpolarized capacitor,no
+39,2,C146 C150,22n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+40,2,C147 C151,10u 25V X7R,,,C_1206_3216Metric,Unpolarized capacitor,yes
+41,2,C168 C169,10p 50V C0G,,,C_0402_1005Metric,Unpolarized capacitor,yes
+42,1,C181,4.7n 50V X7R,,,C_0402_1005Metric,Unpolarized capacitor,yes
+43,5,D1 D2 D3 D4 D110,PMEG6010CEH,PMEG6010CEH,Nexperia,D_SOD-123F,"60V, 1A very low Vf MEGA Schottky barrier rectifier, SOD-123F",yes
+44,1,D5,BZT52B10,BZT52B10,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
+45,2,D6 D29,BAT54WS,BAT54WS,Diodes Inc,D_SOD-323,Schottky diode,yes
+46,1,D7,BZT52B27,BZT52B27,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
+47,1,D8,BZT52B12,BZT52B12,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
+48,8,D9 D12 D13 D14 D15 D16 D17 D18,SMF26A,SMF26A,Littelfuse,D_SOD-123F,Zener diode,yes
+49,2,D10 D11,SMF26A,SMF26A,Littelfuse,D_SOD-123F,Zener diode,no
+50,2,D19 D20,SMF15A,SMF15A,Littelfuse,D_SOD-123F,Zener diode,yes
+51,5,D21 D22 D23 D24 D25,green,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+52,1,D26,green RUN,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+53,1,D27,red ERR,LTST-C191KRKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+54,1,D28,BZT52B5V1,BZT52B5V1,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
+55,1,D101,SMCJ120A,SMCJ120A,Littelfuse,D_SMC,Zener diode,yes
+56,1,D102,SMCJ18A,SMCJ18A,Littelfuse,D_SMC,Zener diode,yes
+57,1,D103,SMAJ58A,SMAJ58A,Littelfuse,D_SMA,Zener diode,yes
+58,1,D104,ES1D 200V,ES1D,onsemi,D_SMA,Diode,yes
+59,2,D105 D106,SS1H10,SS1H10-E3/61T,Vishay,D_SMA,Schottky diode,yes
+60,1,D107,SMBJ26A,SMBJ26A,Littelfuse,D_SMB,Zener diode,yes
+61,3,D108 D111 D112,SMF18A,SMF18A,Littelfuse,D_SOD-123F,Zener diode,yes
+62,1,D109,NUP2105L,NUP2105LT1G,onsemi,SOT-23,"Dual Line CAN Bus Protector, 24Vrwm",yes
+63,1,FB1,600R 500mA,,,L_0603_1608Metric,Ferrite bead,yes
+64,1,J1,M5 terminal BAT_IN (70 A),7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm, ring lug 8 AWG",yes
+65,1,J2,CARRIER +23V5,39-30-1060,Molex,Molex_Mini-Fit_Jr_5569-06A2_2x03_P4.20mm_Horizontal,"Mini-Fit Jr 5569, 2x3, right angle",yes
+66,1,J3,CAM A 12V,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,yes
+67,1,J4,CAM B 12V,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,yes
+68,1,J5,LIDAR A,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,yes
+69,1,J6,LIDAR B,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,no
+70,1,J7,LIDAR C,105313-1102,Molex,Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal,Nano-Fit 1x2 right angle,no
+71,1,J8,RADAR 0..4,105314-1110,Molex,Molex_Nano-Fit_105314-xx10_2x05_P2.50mm_Horizontal,Nano-Fit 2x5 right angle,yes
+72,1,J9,FAN 1,105314-1104,Molex,Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal,Nano-Fit 2x2 right angle,yes
+73,1,J10,FAN 2,105314-1104,Molex,Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal,Nano-Fit 2x2 right angle,yes
+74,1,J11,CABIN,43045-0800,Molex,Molex_Micro-Fit_3.0_43045-0800_2x04_P3.00mm_Horizontal,Micro-Fit 3.0 2x4 right angle,yes
+75,1,J12,SERVICE UART,SM04B-SRSS-TB(LF)(SN),JST,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,"Generic connectable mounting pin connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)",yes
+76,1,J13,SWD,FTSH-105-01-L-DV-K,Samtec,PinHeader_2x05_P1.27mm_Vertical_SMD,"Cortex Debug Connector, standard ARM Cortex-M SWD and JTAG interface",yes
+77,1,J14,MOTION PERMITTED,43045-0200,Molex,Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal,Micro-Fit 3.0 2x1 right angle,yes
+78,1,J101,M5 terminal GND (70 A),7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm, ring lug 8 AWG",yes
+79,1,JP1,FORCE ON (bench),,,PinHeader_1x02_P2.54mm_Vertical,"Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)",yes
+80,1,L1,0.45u 40A,XAL1010-451MED,Coilcraft,L_Coilcraft_XAL1010-XXX,Inductor,yes
+81,2,L2 L3,4.7u 39A,XAL1510-472MED,Coilcraft,L_Coilcraft_XAL1510-472,Inductor,yes
+82,1,L4,22u 3.6A,XAL5050-223MEC,Coilcraft,L_Coilcraft_XAL5050-XXX,Inductor,yes
+83,1,L5,10u 17.5A,XAL1010-103MED,Coilcraft,L_Coilcraft_XAL1010-XXX,Inductor,yes
+84,3,Q1 Q2 Q19,IPB048N15N5LF,IPB048N15N5LFATMA1,Infineon,TO-263-3_TabPin2,"150 V 4.8 mOhm linear FET, D2PAK",yes
+85,1,Q3,IPB020N10N5,IPB020N10N5ATMA1,Infineon,TO-263-3_TabPin2,"100 V 2.0 mOhm FET, D2PAK",yes
+86,8,Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11,CSD18540Q5B,CSD18540Q5B,Texas Instruments,TDSON-8-1,"100A Id, 60V Vds, NexFET N-Channel Power MOSFET, 2.2mOhm Ron, 41nC Qg(typ), SON8 5x6mm",yes
+87,14,Q12 Q13 Q14 Q17 Q18 Q20 Q21 Q22 Q23 Q25 Q26 Q27 Q28 Q29,BSS138,BSS138,onsemi,SOT-23,"50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",yes
+88,1,Q15,IRFR220N,IRFR220NTRPBF,Infineon,TO-252-2,"N-MOSFET transistor, gate/drain/source",yes
+89,2,Q16 Q24,AO3401A,AO3401A,Alpha & Omega,SOT-23,"-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23",yes
+90,5,R1 R2 R17 R33 R75,10,,,R_0603_1608Metric,Resistor,yes
+91,1,R3,2.2k 1% 0.5W HV,,,R_1210_3225Metric,Resistor,yes
+92,1,R4,187k 1% HV,,,R_1206_3216Metric,Resistor,yes
+93,1,R5,44.2k 1%,,,R_0402_1005Metric,Resistor,yes
+94,1,R6,2.1k 1%,,,R_0402_1005Metric,Resistor,yes
+95,1,R7,7.87k 1%,,,R_0402_1005Metric,Resistor,yes
+96,1,R8,140k 1%,,,R_0603_1608Metric,Resistor,yes
+97,1,R9,4.99k 1%,,,R_0402_1005Metric,Resistor,yes
+98,1,R10,33,,,R_0603_1608Metric,Resistor,yes
+99,13,R11 R12 R73 R81 R113 R120 R169 R170 R175 R177 R178 R179 R183,100k,,,R_0402_1005Metric,Resistor,yes
+100,8,R13 R14 R15 R16 R29 R30 R31 R32,2.2,,,R_0603_1608Metric,Resistor,yes
+101,2,R18 R34,10,,,R_0402_1005Metric,Resistor,yes
+102,2,R19 R35,200k 1%,,,R_0402_1005Metric,Resistor,yes
+103,2,R20 R36,32.4k 1%,,,R_0402_1005Metric,Resistor,yes
+104,2,R21 R37,27k 1%,,,R_0402_1005Metric,Resistor,yes
+105,2,R22 R38,102k 0.1%,,,R_0603_1608Metric,Resistor,yes
+106,2,R23 R39,3.6k 0.1%,,,R_0402_1005Metric,Resistor,yes
+107,4,R24 R25 R40 R41,49.9,,,R_0402_1005Metric,Resistor,yes
+108,7,R26 R27 R42 R43 R112 R119 R180,100,,,R_0402_1005Metric,Resistor,yes
+109,11,R28 R44 R58 R74 R82 R110 R117 R129 R137 R153 R166,10k,,,R_0402_1005Metric,Resistor,yes
+110,1,R45,150k 1%,,,R_0402_1005Metric,Resistor,yes
+111,8,R46 R47 R60 R64 R68 R71 R162 R165,100k 1%,,,R_0402_1005Metric,Resistor,yes
+112,1,R48,169k 1%,,,R_0402_1005Metric,Resistor,yes
+113,1,R49,71.5k 1%,,,R_0603_1608Metric,Resistor,yes
+114,1,R50,11.8k 1%,,,R_0402_1005Metric,Resistor,yes
+115,1,R51,470k,,,R_0603_1608Metric,Resistor,yes
+116,9,R52 R54 R63 R111 R118 R152 R157 R158 R159,1k,,,R_0402_1005Metric,Resistor,yes
+117,2,R53 R62,1M,,,R_0402_1005Metric,Resistor,yes
+118,2,R55 R156,2.2k,,,R_0402_1005Metric,Resistor,yes
+119,1,R56,189k 0.1%,,,R_0603_1608Metric,Resistor,yes
+120,1,R57,10k 0.1%,,,R_0402_1005Metric,Resistor,yes
+121,1,R59,470k HV,,,R_1206_3216Metric,Resistor,yes
+122,1,R61,24.9k 1%,,,R_0402_1005Metric,Resistor,yes
 123,1,R65,40.2k 1%,,,R_0402_1005Metric,Resistor,yes
 124,1,R66,24k 1%,,,R_0402_1005Metric,Resistor,yes
 125,8,R67 R93 R96 R99 R102 R105 R108 R115,30.1k 1%,,,R_0402_1005Metric,Resistor,yes
@@ -141,46 +141,47 @@ Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 140,7,R92 R95 R98 R101 R104 R107 R114,11k 1%,,,R_0402_1005Metric,Resistor,yes
 141,2,R121 R124,6.81k 1%,,,R_0402_1005Metric,Resistor,yes
 142,2,R122 R125,33.2k 1%,,,R_0402_1005Metric,Resistor,yes
-143,2,R130 R132,140k 1%,,,R_0402_1005Metric,Resistor,yes
-144,10,R131 R133 R135 R141 R143 R145 R148 R149 R150 R151,10k 1%,,,R_0402_1005Metric,Resistor,yes
-145,1,R134,73.2k 1%,,,R_0402_1005Metric,Resistor,yes
-146,1,R136,0,,,R_0402_1005Metric,Resistor,yes
-147,2,R138 R139,22,,,R_0402_1005Metric,Resistor,yes
-148,1,R140,150k 1%,,,R_0603_1608Metric,Resistor,yes
-149,2,R142 R173,100k 1%,,,R_0603_1608Metric,Resistor,yes
-150,1,R144,47k 1%,,,R_0402_1005Metric,Resistor,yes
-151,4,R146 R147 R163 R164,150k 1% HV,,,R_1206_3216Metric,Resistor,yes
-152,1,R154,15k,,,R_0402_1005Metric,Resistor,yes
-153,1,R155,6.8k,,,R_0402_1005Metric,Resistor,yes
-154,1,R160,33k 1% HV,,,R_1206_3216Metric,Resistor,yes
-155,1,R161,1M 1%,,,R_0402_1005Metric,Resistor,yes
-156,2,R167 R168,60.4 1%,,,R_0805_2012Metric,Resistor,yes
-157,1,R171,150 0.5W,,,R_1210_3225Metric,Resistor,yes
-158,1,R172,470 0.5W,,,R_1210_3225Metric,Resistor,yes
-159,1,R174,22k 1%,,,R_0402_1005Metric,Resistor,yes
-160,2,R181 R182,330,,,R_0402_1005Metric,Resistor,yes
-161,1,R201,1m 1% 3W,WSLP25121L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
-162,2,R202 R203,4m 1% 3W,WSLP25124L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
-163,2,R204 R205,6m 1% 3W,WSLP25126L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
-164,1,R206,2m 1% 3W,WSLP25122L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
-165,3,TH1 TH2 TH3,10k B3435,NCP15XH103F03RC,Murata,R_0402_1005Metric,"Temperature dependent resistor, negative temperature coefficient",yes
-166,1,U1,LTC4364HMS-2,LTC4364HMS-2#PBF,Analog Devices,MSOP-16_3x4.039mm_P0.5mm,"Surge stopper with ideal diode, UV and OV protection -40V to +80V, -40°C to +125°C, MSOP-16",yes
-167,4,U2 U5 U6 U15,INA290A2 (50 V/V),INA290A2IDCKR,Texas Instruments,SOT-353_SC-70-5,"Current Sense Amplifier, 2.7-V to 120-V Common Mode, 1.1-MHz, Ultra Precise, Gain 50 V/V, SC-70",yes
-168,2,U3 U4,LM5176PWP,LM5176PWPR,Texas Instruments,HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias,"55-V wide Vin synchronous 4-switch Buck-Boost controller, HTSSOP-28 package",yes
-169,1,U7,TLV9061IDBVR,TLV9061IDBVR,Texas Instruments,SOT-23-5,"10-MHz, RRIO, CMOS Operational Amplifiers for Cost-Sensitive Systems, SOT-23-5",yes
-170,1,U8,LMV431BIM5,LMV431BIM5/NOPB,Texas Instruments,SOT-23-5,"VOLTAGE REF, SHUNT, 1.24V-30V, SOT-23-5",yes
-171,2,U9 U36,LMV331IDBVR,LMV331IDBVR,Texas Instruments,SOT-23-5,"Single General-Purpose Low-Voltage Comparator, SOT-23-5/SC-70-5",yes
-172,1,U10,LMR36510ADDAR,LMR36510ADDAR,Texas Instruments,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,"Simple Switcher Synchronous Buck Regulator, Vin=4.2-65V, Iout=1A, F=400kHz, Adjustable output voltage, HSOP-8",yes
-173,1,U11,TLV75533PDBVR,TLV75533PDBVR,Texas Instruments,SOT-23-5,"500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5",yes
-174,9,U12 U16 U19 U20 U21 U22 U23 U24 U25,TPS26600PWPR,TPS26600PWPR,Texas Instruments,HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.66x2.46mm_ThermalVias,"60V, 2A Current Limiting, Industrial eFuse, Reverse Current Blocking, Adjustable Overvoltage cut-off, Active Current Limiting, Circuit Breaker with auto-retry, HTSSOP-16",yes
-175,1,U13,LMR51460SQDRRRQ1,LMR51460SQDRRRQ1,Texas Instruments,WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm_ThermalVias,Switching Voltage Regulators Automotive 36V 6A Synchronous Buck Converter,yes
-176,1,U14,LM5069MM-2,LM5069MM-2/NOPB,Texas Instruments,MSOP-10_W3mm,"Hot swap & Inrush current controller with power limiting, auto retry on fault, 9V to 80Vin, UVLO & OVLO, VSSOP-10",yes
-177,2,U17 U18,TPS26600PWPR,TPS26600PWPR,Texas Instruments,HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.66x2.46mm_ThermalVias,"60V, 2A Current Limiting, Industrial eFuse, Reverse Current Blocking, Adjustable Overvoltage cut-off, Active Current Limiting, Circuit Breaker with auto-retry, HTSSOP-16",no
-178,2,U26 U27,TPS26631PWPR,TPS26631PWPR,Texas Instruments,HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm_ThermalVias,"60V, 6A Power Limiting, Surge Protection Industrial eFuse, Adjustable Overvoltage cut-off, Active Current Limiting with Pulse current support, HTTSOP-20",yes
-179,2,U28 U29,PCAL6416APW,"PCAL6416APW,118",NXP,TSSOP-24_4.4x7.8mm_P0.65mm,"IO expander 16 GPIO, I2C 400kHz, Interrupt, 1.65 - 5.5V, TSSOP-24",yes
-180,1,U30,TCA9534PWR,TCA9534PWR,Texas Instruments,TSSOP-16_4.4x5mm_P0.65mm,"8-bit I/O Expander, I2C / SMBus interface, interrupt output, fixed address bits 0b0100xxx, TSSOP-16 / SOIC-16",yes
-181,2,U31 U32,TMUX1208PWR,TMUX1208PWR,Texas Instruments,TSSOP-16_4.4x5mm_P0.65mm,"5V, 8:1 General Purpose Analog Multiplexer, 5 Ohm Ron, 65 Mhz, TSSOP-16",yes
-182,1,U33,STM32G474CET6,STM32G474CET6,STMicroelectronics,LQFP-48_7x7mm_P0.5mm,"ARM MCU, STM32 Family STM32G4 Series Microcontrollers, ARM Cortex-M4F, 32 bit, 170 MHz, 512 KB",yes
-183,1,U34,TCAN3413DR,TCAN3413DR,Texas Instruments,SOIC-8_3.9x4.9mm_P1.27mm,"CAN FD transceiver, 8 Mbps, Vcc: 3-3.6V, Vio: 1.7-3.6V, SOIC-8, ±58 V bus fault protection, ±10 kV ESD protection, Stand-by mode",yes
-184,1,U35,CPC1017N,CPC1017NTR,Littelfuse,SOP-4_3.8x4.1mm_P2.54mm,"Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4",yes
-185,1,Y1,24 MHz 8 pF,ABM8-24.000MHZ-8-D1X-T,Abracon,Crystal_SMD_3225-4Pin_3.2x2.5mm,"Four pin crystal, GND on pins 2 and 4",yes
+143,2,R127 R128,4.7k,,,R_0402_1005Metric,Resistor,yes
+144,2,R130 R132,140k 1%,,,R_0402_1005Metric,Resistor,yes
+145,10,R131 R133 R135 R141 R143 R145 R148 R149 R150 R151,10k 1%,,,R_0402_1005Metric,Resistor,yes
+146,1,R134,73.2k 1%,,,R_0402_1005Metric,Resistor,yes
+147,1,R136,0,,,R_0402_1005Metric,Resistor,yes
+148,2,R138 R139,22,,,R_0402_1005Metric,Resistor,yes
+149,1,R140,150k 1%,,,R_0603_1608Metric,Resistor,yes
+150,2,R142 R173,100k 1%,,,R_0603_1608Metric,Resistor,yes
+151,1,R144,47k 1%,,,R_0402_1005Metric,Resistor,yes
+152,4,R146 R147 R163 R164,150k 1% HV,,,R_1206_3216Metric,Resistor,yes
+153,1,R154,15k,,,R_0402_1005Metric,Resistor,yes
+154,1,R155,6.8k,,,R_0402_1005Metric,Resistor,yes
+155,1,R160,33k 1% HV,,,R_1206_3216Metric,Resistor,yes
+156,1,R161,1M 1%,,,R_0402_1005Metric,Resistor,yes
+157,2,R167 R168,60.4 1%,,,R_0805_2012Metric,Resistor,yes
+158,1,R171,150 0.5W,,,R_1210_3225Metric,Resistor,yes
+159,1,R172,470 0.5W,,,R_1210_3225Metric,Resistor,yes
+160,1,R174,22k 1%,,,R_0402_1005Metric,Resistor,yes
+161,2,R181 R182,330,,,R_0402_1005Metric,Resistor,yes
+162,1,R201,0.75m 1% 3W,WSLP2512L7500FEA,Vishay,R_2512_6332Metric,Resistor,yes
+163,2,R202 R203,4m 1% 3W,WSLP25124L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
+164,2,R204 R205,6m 1% 3W,WSLP25126L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
+165,1,R206,2m 1% 3W,WSLP25122L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
+166,3,TH1 TH2 TH3,10k B3435,NCP15XH103F03RC,Murata,R_0402_1005Metric,"Temperature dependent resistor, negative temperature coefficient",yes
+167,1,U1,LTC4364HMS-2,LTC4364HMS-2#PBF,Analog Devices,MSOP-16_3x4.039mm_P0.5mm,"Surge stopper with ideal diode, UV and OV protection -40V to +80V, -40°C to +125°C, MSOP-16",yes
+168,4,U2 U5 U6 U15,INA290A2 (50 V/V),INA290A2IDCKR,Texas Instruments,SOT-353_SC-70-5,"Current Sense Amplifier, 2.7-V to 120-V Common Mode, 1.1-MHz, Ultra Precise, Gain 50 V/V, SC-70",yes
+169,2,U3 U4,LM5176PWP,LM5176PWPR,Texas Instruments,HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.5mm_ThermalVias,"55-V wide Vin synchronous 4-switch Buck-Boost controller, HTSSOP-28 package",yes
+170,1,U7,TLV9061IDBVR,TLV9061IDBVR,Texas Instruments,SOT-23-5,"10-MHz, RRIO, CMOS Operational Amplifiers for Cost-Sensitive Systems, SOT-23-5",yes
+171,1,U8,LMV431BIM5,LMV431BIM5/NOPB,Texas Instruments,SOT-23-5,"VOLTAGE REF, SHUNT, 1.24V-30V, SOT-23-5",yes
+172,2,U9 U36,LMV331IDBVR,LMV331IDBVR,Texas Instruments,SOT-23-5,"Single General-Purpose Low-Voltage Comparator, SOT-23-5/SC-70-5",yes
+173,1,U10,LMR36510ADDAR,LMR36510ADDAR,Texas Instruments,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,"Simple Switcher Synchronous Buck Regulator, Vin=4.2-65V, Iout=1A, F=400kHz, Adjustable output voltage, HSOP-8",yes
+174,1,U11,TLV75533PDBVR,TLV75533PDBVR,Texas Instruments,SOT-23-5,"500mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5",yes
+175,9,U12 U16 U19 U20 U21 U22 U23 U24 U25,TPS26600PWPR,TPS26600PWPR,Texas Instruments,HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.66x2.46mm_ThermalVias,"60V, 2A Current Limiting, Industrial eFuse, Reverse Current Blocking, Adjustable Overvoltage cut-off, Active Current Limiting, Circuit Breaker with auto-retry, HTSSOP-16",yes
+176,1,U13,LMR51460SQDRRRQ1,LMR51460SQDRRRQ1,Texas Instruments,WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm_ThermalVias,Switching Voltage Regulators Automotive 36V 6A Synchronous Buck Converter,yes
+177,1,U14,LM5069MM-2,LM5069MM-2/NOPB,Texas Instruments,MSOP-10_W3mm,"Hot swap & Inrush current controller with power limiting, auto retry on fault, 9V to 80Vin, UVLO & OVLO, VSSOP-10",yes
+178,2,U17 U18,TPS26600PWPR,TPS26600PWPR,Texas Instruments,HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.66x2.46mm_ThermalVias,"60V, 2A Current Limiting, Industrial eFuse, Reverse Current Blocking, Adjustable Overvoltage cut-off, Active Current Limiting, Circuit Breaker with auto-retry, HTSSOP-16",no
+179,2,U26 U27,TPS26631PWPR,TPS26631PWPR,Texas Instruments,HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm_ThermalVias,"60V, 6A Power Limiting, Surge Protection Industrial eFuse, Adjustable Overvoltage cut-off, Active Current Limiting with Pulse current support, HTTSOP-20",yes
+180,2,U28 U29,PCAL6416APW,"PCAL6416APW,118",NXP,TSSOP-24_4.4x7.8mm_P0.65mm,"IO expander 16 GPIO, I2C 400kHz, Interrupt, 1.65 - 5.5V, TSSOP-24",yes
+181,1,U30,TCA9534PWR,TCA9534PWR,Texas Instruments,TSSOP-16_4.4x5mm_P0.65mm,"8-bit I/O Expander, I2C / SMBus interface, interrupt output, fixed address bits 0b0100xxx, TSSOP-16 / SOIC-16",yes
+182,2,U31 U32,TMUX1208PWR,TMUX1208PWR,Texas Instruments,TSSOP-16_4.4x5mm_P0.65mm,"5V, 8:1 General Purpose Analog Multiplexer, 5 Ohm Ron, 65 Mhz, TSSOP-16",yes
+183,1,U33,STM32G474CET6,STM32G474CET6,STMicroelectronics,LQFP-48_7x7mm_P0.5mm,"ARM MCU, STM32 Family STM32G4 Series Microcontrollers, ARM Cortex-M4F, 32 bit, 170 MHz, 512 KB",yes
+184,1,U34,TCAN3413DR,TCAN3413DR,Texas Instruments,SOIC-8_3.9x4.9mm_P1.27mm,"CAN FD transceiver, 8 Mbps, Vcc: 3-3.6V, Vio: 1.7-3.6V, SOIC-8, ±58 V bus fault protection, ±10 kV ESD protection, Stand-by mode",yes
+185,1,U35,CPC1017N,CPC1017NTR,Littelfuse,SOP-4_3.8x4.1mm_P2.54mm,"Form A, Solid State Relay (Photo MOSFET) 60V, 0.1A, 16Ohm, AC/DC, SO-4",yes
+186,1,Y1,24 MHz 8 pF,ABM8-24.000MHZ-8-D1X-T,Abracon,Crystal_SMD_3225-4Pin_3.2x2.5mm,"Four pin crystal, GND on pins 2 and 4",yes

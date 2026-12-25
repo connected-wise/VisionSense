@@ -17447,10 +17447,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "32fb3667-be72-41e6-a1ef-b6ff429dae9f")
 		(property "Reference" "R165"
 			(at 93.98 204.47 90)
@@ -25398,10 +25398,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "a39635ae-c3ab-4f21-9342-a63df24bf6bd")
 		(property "Reference" "R174"
 			(at 203.2 204.47 90)
@@ -32189,5 +32189,16 @@
 				)
 			)
 		)
+	)
+	(text "RK-CAR ECO-11: R165 and R174 are fitted. The supplies of J11 and J10 come up with +3V3.\nU71 can still switch them off: P0 low for J11, P1 low for J10."
+		(exclude_from_sim no)
+		(at 15.24 191.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "02ed9501-314b-5ce9-baa0-344346fbbdf3")
 	)
 )

@@ -36,15 +36,15 @@ The vendor sites could not be opened from the machine this was designed on. Chec
 
 | Requirement (spec.yaml) | Result |
 |---|---|
-| 9 to 16 V, 300 W from 9.5 V up | Two LM5176 phases. 300 W down to 8.6 V at the board by calculation, 392 W average current limit (CALC) |
+| 9 to 16 V, 300 W from 9.5 V up | Two LM5176 phases. 300 W down to 8.6 V at the board by calculation (9.0 V if the undervoltage lockout is at its high corner), 392 W average current limit (CALC) |
 | Main bus 23.5 V ±2 % | 23.47 V nominal, 23.03 to 23.86 V over reference, divider and load (CALC). The lower end meets the 23.03 V limit with no margin |
-| Bus must never reach 25.4 V | Hard cut at 24.92 V (24.61 to 25.24 V) in U9, second cut in the carrier switch U14 at 24.97 V (CALC) |
+| Bus must never reach 25.4 V | Hard cut at 24.68 V (24.09 to 25.33 V over temperature) in U9, second cut in the carrier switch U14 at 24.97 V (CALC) |
 | Load dump ISO 16750-2 Test A, 101 V | **The main bus shuts off and restarts. The 5 V standby and the supervisor ride through** (SIM) |
 | Test B, 35 V clamped load dump | Main bus rides through (SIM) |
 | Jump start 26 V, 60 s | Main bus rides through (SIM). No part is above its continuous rating at 26 V |
 | Reverse battery -14 V, 60 s | Blocked by Q3. Leakage paths below 7 mA (section 3.1) |
 | Camera bus 12 V 5 A | LMR51460-Q1, 11.99 V (CALC) |
-| Standby 5 V 1 A, below 5 mA from the battery with the kit off | 1.07 mA without the cabin unit, if the firmware uses Stop mode (CALC). See section 12.5 |
+| Standby 5 V 1 A, below 5 mA from the battery with the kit off | 1.10 mA without the cabin unit, if the firmware uses Stop mode (CALC). See section 12.5 |
 | Switched outputs | 1 carrier, 3 lidar (B and C not fitted in the compact pod), 5 radar, 2 camera, 2 fan. All have a current limit, a current monitor and a fault flag |
 | Stop loop | Opening it removes "motion permitted" in hardware and is reported. It does not cut the compute. JP3 makes it cut the sensors too |
 | Start without a cabin unit | JP4 (closed as built) pulls PWR_EN high when nothing is on J11. Section 3.10 |
@@ -74,7 +74,7 @@ flowchart LR
   SB --> LDO["U11 TLV75533<br/>+3V3"] --> MCU["U33 STM32G474<br/>supervisor"]
   MCU --- J12["J12 UART to RK-NET"]
   MCU --- CAN["U34 TCAN3413"] --- J11
-  OVP["U9 25.0 V cut<br/>U36 load dump cut"] --> A
+  OVP["U9 24.7 V cut<br/>U36 load dump cut"] --> A
   OVP --> P2
 ```
 
@@ -105,7 +105,7 @@ The loads are the budget of spec.yaml (CALC). That budget still counts the equip
 | ISO 7637-2 pulse 1, -150 V, 10 ohm | D101 forward plus D102 breakdown: about -29 V at the node, about 12.5 A for 2 ms. Q3 sees 42 V, the LTC4364 SOURCE pin -28 V of its -40 V rating | CALC, MEM for the pulse levels |
 | Pulse 2a, +112 V on 13.5 V, 2 ohm, 50 µs | 125.5 V, still below the 133 V breakdown of D101. Q1 and Q2 hold it with 150 V | CALC, MEM |
 | Pulses 3a, 3b, -220 and +150 V, 50 ohm, 0.1 µs | C1 and C2 (2 x 100 nF 250 V) absorb the charge, the TVS limits the rest | MEM |
-| Crank to 6 V | Main bus stops at 8.3 V. U1 stays on down to 5.6 V. The 5 V rail drops out slightly, the 3.3 V rail stays in regulation | CALC |
+| Crank to 6 V | Main bus stops when VIN_PWR falls to 7.9 V (7.2 to 8.7 V). U1 stays on down to 5.6 V. The 5 V rail drops out slightly, the 3.3 V rail stays in regulation | CALC |
 
 **Surge stopper.** U1 is an LTC4364HMS-2. It drives the cut-off FETs Q1 and Q2 (2 x IPB048N15N5LF, 150 V linear FET, in parallel) and the ideal diode FET Q3 (IPB020N10N5, 100 V).
 
@@ -114,8 +114,8 @@ The loads are the budget of spec.yaml (CALC). That budget still counts the equip
 | Under-voltage | R4 187k, R5 44.2k, R6 2.1k, R7 7.87k | 5.57 V |
 | Restart blocked above | same divider | 30.2 V |
 | Output clamp | R8 140k, R9 4.99k | 36.3 V (34.9 to 37.7 V) |
-| Current limit | R201 1 mOhm | 50 A (45 to 55 A) |
-| Fault timer | C6 22 nF | 2.7 to 3.6 ms during a dump, if the load were still on |
+| Current limit | R201 0.75 mOhm | 67 A (60 to 73 A). Section 3.6 explains why it is that high |
+| Fault timer | C6 22 nF | 2.7 to 3.6 ms during a dump, if the load were still on. 0.5 ms in a dead short, 2.0 ms in current limit with 2 V across the FETs |
 | Gate slew | C7 6.8 nF, R10 33 ohm | 0.9 A into the 292 µF of input capacitance at power up |
 | VCC supply | R3 2.2k 1210, D103 SMAJ58A | VCC never above 67 V, 0.53 W in R3 at 101 V |
 
@@ -123,7 +123,7 @@ The loads are the budget of spec.yaml (CALC). That budget still counts the equip
 
 **Load dump: shut-off, not ride-through.** The surge stopper could carry the load through a dump only by burning (101 - 36) V x 9 A = 580 W in two FETs for up to 400 ms. No D2PAK does that. So the board shuts the main bus off on purpose:
 
-1. The battery passes 38 V. U36 (LMV331, tap FE_DV of the U1 divider) pulls EN_UVLO low. Both converters stop within microseconds, so Q1 and Q2 have no load current left when they start to block.
+1. The battery passes 38 V (36.5 to 39.6 V over temperature). U36 (LMV331, tap FE_DV of the U1 divider) pulls EN_UVLO low. Both converters stop within microseconds, so Q1 and Q2 have no load current left when they start to block.
 2. The output clamps at 36.3 V. The input capacitors hold it there.
 3. The U1 timer runs out after 2 to 3 ms and turns the gate off.
 4. The battery falls below 30 V and the U1 cool-down ends. U1 turns on again, the converters soft start and the supervisor turns the outputs on in order.
@@ -139,13 +139,13 @@ The compute reboots. RK-PWR logs the event because the supervisor never loses it
 | Test B 35 V clamped, 400 ms | 34.6 V | 34.5 V | 0 V | 2 W | - | - | rides through |
 | Jump start 26 V | 25.4 V | 25.3 V | 0 V | 1 W | - | - | rides through |
 
-SOA basis: 10.8 A at 56 V for 10 ms at 25 °C case (EX, Infineon product brief). Shorter times are scaled with the square root of time, 100 °C case takes half (MEM). The sharing of Q1 and Q2 is assumed to be zero in the linear region, because parallel FETs do not share there. The fourth row shows that one failed comparator does not destroy the front end. The restart delay of U1 is a simplification in the model (370 ms) and must be measured.
+SOA basis: 10.8 A at 56 V for 10 ms at 25 °C case (EX, Infineon product brief). Shorter times are scaled with the square root of time, 100 °C case takes half (MEM). The sharing of Q1 and Q2 is assumed to be zero in the linear region, because parallel FETs do not share there. The fourth row shows that one failed comparator does not destroy the front end. A short behind Q1 and Q2 costs one FET up to 807 W for 0.66 ms, against 1181 W allowed on the same basis (CALC, timer law EX). The restart delay of U1 is a simplification in the model (370 ms) and must be measured.
 
 ![Load dump simulation](sim/load_dump.png)
 
 ![Test B and jump start](sim/ride_through.png)
 
-**Current measurement.** U2 (INA290A2, 50 V/V) reads R201 and gives 50 mV/A. NT1 and NT2 are bare copper net ties at the inner edges of R201. They force the sense lines to start at the resistor.
+**Current measurement.** U2 (INA290A2, 50 V/V) reads R201 and gives 37.5 mV/A. NT1 and NT2 are bare copper net ties at the inner edges of R201. They force the sense lines to start at the resistor.
 
 **Input filter.** L1 (XAL1010-451, 0.45 µH) with C9 to C11 on the battery side and the converter input capacitors on the other side. Its corner is about 38 kHz with the ceramics alone.
 
@@ -168,46 +168,58 @@ Design steps, each with its number in `calc.py`:
 
 1. **Frequency.** RT 32.4k gives 245 kHz free running, from a straight line through two table points, 40k for 200 kHz and 20k for 390 kHz (EX). The supervisor locks both phases to 260 kHz through C38 and C65.
 2. **Inductor.** Coilcraft XAL1510-472, 4.7 µH. The ripple is 5.0 A at 9.5 V, 31 % of the average. Isat 39 A, 21 A for 20 °C rise (EX).
-3. **Current sense.** R202 and R203, 4 mOhm. The boost peak limit is 120 mV (EX), so 30 A nominal and 24 A at an assumed -20 %. The highest normal peak is 20.4 A.
+3. **Current sense.** R202 and R203, 4 mOhm. The boost peak limit is 100 / 120 / 140 mV (EX), so 25 / 30 / 35 A. The highest normal peak is 20.4 A. The inductor saturates at 39 A. The limit is specified without slope ramp. Whether the ramp lowers it is not known (section 3.6).
 4. **Average output current limit.** R204 and R205, 6 mOhm, 50 mV threshold (EX): 8.33 A per phase, 392 W for the pair.
 5. **FETs.** CSD18540Q5B, 60 V, 2.2 mOhm maximum at 10 V (EX). VIN_PWR never passes 37.7 V. Gate resistors are 2.2 ohm.
 6. **Output capacitors.** Per phase 2 x EEHZU1V471UP (470 µF 35 V, 11 mOhm, 5 A rms at 125 °C, EX) and 4 x 10 µF 50 V 1210. The boost phase puts 7.9 A rms into them at 9.5 V. Each hybrid takes 3.9 A.
 7. **Input capacitors.** Per phase 2 x EEHZC1J560P (56 µF 63 V, EX) and 4 x 4.7 µF 100 V. The worst case is 26 V in, 0.95 A rms per hybrid against 1.4 A.
 8. **Slope compensation.** 470 pF from L, the sense resistor and the 2 µS slope amplifier.
 9. **Feedback.** 102k and 3.6k, 0.1 %: 23.47 V.
-10. **Compensation.** 27k with 10 nF, 180 pF in parallel. See the table below.
-11. **UVLO.** 84.5k and 13.7k: on at 8.82 V, off at 8.28 V. Both EN pins share the divider, so the hysteresis current counts twice.
+10. **Compensation.** 27k with 100 nF, 180 pF in parallel. The 100 nF keeps COMP from winding up during a module peak, so the bus does not overshoot into the 24.7 V cut afterwards. The table below has the loop.
+11. **UVLO.** R49 71.5k and R50 11.8k. Both EN pins share the divider, so the standby and the hysteresis current of both controllers count. C70 (100 nF) carries the pin over the 1 ms module peak. The levels are at VIN_PWR:
+
+    | Corner of the LM5176 (EX) | On | Off |
+    |---|---|---|
+    | Typical: 1.22 V, 2 µA, 3.15 µA | 8.33 V | 7.88 V |
+    | Low: 1.17 V, 3 µA, 4.25 µA | 7.83 V | 7.22 V |
+    | High: 1.29 V, 1 µA, 2.15 µA | 8.96 V | 8.66 V |
+
+    The 1 % resistors add up to ±2 %. At 7.22 V and 300 W the battery current is 44 A, below the lowest limit of U1 (60 A). So the converters stop first.
 12. **Soft start.** One 220 nF capacitor on both SS pins: 18 ms.
-13. **Mode.** 93.1k selects forced continuous conduction with hiccup (EX).
+13. **Mode.** R19 and R35, 200k: forced continuous conduction without hiccup (EX). With 93.1k the controller would stop after 128 cycles in current limit, 0.49 ms, and a 1 ms module peak can last longer than that. Section 3.6.
 
 | Vin | Crossover | Phase margin | Right half plane zero |
 |---|---|---|---|
-| 9.5 V | 4.0 kHz | 71° | 20 kHz |
-| 13.5 V | 5.7 kHz | 76° | 41 kHz |
-| 16.0 V | 6.7 kHz | 78° | 58 kHz |
-| 26.0 V | 9.7 kHz | 85° | none |
+| 9.5 V | 4.1 kHz | 78° | 20 kHz |
+| 13.5 V | 5.7 kHz | 81° | 41 kHz |
+| 16.0 V | 6.8 kHz | 82° | 58 kHz |
+| 26.0 V | 9.9 kHz | 87° | none |
 
 The gm of the error amplifier is 1.31 mS (EX). The current sense gain of 5 is from memory. Measure the loop on the first board.
 
-**Load step (SIM).** 4.7 to 11 A on the bus: 134 mV dip at 9.5 V, 102 mV at 13.5 V, 68 mV at 26 V. The recovery takes about 0.7 ms. The highest voltage at load release is 23.57 V, 1 V below the lowest overvoltage trip.
+**Load step (SIM).** 4.7 to 11 A on the bus: 149 mV dip at 9.5 V, 111 mV at 13.5 V, 71 mV at 26 V. The bus never leaves a ±1 % band. The highest voltage at load release is 23.58 V, 0.5 V below the lowest overvoltage trip.
 
 ![Converter load step](sim/converter_step.png)
 
 **Current sharing.** U5 and U6 (INA290A2) read both output shunts, 0.30 V/A. U7 integrates the difference (R46, R47, C68, C69) and moves the set point of phase B through R48 by +1.03 to -0.96 V. R45 centres the range at SHARE = 1.70 V. The crossover is about 480 Hz, a tenth of the voltage loop. In the simulation the phases differ by 0.12 A at most during the step. It also covers opposite reference errors, 0.788 and 0.812 V. TI describes the same idea in SNVA826 (EX).
 
-The highest set point phase B can reach is 24.49 V. That is below the cut at 24.61 V, so a stuck sharing amplifier cannot trip the bus by itself.
+If the sharing amplifier fails with its output at 0 V, the set point of phase B moves to 24.49 V, or 24.86 V with the LM5176 reference at its upper limit. That is inside the window of the overvoltage cut (24.09 to 25.33 V). So this single fault can trip the cut and restart the bus again and again. It cannot lift the bus to 25.4 V.
 
 ### 3.3 Enable and the two hardware cuts (sheet 4)
 
-EN_UVLO feeds both controllers. It is high only if VIN_PWR is above 8.8 V and none of these pulls it low:
+EN_UVLO feeds both controllers. It is high only if VIN_PWR is above about 8.3 V and none of these pulls it low:
 
 | Pull-down | Acts when |
 |---|---|
 | Q12 | EN_HOLD is low. This is the default: with a blank or dead microcontroller the converters stay off |
-| Q14 | U9 sees the bus above 24.92 V. U8 (LMV431B) is the reference |
-| U36 | The battery is above 38.0 V |
+| Q14 | U9 sees the bus above 24.68 V (R56 189k, R57 10k). U8 (LMV431B) is the reference |
+| U36 | The battery is above 38.0 V (36.5 to 39.6 V over temperature) |
+
+The window of U9, 24.09 to 25.33 V, uses the LMV431B reference from -40 to 85 °C (1.224 to 1.259 V, EX), the LMV331 offset over temperature (9 mV, MEM), its input current (0.25 µA, MEM) and the 0.1 % divider. It stays above the highest regulation point (23.86 V) and below the 25.4 V of the carrier.
 
 EN_HOLD is charged by EN_MAIN (PB6) through D6 and holds for about 1 s (C71, R53). A watchdog reset of the supervisor does not drop the bus. JP1 forces the converters on for bench work.
+
+**Order at switch-off.** U7, U9 and U36 run from +3V3S, so +3V3S must outlast the converters. EN_HOLD drives two separate FETs, Q13 for the converters and Q17 for +3V3S. In the worst threshold pair (0.8 and 1.5 V, MEM) Q13 switches 0.73 s after Q17. R62 (1M) and C86 (2.2 µF) hold Q16 on for 0.93 s at least and about 1.5 s typically, so the cuts always keep their supply. After that +3V3S fades out, at the latest 4.5 s after Q17. At switch-on R63 (1k) brings +3V3S up in 1.2 ms, while the bus is still below 2 V (CALC). C86 sits between +3V3 and the gate, so +3V3S stays off when the battery is connected.
 
 U9 and U36 need no firmware. After a cut the converters soft start again when the fault is gone. The supervisor sees OVP on PC15 and must stop retrying after three events.
 
@@ -241,17 +253,46 @@ CAR_OFF is pulled up, so the carrier is off until the supervisor drives it low. 
 
 **Module peak load.** NVIDIA allows the module 200 W (T4000) or 330 W (T5000) for 1 ms. The carrier then draws up to 383 W with its other loads, 16.3 A at 23.5 V. The first version of this output had a 4 mOhm shunt and a 13.75 A limit. It would have starved a T5000. The shunt is now 2 mOhm and R_PWR is 26.1k, so the power limit of Q19 stays at 100 W.
 
-`calc.py` steps through the 1 ms peak at the full load of the other outputs. It assumes 100 µF effective on the carrier input and that the average current limit of the converters (16.7 A together) acts at once. In the LM5176 that limit works through the soft start pin (MEM), so the real dip should be smaller.
+**What limits the peak.** With the full load of the other outputs the bus must give 472 W for 1 ms with a T5000 and 335 W with a T4000. Four limits act on the way:
 
-| Case (CALC) | Lowest bus voltage | Lowest carrier input |
+| Limit | Value | Effect in the peak |
 |---|---|---|
-| T4000, nominal | 23.4 V | 23.2 V |
-| T4000, all limits and capacitors at their low end | 22.5 V | 22.3 V |
-| T5000, old 4 mOhm shunt, nominal | 22.7 V | 15.9 V, too low |
-| T5000, 2 mOhm shunt, nominal or U14 limit low | 20.9 V | 20.6 V |
-| T5000, all limits, capacitors (-20 %) and the bus voltage at their low end together | 16.2 V, too low | 16.0 V |
+| Boost peak current of each phase | 25 / 30 / 35 A (EX) | At 9.5 V both phases give 378 W at 25 A and 461 W at 30 A (CALC). The bus capacitors give the rest |
+| Hiccup counter | 128 cycles, 0.49 ms | Switched off with R19 and R35 = 200k |
+| U1 input current | 67 A (60 to 73 A) | With the former 1 mOhm shunt (50 A) the input voltage collapsed, because constant power needs more current as the voltage falls |
+| Undervoltage lockout | off at 7.9 V | VIN_PWR dips to 7.2 V for part of the peak. C70 carries the EN pins over it |
 
-The last row is open. The outputs may switch off below about 17 V. A T5000 kit needs the bench test of section 11, step 12, and more bus capacitance if it fails. Four 470 µF capacitors are fitted now.
+`sim/module_peak.cir` holds all four, the soft start pin and the 24.7 V cut. The source is a battery behind 15 mOhm and 2 µH (assumed). The grid of battery voltages is 9.5, 10, 10.5, 11, 12 and 13.5 V at the board before the peak.
+
+| Case (SIM) | Rides through from | Bus in that run |
+|---|---|---|
+| T4000, typical | 9.5 V | 23.3 to 23.5 V |
+| T4000, EN threshold high and U1 limit low | 9.5 V | 23.3 to 23.5 V |
+| T4000, peak limit 100 mV less the slope ramp, capacitors -20 % | 9.5 V | 21.9 to 23.9 V |
+| T5000, typical | 9.5 V | 22.9 to 23.6 V |
+| T5000, peak limit 100 mV | 9.5 V | 21.5 to 24.0 V |
+| T5000, peak limit 100 mV, capacitors -20 % | 9.5 V | 21.0 to 24.1 V |
+| T5000, U1 limit 45 mV | 9.5 V | 22.9 to 23.6 V |
+| T5000, EN threshold high | 9.5 V | 22.9 to 23.6 V |
+| T5000, U1 limit 45 mV and peak limit 140 mV | 10.5 V | 23.1 to 23.5 V |
+| T5000, peak limit 100 mV less the slope ramp | 9.5 V | 19.4 to 24.3 V |
+| T5000, the same with the overvoltage trip at 24.08 V | 12 V | 21.7 to 23.9 V |
+| T5000, former values (hiccup on, R201 1 mOhm) | 13.5 V | 23.2 to 23.6 V |
+| T5000, former values with only the hiccup off | 13.5 V | 23.2 to 23.6 V |
+
+The last two rows show why more than the MODE resistor had to change.
+
+![Module peak simulation](sim/module_peak.png)
+
+Limits of this result:
+
+- The model is behavioural and the source is assumed. A second model with other simplifications gave start voltages up to about 0.75 V higher in some T5000 corners. Read the table as "about 9.5 to 10.5 V", not as a guarantee.
+- In the two slope ramp rows the ramp is taken off the peak limit. If the real LM5176 does this, a low part can restart the bus below 12 V with a T5000.
+- When the bus does fail, the converters stop and soft start again. The compute reboots, nothing is overloaded.
+
+A T5000 kit needs the bench test of section 11, step 12. If it fails there, add bus capacitance. Four 470 µF capacitors are fitted now.
+
+**No hiccup in a short.** A short on the 23.5 V bus itself is now held at the current limits (8.3 A average per phase) and not switched off. Every output has its own limit, so only a fault on the board can cause it. The firmware must drop EN_MAIN, see section 12.4.
 
 ### 3.7 Sensor and fan outputs (sheets 8 to 11)
 
@@ -553,7 +594,7 @@ Losses at full load (CALC unless marked):
 |---|---|---|
 | Q1 + Q2 | 4.3 W | 2.1 W |
 | Q3 | 3.6 W | 1.8 W |
-| R201 | 1.1 W | 0.6 W |
+| R201 | 0.8 W | 0.4 W |
 | L1 (below 1 mOhm, MEM) | 1.0 W | 0.5 W |
 | Both converter phases | 17.4 W | 11.6 W |
 | Q19 and R206 at 11 A | 1.1 W | 1.1 W |
@@ -579,7 +620,7 @@ Firmware limits: reduce the load at 95 °C on any thermistor, shut the bus off a
 | TP5 | VIN_PWR | 84.8, 45.8 | as VPROT |
 | TP6 | SHARE | 63.8, 49.0 | 0.5 to 2.9 V, 1.70 V centre |
 | TP7 | EN_UVLO | 85.2, 41.8 | above 1.3 V with the converters on |
-| TP8 | OVP | 107.5, 62.2 | 0 V, 3.3 V while the 25.0 V cut acts |
+| TP8 | OVP | 107.5, 62.2 | 0 V, 3.3 V while the 24.7 V cut acts |
 | TP9 | +5VSB | 136.8, 74.0 | 5.02 V |
 | TP10 | +3V3 | 145.2, 35.2 | 3.30 V |
 | TP11 | +3V3S | 121.0, 27.0 | 3.30 V with the bus on |
@@ -625,12 +666,12 @@ Use a laboratory supply with an adjustable current limit. The board has never be
 4. **Program U33** through J13. Check that the supervisor reads 12 V on V_BAT. The thermistors need +3V3S, so check them in step 6.
 5. **Start input.** Measure PB9 (cathode of D28): 3.0 V with J11 open, 0.8 V with pin 7 to ground.
 6. **Main bus.** 12 V, limit 1.5 A, no load. Close JP1. +3V3S (TP11) 3.3 V. The bus (TP15) ramps in about 18 ms to 23.0 to 23.9 V. +12V (TP13) 11.8 to 12.2 V. SHARE (TP6) settles between 0.5 and 2.9 V. No-load input current: expect 0.3 to 0.6 A (estimate).
-7. **UVLO.** Turn the supply down. The bus stops at 8.0 to 8.5 V and starts again at 8.6 to 9.1 V.
+7. **UVLO.** Turn the supply down. The bus stops with VIN_PWR (TP5) at 7.1 to 8.8 V, typically 7.9 V, and starts again 0.3 to 0.6 V higher, typically at 8.3 V.
 8. **Load.** Raise the limit. Load the bus with 2, 5, 10 and 12.8 A at 12 V, then at 9.5 V. The two phase monitors must agree within 0.3 A above 2 A. Check the temperatures after 20 minutes on the gap pad.
 9. **Loop.** Step 4.7 to 11 A. Expect a dip below 0.25 V without ringing. Measure the loop gain across R22 if the equipment is there.
-10. **Overvoltage cut.** Turn the battery supply up to 12 V and then down to 8.0 V with JP1 closed. The converters are now off by UVLO and +3V3S is on. Feed +23V5 at TP15 from a second supply with a 0.5 A limit. Raise it slowly from 20 V. OVP (TP8) goes high between 24.6 and 25.25 V. Do not pass 26 V.
-11. **Battery cut.** Converters on, 100 W load. Raise the battery slowly. They must run at 35 V and stop between 37 and 39 V. VPROT must never pass 38 V. Do not stay above 36 V for more than a second.
-12. **Carrier output.** Release CAR_OFF. Load J2 with 11 A. For a T5000 kit: 7 A steady, then 16.3 A for 1 ms, with 4 A on the bus beside it. Repeat at 9.5 V. The bus must stay above 18 V. Short J2 once through a 10 mohm lead: U14 must limit, then turn off within about 10 ms.
+10. **Overvoltage cut.** Turn the battery supply up to 12 V and then down to 7.0 V with JP1 closed. The converters are now off by UVLO and +3V3S is on. Feed +23V5 at TP15 from a second supply with a 0.5 A limit. Raise it slowly from 20 V. OVP (TP8) goes high between 24.1 and 25.3 V. Do not pass 26 V.
+11. **Battery cut.** Converters on, 100 W load. Raise the battery slowly. They must run at 35 V and stop between 36.5 and 39.6 V. VPROT must never pass 38 V. Do not stay above 36 V for more than a second.
+12. **Carrier output.** Release CAR_OFF. Load J2 with 11 A. For a T5000 kit: 7 A steady, then 16.3 A for 1 ms, with 4 A on the bus beside it. Repeat at 10.5 V and at 9.5 V, with the leads of the vehicle and a scope on TP15, TP5 and TP7. The bus must stay above 18 V and must not restart. Short J2 once through a 10 mohm lead: U14 must limit, then turn off within about 10 ms.
 13. **Other outputs.** Turn each on, load it to its limit, read the monitor and the fault flag.
 14. **Stop loop.** Loop open: the bus and all outputs must run, J14 is open. Bridge J11 pins 5 and 6 with a wire: STOP_STATE about 0.68 V, J14 closes when SUP_OK is high. Open the loop: J14 opens within 10 ms and the bus stays up.
 15. **Start without a control cable.** With firmware in U33 and nothing on J11, connect the battery. The kit must start by itself. Connect J11 pin 7 to ground: it must shut down.
@@ -663,7 +704,7 @@ No firmware exists yet. This is the contract for it.
 | PB12, PB14, PB15 | MUX_S0, S1, S2 | GPIO | Multiplexer channel |
 | PC13 | EXP_INT | EXTI | Expander interrupt, active low |
 | PC14 | FE_FLT | GPIO input | LTC4364 fault, active low |
-| PC15 | OVP | GPIO input | High while the 25.0 V cut acts |
+| PC15 | OVP | GPIO input | High while the 24.7 V cut acts |
 | PA9, PA10 | UART_TX, UART_RX | USART1 | Service UART to the module |
 | PA11, PA12 | CAN_RX, CAN_TX | FDCAN1 | Service CAN FD |
 | PA15, PB7 | SCL, SDA | I2C1 | Expanders, 400 kHz |
@@ -698,7 +739,7 @@ U29 has no pull-ups for the fault lines of the switches. Turn on the internal pu
 | 4 | Radar 1 | 2.36 V/A | Carrier | 0.10 V/A |
 | 5 | Radar 2 | 2.36 V/A | Phase A | 0.30 V/A |
 | 6 | Radar 3 | 2.36 V/A | Phase B | 0.30 V/A |
-| 7 | Radar 4 | 2.36 V/A | Battery | 0.05 V/A |
+| 7 | Radar 4 | 2.36 V/A | Battery | 0.0375 V/A |
 
 The gains of the TPS2660 and TPS2663 monitors have a tolerance of about ±10 % (EX for the TPS2663). Calibrate each channel at end of line test.
 
@@ -724,6 +765,8 @@ The measured V_BAT is lower than the voltage at the battery by the drop of the c
 
 Power off: ask the module to shut down over the UART, wait for its answer or 60 s, then outputs, carrier, EN_MAIN. The 1 s hold time follows.
 
+If V_23 stays below 18 V for 20 ms while EN_MAIN is high, set EN_MAIN low and report a bus fault (proposed). The converters have no hiccup, so they do not stop by themselves. EN_HOLD delays the stop by about 1 s.
+
 Carrier rules. They come from [rk-car/DESIGN.md](../rk-car/DESIGN.md), section 5.3:
 
 | Event | Action |
@@ -745,14 +788,14 @@ The 5 mA target holds only if the firmware does this with the kit off: Stop mode
 | Draw from 12 V, kit off (CALC with EX and MEM inputs) | µA |
 |---|---|
 | LTC4364 | 370 |
-| Dividers on VBAT_RAW and VPROT | 415 |
+| Dividers on VBAT_RAW and VPROT | 441 |
 | LMR36510 | 26 |
 | U11, U12 and expanders | 192 |
 | CAN transceiver, LM5176 in shutdown, follower gate | 17 |
 | STM32 in Stop mode | 52 |
-| **Total** | **1072** |
+| **Total** | **1098** |
 
-JP4 adds 25 µA on the 3.3 V rail while J11 pin 7 is held to ground, 13 µA from the battery (CALC, not in the table). The LTC4364 may draw up to 750 µA (EX), which gives 1.45 mA. A cabin unit would add its own standby current times 0.52. This is the state "off". A kit without an ignition wire and without a switch on pin 7 is not off, it runs.
+JP4 adds 25 µA on the 3.3 V rail while J11 pin 7 is held to ground, 13 µA from the battery (CALC, not in the table). The LTC4364 may draw up to 750 µA (EX), which gives 1.48 mA. A cabin unit would add its own standby current times 0.52. This is the state "off". A kit without an ignition wire and without a switch on pin 7 is not off, it runs.
 
 ## 13. Verification
 
@@ -776,9 +819,9 @@ Other scripts:
 
 | Script | Result |
 |---|---|
-| [calc.py](calc.py) | 48 checks pass. One case is open: the T5000 peak with all tolerances at their low end (section 3.6) |
+| [calc.py](calc.py) | 55 checks pass |
 | [check_copper.py](check_copper.py) on the routed board | All 30 paths inside the limits. Highest: 5.7 A/mm in VSRC, 1.95 A in one via in GND |
-| [sim/run_sims.py](sim/run_sims.py) (ngspice, behavioural models) | 10 runs. Load dump and jump start in section 3.1, load step in section 3.2 |
+| [sim/run_sims.py](sim/run_sims.py) (ngspice, behavioural models) | All checks pass. 6 supply pulses in section 3.1, 4 load steps in section 3.2, 15 cases of the module peak at 6 battery voltages each in section 3.6 |
 | [placement.py](placement.py) | 487 fitted parts, 20 not fitted. The placement file holds the fitted parts only |
 
 Repeat the build and the checks. The Python needs numpy, scipy, numba, matplotlib and Pillow. KiCad 10 and ngspice must be installed:
@@ -803,10 +846,10 @@ No full vendor datasheet could be opened during the design. Check these before b
 |---|---|---|---|
 | 1 | Q1, Q2 IPB048N15N5LF safe operating area | The load dump result depends on it. Only one point (10.8 A at 56 V, 10 ms) was read | The full SOA chart at 1 ms and 10 ms, the hot derating, the behaviour of two linear FETs in parallel |
 | 2 | U1 LTC4364-2 retry and timer | The restart delay is a simplification in the simulation | Timer currents over VDS, the cool-down count, the restart rule on the OV pin, the VCC, SOURCE and SENSE ratings against 67 V and -29 V |
-| 3 | U3, U4 LM5176 | Main converter | The gain of the current sense amplifier (5, from memory), the EN threshold (1.23 V, from memory), the MODE table for 93.1k, the coupling of a 260 kHz clock into RT/SYNC through 220 pF |
+| 3 | U3, U4 LM5176 | Main converter | The gain of the current sense amplifier (5, from memory), whether slope compensation lowers the peak current limit, the EN threshold and currents, the MODE table for 200k, the coupling of a 260 kHz clock into RT/SYNC through 220 pF |
 | 4 | Loop stability | The loop is calculated with the values of item 3 | Vendor design tool or a loop measurement on the first board |
 | 5 | U14 LM5069 power limit | The equation is from memory. With the 2 mOhm shunt the limiter works at 8.6 mV | The equation, the offset error at 8.6 mV, and the SOA of Q19 at 100 W for 10 ms |
-| 6 | T5000 peak load | With all tolerances at their low end the bus dips to 16.2 V (section 3.6) | Load step on the first board. T4000 kits are not affected |
+| 6 | T5000 peak load | In the worst corners the bus restarts below 10.5 V, or below 12 V if the slope ramp lowers the peak limit (section 3.6) | Load step on the first board. T4000 kits pass every simulated corner from 9.5 V |
 | 7 | 23.03 V lower limit of the bus | No margin at full load with all tolerances added | Accept, or trim R23 and R39 |
 | 8 | PB9 and PB2 of U33 | PWR_EN is clamped at 5.1 V, above VDD | That PB9 is 5 V tolerant with the pull-ups off. PB2 has a Schottky clamp to +3V3 (D29) |
 | 9 | U28, U29, U30 pull-ups and power-up state | The fault lines have no resistor pull-ups | Internal pull-ups of the PCAL6416A. All ports are inputs after power up, so the 22k pull-downs hold the switches off |
@@ -836,3 +879,17 @@ Not done in this revision:
 | RK-CAB | Drives PWR_EN, IGN_SENSE and the stop loop | Paused. JP4 starts the kit, JP5 can close the loop |
 | J14 "motion permitted" | Function without a connector | Micro-Fit 2-pin connector |
 | Load dump Test A | Survive | Survives by calculation and simulation. The main bus shuts off and restarts, the compute reboots |
+
+## 16. Changes after the design review
+
+Only values changed. Placement, nets and routing are the same.
+
+| Finding | Check | Change |
+|---|---|---|
+| Hiccup mode can stop the bus in a T5000 peak | Confirmed, and it was worse: with the hiccup off the 50 A limit of U1 still collapsed the input below 13.5 V | R19, R35 93.1k to 200k. R201 1 to 0.75 mOhm. C34, C61 10 to 100 nF. C70 10 to 100 nF |
+| Overvoltage cut above 25.4 V over temperature | Confirmed | R56 191k to 189k. Statement about the sharing amplifier corrected |
+| Undervoltage lockout lower than documented | Confirmed | R49 84.5k to 71.5k, R50 13.7k to 11.8k. All corners in section 3.2 |
+| Cuts can lose their supply before the converters stop | Confirmed by calculation | R62 100k to 1M, R63 4.7k to 1k, C86 10 nF to 2.2 µF |
+| calc.py printed twice the carrier monitor scale | Confirmed | calc.py corrected to 0.10 V/A |
+
+The scale of the battery current monitor changed with R201, from 50 to 37.5 mV/A.

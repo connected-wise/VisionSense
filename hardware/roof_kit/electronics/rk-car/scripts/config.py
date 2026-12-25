@@ -58,6 +58,8 @@ START = {'R288': {'lib_id': 'antmicroResistors0402:R_100k_0402', 'Value': 'R_100
 
 # ----------------------------------------------------------------- fitted / not fitted
 FMC_LINKS = ['R247', 'R248', 'R249', 'R320']            # not fitted upstream, fitted on RK-CAR
+CAM_POWER = ['R165', 'R174']                           # same: 10k pull-ups to +3V3 on the enable of the J11 and J10 supplies
+FIT = FMC_LINKS + CAM_POWER
 AUTO_START = ['SW2', 'R307']                            # not fitted on RK-CAR: always automatic start
 PD_20V = (['U65', 'L4', 'R94', 'R125', 'R29', 'R30', 'R217', 'C279', 'C280', 'C281', 'R284', 'U66', 'R365', 'R371',
            'C304', 'C386', 'D56', 'U63', 'U64', 'Q24', 'Q25', 'C263', 'C264', 'C265', 'C266', 'Q39', 'D6', 'R424',
@@ -71,7 +73,8 @@ REASON = {**{r: 'ECO-05 automatic start' for r in AUTO_START},
           **{r: 'ECO-07a no 20 V USB PD source in the kit' for r in PD_20V},
           **{r: 'ECO-07b no DisplayPort in the kit' for r in DISPLAYPORT},
           **{r: 'ECO-10 temperature range too small' for r in CLOCK_CELL}}
-FIT_REASON = {r: 'ECO-06 power for RK-NET on the FMC+ connector' for r in FMC_LINKS}
+FIT_REASON = {**{r: 'ECO-06 power for RK-NET on the FMC+ connector' for r in FMC_LINKS},
+              **{r: 'ECO-11 camera supplies on without software' for r in CAM_POWER}}
 
 # ----------------------------------------------------------------- bulk capacitors on SYS_VIN_HV
 DCDC_SHEET = '24bfa3d1-0a03-41a0-8beb-0ef00bfb4ba3'     # uuid of the DCDC sheet symbol

@@ -1,6 +1,6 @@
 * RK-PWR main converter, averaged two phase model, load step 4.7 A to 11 A on the 23.5 V bus. Run with run_sims.py.
 * Each phase: averaged current loop (Gm = 1/(Rs x Acs), right half plane zero made by the real power stage average),
-* error amplifier 1.31 mS with 27k + 10n || 180p, FB 102k/3.6k, 2 x 470 uF hybrid + ceramics, 6 mOhm output shunt.
+* error amplifier 1.31 mS with 27k + 100n || 180p, FB 102k/3.6k, 2 x 470 uF hybrid + ceramics, 6 mOhm output shunt.
 * Phase B carries the trim network and the sharing integrator U7 (100k, 100n, 169k). Reference error is set per phase.
 .param VIN=9.5 I0=4.7 I1=11 VRA=0.800 VRB=0.808 RSH=6m DV=0.0
 .param RS=4m ACS=5 L=4.7u FS=260k
@@ -14,7 +14,7 @@ Bea 0 comp I = max(-100u,min(100u, 1.31m*(V(ref)-V(fb)) + V(acin)*0))
 Vac acin 0 0
 Rea comp 0 20meg
 Rc comp cz 27k
-Cc cz 0 10n
+Cc cz 0 100n
 Ch comp 0 180p
 * clamp of COMP to the 0..2.4 V control range, 0 A at 0 V in this model
 Bcl comp 0 I = V(comp)>0.6 ? 1m*(V(comp)-0.6) : (V(comp)<-0.05 ? 1m*(V(comp)+0.05) : 0)

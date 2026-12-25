@@ -101,7 +101,7 @@ def main(work):
                                     capacitance_tolerance=ctol, min_v=round(float(v[a].min()), 2), time_below_pgood_us=round(below * 1e6), power_good_holds=bool(ok.all()),
                                     module_range_holds=bool(v[a].min() >= VMOD), peak_inductor_a=round(float(i[a].max()), 1)))
                     waves[k] = (t, v, i)
-    open(f'{HERE}/peak-load.cir', 'w').write(cir)
+    open(f'{HERE}/peak-load.cir', 'w').write(cir.replace(f'{work}/', ''))
     # how many capacitors a T5000 would need with every tolerance at the low end
     need = []
     for n in range(3, 9):

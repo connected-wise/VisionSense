@@ -9,7 +9,7 @@
  ],
  "stackup": "10 layer, 1.71 mm, ENIG, unchanged from upstream",
  "upstream": "Antmicro jetson-agx-thor-baseboard 1.1.3, Apache-2.0",
- "pcb_bytes": 19392304,
+ "pcb_bytes": 19392262,
  "erc": {
   "warning:footprint_link_issues": 1230,
   "warning:lib_symbol_issues": 1994

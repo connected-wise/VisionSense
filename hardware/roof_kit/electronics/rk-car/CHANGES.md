@@ -1,6 +1,6 @@
 # RK-CAR rev A: changes against the Antmicro Jetson AGX Thor baseboard
 
-Base: `jetson-agx-thor-baseboard` 1.1.3, copyright 2025 to 2026 Antmicro, Apache License 2.0, commit 507847a5f806. Date of the changes: 2026-12-23.
+Base: `jetson-agx-thor-baseboard` 1.1.3, copyright 2025 to 2026 Antmicro, Apache License 2.0, commit 507847a5f806. Date of the changes: 2026-12-23, ECO-11 on 2026-12-25.
 
 The scripts in `scripts/` make every change from the untouched upstream files. Nobody has built or tested this board. The reasons are in short here and in full in [DESIGN.md](DESIGN.md).
 
@@ -12,7 +12,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | Layers, stackup, design rules, net classes | 10 layers | same |
 | Differential pairs | 293 nets | same copper, checked by `scripts/verify_copper.py` |
 | Parts on the board | | 3 added, none removed |
-| Parts fitted in the RK1 build | | 67 left out, 5 added to the build, 6 values changed |
+| Parts fitted in the RK1 build | | 67 left out, 7 added to the build, 6 values changed |
 | Tracks | 22953 segments | 14 removed, 34 added, on 7 nets |
 | Vias | 3260 | 35 added, 1 moved by 0.5 mm |
 | Size of the board file | 86 MB | 19.4 MB |
@@ -32,6 +32,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | ECO-08 | Antmicro logo removed, new marking | 15 pictures on the schematic sheets, one mask footprint and its text on the board | The license gives no right to the trademark |
 | ECO-09 | Start chain: R288 from 47 kΩ to 100 kΩ, C251 and C226 from 1 µF to 4.7 µF. R308 from 100 kΩ (not fitted, across C251) to 10 kΩ (fitted, drain of Q22 to `+5V_AON`) | R288, R308, C251, C226 | The simulated button press must outlast the debounce time of U70, also after a gap of the 23.5 V of less than one second. DESIGN.md section 5.2 |
 | ECO-10 | Clock cell left out | Out: BT1 | Rated for -20 to +60 °C only. DESIGN.md section 7.3 |
+| ECO-11 | Camera supplies on J11 and J10 come up without software | Now fitted: R165, R174 (10 kΩ, value as upstream) | Upstream leaves the enable of U44 to U47 low until software sets the expander U71. RK-CAM4 has no camera power and no I2C before that. U71 can still switch the supplies off. DESIGN.md section 9.2 |
 
 "Out" means the DNP attribute in the schematic and in the board. The footprints and the copper stay, so any of these parts can be fitted by hand.
 

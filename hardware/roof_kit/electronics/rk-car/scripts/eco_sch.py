@@ -233,8 +233,8 @@ def main():
         # component changes
         for s, e, b in list(blocks(t, 'symbol')):
             r = ref_of(b)
-            if r in c.DNP or r in c.FMC_LINKS:
-                on = r in c.FMC_LINKS
+            if r in c.DNP or r in c.FIT:
+                on = r in c.FIT
                 old = ('no', 'yes') if on else ('yes', 'no')
                 n = b.replace(f'(in_bom {old[0]})', f'(in_bom {old[1]})', 1).replace(f'(dnp {old[1]})', f'(dnp {old[0]})', 1)
                 if n == b or f'(dnp {old[0]})' not in n:
@@ -251,13 +251,16 @@ def main():
             t = dcdc(t)
         elif name == 'expansion_connector':
             t = insert(t, text('RK-CAR ECO-06: R247, R248, R249 and R320 are fitted. They feed RK-NET. Upstream leaves them out.', 15.24, 12.7))
+        elif name == 'csi':
+            t = insert(t, text('RK-CAR ECO-11: R165 and R174 are fitted. The supplies of J11 and J10 come up with +3V3.\n'
+                               'U71 can still switch them off: P0 low for J11, P1 low for J10.', 15.24, 191.77))
         elif name == 'som_power':
             t = som_power(t)
         elif name == 'usb_dp':
             t = insert(t, text('RK-CAR ECO-07b: U33 and its coupling capacitors are not fitted. J9 is a USB 2.0 service port.', 15.24, 12.7))
         fn = c.NAME if name == c.UP_NAME else name
         open(os.path.join(out, fn + '.kicad_sch'), 'w', encoding='utf-8').write(t)
-    want = set(c.DNP) | set(c.FMC_LINKS) | {'J1'}
+    want = set(c.DNP) | set(c.FIT) | {'J1'}
     assert done == want, want - done
     assert logos == 15, logos
 

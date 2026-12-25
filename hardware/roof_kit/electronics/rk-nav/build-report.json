@@ -8,15 +8,15 @@
   60,
   60
  ],
- "parts": 129,
+ "parts": 133,
  "erc_overrides": {},
  "drc_overrides": {},
  "nets": 79,
  "erc": {},
  "pairs": [],
  "unrouted": 0,
- "segments": 830,
- "vias": 347,
+ "segments": 812,
+ "vias": 366,
  "drc": {},
  "ok": true
 }

@@ -3,8 +3,9 @@
     cd hardware/roof_kit/electronics/tools
     PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
 
-Reads spec.yaml, the board source and the generated .kicad_pcb. Prints one line per check and exits with 1 on a failure.
+Reads spec.yaml, the board source, the generated .kicad_pcb, the RK-NET BOM and the pod model. Prints one line per check and exits with 1 on a failure.
 """
+import csv
 import math
 import os
 import re
@@ -35,8 +36,38 @@ def check(name, ok, detail=''):
 want = dict(re.match(r'(\d+) (\S+)', x.strip()).groups() for x in spec['interfaces']['nav']['pins'].split(','))
 check('J1 pinout equals spec interfaces.nav', dict(part['J1'].nets) == want, want)
 check('board size equals spec', list(b.size) == spec['boards']['RK-NAV']['size'] if 'boards' in spec else list(b.size) == [60, 60], b.size)
-holes = sorted((p.at[0], p.at[1]) for p in b.parts if p.ref.startswith('H'))
+holes = sorted((p.at[0], p.at[1]) for p in b.parts if p.ref.startswith('H') and p.value != 'COVER LAND')
 check('four holes on a 50 x 50 mm square around the centre', holes == [(5, 5), (5, 55), (55, 5), (55, 55)], holes)
+
+# both ends of the RK-NET cable: same header, same plating, termination
+net = {ref: row for row in csv.DictReader(open(os.path.join(HERE, '../rk-net/fab/rk-net-bom.csv'), encoding='utf-8')) for ref in re.split(r'[ ,]+', row['References'])}
+check('J1 has the same order code as RK-NET J7', part['J1'].mpn == net['J7']['MPN'], f"{part['J1'].mpn} and {net['J7']['MPN']}")
+term = [net[r]['Value'] for r in ('R105', 'R108', 'R111')]
+load = 1 / (1 / 120 + 1 / (2 * 680))
+check('RK-NET terminates TX, PPS and FSYNC with 120 ohm', all(re.match(r'120(R|\b)', v) for v in term), f'{term}, {load:.0f} ohm with the two 680 ohm bias resistors, {2.4 / load * 1e3:.1f} mA at 2.4 V')
+
+# fit in the neck of the pod: cable connectors on the underside, inside the outline, cover on top
+from kigen.fpgeom import xform  # noqa: E402
+pod = open(os.path.join(HERE, '../../mechanical/pod/pod.py'), encoding='utf-8').read()
+lidar_z = float(re.search(r'^LIDAR_Z = ([\d.]+)', pod, re.M)[1])
+neck_z = lidar_z - float(re.search(r'^NECK_Z = LIDAR_Z - ([\d.]+)', pod, re.M)[1])
+top_z = neck_z - float(re.search(r'^P\.NAV_TOP = NECK_Z - ([\d.]+)', pod, re.M)[1])
+fin_z = float(re.search(r"^FINS = .*?z1=([\d.]+)", pod, re.M)[1])
+ant_x = float(re.search(r'^ANT = ([\d.]+)', pod, re.M)[1])
+above, below = neck_z - 6 - top_z, top_z - 1.6 - fin_z
+for ref in ('J1', 'J2', 'J3'):
+    p = part[ref]
+    x0, y0, x1, y1 = p.fp.box
+    c = [xform(x, y, p.at, p.rot, p.side) for x in (x0, x1) for y in (y0, y1)]
+    m = min(min(x, y, 60 - x, 60 - y) for x, y in c)
+    check(f'{ref} is on the underside and inside the board outline', p.side == 'bottom' and m > 0, f'{m:.2f} mm to the edge')
+print(f'room in the neck (pod.py): {above:.1f} mm above the board, {below:.1f} mm between the board and the fins')
+check('cover 10 mm high fits above the board', above > 10 + 3, f'{above - 10:.1f} mm left for screw heads and air')
+check('J1 with plug (21.3 mm, excerpt) leaves 20 mm for the wires', below - 21.3 > 20, f'{below - 21.3:.1f} mm')
+check('SMA jack 9.6 mm, straight plug 20 mm (assumed) and 15 mm cable bend fit below', below > 9.6 + 20 + 15, f'{below - 44.6:.1f} mm left')
+strips = [p for p in b.parts if p.value == 'COVER LAND']
+check('four bare ground strips for the cover', len(strips) == 4 and all(p.nets['1'] == 'GND' for p in strips), len(strips))
+print(f'heading noise at a baseline of {2 * ant_x:.0f} mm: {0.15 / (2 * ant_x / 1000):.2f} degrees RMS (0.15 degrees at 1 m from the receiver documents, scaled)')
 
 # receiver footprint and pins against the hardware manual rules
 fp = part['U4'].fp
@@ -84,7 +115,14 @@ check('board file has tracks', len(seg) > 100, len(seg))
 for net, amp in (('+12V', 0.3), ('VIN_F', 0.3), ('VIN', 0.3), ('VIN_FLT', 0.3), ('VPRE', 0.7), ('+3V3A', 0.56), ('VANT', 0.05), ('+3V3D', 0.16), ('RF_MAIN', 0.03)):
     if net in W:
         check(f'{net} narrowest track carries {amp} A at 20 C rise', W[net] >= rk_nav.ipc2221(amp), f'{W[net]} mm, needs {rk_nav.ipc2221(amp):.2f} mm')
+check('SMA pin return loss at 1.6 GHz above 20 dB (calculated)', rk_nav.CALC['sma_pin_return_loss_db'] > 20, f"{rk_nav.CALC['sma_pin_return_loss_db']:.1f} dB")
 check('antenna tracks equal length within 1 mm', abs(L.get('RF_MAIN', 0) - L.get('RF_HEAD', 9)) < 1, f"{L.get('RF_MAIN', 0):.2f} and {L.get('RF_HEAD', 0):.2f} mm")
+under = {}
+for x0, y0, x1, y1, w, lay, net in seg:
+    if lay == 'B.Cu':
+        under[net.lstrip('/')] = under.get(net.lstrip('/'), 0) + math.dist((float(x0), float(y0)), (float(x1), float(y1)))
+check('converter, crystal and antenna nets have no track on the underside', not {'SW', 'BUCK_BST', 'BUCK_FB', 'HSE_IN', 'HSE_OUT', 'VPRE', 'RF_MAIN', 'RF_HEAD'} & set(under))
+print('fast nets on the underside, mm:', {k: round(v, 1) for k, v in under.items() if k.startswith(('IMU_SCK', 'IMU_MO', 'IMU_MI', 'SPI_', 'FSYNC', 'PPS'))})
 print('track lengths mm:', {k: round(v, 1) for k, v in L.items() if k.startswith(('TX_', 'RX_', 'PPS_', 'FSYNC', 'GNSS_PPS', 'HSE', 'RF'))})
 print('calculated values:', {k: round(v, 3) for k, v in rk_nav.CALC.items()})
 sys.exit(1 if bad else 0)

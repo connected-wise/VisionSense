@@ -2,16 +2,16 @@
 
 RK-CAR carries the compute module of the RK1 roof kit. It takes the 23.5 V kit bus, makes the module supplies, and connects the module to the cameras (two flat cables), the NVMe drive, the 10 Gbit/s uplink and RK-NET (FMC+ connector on the underside).
 
-The board is a changed copy of the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0). The routed copper is Antmicro's. Our changes are a list of ten small items in [CHANGES.md](CHANGES.md).
+The board is a changed copy of the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0). The routed copper is Antmicro's. Our changes are a list of eleven small items in [CHANGES.md](CHANGES.md).
 
 This document describes the board for the compact pod (about 420 x 400 mm, one lidar, six cameras, no cabin unit). Where spec.yaml still describes the larger roof unit, this document follows the compact pod.
 
 | Item | Value |
 |---|---|
-| Revision | A, 2026-12-23. **Never built, never powered.** The values below are calculated, simulated, measured in the layout file or read from documents |
+| Revision | A, 2026-12-23, ECO-11 added on 2026-12-25. **Never built, never powered.** The values below are calculated, simulated, measured in the layout file or read from documents |
 | Size | 180.1 x 100.1 mm, 10 layers, 1.71 mm thick (stackup in the board file, includes the mask) |
-| Parts, variant RK1 | 905 fitted, 175 not fitted, 181 BOM lines (fiducials and test points included) |
-| Supply | 23.5 V ±2 % on J2, 11 A allowed by RK-PWR |
+| Parts, variant RK1 | 907 fitted, 173 not fitted, 182 BOM lines (fiducials and test points included) |
+| Supply | 23.5 V ±2 % on J2, 11 A continuous. RK-PWR allows peaks up to its fault limit of 27.5 A |
 | Module | Jetson T4000 (standard) or T5000, connector 203456-0008 |
 | Schematic | [rk-car-schematic.pdf](rk-car-schematic.pdf) |
 | Fabrication files | [gerbers](fab/rk-car-gerbers.zip), [BOM](fab/rk-car-bom.csv), [placement](fab/rk-car-placement.csv) |
@@ -45,6 +45,8 @@ Positions are KiCad board coordinates in mm, y down. The board spans x 59.88 to 
 
 **Start without a cabin unit.** RK-CAR has no control input from the car. It starts whenever RK-PWR switches the 23.5 V on, and it has no stop input. An open stop loop cannot stop it.
 
+**Camera boards without software.** The 3.3 V and 5 V on J11 and J10 come up together with +3V3 and +5V (ECO-11, section 9.2). Software can switch them off.
+
 ## 2. What is ours and what is Antmicro's
 
 | Part of the design | Origin |
@@ -54,7 +56,7 @@ Positions are KiCad board coordinates in mm, y down. The board spans x 59.88 to 
 | ECO-02 three 1000 µF capacitors, their copper, three moved tracks | Ours |
 | ECO-03, 04 two resistor values | Ours |
 | ECO-09 values of four parts in the start chain, one resistor moved to another net | Ours |
-| ECO-05, 07, 10 parts left out, ECO-06 parts added to the build | Ours |
+| ECO-05, 07, 10 parts left out, ECO-06, 11 parts added to the build | Ours |
 | ECO-08 logo removed, new marking | Ours |
 | Scripts, simulation, checks, this document | Ours |
 
@@ -92,7 +94,7 @@ All converters run from VCC, the bus behind the input protection, unless noted. 
 
 | Rail | Source | Voltage | Rating | Load in the kit |
 |---|---|---|---|---|
-| VCC_IN | J2 | 23.5 V ±2 % | 11 A from RK-PWR | input protection |
+| VCC_IN | J2 | 23.5 V ±2 % | 11 A continuous, firmware rule of RK-PWR. Hardware fault limit 27.5 A | input protection |
 | VCC | U9 with Q32, Q33, Q41, Q42 | same, minus the drop of the FETs | | all converters, 24 x 22 µF |
 | SYS_VIN_HV | U11 SiC437 | 15.90 V | 9.5 A continuous | module main supply, 39 pins |
 | +5V_AON | U75 SiC437 | 4.99 V | 6 A | +5V_SOM, 3.3 V always on, U70 |
@@ -134,7 +136,7 @@ U9 (MAX16013) drives Q32 and Q33 as an ideal diode against reverse polarity and 
 - The highest normal bus voltage is 23.97 V. That is 1.0 V below the lowest trip point, or 0.5 V with both resistors at their worst end. The bus is safe.
 - RK-PWR cuts the bus at 24.97 V typical (24.5 to 25.5 V, rk-pwr/DESIGN.md section 3.6). Both cut points are close together, so either board may act first. Both are safe.
 - VCC has 24 capacitors of 22 µF, 0.53 mF nominal. RK-PWR can start up to 2.64 mF. The three new capacitors sit behind U11, so they add nothing to the inrush on J2.
-- After a real over-voltage event a part at the low end closes again only below 23.8 V. The bus can sit at 23.97 V. The carrier may then stay off until RK-PWR switches its output off and on. The supervisor of RK-PWR should do that when the carrier current stays near zero.
+- After a real over-voltage event a part at the low end closes again only below 23.8 V. The bus can sit at 23.97 V. The carrier may then stay off until RK-PWR switches its output off and on. The supervisor of RK-PWR does that when the carrier current stays near zero (rule in rk-pwr/DESIGN.md section 12.4).
 
 ### 4.3 SYS_VIN_HV converter and the module peak load
 
@@ -180,7 +182,17 @@ Results of [sim/peak_load.py](sim/peak_load.py) (SIM, averaged converter model, 
 - Not known: the compensation inside the SiC437 and the largest output capacitance that Vishay allows.
 - **Step 7 of section 14 decides.** The switch node must run without double pulses and the rail must settle without ringing. There is no pin to adjust the loop. If the test fails on a T4000 board, take C405 to C407 off: with ECO-03 the T4000 peak holds at 15.57 V without them, also with the current limit 20 % low (SIM). A T5000 board needs them, so there a failure means a new converter design.
 
-**Input side.** A T5000 at 330 W pulls about 14.8 A from the bus (CALC). The current limit of the carrier output of RK-PWR is 13.75 A with a 10 ms timer. The ceramics on VCC cannot bridge that. VCC can dip for the rest of the 1 ms. Test this together with RK-PWR (section 14, step 14).
+**Input side.** A T5000 at 330 W pulls about 14.8 A from the bus for the module alone (CALC). With the other loads of the carrier it is 16.3 A (rk-pwr/DESIGN.md section 3.6). The carrier output of RK-PWR now has a hardware fault limit of 27.5 A (24.2 to 30.8 A) with a 10.4 ms timer. The first version had 13.75 A and would have cut into the peak. The limit of 11 A continuous is a firmware rule of RK-PWR: above 12.5 A for 100 ms (proposed) it turns the output off. A 1 ms peak does not reach that.
+
+RK-PWR calculates the lowest voltage at the carrier input during the peak:
+
+| Case | Lowest carrier input | Result here |
+|---|---|---|
+| T4000, all tolerances of RK-PWR at the low end | 22.3 V | safe |
+| T5000, nominal | 20.6 V | safe, above the 17.6 V that U75 needs for a sure enable |
+| T5000, all tolerances of RK-PWR at the low end together | 16.0 V | **not safe.** U75 is below its sure enable level, and U11 has almost no room above its 15.9 V output |
+
+The last case is open at RK-PWR (open item 6 there). Test it together with RK-PWR (section 14, step 14).
 
 **Soft start.** With 3.3 mF the upstream 3 ms ramp would hit the current limit and lag by 3.8 V. With 6 ms the converter peaks at 11.6 A, below the limit (SIM).
 
@@ -243,7 +255,7 @@ Forum threads say that NVIDIA asks for about 50 ms between a stable SYS_VIN_HV a
 **R288, R308, C251, C226 (ECO-09).** U72 pulls PWR_BTN low through C251. U70 takes that as a press if PWR_BTN stays below 1.5 V for longer than its debounce time of 40 to 60 ms (EX [7]). Two things can go wrong:
 
 - *The press is too short.* The upstream values (47 kΩ, 1 µF) give 16 to 55 ms.
-- *C251 is still charged from the last start.* It has no path to empty when the supply comes back. After a gap of 0.4 or 0.55 s, which RK-PWR gives after a load dump, there would be no press at all and the compute would stay off.
+- *C251 is still charged from the last start.* It has no path to empty when the supply comes back. After a gap of 0.4 or 0.55 s, which the surge stopper of RK-PWR can give after a load dump, there would be no press at all and the compute would stay off.
 
 | Part | Upstream | RK-CAR | Effect |
 |---|---|---|---|
@@ -269,6 +281,8 @@ The limit is 60 ms. PWR_BTN is back above 3.5 V after 0.65 s at most. A press of
 After a short gap R308 lifts PWR_BTN above 5 V while U72 waits: to 6.6 V with a typical D54, to 9.6 V if D54 does not conduct (SIM). The input of U70 is rated for ±60 V (EX [7]). R308 limits the current into D54 to 0.5 mA. S5 still works by hand. The press ends up to 0.65 s after the finger leaves the button.
 
 ### 5.3 Restart rules for the RK-PWR firmware
+
+rk-pwr/DESIGN.md section 12.4 holds these rules now. They are written down there, but the firmware does not exist yet.
 
 The simulated press comes once each time +5V_AON and +3V3_AON return.
 
@@ -365,18 +379,23 @@ I2C_SYS devices: EEPROM U54 at 0x50, TPM U14 at 0x2E (MEM), expander U71 at 0x20
 
 The main time path does not touch this board: RK-NAV sends PPS to RK-NET, where the I210 controller stamps it in hardware (SDP0).
 
-RK-NET also sends the PPS to J18 pin G13. That is net I2S3.FS, module pin G18, GPIO57, test point TP74.
+RK-NET also sends the PPS at 1.8 V to two pins of J18 (rk-net/DESIGN.md section 3.9):
+
+- G13 through 33 Ω: net I2S3.FS, module pin G18, GPIO57, test point TP74.
+- H13 through 1 kΩ (R121 on RK-NET): net CAN2.DIN, module pin F58, CAN2_DIN. This net has no test point. Measure at R121.
+
+The software uses one of them. **Set both pins as inputs.**
 
 | Option | Module pin | On J18? | Always-on? | Status |
 |---|---|---|---|---|
-| GPIO57, as wired now | G18 | G13 | not confirmed | Works as a normal interrupt. Hardware time stamps not confirmed |
-| CAN2_DIN | F58 | H13 | yes, per the public GPIO table (EX [8]) | **Best choice.** One track on RK-NET, no change here. Confirm that the pin works as a GPIO on a T4000, which has no CAN |
-| CAN2_DOUT, CAN3_DIN, CAN3_DOUT | D59, B61, H61 | H14, H16, H17 | yes, same source | Same function |
+| GPIO57, wired | G18 | G13 | not confirmed | Works as a normal interrupt. Hardware time stamps not confirmed |
+| CAN2_DIN, wired | F58 | H13 | yes, per the public GPIO table (EX [8]) | **First choice.** Confirm that the pin works as a GPIO on a T4000, which has no CAN |
+| CAN2_DOUT, CAN3_DIN, CAN3_DOUT | D59, B61, H61 | H14, H16, H17 | yes, same source | Same function, not used |
 | GP00, GP01, GP02 | J19, F61, B55 | no | yes, named by NVIDIA staff as time stamp inputs (EX [9]) | J19 is open. F61 ends at TP49, B55 at TP59 |
 
-**Recommendation.** RK-NET should send the PPS to J18 pin H13 as well. The kit does not use the native CAN pins, because the T4000 has none.
+The kit does not use the native CAN pins, because the T4000 has none. So H13 is free for the PPS.
 
-**Bench fix on this board.** A wire from TP74 (102.4, 76.7) to TP59 (137.95, 84.1) on the bottom side joins the PPS to GPIO30. It is about 36 mm long. We did not route it. The track would cross the pin field of J1 with its CSI pairs, and that puts routed high-speed copper at risk.
+**Bench fix on this board, only if neither pin gives a hardware time stamp.** A wire from TP74 (102.4, 76.7) to TP59 (137.95, 84.1) on the bottom side joins the PPS to GPIO30. It is about 36 mm long. We did not route it. The track would cross the pin field of J1 with its CSI pairs, and that puts routed high-speed copper at risk.
 
 ### 7.2 The four camera sync strap pins
 
@@ -579,7 +598,26 @@ Use 16 AWG for all six wires, or the largest wire that the RK-PWR cable list giv
 | 13, 14, 16, 17, 31, 33, 35 to 38, 43 to 46 | not connected |  |  |
 <!-- end J11 -->
 
-U44 (5 V) and U45 (3.3 V) limit the current of the flat cable. ISET is 4.7 kΩ.
+U44 (5 V) and U45 (3.3 V) limit the current of the flat cable. ISET is 4.7 kΩ. J10 has the same circuit with U46 (5 V) and U47 (3.3 V).
+
+**Supplies without software (ECO-11).** The enable pins of these switches are active high (BOM text of AP22615AWU-7, UP). Upstream only has 100 kΩ to ground on them, so the cables stay dead until software sets the expander U71. RK-CAR fits the 10 kΩ pull-ups that upstream leaves out. RK-CAM4 needs this 3.3 V for its camera power and its I2C.
+
+| | J11, RK-CAM4 A | J10, RK-CAM4 B |
+|---|---|---|
+| Enable net | CAM_CTRL.CSIA_PEN | CAM_CTRL.CSIB_PEN |
+| Pull-up to +3V3, fitted now | R165, 10 kΩ | R174, 10 kΩ |
+| Pull-down, still fitted | R166, 100 kΩ | R175, 100 kΩ |
+| Enable level with U71 as input | 3.02 V (CALC). The switch needs 1.2 V (UP, sheet 10, and EX [17]) | same |
+| Switch off by software | U71 P0 low, through R401 (0 Ω) | U71 P1 low, through R346 (0 Ω) |
+| Current that U71 sinks for "off" | 0.33 mA (CALC) | same |
+| Fault flag, low is a fault | U71 P2 | U71 P3 |
+| LED 3.3 V / 5 V | D28 / D29 | D26 / D27 |
+
+- The 3.3 V and the 5 V of one cable switch together.
+- The pins of U71 are inputs after power-on (EX [17]). Its output register starts high (MEM), so making P0 or P1 an output does not switch the cable off by itself.
+- The reset pin of U71 is tied to +3V3. **A reset of the module does not reset U71.** If software switched a cable off, it stays off until software switches it on again or +3V3 goes away.
+- A device tree regulator on P0 or P1 needs `regulator-boot-on` with `enable-active-high`. Without it the Linux driver starts with the output low and cuts the camera power for a moment (MEM).
+- The cable now normally has 3.3 V before RK-PWR switches the 12 V of the camera boards on. All cameras of a board then start when the 12 V arrives.
 
 ### 9.3 J10, cameras of RK-CAM4 B, same connector, bottom side
 
@@ -662,6 +700,7 @@ Only the pins that RK-NET uses. The mating part is ASP-184329-01, 10 mm stack.
 | G31 | SPI3./CS0 | C57 SPI3_CS0_N |  | SPI3_CS0_1V8 |
 | G39 | +V_ADJ |  |  | V_ADJ |
 | H02 | H02 | H52 GPIO27 | R350 | GND |
+| H13 | CAN2.DIN | F58 CAN2_DIN |  | PPS_H13_1V8 |
 | H25 | GPIO.18 | J18 GPIO50 |  | CAN_INT0_1V8 |
 | H26 | GPIO.20 | H5 GPIO59 |  | CAN_INT1_1V8 |
 | H28 | SPI3.MOSI | G56 SPI3_MOSI |  | SPI3_MOSI_1V8 |
@@ -854,9 +893,9 @@ Target software: JetPack 7.2 (L4T R39.2). The steps below come from public docum
 | Camera ports | two D-PHY lane groups per port as in section 6.1. Check the lane order: CAM0 uses CSI2 and CSI3 with the clock of CSI2 |
 | Radar CAN | five MCP251863 on SPI1, SPI2, SPI3, interrupts as in section 9.4 |
 | GNSS and IMU | UART2 and UART5 |
-| PPS | pps-gpio on GPIO57, or on CAN2_DIN after the RK-NET change |
+| PPS | pps-gpio on CAN2_DIN (J18 H13) if it works as an input on the T4000, else on GPIO57 (J18 G13). Both as inputs |
 | Power monitors | four INA219 on I2C2, shunt 1000 µΩ. No device at 0x48 |
-| Expander | PCAL6408A on I2C2 |
+| Expander | PCAL6408A on I2C2. P0 and P1 switch the camera cables, high is on (section 9.2) |
 | TPM | SLB9673 on I2C2 |
 | Fan | no fan on J15. Disable the tachometer check, or the module may report a fan fault |
 
@@ -941,19 +980,19 @@ The ranges are the calculated value with ±2 %. They are limits for a first chec
 
 Use a lab supply with an adjustable current limit. Do steps 1 to 7 **without a module**. A fault in the supplies can destroy it.
 
-1. **Look.** Check the polarity of C405 to C407 (the bar on the can is minus). Check that SW2, R307, U65, U33 and BT1 are not fitted. Check that R41 is 499 kΩ, R251 is 4.99 kΩ, R288 is 100 kΩ and R308 is 10 kΩ.
+1. **Look.** Check the polarity of C405 to C407 (the bar on the can is minus). Check that SW2, R307, U65, U33 and BT1 are not fitted. Check that R165 and R174 are fitted (10 kΩ). Check that R41 is 499 kΩ, R251 is 4.99 kΩ, R288 is 100 kΩ and R308 is 10 kΩ.
 2. **Measure resistance to ground** with the supply off: VCC, SYS_VIN_HV, +5V_AON, +3V3, +5V, +12V. Expect more than 50 Ω after the capacitors are charged (assumed). The 5 V and 3.3 V rails can read lower.
 3. **Low voltage.** 12.0 V on J2, limit 0.3 A. VCC follows. +5V_AON may be on or off. The guaranteed start is at 17.6 V.
 4. **23.5 V, limit 0.5 A.** Expect +5V_AON 4.99 V and +3V3_AON 3.33 V. Expect SYS_VIN_HV, +5V_SOM and all other rails at 0 V, because no module is present. Input current below 50 mA (assumed).
 5. **Start chain.** Scope on TP117 and TP120. About 3 s (0.9 to 5 s) after power-on PWR_BTN goes low. It stays below 1.5 V for 0.07 to 0.19 s and is above 3.5 V again after 0.3 to 0.65 s. Then take the 23.5 V away for 0.1, 0.4, 0.55 and 2 s. The press must come again every time. TP120 goes high and falls again after 51 to 77 ms. That is right without a module, because +5V_SOM is missing and clears U70.
-6. **Supplies without a module.** Pull TP84 (SOM_PRSNT) to ground through 100 Ω. Switch on again. SYS_VIN_HV rises in 6 ms to 15.9 V, +5V_SOM is 5 V, TP85 and TP79 go high. Then pull TP86 to 3.3 V through 1 kΩ. +5V, +3V3, +12V, +1V8 and +1V15 come up.
+6. **Supplies without a module.** Pull TP84 (SOM_PRSNT) to ground through 100 Ω. Switch on again. SYS_VIN_HV rises in 6 ms to 15.9 V, +5V_SOM is 5 V, TP85 and TP79 go high. Then pull TP86 to 3.3 V through 1 kΩ. +5V, +3V3, +12V, +1V8 and +1V15 come up. The LEDs D26 to D29 light: J11 and J10 have 3.3 V on pins 47 and 48 and 5 V on pins 49 and 50.
 7. **Load step.** With an electronic load on SYS_VIN_HV: 5.7 A steady, then 12.6 A for 1 ms (T4000). The rail must stay above 15.5 V. For a T5000 build: 8.2 A steady, 20.8 A for 1 ms, above 14.5 V. Measure the current of L3 with a loop at the same time. **Look at the switch node** at no load, at 5.7 A and during the step: one pulse per period, no double pulses, no slow wave on the rail after the step.
 8. **Over-voltage.** Raise the supply slowly. VCC must switch off between 24.5 and 26.5 V and come back between 23.3 and 25.5 V. Do not go above 26.5 V. D2 conducts from about 28.9 V (MEM).
 9. **Discharge.** a) Hold S5 for 10 s and leave the 23.5 V on. SYS_VIN_HV must be below 100 mV after 5 s. b) Start again, then cut the 23.5 V with the rails up. Wait 10 s and switch on. Record SYS_VIN_HV and +5V_SOM at the moment when TP120 goes high. +5V_SOM must be below 100 mV, SYS_VIN_HV below 5 V. The ramp must rise without a dip.
 10. **Module.** Power off, wait, mount the module with its plate and cooler. Remove the help wires. Switch on with a 5 A limit. Watch the console on J7 at 115200 baud. Record SYS_VIN_HV, TP85 and TP79 during the start. The high level on TP85 must be above 2.0 V. Compare the time from a stable SYS_VIN_HV to TP79 high with the NVIDIA design guide (section 5.1).
 11. **Carrier EEPROM, flash.** Section 11.
 12. **Interfaces.** `lspci` shows the NVMe at x4 and the I210 at x1. `ethtool` shows the uplink at 10 Gbit/s. `i2cdetect` on I2C2 shows 0x20, 0x2E, 0x41, 0x42, 0x45, 0x46, 0x50 and 0x58 (the serial number of U54).
-13. **RK-NET and cameras.** TP125 stays above 11.4 V with RK-NET. Each camera port locks and streams for 1 h without CRC errors.
+13. **RK-NET and cameras.** TP125 stays above 11.4 V with RK-NET. Switch U71 P0 low: D28 and D29 go dark. P0 high: they light again. The same with P1, D26 and D27. Count the PPS edges on GPIO57 and on CAN2_DIN, one per second on each. Each camera port locks and streams for 1 h without CRC errors.
 14. **With RK-PWR.** Repeat the peak load with the real supply. Watch VCC and the fault flag of U14 on RK-PWR.
 15. **Restart.** Shut the system down. The board stays off. RK-PWR switches the output off for 10 s and on again. The board starts. Repeat 50 times at -20 °C, 25 °C and 60 °C. Then interrupt the 23.5 V for 5 ms, 50 ms, 0.1 s, 0.4 s, 0.55 s and 5 s under load, with the firmware rule on and off. Write down each case in which the module does not come back.
 
@@ -996,14 +1035,17 @@ Findings that are not errors:
 | 9 | Firmware of U30: no 20 V offer, correct behaviour without U65 and U33 | TI configuration tool |
 | 10 | Vibration rating of EEHZU1E102UP, or a version with side terminals | Panasonic |
 | 11 | Full MAX16013, MAX16150 and TPS3840 datasheets: thresholds, debounce, shutdown time (6 s or 8 s, the sources disagree), discharge of the timing capacitor | Analog Devices, TI |
-| 12 | RK-NET: move or copy the PPS to J18 pin H13 | RK-NET design |
-| 13 | RK-PWR: CAR_OFF high for 10 s after each loss of the bus, restart on a missing heartbeat (section 5.3), ride through 14.8 A for 1 ms with a T5000. The firmware notes in rk-pwr/DESIGN.md do not have the first two rules yet | RK-PWR firmware and test |
+| 12 | Closed on 2026-12-25. RK-NET sends the PPS to J18 G13 and H13 (section 7.1). What is left is item 5 | |
+| 13 | Closed on 2026-12-25. The restart rules are in rk-pwr/DESIGN.md section 12.4, and the carrier output has a 27.5 A fault limit (section 4.3). What is left: items 20 and 21 | |
 | 14 | 0.10 mm via drill and 0.30 mm copper to edge | board fab |
 | 15 | Gap pads for U11, U13 and the NVMe drive | mechanical design |
 | 16 | Stability of U11 with 3 mF on its output (section 4.3) | Vishay, bench step 7 |
 | 17 | Pull-up voltage of VDDIN_PWR_BAD inside the module (1.8 or 5 V), reaction of the module to a 1 ms low pulse on MODULE_POWER_ON, and the 50 ms from SYS_VIN_HV to MODULE_POWER_ON | NVIDIA design guide, bench |
 | 18 | Shortest off time of a T4000 or T5000 (section 5.3) | NVIDIA, bench step 15 |
 | 19 | Clock cell for -40 to +85 °C: does MS621T-FL11E fit the pads of BT1? | Seiko drawing |
+| 20 | RK-PWR firmware: write it with the rules of section 5.3 and prove them | RK-PWR firmware, bench step 15 |
+| 21 | T5000 peak with every tolerance of RK-PWR at its low end: the carrier input falls to 16.0 V (section 4.3) | RK-PWR open item 6, bench step 14 |
+| 22 | AP22615A enable level and PCAL6408A register defaults (section 9.2) from the full datasheets | Diodes, NXP |
 
 ## 17. Sources
 
@@ -1025,3 +1067,4 @@ The numbers match the marks in the text. Only search excerpts were read.
 14. NVIDIA developer forum, threads 352961 and 378250, power-up timing
 15. NVIDIA developer forum, thread 385478, restart of a T5000 developer kit within 5 s
 16. Seiko Instruments, MS621FE and MS621T pages, sii.co.jp. NVIDIA developer forum, thread 389349, clock cell of the developer kit
+17. Diodes AP22615 and NXP PCAL6408A datasheets, enable level and state after power-on

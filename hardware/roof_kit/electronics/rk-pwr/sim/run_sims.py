@@ -2,7 +2,8 @@
 
     python run_sims.py [work folder]      needs ngspice, numpy and matplotlib
 
-Netlists: load_dump.cir (front end) and converter_step.cir (averaged two phase converter). Each case replaces the first .param line.
+Netlists: load_dump.cir (front end), converter_step.cir (averaged two phase converter) and module_peak.cir (1 ms peak of the module
+with the current limits, the hiccup counter, the undervoltage lockout and the overvoltage cut). Each case replaces the first .param line.
 The models are behavioural. They check the design equations and the interaction of the blocks, not the silicon.
 """
 import json
@@ -11,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import matplotlib
@@ -132,7 +134,7 @@ for tag, title, par in (('step_9v5', '9.5 V in, matched within 1 %', dict(VIN=9.
     print(f"\nLoad step 4.7 to 11 A, {title}\n  bus {pre:.3f} V, dip {r['dip'] * 1e3:.0f} mV, then {r['after']:.3f} V, highest {max(r['peak_after_release'], r['startup_max']):.3f} V, "
           f"phase current difference {r['share_error_a'] * 1e3:.0f} mA settled, {r['share_error_step_a'] * 1e3:.0f} mA during the step")
     chk(tag, 23.5 * 0.96 < d['bus'][st].min(), 'bus stays above -4 % during the step')
-    chk(tag, max(r['peak_after_release'], r['startup_max']) < 24.61, 'below the lowest overvoltage trip (24.61 V)')
+    chk(tag, max(r['peak_after_release'], r['startup_max']) < 24.08, 'below the lowest overvoltage trip (24.08 V)')
     chk(tag, r['share_error_a'] < 0.3, 'phases share within 0.3 A')
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw=dict(wspace=0.2))
 t, d = steps['step_9v5']
@@ -143,6 +145,66 @@ ax[1].plot(t, d['ib'], color=ORANGE, label='phase B', lw=1.0)
 ax[1].set_xlim(0, 120), ax[1].set_ylabel('A'), ax[1].set_xlabel('ms'), ax[1].set_title('Phase output currents: start, 4.7 A, step, release')
 ax[1].legend(loc='upper left', fontsize=8)
 fig.savefig(HERE / 'converter_step.png', dpi=130, bbox_inches='tight')
+plt.close(fig)
+
+# ------------------------------------------------------------------------------------------------ 1 ms module peak
+K = 'bus car vin raw ila ilb ss run cnt comp en limb vprot'.split()
+T5, T4 = dict(P0=172, P1=383), dict(P0=130, P1=246)                       # W behind J2: module / 0.95 + 35 W carrier loads, steady and peak
+OLD = dict(R1S='1m', RU1='84.5k', RU2='13.7k', CEN='10n', CCZ='10n', HIC=1, VOV=24.92)
+LOWCS, HIEN = dict(VCSA='100m', VCSB='100m'), dict(VEN=1.29, ISB='2u', IHY='4.3u')
+GRID = (9.5, 10, 10.5, 11, 12, 13.5)
+PEAKS = [('t5_typical', 'T5000, typical', T5), ('t5_cs_low', 'T5000, LM5176 peak limit 100 mV', {**T5, **LOWCS}),
+         ('t5_cs_low_caps', 'T5000, peak limit 100 mV, bus capacitors -20 %', {**T5, **LOWCS, 'KC': 0.8}),
+         ('t5_cs_low_ovp', 'T5000, peak limit 100 mV, overvoltage trip 24.08 V', {**T5, **LOWCS, 'VOV': 24.08}),
+         ('t5_u1_low', 'T5000, U1 limit 45 mV', {**T5, 'U1L': '45m'}),
+         ('t5_u1_low_cs_high', 'T5000, U1 limit 45 mV, peak limit 140 mV', {**T5, 'U1L': '45m', 'VCSA': '140m', 'VCSB': '140m'}),
+         ('t5_en_high', 'T5000, EN threshold 1.29 V, EN currents low', {**T5, **HIEN}),
+         ('t5_slope', 'T5000, slope ramp lowers the peak limit', {**T5, 'SLP': 1}),
+         ('t5_slope_cs_low', 'T5000, slope ramp lowers a 100 mV limit', {**T5, **LOWCS, 'SLP': 1}),
+         ('t5_slope_cs_low_ovp', 'T5000, slope ramp lowers a 100 mV limit, overvoltage trip 24.08 V', {**T5, **LOWCS, 'SLP': 1, 'VOV': 24.08}),
+         ('t4_typical', 'T4000, typical', T4), ('t4_low', 'T4000, slope ramp lowers a 100 mV limit, capacitors -20 %', {**T4, **LOWCS, 'SLP': 1, 'KC': 0.8}),
+         ('t4_en_high', 'T4000, EN threshold 1.29 V, U1 limit 45 mV', {**T4, **HIEN, 'U1L': '45m'}),
+         ('old_typical', 'T5000, values before the review (hiccup on, R201 1 mOhm)', {**T5, **OLD}),
+         ('old_no_hiccup', 'T5000, values before the review, only the hiccup off', {**T5, **OLD, 'HIC': 0})]
+
+
+def one(job):
+    tag, vb, par = job
+    t, d = run('module_peak.cir', K, f'peak_{tag}_{vb}', VB=vb, **par)
+    a = t > 59.9
+    lo, car = float(d['bus'][a].min()), float(d['car'][a].min())
+    return t, d, dict(battery_v=vb, bus_min=lo, bus_max=float(d['bus'][a].max()), carrier_min=car, vin_min=float(d['vin'][a].min()), inductor_a=float(d['ila'][a].max()),
+                      limit_cycles=float(min(128, 128 * d['cnt'][a].max())), rides_through=bool(min(lo, car) > 17.8 and d['run'][a].min() > .5))
+
+
+print('\n1 ms module peak: lowest battery voltage of the grid from which the bus rides through')
+with ThreadPoolExecutor(2) as ex:
+    res = list(ex.map(one, [(tag, vb, par) for tag, _, par in PEAKS for vb in GRID]))
+pk = {}
+for i, (tag, title, _) in enumerate(PEAKS):
+    rows = [r for _, _, r in res[i * len(GRID):(i + 1) * len(GRID)]]
+    pk[tag] = {r['battery_v']: res[i * len(GRID) + j][:2] for j, r in enumerate(rows)}
+    good = None
+    for r in reversed(rows):
+        if not r['rides_through']:
+            break
+        good = r
+    out['peak_' + tag] = dict(title=title, rides_from_v=good and good['battery_v'], rows=rows)
+    print(f"  {title}: " + (f"from {good['battery_v']} V, bus {good['bus_min']:.1f} to {good['bus_max']:.2f} V, converter input {good['vin_min']:.1f} V, "
+                            f"{'128 or more' if good['limit_cycles'] > 127.9 else '%.0f' % good['limit_cycles']} cycles in current limit" if good else 'fails at every voltage'))
+for tag in ('t5_typical', 't4_typical', 't4_low', 't4_en_high'):
+    v = out['peak_' + tag]['rides_from_v']
+    chk(tag, v is not None and v <= 9.5, 'rides through from 9.5 V')
+worst5 = [out['peak_' + t]['rides_from_v'] for t, _, _ in PEAKS if t.startswith('t5')]
+chk('t5', None not in worst5 and max(worst5) <= 12, f'every T5000 corner rides through from {max(v or 99 for v in worst5)} V')
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True, gridspec_kw=dict(wspace=0.08))
+for a, vb in ((ax[0], 9.5), (ax[1], 12)):
+    for tag, c, lb in (('t5_typical', BLUE, 'values fitted now'), ('t5_cs_low', AQUA, 'fitted now, 100 mV peak limit'), ('old_typical', ORANGE, 'values before the review')):
+        t, d = pk[tag][vb]
+        a.plot(t - 60, d['bus'], color=c, label=lb)
+    a.set_xlim(-1, 6), a.set_ylim(0, 27), a.set_xlabel('ms after the start of the peak'), a.set_title(f'23.5 V bus, T5000 peak, {vb} V battery')
+ax[0].set_ylabel('V'), ax[0].legend(loc='center right', bbox_to_anchor=(1, 0.62), fontsize=8)
+fig.savefig(HERE / 'module_peak.png', dpi=130, bbox_inches='tight')
 json.dump(out, open(HERE / 'results.json', 'w'), indent=1)
 print()
 if bad:

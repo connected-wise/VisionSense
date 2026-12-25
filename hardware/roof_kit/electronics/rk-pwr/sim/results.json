@@ -103,46 +103,1036 @@
  },
  "step_9v5": {
   "title": "9.5 V in, matched within 1 %",
-  "before": 23.452434799999995,
-  "dip": 0.1341343999999971,
-  "after": 23.4333555966,
-  "peak_after_release": 23.5658016,
-  "startup_max": 23.5428475,
-  "share_error_a": 0.0007562800000000536,
-  "share_error_step_a": 0.12138727999999954,
+  "before": 23.4524344372,
+  "dip": 0.14897113720000021,
+  "after": 23.433201626000002,
+  "peak_after_release": 23.5822853,
+  "startup_max": 23.5603665,
+  "share_error_a": 0.0027913599999997984,
+  "share_error_step_a": 0.11293513000000033,
   "settle_1pct_us": 0.0
  },
  "step_13v5": {
   "title": "13.5 V in",
-  "before": 23.452474499999997,
-  "dip": 0.10248019999999869,
-  "after": 23.4334481,
-  "peak_after_release": 23.5351962,
-  "startup_max": 23.5161642,
-  "share_error_a": 0.0007078400000004592,
-  "share_error_step_a": 0.11242836,
+  "before": 23.452474458,
+  "dip": 0.11144755800000183,
+  "after": 23.4333608366,
+  "peak_after_release": 23.5449157,
+  "startup_max": 23.5236341,
+  "share_error_a": 0.00037484000000009843,
+  "share_error_step_a": 0.10731942999999955,
   "settle_1pct_us": 0.0
  },
  "step_26v": {
   "title": "26 V in",
-  "before": 23.452516199999998,
-  "dip": 0.06751869999999727,
-  "after": 23.4335456,
-  "peak_after_release": 23.5010643,
-  "startup_max": 23.4971439,
-  "share_error_a": 0.0007026400000000876,
-  "share_error_step_a": 0.09686213999999982,
+  "before": 23.452516100000004,
+  "dip": 0.07144390000000556,
+  "after": 23.433498473799997,
+  "peak_after_release": 23.504959,
+  "startup_max": 23.4978425,
+  "share_error_a": 0.0006864799999997118,
+  "share_error_step_a": 0.09531473000000013,
   "settle_1pct_us": 0.0
  },
  "step_9v5_worst": {
   "title": "9.5 V in, references at opposite limits (0.788 and 0.812 V)",
-  "before": 23.1004376,
-  "dip": 0.13262789999999924,
-  "after": 23.081361040000004,
-  "peak_after_release": 23.2123303,
-  "startup_max": 23.229154,
-  "share_error_a": 0.0010153500000003035,
-  "share_error_step_a": 0.12077155999999967,
+  "before": 23.1004373796,
+  "dip": 0.1470861795999987,
+  "after": 23.081211838,
+  "peak_after_release": 23.2284133,
+  "startup_max": 23.2556779,
+  "share_error_a": 0.002376680000000242,
+  "share_error_step_a": 0.11245694999999944,
   "settle_1pct_us": 0.0
+ },
+ "peak_t5_typical": {
+  "title": "T5000, typical",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 22.902136,
+    "bus_max": 23.5974936,
+    "carrier_min": 22.6488598,
+    "vin_min": 7.1936338,
+    "inductor_a": 27.9421369,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 23.1272412,
+    "bus_max": 23.5206574,
+    "carrier_min": 22.8761436,
+    "vin_min": 7.73611499,
+    "inductor_a": 27.855627,
+    "limit_cycles": 31.878758272,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 23.1515221,
+    "bus_max": 23.5123418,
+    "carrier_min": 22.9007166,
+    "vin_min": 8.34695278,
+    "inductor_a": 27.7593334,
+    "limit_cycles": 14.642212992,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.1695076,
+    "bus_max": 23.5073739,
+    "carrier_min": 22.9188774,
+    "vin_min": 8.96039783,
+    "inductor_a": 26.9446216,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.2006441,
+    "bus_max": 23.4992465,
+    "carrier_min": 22.9503312,
+    "vin_min": 10.1464609,
+    "inductor_a": 23.9580017,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233309,
+    "bus_max": 23.4894066,
+    "carrier_min": 22.9833803,
+    "vin_min": 11.8591815,
+    "inductor_a": 20.6481625,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_cs_low": {
+  "title": "T5000, LM5176 peak limit 100 mV",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 21.4549059,
+    "bus_max": 24.0342441,
+    "carrier_min": 21.188501,
+    "vin_min": 7.80506001,
+    "inductor_a": 22.8454833,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 21.8840807,
+    "bus_max": 23.869096,
+    "carrier_min": 21.6209059,
+    "vin_min": 8.21850781,
+    "inductor_a": 22.7891749,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 22.304791,
+    "bus_max": 23.7315156,
+    "carrier_min": 22.0456619,
+    "vin_min": 8.65666001,
+    "inductor_a": 22.7362215,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 22.7163844,
+    "bus_max": 23.622488,
+    "carrier_min": 22.4613963,
+    "vin_min": 9.11989367,
+    "inductor_a": 22.6878612,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.1986599,
+    "bus_max": 23.4994339,
+    "carrier_min": 22.9483313,
+    "vin_min": 10.1520548,
+    "inductor_a": 22.6030939,
+    "limit_cycles": 23.050428416,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233309,
+    "bus_max": 23.4894066,
+    "carrier_min": 22.9833803,
+    "vin_min": 11.8591815,
+    "inductor_a": 20.6481625,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_cs_low_caps": {
+  "title": "T5000, peak limit 100 mV, bus capacitors -20 %",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 21.0128156,
+    "bus_max": 24.1148271,
+    "carrier_min": 20.7420064,
+    "vin_min": 7.77498287,
+    "inductor_a": 22.8514177,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 21.5507327,
+    "bus_max": 23.9601429,
+    "carrier_min": 21.2869883,
+    "vin_min": 8.17706943,
+    "inductor_a": 22.7960286,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 22.0745705,
+    "bus_max": 23.7938177,
+    "carrier_min": 21.8141291,
+    "vin_min": 8.59612577,
+    "inductor_a": 22.7441036,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 22.5861137,
+    "bus_max": 23.6590729,
+    "carrier_min": 22.3299497,
+    "vin_min": 9.03710599,
+    "inductor_a": 22.6964629,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.1791914,
+    "bus_max": 23.5055146,
+    "carrier_min": 22.9287121,
+    "vin_min": 9.99591185,
+    "inductor_a": 22.6160629,
+    "limit_cycles": 27.722252928,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.2250324,
+    "bus_max": 23.4934947,
+    "carrier_min": 22.9750292,
+    "vin_min": 11.7069461,
+    "inductor_a": 21.1242109,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_cs_low_ovp": {
+  "title": "T5000, peak limit 100 mV, overvoltage trip 24.08 V",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 21.4549059,
+    "bus_max": 24.0342441,
+    "carrier_min": 21.188501,
+    "vin_min": 7.80506001,
+    "inductor_a": 22.8454833,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 21.8840807,
+    "bus_max": 23.869096,
+    "carrier_min": 21.6209059,
+    "vin_min": 8.21850781,
+    "inductor_a": 22.7891749,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 22.304791,
+    "bus_max": 23.7315156,
+    "carrier_min": 22.0456619,
+    "vin_min": 8.65666001,
+    "inductor_a": 22.7362215,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 22.7163844,
+    "bus_max": 23.622488,
+    "carrier_min": 22.4613963,
+    "vin_min": 9.11989367,
+    "inductor_a": 22.6878612,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.1986599,
+    "bus_max": 23.4994339,
+    "carrier_min": 22.9483313,
+    "vin_min": 10.1520548,
+    "inductor_a": 22.6030939,
+    "limit_cycles": 23.050428416,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233309,
+    "bus_max": 23.4894066,
+    "carrier_min": 22.9833803,
+    "vin_min": 11.8591815,
+    "inductor_a": 20.6481625,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_u1_low": {
+  "title": "T5000, U1 limit 45 mV",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 22.8508774,
+    "bus_max": 23.6160773,
+    "carrier_min": 22.5970327,
+    "vin_min": 7.1936338,
+    "inductor_a": 27.9421369,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 23.1094039,
+    "bus_max": 23.5244921,
+    "carrier_min": 22.8580715,
+    "vin_min": 7.73611499,
+    "inductor_a": 27.855627,
+    "limit_cycles": 121.578758272,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 23.1501508,
+    "bus_max": 23.5137232,
+    "carrier_min": 22.899287,
+    "vin_min": 8.34695278,
+    "inductor_a": 27.7596151,
+    "limit_cycles": 22.442212992,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.1695076,
+    "bus_max": 23.507378,
+    "carrier_min": 22.9188774,
+    "vin_min": 8.96039783,
+    "inductor_a": 26.9459801,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.2006441,
+    "bus_max": 23.4992465,
+    "carrier_min": 22.9503312,
+    "vin_min": 10.1464609,
+    "inductor_a": 23.9580017,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233309,
+    "bus_max": 23.4894066,
+    "carrier_min": 22.9833803,
+    "vin_min": 11.8591815,
+    "inductor_a": 20.6481625,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_u1_low_cs_high": {
+  "title": "T5000, U1 limit 45 mV, peak limit 140 mV",
+  "rides_from_v": 10.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 1.86423793,
+    "bus_max": 23.432777,
+    "carrier_min": 1.84563664,
+    "vin_min": -0.23362108,
+    "inductor_a": 34.911507,
+    "limit_cycles": 68.421102592,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 1.94535595,
+    "bus_max": 23.4327944,
+    "carrier_min": 1.92601372,
+    "vin_min": -0.854424784,
+    "inductor_a": 34.9123385,
+    "limit_cycles": 81.811131136,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 23.1487205,
+    "bus_max": 23.5141531,
+    "carrier_min": 22.8978326,
+    "vin_min": 8.34695278,
+    "inductor_a": 28.911085,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.1695076,
+    "bus_max": 23.507378,
+    "carrier_min": 22.9188774,
+    "vin_min": 8.96039783,
+    "inductor_a": 26.9459801,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.2006441,
+    "bus_max": 23.4992465,
+    "carrier_min": 22.9503312,
+    "vin_min": 10.1464609,
+    "inductor_a": 23.9580017,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233309,
+    "bus_max": 23.4894066,
+    "carrier_min": 22.9833803,
+    "vin_min": 11.8591815,
+    "inductor_a": 20.6481625,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_en_high": {
+  "title": "T5000, EN threshold 1.29 V, EN currents low",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 22.9020963,
+    "bus_max": 23.5974818,
+    "carrier_min": 22.6488197,
+    "vin_min": 7.19296954,
+    "inductor_a": 27.941987,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 23.1272207,
+    "bus_max": 23.5206895,
+    "carrier_min": 22.8761763,
+    "vin_min": 7.73735323,
+    "inductor_a": 27.8565121,
+    "limit_cycles": 31.630428416,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 23.1515247,
+    "bus_max": 23.5123413,
+    "carrier_min": 22.90072,
+    "vin_min": 8.34722618,
+    "inductor_a": 27.7593642,
+    "limit_cycles": 14.718758272,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.1695416,
+    "bus_max": 23.5073597,
+    "carrier_min": 22.9188776,
+    "vin_min": 8.95988677,
+    "inductor_a": 26.9443924,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.2006414,
+    "bus_max": 23.4992465,
+    "carrier_min": 22.9503306,
+    "vin_min": 10.1464367,
+    "inductor_a": 23.9580323,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233306,
+    "bus_max": 23.4893884,
+    "carrier_min": 22.9833982,
+    "vin_min": 11.8602307,
+    "inductor_a": 20.6481153,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_slope": {
+  "title": "T5000, slope ramp lowers the peak limit",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 20.9342744,
+    "bus_max": 24.2113851,
+    "carrier_min": 20.6645634,
+    "vin_min": 8.29034399,
+    "inductor_a": 22.0308001,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 21.4433073,
+    "bus_max": 24.0365332,
+    "carrier_min": 21.1782383,
+    "vin_min": 8.61955382,
+    "inductor_a": 22.063357,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 21.9472776,
+    "bus_max": 23.8487087,
+    "carrier_min": 21.6863115,
+    "vin_min": 8.97033418,
+    "inductor_a": 22.099438,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 22.4456294,
+    "bus_max": 23.6944157,
+    "carrier_min": 22.188853,
+    "vin_min": 9.34657701,
+    "inductor_a": 22.1389643,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.1890344,
+    "bus_max": 23.4996721,
+    "carrier_min": 22.9386462,
+    "vin_min": 10.2029499,
+    "inductor_a": 22.7915176,
+    "limit_cycles": 29.538758272,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.233309,
+    "bus_max": 23.4894066,
+    "carrier_min": 22.9833803,
+    "vin_min": 11.8591815,
+    "inductor_a": 20.6481625,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_slope_cs_low": {
+  "title": "T5000, slope ramp lowers a 100 mV limit",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 19.3780777,
+    "bus_max": 24.2675597,
+    "carrier_min": 19.0933483,
+    "vin_min": 9.07413418,
+    "inductor_a": 18.32472,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 19.8533425,
+    "bus_max": 24.4924261,
+    "carrier_min": 19.5719832,
+    "vin_min": 9.40855899,
+    "inductor_a": 18.3726409,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 20.3260682,
+    "bus_max": 24.407863,
+    "carrier_min": 20.0505756,
+    "vin_min": 9.7355387,
+    "inductor_a": 18.4216414,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 20.7943294,
+    "bus_max": 24.2605403,
+    "carrier_min": 20.5214223,
+    "vin_min": 10.0750749,
+    "inductor_a": 18.4730026,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 21.7195303,
+    "bus_max": 23.9275456,
+    "carrier_min": 21.4549803,
+    "vin_min": 10.7957436,
+    "inductor_a": 18.5807497,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.0736167,
+    "bus_max": 23.5359409,
+    "carrier_min": 22.8221105,
+    "vin_min": 11.9931547,
+    "inductor_a": 19.0064195,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t5_slope_cs_low_ovp": {
+  "title": "T5000, slope ramp lowers a 100 mV limit, overvoltage trip 24.08 V",
+  "rides_from_v": 12,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 7.50920808,
+    "bus_max": 24.0989263,
+    "carrier_min": 7.44763993,
+    "vin_min": 9.07413418,
+    "inductor_a": 18.32472,
+    "limit_cycles": 128.0,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 2.56139433,
+    "bus_max": 24.1108135,
+    "carrier_min": 2.5358744,
+    "vin_min": 9.40855899,
+    "inductor_a": 18.3726409,
+    "limit_cycles": 128.0,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 2.5065399,
+    "bus_max": 24.1192978,
+    "carrier_min": 2.48157735,
+    "vin_min": 9.7355387,
+    "inductor_a": 18.4216414,
+    "limit_cycles": 128.0,
+    "rides_through": false
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 2.45594473,
+    "bus_max": 24.125429,
+    "carrier_min": 2.43148938,
+    "vin_min": 10.0750749,
+    "inductor_a": 18.4730026,
+    "limit_cycles": 128.0,
+    "rides_through": false
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 21.7195303,
+    "bus_max": 23.9275456,
+    "carrier_min": 21.4549803,
+    "vin_min": 10.7957436,
+    "inductor_a": 18.5807497,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.0736167,
+    "bus_max": 23.5359409,
+    "carrier_min": 22.8221105,
+    "vin_min": 11.9931547,
+    "inductor_a": 19.0064195,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t4_typical": {
+  "title": "T4000, typical",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 23.2862346,
+    "bus_max": 23.4833128,
+    "carrier_min": 23.1267271,
+    "vin_min": 8.25698989,
+    "inductor_a": 20.5981808,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 23.2960094,
+    "bus_max": 23.4802998,
+    "carrier_min": 23.1365541,
+    "vin_min": 8.81907637,
+    "inductor_a": 19.3621763,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 23.3043777,
+    "bus_max": 23.4776698,
+    "carrier_min": 23.1449527,
+    "vin_min": 9.37387696,
+    "inductor_a": 18.2772998,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.3115977,
+    "bus_max": 23.4753663,
+    "carrier_min": 23.1522545,
+    "vin_min": 9.92291532,
+    "inductor_a": 17.3160722,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.3235505,
+    "bus_max": 23.4714948,
+    "carrier_min": 23.164279,
+    "vin_min": 11.0071835,
+    "inductor_a": 15.6836714,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.3371511,
+    "bus_max": 23.4670416,
+    "carrier_min": 23.1779635,
+    "vin_min": 12.6080179,
+    "inductor_a": 13.7600794,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t4_low": {
+  "title": "T4000, slope ramp lowers a 100 mV limit, capacitors -20 %",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 21.9488585,
+    "bus_max": 23.9348916,
+    "carrier_min": 21.7841763,
+    "vin_min": 8.74850224,
+    "inductor_a": 16.4535061,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 22.4289682,
+    "bus_max": 23.7249355,
+    "carrier_min": 22.2646905,
+    "vin_min": 9.09446572,
+    "inductor_a": 16.5118058,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 22.9053598,
+    "bus_max": 23.5795697,
+    "carrier_min": 22.7437973,
+    "vin_min": 9.46591671,
+    "inductor_a": 16.5722759,
+    "limit_cycles": 128.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.2925469,
+    "bus_max": 23.479492,
+    "carrier_min": 23.1330642,
+    "vin_min": 9.87589238,
+    "inductor_a": 16.9449599,
+    "limit_cycles": 119.562327296,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.3191675,
+    "bus_max": 23.4742107,
+    "carrier_min": 23.1598673,
+    "vin_min": 10.9195682,
+    "inductor_a": 15.9320025,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.3343261,
+    "bus_max": 23.4688157,
+    "carrier_min": 23.1751172,
+    "vin_min": 12.5399021,
+    "inductor_a": 13.9169576,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_t4_en_high": {
+  "title": "T4000, EN threshold 1.29 V, U1 limit 45 mV",
+  "rides_from_v": 9.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 23.2862405,
+    "bus_max": 23.4833159,
+    "carrier_min": 23.1267254,
+    "vin_min": 8.25704327,
+    "inductor_a": 20.5980968,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 23.2960064,
+    "bus_max": 23.4802988,
+    "carrier_min": 23.1365557,
+    "vin_min": 8.81893415,
+    "inductor_a": 19.3622126,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 23.3043768,
+    "bus_max": 23.4776668,
+    "carrier_min": 23.1449569,
+    "vin_min": 9.37401614,
+    "inductor_a": 18.2765929,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 23.3116074,
+    "bus_max": 23.4753536,
+    "carrier_min": 23.1522303,
+    "vin_min": 9.92306081,
+    "inductor_a": 17.3161691,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 23.3235494,
+    "bus_max": 23.4714945,
+    "carrier_min": 23.1642837,
+    "vin_min": 11.0072582,
+    "inductor_a": 15.6838333,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.3371575,
+    "bus_max": 23.4670399,
+    "carrier_min": 23.1779616,
+    "vin_min": 12.6078911,
+    "inductor_a": 13.7597672,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_old_typical": {
+  "title": "T5000, values before the review (hiccup on, R201 1 mOhm)",
+  "rides_from_v": 13.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 1.5329274,
+    "bus_max": 23.4327833,
+    "carrier_min": 1.5176917,
+    "vin_min": 5.81395462,
+    "inductor_a": 28.17835,
+    "limit_cycles": 19.251541888,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 1.55196444,
+    "bus_max": 23.4328006,
+    "carrier_min": 1.53652092,
+    "vin_min": 5.69385219,
+    "inductor_a": 28.2039263,
+    "limit_cycles": 25.605499264,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 1.57398191,
+    "bus_max": 23.4328161,
+    "carrier_min": 1.55835593,
+    "vin_min": 5.63345688,
+    "inductor_a": 28.2195587,
+    "limit_cycles": 32.2675456,
+    "rides_through": false
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 1.60108705,
+    "bus_max": 23.4328301,
+    "carrier_min": 1.58516727,
+    "vin_min": 5.60203864,
+    "inductor_a": 28.2269495,
+    "limit_cycles": 38.398221312,
+    "rides_through": false
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 1.70756514,
+    "bus_max": 23.4328543,
+    "carrier_min": 1.69053065,
+    "vin_min": 5.61883967,
+    "inductor_a": 28.2225529,
+    "limit_cycles": 45.524976896,
+    "rides_through": false
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.2442401,
+    "bus_max": 23.5759417,
+    "carrier_min": 22.994435,
+    "vin_min": 11.7254846,
+    "inductor_a": 21.9207398,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
+ },
+ "peak_old_no_hiccup": {
+  "title": "T5000, values before the review, only the hiccup off",
+  "rides_from_v": 13.5,
+  "rows": [
+   {
+    "battery_v": 9.5,
+    "bus_min": 1.5329274,
+    "bus_max": 23.4327833,
+    "carrier_min": 1.5176917,
+    "vin_min": 5.81395462,
+    "inductor_a": 28.17835,
+    "limit_cycles": 19.251541888,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10,
+    "bus_min": 1.55196444,
+    "bus_max": 23.4328006,
+    "carrier_min": 1.53652092,
+    "vin_min": 5.69385219,
+    "inductor_a": 28.2039263,
+    "limit_cycles": 25.605499264,
+    "rides_through": false
+   },
+   {
+    "battery_v": 10.5,
+    "bus_min": 1.57398191,
+    "bus_max": 23.4328161,
+    "carrier_min": 1.55835593,
+    "vin_min": 5.63345688,
+    "inductor_a": 28.2195587,
+    "limit_cycles": 32.2675456,
+    "rides_through": false
+   },
+   {
+    "battery_v": 11,
+    "bus_min": 1.60108705,
+    "bus_max": 23.4328301,
+    "carrier_min": 1.58516727,
+    "vin_min": 5.60203864,
+    "inductor_a": 28.2269495,
+    "limit_cycles": 38.398221312,
+    "rides_through": false
+   },
+   {
+    "battery_v": 12,
+    "bus_min": 1.70756514,
+    "bus_max": 23.4328543,
+    "carrier_min": 1.69053065,
+    "vin_min": 5.61883967,
+    "inductor_a": 28.2225529,
+    "limit_cycles": 45.524976896,
+    "rides_through": false
+   },
+   {
+    "battery_v": 13.5,
+    "bus_min": 23.2442401,
+    "bus_max": 23.5759417,
+    "carrier_min": 22.994435,
+    "vin_min": 11.7254846,
+    "inductor_a": 21.9207398,
+    "limit_cycles": 0.0,
+    "rides_through": true
+   }
+  ]
  }
 }

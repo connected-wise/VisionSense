@@ -77,7 +77,7 @@ def build():
         b.R('10', 'HGATE', f'HG_{ref}', size='0603', near=(ref, 'G'))
     b.part('Q3', 'Transistor_FET:Q_NMOS_GDS', 'IPB020N10N5', D2PAK, {'G': 'DGATE', 'D': 'VSNS_FE', 'S': 'VSRC'},
            at=(116.5, 50), rot=180, mpn='IPB020N10N5ATMA1', mfr='Infineon', desc='100 V 2.0 mOhm FET, D2PAK')
-    b.R('1m 1% 3W', 'VSNS_FE', 'VPROT', size='2512', ref='R201', at=(105.9, 50), rot=180, mpn='WSLP25121L000FEA',
+    b.R('0.75m 1% 3W', 'VSNS_FE', 'VPROT', size='2512', ref='R201', at=(105.9, 50), rot=180, mpn='WSLP2512L7500FEA',
         mfr='Vishay')
     tie('VSNS_FE', 'VSNS_K', (107.7, 47.4), 180)
     tie('VPROT', 'VPROT_K', (104.1, 47.4), 0)
@@ -128,7 +128,7 @@ def build():
         vo, sw1, sw2, cs, ag = f'VO_{s}', f'SW1_{s}', f'SW2_{s}', f'CS_{s}', f'AGND_{s}'
         yf, yu = y0 - 12.2, y0 - 23.8
         b.sheet(f'Main converter phase {s}', ('Slave' if slave else 'Master') + ' LM5176 four-switch buck-boost, '
-                '8.3 A output limit, 260 kHz from the supervisor (245 kHz free running), forced CCM.')
+                '8.3 A output limit, 260 kHz from the supervisor (245 kHz free running), forced CCM without hiccup.')
         b.block('Power stage')
         b.part(l_ref, 'Device:L', '4.7u 39A', 'Inductor_SMD:L_Coilcraft_XAL1510-472', {'1': sw1, '2': sw2}, at=(x0, y0),
                rot=180, mpn='XAL1510-472MED', mfr='Coilcraft')
@@ -172,12 +172,12 @@ def build():
         b.C('1u 100V X7R', f'VINF_{s}', size='0805', at=(x0 + 5.3, yu - 5.4), rot=90)
         b.R('10', 'VIN_PWR', f'VISNS_{s}', near=(u, 'VISNS'))
         b.C('100n 100V X7R', f'VISNS_{s}', ag, size='0603', near=(u, 'VISNS'))
-        b.R('93.1k 1%', f'MODE_{s}', ag, near=(u, 'MODE'))
+        b.R('200k 1%', f'MODE_{s}', ag, near=(u, 'MODE'))      # CCM without hiccup: the 1 ms module peak may sit in current limit for more than 128 cycles
         b.R('32.4k 1%', f'RT_{s}', ag, near=(u, '6'))
         b.C('470p 50V C0G', f'SLOPE_{s}', ag, near=(u, 'SLOPE'))
         b.C('220n 16V X7R', 'SS_AB', ag, near=(u, 'SS')) if not slave else None
         b.R('27k 1%', f'COMP_{s}', f'COMPZ_{s}', near=(u, 'COMP'))
-        b.C('10n 50V X7R', f'COMPZ_{s}', ag, near=(u, 'COMP'))
+        b.C('100n 16V X7R', f'COMPZ_{s}', ag, near=(u, 'COMP'))
         b.C('180p 50V C0G', f'COMP_{s}', ag, near=(u, 'COMP'))
         b.R('102k 0.1%', vo, f'FB_{s}', size='0603', near=(u, 'FB'))
         b.R('3.6k 0.1%', f'FB_{s}', ag, near=(u, 'FB'))
@@ -207,11 +207,11 @@ def build():
     b.R('169k 1%', 'SHARE', 'FB_B', near=('U4', 'FB'))
     b.TP('SHARE', near=('U7', '1'))
 
-    b.sheet('Converter enable and overvoltage cut', 'Converters are off unless EN_HOLD is high. The 25.0 V cut works without firmware.')
+    b.sheet('Converter enable and overvoltage cut', 'Converters are off unless EN_HOLD is high. The 24.7 V bus cut works without firmware.')
     b.block('Undervoltage lockout and enable')
-    b.R('84.5k 1%', 'VIN_PWR', 'EN_UVLO', size='0603', near=(86, 46))
-    b.R('13.7k 1%', 'EN_UVLO', 'GND', near=(86, 46))
-    b.C('10n 50V X7R', 'EN_UVLO', near=(86, 46))
+    b.R('71.5k 1%', 'VIN_PWR', 'EN_UVLO', size='0603', near=(86, 46))
+    b.R('11.8k 1%', 'EN_UVLO', 'GND', near=(86, 46))
+    b.C('100n 16V X7R', 'EN_UVLO', near=(86, 46))
     nfet('Q12', 'EN_N', 'EN_UVLO', near=(86, 46))
     b.R('470k', 'VPROT', 'EN_N', size='0603', near=('Q12', 'G'))
     b.part('D', 'Diode:BZT52Bxx', 'BZT52B10', pins={'K': 'EN_N', 'A': 'GND'}, mpn='BZT52B10', mfr='Diotec',
@@ -224,14 +224,14 @@ def build():
     b.part('JP1', 'Connector_Generic:Conn_01x02', 'FORCE ON (bench)', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
            {'1': '+3V3', '2': 'EN_FORCE'}, at=(112.6, 31))
     b.R('1k', 'EN_FORCE', 'EN_HOLD', near=('JP1', '2'))
-    b.block('Overvoltage cut at 25.0 V')
+    b.block('Overvoltage cut at 24.7 V')
     b.part('U8', 'ant:LMV431_SOT-23-5', 'LMV431BIM5', 'Package_TO_SOT_SMD:SOT-23-5', pins={'3': 'VREF_OV', '4': 'VREF_OV', '5': 'GND'},
            near=(95, 60.5), mpn='LMV431BIM5/NOPB', mfr=TI)
     b.R('2.2k', '+3V3S', 'VREF_OV', near=('U8', '3'))
     b.part('U9', 'Comparator:LMV331', 'LMV331IDBVR', 'Package_TO_SOT_SMD:SOT-23-5',
            {'+': 'OV_SNS', '-': 'VREF_OV', 'V+': '+3V3S', 'V-': 'GND', '4': 'OVP'}, near=(95, 60.5), mpn='LMV331IDBVR', mfr=TI)
     b.C('100n 16V X7R', '+3V3S', near=('U9', '5'))
-    b.R('191k 0.1%', '+23V5', 'OV_SNS', size='0603', near=('U9', '1'))
+    b.R('189k 0.1%', '+23V5', 'OV_SNS', size='0603', near=('U9', '1'))
     b.R('10k 0.1%', 'OV_SNS', 'GND', near=('U9', '1'))
     b.C('1n 50V X7R', 'OV_SNS', near=('U9', '1'))
     b.R('10k', '+3V3S', 'OVP', near=('U9', '4'))
@@ -280,9 +280,10 @@ def build():
     b.TP('+3V3', near=('U11', 'OUT'))
     b.block('Switched 3.3 V, on with the converters')
     pfet('Q16', '3V3S_G', '+3V3S', '+3V3', near=(116, 27))
-    b.R('100k', '+3V3', '3V3S_G', near=('Q16', 'G'))
-    b.R('4.7k', '3V3S_G', '3V3S_ON', near=('Q16', 'G'))
-    b.C('10n 50V X7R', '+3V3', '3V3S_G', near=('Q16', 'G'))
+    # 1M and 2.2 uF keep +3V3S up after EN_HOLD has stopped the converters, for any pair of Q13 and Q17 thresholds (calc.py)
+    b.R('1M', '+3V3', '3V3S_G', near=('Q16', 'G'))
+    b.R('1k', '3V3S_G', '3V3S_ON', near=('Q16', 'G'))
+    b.C('2.2u 10V X5R', '+3V3', '3V3S_G', near=('Q16', 'G'))
     nfet('Q17', 'EN_HOLD', '3V3S_ON', near=('Q16', 'G'))
     b.C('4.7u 10V X7R', '+3V3S', size='0603', near=('Q16', 'D'))
     b.TP('+3V3S', near=('Q16', 'D'))

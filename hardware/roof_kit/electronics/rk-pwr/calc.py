@@ -40,14 +40,26 @@ vcut = 1.24 * RT4 / 7.87
 R['vcut'] = vcut
 clamp = VREF_FE * (140 + 4.99) / 4.99
 print(f'  under-voltage turn-on {uv:.2f} V, retry blocked above {ov:.1f} V, output clamp {clamp:.1f} V ({clamp * 1.22 / 1.25 * .985:.1f} to {clamp * 1.28 / 1.25 * 1.015:.1f} V)')
-print(f'  U36 stops the converters above {vcut:.1f} V at the battery ({vcut * .98:.1f} to {vcut * 1.02:.1f} V)')
-chk('Test B rides through', 35 < min(vcut * .98, clamp * 1.22 / 1.25 * .985 + 1), 'a 35 V suppressed load dump stays below the cut')
+vr_lo, vr_hi = 1.224 - .009, 1.259 + .009       # LMV431B reference over -40 to 85 C [s], LMV331 offset over temperature 9 mV [m]
+vc_lo, vc_hi = vr_lo * (1 + (RT4 / 7.87 - 1) * .98), vr_hi * (1 + (RT4 / 7.87 - 1) * 1.02)
+print(f'  U36 stops the converters above {vcut:.1f} V at the battery ({vc_lo:.1f} to {vc_hi:.1f} V over temperature)')
+chk('Test B rides through', 35 < min(vc_lo, clamp * 1.22 / 1.25 * .985 + 1), 'a 35 V suppressed load dump stays below the cut')
 chk('jump start passes', 26 < clamp * 1.22 / 1.25 * .985, '26 V stays below the lowest clamp level, so nothing trips')
 chk('clamp vs converter', clamp * 1.28 / 1.25 * 1.02 < 50, 'highest clamp level is below the 50 V ceramic and the 55 V LM5176 operating limit')
-RS1 = 1.0e-3
+RS1 = 0.75e-3
 ilim = [v / RS1 for v in (45e-3, 50e-3, 55e-3)]  # [s]
 i_in = PBUS / 0.94 / VBAT_FULL
 print(f'  current limit {ilim[0]:.0f}/{ilim[1]:.0f}/{ilim[2]:.0f} A, full-load input current at 9.5 V {i_in:.1f} A')
+def t_oc(vds):                                   # overcurrent timer, 10 uA + 3.36 uA/V x (VCC - OUT - 0.5 V) [s]
+    return C_TMR0 * 1.35 / (10e-6 + 3.36e-6 * max(0, vds - .5))
+
+
+C_TMR0 = 22e-9
+for txt, vds, i in (('overload, output at 3 V', 11, ilim[2]), ('dead short, foldback to 25 mV (30 mV assumed at most)', 14, 30e-3 / RS1)):
+    t_, p_ = t_oc(vds), vds * i
+    ps = 10.8 * 56 * math.sqrt(10 / (t_ * 1e3)) * .5
+    chk(txt, p_ < ps, f'{i:.0f} A x {vds} V = {p_:.0f} W for {t_ * 1e3:.2f} ms in ONE FET against {ps:.0f} W at 100 C case')
+chk('U1 timer during the module peak', t_oc(2.0) > 1.1e-3, f'with 2 V across the FETs U1 may limit for {t_oc(2.0) * 1e3:.1f} ms, the peak lasts 1 ms')
 chk('input current margin', ilim[0] > 1.2 * i_in, f'{ilim[0]:.0f} A > 1.2 x {i_in:.1f} A')
 
 C_TMR = 22e-9
@@ -166,6 +178,9 @@ chk('inductor', w['peak'] < 0.6 * 39 and w['il'] < 21, f"{w['peak']:.1f} A peak 
 CS_BOOST = 120e-3                                # boost peak threshold in the design equation [s]
 chk('peak current limit', CS_BOOST * .8 / RS > w['peak'], f"{CS_BOOST / RS:.0f} A nominal, {CS_BOOST * .8 / RS:.0f} A with -20 % [m] > {w['peak']:.1f} A")
 chk('300 W at 8.6 V', CS_BOOST * .8 / RS > rows[0]['peak'] and ilim[0] > PBUS / .94 / 8.6, f"{rows[0]['peak']:.1f} A peak and {PBUS / .94 / 8.6:.1f} A battery current stay inside both limits")
+CS_LO, CS_HI = 100e-3, 140e-3                    # tolerance of the boost peak threshold [s]
+chk('peak current limit, 140 mV', CS_HI / RS < 39, f'{CS_LO / RS:.0f} to {CS_HI / RS:.0f} A over tolerance, Isat 39 A')
+chk('MODE resistor', 17e-6 * 200e3 > 2.6 and 23e-6 * 200e3 < 7.0, f'200 k x 17 to 23 uA = {17e-6 * 200e3:.1f} to {23e-6 * 200e3:.1f} V: above 2.6 V means CCM without hiccup [s]')
 chk('current limit below saturation', CS_BOOST / RS < 39, f'{CS_BOOST / RS:.0f} A < 39 A')
 ial = 50e-3 / 6e-3
 R['phase_limit'] = ial
@@ -180,19 +195,25 @@ chk('output ceramics', i_mlcc < 3.0, f'{i_mlcc:.2f} A rms each')
 b26 = rows[-1]
 chk('input hybrids', b26['cap_rms'] / 2 < 1.4, f"{b26['cap_rms'] / 2:.2f} A rms each at 26 V without help from the ceramics, rated 1.4 A at 125 C [s]")
 print(f"  hold-up of the bus capacitors: {0.5 * 4 * 470e-6 * (VBUS ** 2 - 20 ** 2) / PBUS * 1e3:.2f} ms from 23.5 V to 20 V at 300 W")
-# UVLO, both EN pins in parallel
-VEN, IHY = 1.23, 3.15e-6                         # 1.23 V [m], 3.15 uA per controller [s]
-von = VEN * (84.5 + 13.7) / 13.7
-voff = von - 2 * IHY * 84.5e3
-R['uvlo'] = (von, voff)
-print(f'  UVLO: on at {von:.2f} V, off at {voff:.2f} V on VIN_PWR')
-chk('UVLO', voff < 8.6 and von < 9.0, 'starts below 9 V')
+# UVLO, both EN pins in parallel. Threshold 1.17 1.22 1.29 V, standby source current 1 2 3 uA, hysteresis current 2.15 3.15 4.25 uA per controller [s]
+RU1, RU2 = 71.5e3, 11.8e3
+R['uvlo'] = {}
+for name, ven, isb_, ihy_ in (('typical', 1.22, 2e-6, 3.15e-6), ('low', 1.17, 3e-6, 4.25e-6), ('high', 1.29, 1e-6, 2.15e-6)):
+    rp, k_ = RU1 * RU2 / (RU1 + RU2), RU2 / (RU1 + RU2)
+    von, voff = (ven - 2 * isb_ * rp) / k_, (ven - 2 * (isb_ + ihy_) * rp) / k_
+    R['uvlo'][name] = (von, voff)
+    print(f'  UVLO {name}: on at {von:.2f} V, off at {voff:.2f} V on VIN_PWR')
+u = R['uvlo']
+chk('UVLO', u['high'][0] < 9.0 and u['high'][1] < 9.5 - .5, f"starts below 9 V, and {u['high'][1]:.2f} V is the highest turn-off point")
+chk('UVLO before the U1 limit', PBUS / .94 / u['low'][1] < ilim[0], f"300 W at {u['low'][1]:.2f} V takes {PBUS / .94 / u['low'][1]:.0f} A, lowest U1 limit {ilim[0]:.0f} A")
+ven_max = clamp * 1.28 / 1.25 * 1.015 * RU2 / (RU1 + RU2) + 2 * 5.15e-6 * RU1 * RU2 / (RU1 + RU2)
+chk('EN pin at the clamp level', ven_max < 5.5, f'{ven_max:.2f} V, the LMV331 output on this net is a 5.5 V part [m]')
 tss = 220e-9 * 0.8 / (2 * 5e-6)
 print(f'  soft start: {tss * 1e3:.0f} ms (220 nF, two 5 uA sources [s]), {4 * 470e-6 * VBUS / tss:.1f} A into the bus capacitors')
 ig = 4 * QG * fsw
 chk('gate drive supply', ig < 0.065, f'{ig * 1e3:.0f} mA with all four FETs switching, VCC limit 65 mA [s]')
 # compensation
-gm, beta, Rc, Cc, Ch = 1.31e-3, FB / vout, 27e3, 10e-9, 180e-12       # gm 1.31 mS [s]
+gm, beta, Rc, Cc, Ch = 1.31e-3, FB / vout, 27e3, 100e-9, 180e-12       # gm 1.31 mS [s]
 Cph = 2 * 470e-6 + 4 * 4.5e-6 + 15e-6
 R['loop'] = []
 
@@ -231,15 +252,19 @@ tr = [-(v - vsh0) * RT_ / RTR for v in (0.0, 3.3)]
 print(f'  sharing trim: neutral at SHARE = {vsh0:.2f} V, phase B target moves {tr[1]:+.2f} to {tr[0]:+.2f} V over 3.3 to 0 V')
 gsh = RT_ / RTR / 6e-3 * 6e-3 * 50
 print(f'  sharing loop crossover {gsh / (100e3 * 100e-9) / 2 / pi:.0f} Hz, a tenth of the voltage loop')
-chk('trim cannot reach the cut', vout + tr[0] < 24.6, f'{vout + tr[0]:.2f} V highest phase B set point')
+trim_hi = FB * 1.015 * (1 + RT_ * (1 / RB_ + 1 / RCN + 1 / RTR))
+R['trim_hi'] = (vout + tr[0], trim_hi)
+print(f'  SHARE stuck at 0 V moves phase B to {vout + tr[0]:.2f} V, {trim_hi:.2f} V with the reference at 0.812 V. That is inside the cut window below: a dead sharing amplifier can trip the cut')
 
 # ================================================================================================ overvoltage
 head('Overvoltage cut')
-vov = 1.24 * (191 + 10) / 10
-e1 = (0.005 + 0.007 / 1.24 + 0.002)              # LMV431B 0.5 %, comparator offset 7 mV [m], divider
-R['ovp'] = (vov * (1 - e1), vov, vov * (1 + e1))
-print(f'  U9 trips at {vov:.2f} V, {vov * (1 - e1):.2f} to {vov * (1 + e1):.2f} V')
-chk('cut window', vov * (1 - e1) > hi and vov * (1 + e1) < CARRIER_OPEN, f'above the highest regulation point {hi:.2f} V, below the carrier limit {CARRIER_OPEN} V')
+ro = 189e3 / 10e3
+vov = 1.24 * (1 + ro)
+ib_ = 0.25e-6 * 189e3 * 10e3 / 199e3             # LMV331 input bias current 0.25 uA [m] in the divider
+ov_lo, ov_hi = (vr_lo - ib_) * (1 + ro * .998), (vr_hi + ib_) * (1 + ro * 1.002)
+R['ovp'] = (ov_lo, vov, ov_hi)
+print(f'  U9 trips at {vov:.2f} V, {ov_lo:.2f} to {ov_hi:.2f} V over temperature')
+chk('cut window', ov_lo > hi and ov_hi < CARRIER_OPEN, f'above the highest regulation point {hi:.2f} V, below the carrier limit {CARRIER_OPEN} V')
 o2 = 2.5 * (47 + 5.23) / 5.23
 print(f'  second cut in U14 (OVLO): {o2 * .98:.2f} / {o2:.2f} / {o2 * 1.02:.2f} V, releases {47e3 * 21e-6:.2f} V lower')
 
@@ -258,34 +283,22 @@ print(f'  largest load capacitance that starts within the timer: {cmax * 1e6:.0f
 R['carrier_cap_max'] = cmax
 # 1 ms peak of the module: 330 W for a T5000, 200 W for a T4000. The carrier feeds 35 W more (other parts, SSD, SFP+, RK-NET, RK-NAV)
 P_OTHER = 22 + 23 + 17 / .93 + 26                # lidar, radar, cameras, fans of the spec.yaml budget
-
-
-def peak(mod, rsc, ku, kp, kc, vstart, cvcc=100e-6, dt=1e-6):
-    """lowest bus and carrier voltage. ku, kp, kc: scale of the U14 limit, of the converter current limit and of the bus capacitors"""
-    vb = vc = vstart; P_PEAK, P_CAR = {'T4000': (200 / .95 + 35, 90 / .95 + 35), 'T5000': (330 / .95 + 35, 130 / .95 + 35)}[mod]; cb = 4 * 470e-6 * kc; i_conv = (P_CAR + P_OTHER) / vb; lo_b, lo_c = vb, vc; tau = 1 / (2 * pi * 2e3)
-    for k in range(3000):
-        p = P_PEAK if k * dt < 1e-3 else P_CAR
-        i_sw = min(max(0.0, (vb - vc) / 15e-3), 55e-3 / rsc * ku)       # shunt, Q19 and contacts 15 mOhm [m]
-        i_want = 2 * 50e-3 / 6e-3 * kp if vb < vstart - .02 else i_sw + P_OTHER / vb
-        i_conv += (min(i_want, 2 * 50e-3 / 6e-3 * kp) - i_conv) * dt / tau
-        vb += (i_conv - i_sw - P_OTHER / vb) * dt / cb
-        vc += (i_sw - (p / vc if vc > 16 else 0)) * dt / cvcc
-        lo_b, lo_c = min(lo_b, vb), min(lo_c, vc)
-    return lo_b, lo_c
-
-
-R['t5000_peak'] = []
-print('  T5000 peak, 1 ms (bus loop bandwidth 2 kHz and 100 uF effective on the carrier input assumed):')
-for txt, a in (('T4000, R206 = 4 mOhm, nominal', ('T4000', 4e-3, 1, 1, 1, VBUS)), ('T5000, R206 = 4 mOhm, nominal', ('T5000', 4e-3, 1, 1, 1, VBUS)),
-               ('T5000, R206 = 3 mOhm, nominal', ('T5000', 3e-3, 1, 1, 1, VBUS)), ('T5000, R206 = 3 mOhm, U14 low', ('T5000', 3e-3, 48.5 / 55, 1, 1, VBUS)),
-               ('T5000, R206 = 2 mOhm, nominal', ('T5000', 2e-3, 1, 1, 1, VBUS)), ('T5000, R206 = 2 mOhm, U14 low', ('T5000', 2e-3, 48.5 / 55, 1, 1, VBUS)),
-               ('T5000, R206 = 2 mOhm, all low', ('T5000', 2e-3, 48.5 / 55, .86, .8, 23.03)), ('T4000, R206 = 2 mOhm, all low', ('T4000', 2e-3, 48.5 / 55, .86, .8, 23.03))):
-    vb_, vc_ = peak(*a); R['t5000_peak'].append(dict(case=txt, bus=vb_, carrier=vc_)); print(f'    {txt}: bus {vb_:.1f} V, carrier input {vc_:.1f} V')
-low = {c['case']: min(c['bus'], c['carrier']) for c in R['t5000_peak']}
-chk('T5000 peak, nominal', low['T5000, R206 = 2 mOhm, U14 low'] > 17.8, 'bus and carrier input stay above every under-voltage threshold (17.8 V)')
-chk('T4000 peak, all limits low', low['T4000, R206 = 2 mOhm, all low'] > 17.8, 'same')
-if low['T5000, R206 = 2 mOhm, all low'] < 17.8:
-    print('  OPEN T5000 peak with every tolerance at its low end at the same time: the bus dips below 17.8 V, outputs may switch off')
+i_pk = (330 / .95 + 35) / VBUS
+chk('T5000 peak through U14', i_pk < 48.5e-3 / RSC, f'{i_pk:.1f} A for 1 ms, lowest limit {48.5e-3 / RSC:.1f} A')
+R['peak_power'] = []
+print('  1 ms peak: power that two phases can give in peak current limit, against the load. The bus capacitors bridge the rest. The U1 limit is not in')
+print('  this estimate. sim/run_sims.py has the time domain result with U1, UVLO and the overvoltage cut')
+for mod, pm in (('T4000', 200), ('T5000', 330)):
+    need = pm / .95 + 35 + P_OTHER
+    for vb in (9.5, 10.5, 12.0):
+        v = vb - .3 - .012 * need / .94 / vb     # drop in Q1 to Q3, R201, L1, battery cable during the peak
+        give = [2 * (c / RS - v * (1 - v * .97 / VBUS) / (2 * L * 260e3)) * v * .97 for c in (CS_LO, CS_BOOST)]
+        e_c = .5 * 4 * 470e-6 * VBUS ** 2
+        dip = [math.sqrt(max(0, (e_c - max(0, need - g) * 1e-3) / e_c)) * VBUS for g in give]
+        R['peak_power'].append(dict(module=mod, vb=vb, need=need, give=give, dip=dip))
+        print(f'    {mod} at {vb:4.1f} V: load {need:.0f} W, converters {give[0]:.0f} W at 100 mV, {give[1]:.0f} W at 120 mV. Bus after 1 ms at least {dip[0]:.1f} V and {dip[1]:.1f} V')
+chk('bus capacitors bridge the peak', min(d_ for c in R['peak_power'] for d_ in c['dip']) > 17.8, 'above every under-voltage threshold on the bus (17.8 V), without the hiccup')
+print(f'  hiccup would stop both phases after 128 cycles, {128 / 260:.2f} ms: it is off (R19, R35 = 200 k)')
 uvc = 2.5 * (95.3 + 16.5) / 16.5
 print(f'  UVLO on at {uvc + 21e-6 * 95.3e3:.1f} V, off at {uvc:.1f} V')
 
@@ -314,7 +327,7 @@ i_sb = 0.35 * 5 / 0.8 / 24
 p_by = (V_DUMP - 24) * i_sb
 print(f'  load dump bypass Q15: gate 27 V, about 23.5 V out, {p_by:.0f} W for 0.4 s at 0.35 A standby load')
 chk('bypass FET', p_by * 3.0 < 90, f'at most {p_by * 3.0:.0f} C rise even at the steady-state 3 C/W junction to case [m]')
-off = dict(ltc4364=370, fe_dividers=12 / 241.2e3 * 1e6 + 12 / 145e3 * 1e6, battery_sense=12 / 310e3 * 1e6, vprot_sense=12 / 160e3 * 1e6, uvlo_pulldown=12 / 84.5e3 * 1e6, en_pullup=12 / 470e3 * 1e6,
+off = dict(ltc4364=370, fe_dividers=12 / 241.2e3 * 1e6 + 12 / 145e3 * 1e6, battery_sense=12 / 310e3 * 1e6, vprot_sense=12 / 160e3 * 1e6, uvlo_pulldown=12 / 71.5e3 * 1e6, en_pullup=12 / 470e3 * 1e6,
            bypass_gate=2, lm5176_shutdown=2 * 2.7, lmr36510=26, tlv755=2 * 25 * 5 / 12 / .8, efuse_u12=300 * 5 / 12 / .8, expanders=10, can_standby=20 * 5 / 12 / .8, mcu_stop=100 * 5 / 12 / .8)
 io = sum(off.values()) / 1000
 R['off_ma'] = io
@@ -323,13 +336,26 @@ print('  kit off, cabin unit asleep, microcontroller in Stop mode, uA from 12 V:
 chk('off-state current', io < 5, f'{io:.2f} mA without the cabin unit; the cabin unit may use {(5 - io) * 12 * .8 / 5:.1f} mA at 5 V before the 5 mA target is broken')
 print(f'  microcontroller running at 16 MHz adds about {4 * 5 / 12 / .8:.1f} mA, at 170 MHz about {30 * 5 / 12 / .8:.0f} mA')
 
+# order at switch-off: EN_HOLD (1 uF, 1 M) releases Q13 and Q17. Q13 stops the converters, Q17 lets the gate of Q16 rise through 1 M with 2.2 uF
+head('Switch-off order')
+VT = (0.8, 1.5)                                  # BSS138 threshold [m]
+late = 1e6 * 1.05 * 1.1e-6 * math.log(VT[1] / VT[0])
+c_eff = 2.2e-6 * .5                              # tolerance, 3.3 V bias and temperature of an 0402 X5R [m]
+v0_ = 3.3 * 1000 / 1001
+stay = [1e6 * .99 * c * math.log(v0_ / v) for c, v in ((c_eff, 1.4), (2.2e-6 * 1.1, .5))]   # Q16 still conducts at 1.4 V, is off for certain at 0.5 V [m]
+R['hold'] = (late, *stay)
+print(f'  Q13 may switch {late:.2f} s after Q17 in the worst threshold pair. +3V3S stays up {stay[0]:.2f} to {stay[1]:.1f} s after Q17')
+chk('supply of the cuts outlasts the converters', stay[0] > late + .1, f'{stay[0] - late:.2f} s margin with every tolerance against it, {1e6 * 1.5e-6 * math.log(v0_ / 1.2):.1f} s typical')
+t_up = 1e3 * 2.2e-6 * -math.log(1 - 1.4 / v0_)
+print(f'  switch-on: +3V3S {t_up * 1e3:.1f} ms after EN_HOLD, the bus is then below {VBUS * t_up / 17.6e-3:.1f} V')
+
 # ================================================================================================ sense dividers
 head('Measurement ranges at 3.3 V full scale')
 for n, t, bt, vm in (('V_BAT', 300, 10, 101), ('V_PROT', 150, 10, 37.7), ('V_23', 100, 10, 26), ('V_12', 47, 10, 13)):
     v = vm * bt / (t + bt)
     print(f'  {n}: ratio 1/{(t + bt) / bt:.1f}, {vm} V gives {v:.2f} V')
     chk(n, v <= 3.3, 'inside the ADC range')
-print(f'  IMON_BAT 50 mV/A, IMON_A and IMON_B {6e-3 * 50:.2f} V/A, IMON_CAR {4e-3 * 50:.2f} V/A')
+print(f'  IMON_BAT {RS1 * 50 * 1e3:.1f} mV/A, IMON_A and IMON_B {6e-3 * 50:.2f} V/A, IMON_CAR {RSC * 50:.2f} V/A')
 ig1 = 12 * 0.2 * 100 / 400
 print(f'  IGN_SENSE: RK-CAB sends 0.2 V per volt, 12 V ignition reads {ig1:.2f} V; a direct 12 V feed reads {12 * 100 / 400:.1f} V; 101 V pushes {(101 - 3.6) / 300e3 * 1e3:.2f} mA into the clamp')
 # PWR_EN: 33k in series, 1M to ground, 100k to +3V3 through JP4. PB9 limits: low below 0.99 V, high above 2.31 V (0.3 and 0.7 VDD)

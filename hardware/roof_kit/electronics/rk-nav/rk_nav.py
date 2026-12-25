@@ -1,5 +1,8 @@
 """RK-NAV: dual antenna GNSS receiver, IMU, PPS and camera trigger board of the VisionSense RK1 roof kit.
 
+The board lies in the neck of the pod, below the lidar. All parts are on top, inside a metal cover. The three cable connectors
+J1, J2 and J3 are on the underside and point down, because the neck has 18 mm above the board and 48 mm below it.
+
 Coordinates in mm, x right, y down, origin at the top-left corner. Marks in comments:
   [HM]  Septentrio mosaic-G5 Hardware Manual v1.1.1 (28 May 2025), copy in the SparkFun documentation repository,
         docs/assets/component_documentation/mosaic-g5_hardware_manual_v1.1.1.pdf. Section numbers follow.
@@ -42,7 +45,9 @@ def ipc2221(i, dt=20, oz=1.0, inner=False):
 CALC = {
     # 4L stack-up: 0.2104 mm prepreg, er 4.4, F.Cu to In1. Core 1.065 mm to In2.
     'rf_line_ohm': cpwg(0.38, 0.25, 0.2104, 4.4),
-    'sma_pad_ohm': cpwg(1.5, 0.35, 0.2104 + 0.0152 + 1.065, 4.55),
+    # pin of the SMA jack through the board: coaxial line of the 1.5 mm hole in a 3.8 mm opening, er 4.5, and its mismatch at 1.6 GHz
+    'sma_pin_ohm': 60 / math.sqrt(4.5) * math.log(3.8 / 1.5),
+    'sma_pin_return_loss_db': -20 * math.log10(math.pi * 1.6e9 * 1.6e-3 / (299.8e6 / math.sqrt(4.5)) * abs(50 / (60 / math.sqrt(4.5) * math.log(3.8 / 1.5)) - 60 / math.sqrt(4.5) * math.log(3.8 / 1.5) / 50)),
     'vpre': 0.8 * (1 + 40.2 / 10),                                 # TPS62933F, 0.8 V reference [WEB]
     'v3v3a': 0.8 * (1 + 11.5 / 3.65),                              # TPS7A91, 0.8 V reference [WEB]
     'uvlo_start': 300e3 * (1.21 / 49.9e3 - 0.7e-6) + 1.21,         # EN 1.21 V rising, 0.7 uA pull-up [WEB]
@@ -107,27 +112,47 @@ def mosaic_g5():
     return 'local:mosaic-G5-P3H', fp
 
 
-def sma_edge():
-    """KiCad footprint SMA_Amphenol_132289_EdgeMount with every pad 0.35 mm shorter at the board edge, so that no copper
-    touches the routed outline. The connector body still sits against the edge (x = +2.54)."""
-    import os
-    src = str(libs.find_footprint('Connector_Coaxial:SMA_Amphenol_132289_EdgeMount'))
-    name = 'SMA_Amphenol_132289_EdgeMount_pullback'
+def sma_down():
+    """KiCad footprint SMA_Amphenol_132134_Vertical, unchanged except for the 3D model: the library has none for the 132134, so the
+    model of the 132134-11 is shown. It has the same flange, legs and pad pattern."""
+    src = str(libs.find_footprint('Connector_Coaxial:SMA_Amphenol_132134_Vertical'))
+    name = 'SMA_Amphenol_132134_Vertical_model11'
     s = open(src, encoding='utf-8').read()
-    s = s.replace('"SMA_Amphenol_132289_EdgeMount"', f'"{name}"')
-    s, n1 = re.subn(r'\(at 0 (-?[\d.]+) 90\)(\s*)\(size 1\.5 5\.08\)', r'(at -0.175 \1 90)\2(size 1.5 4.73)', s)
-    assert n1 == 5, n1
+    s = s.replace('"SMA_Amphenol_132134_Vertical"', f'"{name}"')
+    s, n = re.subn(r'SMA_Amphenol_132134_Vertical\.step', 'SMA_Amphenol_132134-11_Vertical.step', s)
+    assert n == 1, n
+    return _local(name, s)
+
+
+LAND = dict(length=55.6, width=1.2, centre=0.9)            # bare ground strip for the metal cover, distance of its centre line from the edge
+
+
+def cover_land():
+    """Bare gold plated ground strip on both sides of the board. The metal cover presses on the top one through a conductive gasket."""
+    w, h = LAND['length'], LAND['width']
+    name = f'Cover_Land_{w:g}x{h:g}mm'
+    box = ''.join(f'(fp_line (start {x0:g} {y0:g}) (end {x1:g} {y1:g}) (stroke (width 0.05) (type solid)) (layer "{side}.CrtYd"))\n' for side in 'FB' for x0, y0, x1, y1 in
+                  ((-w / 2, -h / 2, w / 2, -h / 2), (w / 2, -h / 2, w / 2, h / 2), (w / 2, h / 2, -w / 2, h / 2), (-w / 2, h / 2, -w / 2, -h / 2)))
+    f = '(effects (font (size 0.8 0.8) (thickness 0.12)))'
+    return _local(name, f'(footprint "{name}" (version 20260206) (generator "kigen") (generator_version "10.0") (layer "F.Cu") (descr "Ground strip for a metal cover, no solder paste")\n'
+                  f'(property "Reference" "REF**" (at 0 -2 0) (layer "F.SilkS") {f})\n(property "Value" "{name}" (at 0 2 0) (layer "F.Fab") {f})\n(attr smd exclude_from_pos_files exclude_from_bom)\n{box}'
+                  + ''.join(f'(pad "1" smd rect (at 0 0) (size {w:g} {h:g}) (layers "{side}.Cu" "{side}.Mask") (zone_connect 2))\n' for side in 'FB') + ')\n')
+
+
+def _local(name, text):
+    import os
     d = f'{libs.LOCAL}/local.pretty'
     os.makedirs(d, exist_ok=True)
     path = f'{d}/{name}.kicad_mod'
-    open(path, 'w', encoding='utf-8').write(s)
+    open(path, 'w', encoding='utf-8').write(text)
     libs.MADE_FP[name] = path
     return f'local:{name}'
 
 
 # ------------------------------------------------------------------ placement anchors
 GX, GY = 33.6, 19.8            # GNSS module centre
-XJ3, XJ2 = 32.2, 45.8          # SMA centre lines
+XJ3, XJ2, YJ = 33.1, 44.9, 5.7  # SMA centres, underside. Two nuts of 9.2 mm over the corners fit side by side with 2.6 mm between them
+PIN_OPEN = 1.9                 # radius of the plane opening around the SMA centre pin
 IX, IY = 30.0, 33.0            # IMU centre: 3 mm from the board centre
 
 
@@ -136,7 +161,8 @@ def build():
               desc='Dual antenna GNSS, IMU, PPS and 30 Hz camera trigger with an RS-422 link to RK-NET',
               notes=['Input 12 V nominal through J1, below 0.3 A.',
                      'GNSS and IMU run from +3V3A, logic and line drivers from +3V3D.',
-                     'GNSS PPS disciplines the microcontroller timer. FSYNC is looped back to GNSS event input A.'])
+                     'GNSS PPS disciplines the microcontroller timer. FSYNC is looped back to GNSS event input A.',
+                     'J1, J2 and J3 are on the underside. A metal cover sits on the bare ground strip around the top side.'])
     P = lambda *a, **k: b.part(*a, **k)
     b.rail('+12V', 'VIN', 'VIN_FLT', 'VPRE', '+3V3D', '+3V3A', '+3V3_IMU', 'GND')
     # RF class first: 0.38 mm track with a 0.25 mm gap is 50 ohm on this stack-up
@@ -220,13 +246,13 @@ def build():
     b.C('100n 16V X7R', 'VANT', at=(47.0, 14.2), rot=0)
     b.C('100p 50V C0G', 'VANT', at=(47.0, 13.1), rot=0)
     b.block('Antenna connectors')
-    sma = sma_edge()
-    P('J2', 'Connector:Conn_Coaxial', 'SMA MAIN', sma, {'1': 'RF_MAIN', '2': 'GND'}, at=(XJ2, 2.54), rot=90, mpn='132289', mfr='Amphenol RF',
-      desc='SMA jack, edge launch, 50 ohm')
-    P('J3', 'Connector:Conn_Coaxial', 'SMA HEADING', sma, {'1': 'RF_HEAD', '2': 'GND'}, at=(XJ3, 2.54), rot=90, mpn='132289', mfr='Amphenol RF',
-      desc='SMA jack, edge launch, 50 ohm')
+    sma = sma_down()
+    P('J2', 'Connector:Conn_Coaxial', 'SMA MAIN', sma, {'1': 'RF_MAIN', '2': 'GND'}, at=(XJ2, YJ), side='bottom', silk=False, mpn='132134', mfr='Amphenol RF',
+      desc='SMA jack, straight, through hole, 50 ohm, on the underside')
+    P('J3', 'Connector:Conn_Coaxial', 'SMA HEADING', sma, {'1': 'RF_HEAD', '2': 'GND'}, at=(XJ3, YJ), side='bottom', silk=False, mpn='132134', mfr='Amphenol RF',
+      desc='SMA jack, straight, through hole, 50 ohm, on the underside')
     for ref, net, x, r in (('D4', 'RF_MAIN', XJ2 + .485, 0), ('D5', 'RF_HEAD', XJ3 - .485, 180)):
-        P(ref, 'Device:D_TVS', 'SESD0402X1BN', 'Diode_SMD:D_0402_1005Metric', {'1': net, '2': 'GND'}, at=(x, 6.15), rot=r,
+        P(ref, 'Device:D_TVS', 'SESD0402X1BN', 'Diode_SMD:D_0402_1005Metric', {'1': net, '2': 'GND'}, at=(x, YJ + 1.65), rot=r,
           mpn='SESD0402X1BN-0010-098', mfr='Littelfuse', desc='ESD diode 0.10 pF, named in the mosaic-G5 Hardware Manual appendix C')
     b.block('Reset, PPS and status')
     b.R('10k', '+3V3A', 'GNSS_nRST', at=(26.0, 9.9), rot=0)
@@ -262,11 +288,11 @@ def build():
     b.block('Crystal, reset and boot')
     P('Y1', 'Device:Crystal_GND24', '16MHz', 'Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm', {'1': 'HSE_IN', '3': 'HSE_OUT', '2': 'GND', '4': 'GND'},
       at=(28.4, 36.0), rot=180, mpn='ABM11W-16.0000MHZ-8-D1X-T3', mfr='Abracon', desc='Crystal 16 MHz, 8 pF, 10 ppm, -40 to 85 C')
-    b.C('10p 50V C0G', 'HSE_IN', near=('Y1', '1'))
-    b.C('10p 50V C0G', 'HSE_OUT', near=('Y1', '3'))
+    b.C('10p 50V C0G', 'HSE_IN', at=(30.85, 35.07), rot=0)
+    b.C('10p 50V C0G', 'HSE_OUT', at=(25.75, 36.5), rot=180)
     b.C('100n 16V X7R', 'NRST', near=('U6', '7'))
     b.R('10k', 'BOOT0', 'GND', near=('U6', '45'))
-    P('JP1', 'Jumper:SolderJumper_2_Open', 'BOOT', 'Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', {'1': '+3V3D', '2': 'BOOT0'}, at=(35.4, 36.4), rot=0,
+    P('JP1', 'Jumper:SolderJumper_2_Open', 'BOOT', 'Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', {'1': '+3V3D', '2': 'BOOT0'}, at=(35.8, 36.5), rot=0,
       desc='Bridge during reset to start the ROM loader')
     P('J4', 'Connector:Conn_ARM_JTAG_SWD_10', 'SWD', 'Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD', {'1': '+3V3D', '2': 'SWDIO', '4': 'SWCLK',
       '3': 'GND', '5': 'GND', '9': 'GND', '10': 'NRST'}, nc=('6', '7', '8'), at=(53.6, 31.4), rot=0, mpn='FTSH-105-01-L-DV', mfr='Samtec', desc='SWD header 1.27 mm')
@@ -307,22 +333,23 @@ def build():
     b.C('100n 16V X7R', '+3V3_IMU', at=(33.0, 34.0), rot=0)
     b.C('10n 25V X7R', '+3V3_IMU', near=('U7', '5'))
     b.R('10k', '+3V3_IMU', 'IMU_nCS', near=('U7', '12'))
-    b.R('33', 'SPI_SCK_MCU', 'IMU_SCK', near=('U6', '13'))
-    b.R('33', 'SPI_MOSI_MCU', 'IMU_MOSI', near=('U6', '15'))
+    b.R('33', 'SPI_SCK_MCU', 'IMU_SCK', at=(21.9, 39.3), rot=90)
+    b.R('33', 'SPI_MOSI_MCU', 'IMU_MOSI', at=(21.9, 41.6), rot=270)
     b.R('1k', 'IMU_INT2', 'IMU_INT2_MCU', near=('U7', '9'))
     b.block('Board temperature')
     P('U8', 'Sensor_Temperature:TMP102xxDRL', 'TMP102', 'Package_TO_SOT_SMD:SOT-563', {'SCL': 'I2C_SCL', 'SDA': 'I2C_SDA', 'V+': '+3V3D', 'GND': 'GND', 'ADD0': 'GND'},
-      nc=('ALERT',), at=(24.6, 33.4), rot=0, mpn='TMP102AIDRLR', mfr='Texas Instruments', desc='I2C temperature sensor, address 0x48')
+      nc=('ALERT',), at=(24.75, 33.4), rot=0, mpn='TMP102AIDRLR', mfr='Texas Instruments', desc='I2C temperature sensor, address 0x48')
     b.C('100n 16V X7R', '+3V3D', near=('U8', 'V+'))
     b.R('4.7k', '+3V3D', 'I2C_SCL', near=('U6', '39'))
     b.R('4.7k', '+3V3D', 'I2C_SDA', near=('U6', '44'))
 
     # ================================================================ sheet 5
-    b.sheet('Cable link', 'J1 to RK-NET. RS-422 levels. RX is terminated here, TX, PPS and FSYNC are terminated on RK-NET with 100 ohm each.')
+    b.sheet('Cable link', 'J1 to RK-NET. RS-422 levels. RX is terminated here, TX, PPS and FSYNC are terminated on RK-NET with 120 ohm and '
+                          'two 680 ohm bias resistors per pair.')
     b.block('J1 to RK-NET')
     J1 = {'1': '+12V', '2': 'GND', '3': 'TX_P', '4': 'TX_N', '5': 'RX_P', '6': 'RX_N', '7': 'PPS_P', '8': 'PPS_N', '9': 'FSYNC_P', '10': 'FSYNC_N'}
-    P('J1', 'Connector_Generic:Conn_02x05_Top_Bottom', 'NAV', 'Connector_Molex:Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical', J1, at=(36.0, 54.0), rot=90,
-      mpn='105310-1210', mfr='Molex', desc='Nano-Fit 2x5 vertical header')
+    P('J1', 'Connector_Generic:Conn_02x05_Top_Bottom', 'NAV', 'Connector_Molex:Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical', J1, at=(36.0, 51.5), rot=90, side='bottom', silk=False,
+      mpn='105310-1110', mfr='Molex', desc='Nano-Fit 2x5 vertical header, tin plated, same part as RK-NET J7, on the underside')
     b.block('Data link transceiver')
     P('U10', 'Interface_UART:THVD1451D', 'THVD1451', pins={'VCC': '+3V3D', 'GND': 'GND', 'R': 'LINK_RX', 'D': 'LINK_TX', 'Y': 'TX_P', 'Z': 'TX_N', 'A': 'RX_P', 'B': 'RX_N'},
       at=(40.0, 40.6), rot=270, mpn='THVD1451DR', mfr='Texas Instruments', desc='Full duplex RS-485/422 transceiver 50 Mbit/s')
@@ -343,7 +370,13 @@ def build():
     # ================================================================ mechanics, copper
     for x, y in ((5, 5), (55, 5), (5, 55), (55, 55)):
         b.hole(x, y)
-    b.fiducials([(2.2, 11.5), (57.8, 47.5), (12.5, 57.6)])
+    b.block('Ground strip for the cover')
+    land, c = cover_land(), LAND['centre']
+    for x, y, rot in ((30, c, 0), (30, 60 - c, 0), (c, 30, 90), (60 - c, 30, 90)):
+        P('H', 'Mechanical:MountingHole_Pad', 'COVER LAND', land, {'1': 'GND'}, at=(x, y), rot=rot, silk=False, desc='Bare ground strip for the metal cover, part of the board')
+        for i in range(-9, 10):
+            b.via('GND', *((x + 3 * i, y) if rot == 0 else (x, y + 3 * i)), 0.5, 0.25)
+    b.fiducials([(3.4, 11.5), (56.6, 47.5), (12.5, 56.8)])
     rf_copper(b)
     power_copper(b)
     b.zone('GND', 'In1.Cu', clearance=0.2)
@@ -357,30 +390,38 @@ def build():
     b.text('RK-NAV  REV A', 16.6, 3.0, 1.35, bold=True)
     b.text('GNSS, IMU, TIME BASE', 16.6, 5.0, 0.8)
     b.text('VisionSense RK1  2026-12', 16.6, 6.8, 0.8)
-    b.text('J3 HEADING', 25.4, 8.4, 0.9)
-    b.text('J2 MAIN', 52.4, 9.4, 0.9)
-    b.text('NAV LINK', 48.2, 57.2, 0.9)
-    b.text('12 V  RS-422', 48.6, 58.6, 0.8)
+    b.text('J3 HEADING', 24.6, 8.6, 0.8)
+    b.text('J2 MAIN', 52.4, 9.6, 0.8)
+    b.text('J1 NAV LINK (BELOW)', 42.0, 56.6, 0.8)
+    for t, x, y, h in (('J3 HEADING', 33.1, 11.0, 1.0), ('FRONT ANTENNA', 33.1, 12.5, 0.8), ('J2 MAIN', 44.9, 11.0, 1.0), ('REAR ANTENNA', 44.9, 12.5, 0.8), ('J1 NAV LINK TO RK-NET J7', 41.0, 44.2, 0.9),
+                       ('12 V  RS-422', 41.0, 45.6, 0.8), ('1', 32.4, 51.5, 0.9), ('RK-NAV  REV A  UNDERSIDE', 14.0, 15.7, 1.0), ('CONNECT CABLES BEFORE MOUNTING', 14.0, 18.4, 0.7)):
+        b.text(t, x, y, h, layer='B.SilkS')
     b.text('SWD', 53.6, 27.0, 0.8)
     for t, y in (('PWR', 16.2), ('FIX', 18.3), ('RTK', 20.4), ('SYN', 22.5), ('FLT', 24.6)):
         b.text(t, 51.4, y, 0.8)
     for t, x, y in (('VIN', 5.0, 47.6), ('4V0', 5.0, 37.6), ('3V3D', 23.0, 31.6), ('3V3A', 5.4, 27.0), ('GND', 5.0, 35.0), ('GND', 57.0, 11.4),
-                    ('FSYNC', 41.6, 36.4), ('PPS', 47.8, 36.3), ('GND', 44.7, 36.5), ('BOOT', 35.0, 38.0)):
+                    ('FSYNC', 41.6, 36.4), ('PPS', 47.8, 36.3), ('GND', 44.7, 36.5), ('BOOT', 35.8, 38.0)):
         b.text(t, x, y, 0.7)
     # references that the automatic label placer has no room for, and pin 1 marks of the two headers
-    for t, x, y, a in (('D10', 38.7, 46.9, 90), ('D11', 42.8, 46.9, 90), ('D12', 46.9, 46.9, 90), ('U11', 49.1, 40.6, 90), ('1', 34.8, 57.0, 0), ('1', 49.6, 28.9, 0)):
+    for t, x, y, a in (('D11', 42.8, 46.9, 90), ('D12', 46.9, 46.9, 90), ('U11', 49.1, 40.6, 90), ('1', 34.4, 49.9, 0), ('1', 49.6, 28.9, 0)):
         b.text(t, x, y, 0.7, rot=a)
     return b
 
 
+def circle(x, y, r, n=32):
+    return [(round(x + r * math.cos(2 * math.pi * i / n), 3), round(y + r * math.sin(2 * math.pi * i / n), 3)) for i in range(n)]
+
+
 def rf_copper(b):
-    """50 ohm tracks from the SMA pads to the module, ground via fence, relief under the wide SMA pads."""
+    """50 ohm tracks from the SMA pins to the module, ground via fence, plane openings around the SMA pins."""
     yp = GY - 7.15                                # antenna pad row of the module
+    y0 = YJ + 2.23                                # the 45 degree part starts here: 0.25 mm gap to the ground leg of the jack
     lines = {'RF_MAIN': (XJ2, GX + 7.2), 'RF_HEAD': (XJ3, GX + 3.6)}
+    legs = [(xj + i * 2.54, YJ + k * 2.54) for xj in (XJ2, XJ3) for i in (-1, 1) for k in (-1, 1)]
     segs = []
     for net, (xj, xm) in lines.items():
         d = abs(xj - xm)
-        pts = [(xj, 3.0), (xj, 6.4), (xm, 6.4 + d), (xm, yp)]
+        pts = [(xj, YJ), (xj, y0), (xm, y0 + d), (xm, yp)]
         b.track(net, pts, 0.38, 'F.Cu')
         segs += list(zip(pts, pts[1:]))
 
@@ -394,44 +435,32 @@ def rf_copper(b):
     fence = []
     for net, (xj, xm) in lines.items():
         s = 1 if xm > xj else -1
-        o = 1.0
         n = 0.7071
-        for side in (-1, 1):
-            # offsets along the vertical part near the connector and along the 45 degree part
+        for side in (-1, 1):                      # both sides of the 45 degree part, 1.0 mm from its centre line
             for t in range(0, 6):
-                d = 0.6 + t * 1.15
-                x, y = xj + s * d * n, 6.4 + d * n
-                x, y = x + side * s * o * n, y - side * o * n
-                fence.append((round(x, 2), round(y, 2)))
-    for x, y in ((XJ3 - 1.55, 7.6), (XJ2 + 1.55, 7.6), (XJ3 + 1.6, 5.9), (XJ2 - 1.6, 5.9), (39.0, 6.2), (39.0, 7.4), (39.0, 8.6), (39.0, 9.8), (39.0, 11.0)):
+                d = 0.4 + t * 1.1
+                x, y = xj + s * d * n, y0 + d * n
+                fence.append((round(x + side * s * n, 2), round(y - side * n, 2)))
+    for y in (2.4, 3.6, 4.8, 6.0, 7.2, 8.4, 9.6, 10.8):
+        fence.append((39.0, y))                   # wall between the two inputs
+    for x, y in ((37.4, 9.4), (40.6, 9.4), (37.6, 4.2), (40.4, 4.2), (37.6, 6.7), (40.4, 6.7), (29.0, 5.7), (49.0, 5.7), (XJ3, 2.6), (XJ2, 2.6)):
         fence.append((x, y))
     done = []
     for x, y in fence:
-        if dist(x, y) > 0.88 and 5.7 < y < yp - 1.05 and all(math.hypot(x - a, y - c) > 0.62 for a, c in done):
+        if dist(x, y) > 0.88 and y < yp - 1.05 and all(math.hypot(x - a, y - c) > 0.62 for a, c in done) and all(math.hypot(x - a, y - c) > 1.5 for a, c in legs):
+            if any(math.hypot(x - xj, y - YJ) < PIN_OPEN + 0.3 for xj in (XJ2, XJ3)):
+                continue
             done.append((x, y))
             b.via('GND', x, y, 0.5, 0.25)
-    # vias beside the SMA ground legs, top to bottom layer
     for xj in (XJ3, XJ2):
-        for dx in (-5.35, 5.35):
-            for y in (1.2, 2.4, 3.6, 4.8):
-                b.via('GND', xj + dx, y, 0.5, 0.25)
-        for dx in (-3.1, 3.1):
-            for y in (1.2, 2.4, 3.6, 4.8):
-                b.via('GND', xj + dx, y, 0.5, 0.25)
-        # the 1.5 mm pad would be 20 ohm over the plane at 0.21 mm: open In1 below it, In2 is ground there
-        b.keepout([(xj - 1.1, 0), (xj + 1.1, 0), (xj + 1.1, 5.15), (xj - 1.1, 5.15)], ['In1.Cu'])
-        # 0.35 mm gap between the pad and the ground pour on F.Cu
-        for a, c in ((-1.1, -0.75), (0.75, 1.1)):
-            b.keepout([(xj + a, 0), (xj + c, 0), (xj + c, 5.3), (xj + a, 5.3)], ['F.Cu'], tracks=False, vias=False)
-    # solid ground at the SMA legs on both outer layers and around the antenna tracks
-    for xj in (XJ3, XJ2):
-        for a, c in ((-5.8, -1.1), (1.1, 5.8)):
-            b.zone('GND', ['F.Cu'], poly=[(xj + a, 0.35), (xj + c, 0.35), (xj + c, 5.4), (xj + a, 5.4)], priority=6, clearance=0.25, solid=True)
-        b.zone('GND', ['B.Cu'], poly=[(xj - 5.8, 0.35), (xj + 5.8, 0.35), (xj + 5.8, 5.4), (xj - 5.8, 5.4)], priority=6, clearance=0.25, solid=True)
-    b.zone('GND', ['F.Cu'], poly=[(28.6, 5.4), (49.4, 5.4), (49.4, 7.4), (43.3, 13.4), (35.5, 13.4), (35.5, 11.0), (31.0, 9.2), (28.6, 7.4)], priority=5, clearance=0.25, solid=True)
-    for x0, x1 in ((XJ2 + .97, XJ2 + 1.75), (XJ3 - .97, XJ3 - 1.75)):
-        b.via('GND', x1, 6.15, 0.5, 0.25)
-        b.track('GND', [(x0, 6.15), (x1, 6.15)], 0.5, 'F.Cu')
+        # opening in the planes around the centre pin, so that the pin runs as a short coaxial line inside the four ground legs
+        b.keepout(circle(xj, YJ, PIN_OPEN), ['In1.Cu', 'In2.Cu', 'B.Cu'])
+        b.keepout(circle(xj, YJ, 1.45), ['F.Cu'], tracks=False, vias=False)
+    # no tracks on the bottom under the metal flanges of the jacks and below the antenna tracks
+    b.keepout([(28.4, 1.8), (49.6, 1.8), (49.6, 11.7), (28.4, 11.7)], ['B.Cu'], vias=False, pour=False)
+    b.zone('GND', ['F.Cu'], poly=[(36.9, 2.0), (41.1, 2.0), (41.1, 9.2), (49.4, 9.2), (43.3, 13.4), (35.5, 13.4), (35.5, 11.0), (28.6, 9.2), (36.9, 9.2)], priority=5, clearance=0.25, solid=True)
+    for xj, s in ((XJ2, 1), (XJ3, -1)):           # ground side of the ESD diodes goes straight into the ground leg of the jack
+        b.track('GND', [(xj + s * .97, YJ + 1.65), (xj + s * 2.2, YJ + 2.3)], 0.5, 'F.Cu')
     b.no_parts([(26, 0), (52, 0), (52, 11.0), (26, 11.0)])
     # module ground pads: a via in the middle of every group of four, short ties to the pads
     for y in (-3.0, 3.0):
@@ -460,7 +489,7 @@ def _tie(b, x, y):
 
 def power_copper(b):
     Z = lambda net, poly, pr=3: b.zone(net, ['F.Cu'], poly=poly, priority=pr, solid=True)
-    Z('+12V', [(31.6, 52.6), (37.2, 52.6), (37.2, 55.4), (34.0, 56.0), (31.6, 56.0)])
+    Z('+12V', [(31.6, 52.6), (32.6, 50.6), (37.2, 50.6), (37.2, 52.4), (34.9, 52.8), (34.4, 56.0), (31.6, 56.0)])
     Z('VIN_F', [(22.1, 50.0), (24.2, 50.0), (24.6, 52.4), (29.3, 52.4), (29.3, 56.0), (24.4, 56.0), (24.4, 53.4), (22.1, 51.4)])
     Z('VIN', [(15.6, 49.6), (20.9, 49.6), (20.9, 51.0), (17.2, 51.0), (17.2, 52.7), (15.6, 52.7)])
     # buck input loop: capacitors directly below the VIN and GND pins of U1
@@ -474,7 +503,7 @@ def power_copper(b):
     Z('SW', [(10.52, 42.0), (10.52, 41.3), (10.6, 39.9), (10.6, 38.6), (10.5, 36.3), (12.4, 36.3), (12.4, 38.5), (11.35, 39.9), (11.1, 41.3), (11.0, 42.0)], 4)
     Z('VPRE', [(14.3, 38.6), (14.3, 35.0), (9.0, 35.0), (9.0, 32.2), (8.2, 32.0), (8.2, 30.4), (9.0, 29.9), (10.35, 29.9), (10.35, 33.5), (17.8, 33.5), (17.95, 32.7),
                (21.3, 32.7), (21.3, 35.1), (18.3, 35.2), (18.2, 40.3), (16.3, 40.3), (16.3, 38.6)])
-    for x, y in ((20.4, 37.95), (21.1, 37.95), (19.7, 37.95), (21.9, 36.7), (21.9, 39.2)):
+    for x, y in ((20.4, 37.95), (21.1, 37.95), (19.7, 37.95), (19.0, 37.95), (20.7, 40.5)):
         b.via('GND', x, y, 0.5, 0.25)
     # regulator outputs to the inner planes
     Z('+3V3A', [(12.0, 29.95), (13.3, 29.95), (13.6, 30.7), (15.0, 30.7), (15.0, 32.5), (12.2, 32.5), (12.0, 31.0)])
@@ -487,7 +516,7 @@ def power_copper(b):
         b.via('+3V3D', 17.2, y, 0.5, 0.25)
     # Locked tracks inside the pours. The autorouter does not see a pour as an obstacle, it does see these.
     for net, w, pts in (
-            ('+12V', 1.5, [(32.74, 54.2), (36.0, 54.0)]),
+            ('+12V', 1.5, [(32.74, 54.2), (33.5, 52.2), (36.0, 51.5)]),
             ('VIN_F', 1.5, [(28.46, 54.2), (25.9, 54.6)]),
             ('VIN_F', 0.8, [(25.9, 54.6), (25.0, 52.9), (23.0, 50.9)]), ('VIN_F', 0.5, [(23.0, 50.9), (22.7, 50.6)]),
             ('VIN', 0.5, [(20.5, 50.6), (19.9, 50.3)]), ('VIN', 0.9, [(19.9, 50.3), (18.3, 50.2), (16.175, 50.6)]),
@@ -503,6 +532,17 @@ def power_copper(b):
             ('+3V3D', 0.6, [(18.75, 31.06), (18.75, 29.1)]), ('+3V3D', 0.8, [(18.6, 29.1), (17.3, 29.1), (17.3, 30.1)]),
             ('+3V3A', 0.6, [(43.95, 24.0), (45.15, 24.0), (46.42, 24.0)]), ('+3V3A', 0.6, [(43.95, 25.2), (45.15, 25.2), (45.15, 24.0)]), ('+3V3A', 0.8, [(46.42, 24.0), (46.42, 26.5)])):
         b.track(net, pts, w, 'F.Cu')
+    # SPI clock of the IMU stays on the top side, under the cover. The underside faces the antennas
+    b.track('SPI_SCK_MCU', [(23.84, 39.95), (22.04, 39.95), (21.9, 39.81)], 0.15, 'F.Cu')
+    b.track('IMU_SCK', [(21.9, 38.79), (21.9, 37.17), (22.95, 36.12), (22.95, 32.75), (21.9, 31.7), (21.9, 29.8), (22.5, 29.2), (28.25, 29.2), (30.0, 30.95), (30.0, 31.99)], 0.15, 'F.Cu')
+    # short escapes of U6 pins 47, 44 and 7 at full width. The autorouter necks them down below the minimum track width
+    b.via('GND', 30.9, 40.45, 0.5, 0.25)
+    b.track('GND', [(32.16, 40.45), (30.9, 40.45)], 0.15, 'F.Cu')
+    b.track('I2C_SDA', [(32.16, 41.95), (31.1, 41.95)], 0.15, 'F.Cu')
+    b.track('NRST', [(27.75, 38.54), (27.75, 37.7), (27.35, 37.3), (25.128, 37.3)], 0.15, 'F.Cu')
+    # crystal to its load capacitors on the top side
+    b.track('HSE_IN', [(29.1, 35.45), (29.99, 35.45), (30.37, 35.07)], 0.15, 'F.Cu')
+    b.track('HSE_OUT', [(27.7, 36.55), (26.28, 36.55), (26.23, 36.5)], 0.15, 'F.Cu')
     # module supply pads 44 and 45 and their bulk capacitors
     Z('+3V3A', [(43.4, 23.5), (47.2, 23.5), (47.2, 27.5), (45.3, 27.5), (45.3, 25.7), (43.4, 25.7)])
     for y in (23.8, 24.5, 25.2):

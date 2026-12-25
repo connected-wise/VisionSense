@@ -147,7 +147,7 @@ def main(src, netfile, dst):
     mark(r308, 'F.Cu')
     for ref in c.DNP:
         byref[ref].SetDNP(True), byref[ref].SetExcludedFromBOM(True)
-    for ref in c.FMC_LINKS + ['R308']:
+    for ref in c.FIT + ['R308']:
         byref[ref].SetDNP(False), byref[ref].SetExcludedFromBOM(False)
 
     # ------------------------------------------------ title block, silkscreen, logo
