@@ -1,6 +1,6 @@
 """Build one board: schematic, ERC, netlist check, placement, routing, DRC, fabrication outputs.
 
-    python -m kigen.build ../rk-nav/rk_nav.py [--to sch|place|route|out] [--passes N] [--fast]
+    python -m kigen.build ../rk-nav/rk_nav.py [--to sch|place|route|out] [--passes N] [--reuse-route]
 """
 import argparse
 import csv
@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 
@@ -21,11 +22,13 @@ from .fpgeom import xform
 from .sexp import kid, kids, loads
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../..'))
-SCR = os.environ.get('KIGEN_SCRATCH', '/tmp/claude-0/s/060783376391/scratchpad')
+SCR = os.path.abspath(os.environ.get('KIGEN_SCRATCH') or os.path.join(tempfile.gettempdir(), 'kigen-scratch'))   # KiCad must see it as /scratch
+os.makedirs(f'{SCR}/kigen', exist_ok=True)
 JAVA = os.environ.get('KIGEN_JAVA', '/usr/lib/jvm/java-25-openjdk-amd64/bin/java')
 FR = os.environ.get('KIGEN_FREEROUTING', '/opt/avkit/fr/freerouting.jar')
 K10 = os.environ.get('KIGEN_K10', 'k10')
 ENV = {k: v for k, v in os.environ.items() if k not in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS')}
+SEEN = []
 
 
 def inner(path):
@@ -37,7 +40,17 @@ def inner(path):
     raise ValueError(path)
 
 
+def visible():
+    """Stop with a clear text if the KiCad 10 root does not show SCR as /scratch."""
+    if not SEEN:
+        with tempfile.NamedTemporaryFile(dir=f'{SCR}/kigen') as f:
+            if subprocess.run([K10, 'test', '-e', f'/scratch/kigen/{os.path.basename(f.name)}'], env=ENV).returncode:
+                raise SystemExit(f'KiCad does not see {SCR} as /scratch. Set KIGEN_SCRATCH to the folder that {K10} mounts there.')
+        SEEN.append(1)
+
+
 def k10(*args, check=True, timeout=1800):
+    visible()
     r = subprocess.run([K10, *args], capture_output=True, text=True, env=ENV, timeout=timeout)
     if check and r.returncode:
         raise SystemExit(f'{" ".join(args)[:200]}\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')

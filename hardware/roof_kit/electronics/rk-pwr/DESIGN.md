@@ -89,10 +89,11 @@ J1 (battery) and J101 (ground) are Wuerth 7466005R M5 press-on SMT studs, rated 
 
 **Battery cable.** The cable outside the pod has two 8 AWG wires per pole. All four wires run as one tight bundle from the pod to the battery posts. Two 8 AWG wires per pole drop 0.07 V per metre of cable at 33.6 A (CALC).
 
-- The loop of plus and minus together must stay at or below **4 µH**. Four wires in one bundle have about 0.36 µH per metre, so 8 m give about 3 µH. Two pole bundles 100 mm apart have about 1.5 µH per metre and reach 4 µH after 2.7 m (CALC with estimated values per metre).
+- The loop of plus and minus together must stay at or below **4 µH**. Four wires in one bundle have about 0.36 µH per metre. The cable may be 6.0 m long at most, which gives 2.8 µH with both ends ([cable](../../mechanical/cable/README.md)). Two pole bundles 100 mm apart have about 1.5 µH per metre and reach 4 µH after 2.7 m (CALC with estimated values per metre).
 - The minus wires go to the battery post, never to a body point far from the plus wires.
 - The fuse sits within 0.2 m of the battery: **40 A for the T4000 kit, 50 A for the T5000 kit**.
 - Keep both minus contacts of the pod connector. J11 pin 2 is tied to the ground plane without a fuse. If both minus contacts open, the supply current looks for a way through that pin, the service cable and the screens. So use an isolated USB adapter on the service port, and measure the resistance of the minus path at every service.
+- The housing of the pod is supply ground. The eight mounting holes of this board tie the ground plane to it. So the housing must be insulated from the roof and from every other metal part of the car. Swapped battery wires would put the housing at battery plus. A second path from the housing to the car body would then be a short circuit. Two checks before each start: the polarity at the pod plug with a meter, and the resistance from the housing to the roof with the kit unplugged.
 
 Why the loop matters: a converter with constant output power is a negative resistance at its input. With too much inductance in the cable the input filter starts to swing. `sim/run_sims.py` runs the converter model at constant load, pushes it by 20 W for 1 ms and looks at VIN_PWR.
 
@@ -545,7 +546,7 @@ Three areas of In2 are closed to tracks, because the pours there carry the main 
 
 With signals on the outer layers only, the autorouter left 202 of 327 connections open after its first pass, so In2 was opened for signals. The ground plane that the converters need is In1, and it stays whole. The only holes in it are the clearances of vias and pins.
 
-There is no controlled impedance net. The service CAN pair is short and runs at 2 Mbit/s or less in the data phase. Tracks and gaps are 0.16 mm at least, which is close to the usual limit for 70 µm copper (MEM). The board maker must confirm it, see the order notes.
+There is no controlled impedance net, and the job file does not ask for it. The service CAN pair is short and runs at 2 Mbit/s or less in the data phase. Tracks and gaps are 0.16 mm at least, which is close to the usual limit for 70 µm copper (MEM). The board maker must confirm it, see the order notes.
 
 **Order notes.** The gerber zip holds these notes for the board maker as plain text. They are the file [order-notes.txt](order-notes.txt). [order_notes.py](order_notes.py) compares them with the drill file, the job file and this section, and then puts them into the zip:
 
@@ -561,10 +562,12 @@ RK-PWR rev B, notes for the board maker. Please confirm every point before produ
 4. Fill these holes: 138 holes of 0.20 mm (T1), 66 of 0.30 mm (T4) and 6 of 0.33 mm (T5). They sit in the large solder pads of
    17 parts. Resin filled, copper capped and plated flat, IPC-4761 type VII. An open or only tented hole there is not allowed.
 5. Do not fill the holes of T7 to T13 (0.50, 1.00, 1.02, 1.20, 1.80, 3.20 and 6.20 mm) and the holes in rk-pwr-NPTH.drl.
-6. No controlled impedance. The job file says yes, that entry does not count.
+6. No controlled impedance.
 7. Panel: a frame with conveyor rails, tooling holes and three fiducials on both sides. The bottom side has parts but no fiducials of
    its own. Agree the frame with the assembler. Connectors stand at the board edges, so cut no slot under them.
 8. Electrical test of every board against the netlist in the gerber attributes.
+9. For the assembler: solder the through-hole pins of J2 to J5, J8 to J11, J14 and JP1 by hand or with a selective machine. No wave and no
+   solder bath. Parts on the bottom side stand as close as 0.4 mm to these pins.
 
 If the drawing data or the job file say something else, these notes count. Ask before you change anything.
 ```
@@ -921,7 +924,7 @@ From [build-report.json](build-report.json), written by the build:
 | Track segments, vias | 4675, 1624 |
 | Build result | ok |
 
-The toolkit leaves some KiCad checks off for all boards of this kit. In the ERC these are pins off the grid and three library and footprint link checks. In the DRC they are the silkscreen, text size, missing courtyard and library comparison checks. Look at the silkscreen in the gerber viewer before ordering. The build also prints a warning that bottom parts near J5 to J10 and J11 overlap earlier fixed parts. It counts the outline of a through-hole connector on both sides of the board. The DRC compares the courtyards of each side and finds no overlap.
+The toolkit leaves some KiCad checks off for all boards of this kit. In the ERC these are pins off the grid and three library and footprint link checks. In the DRC they are the silkscreen, text size, missing courtyard and library comparison checks. Look at the silkscreen in the gerber viewer before ordering. The build also prints a warning that bottom parts near J5 to J10 and J11 overlap earlier fixed parts. It counts the outline of a through-hole connector on both sides of the board. The DRC compares the courtyards of each side and finds no overlap. But the pads of some bottom parts are only 0.4 mm away from the pins of the connectors. Point 9 of the order notes tells the assembler how to solder them.
 
 Other scripts:
 
@@ -973,7 +976,8 @@ No full vendor datasheet could be opened during the design. Check these before b
 | 15 | D114 BAS416 | It keeps EN_UVLO below the 5.5 V of the LMV331 (MEM) and must not move the lockout | Leakage at 3.3 V and 85 °C, forward voltage at 0.2 to 0.4 mA |
 | 16 | J8 105314-1112 | The code comes from distributor listings (EX) | The drawing of the 12-pin type: black, tin, pin 1, pegs |
 | 17 | Board maker limits | 0.16 mm tracks and gaps on 70 µm copper, 0.5 / 0.25 mm vias | Ask the board maker before ordering. Some want 0.2 mm for this copper weight (MEM) |
-| 18 | Order codes of the passives | Most resistor codes follow the coding rule of the maker and were not seen in a listing (column Origin of passives.csv) | Stock and exact code before ordering. First the parts for high voltage: C1, C2, C3, C7, R3, R4, R59, R146, R147, R160, R163, R164 |
+| 18 | C12 to C15 and C40 to C43, CL32B475KCVZW6E, 4.7 µF 100 V X7R 1210 | One shop lists the code as obsolete, others as in stock (EX). The eight parts carry the ripple current of the converter inputs | Stock before the order. Second source: Murata GRM32DC72A475KE01L, 4.7 µF 100 V 1210, X7S (EX). X7S loses up to 22 % over temperature, X7R 15 %. Third: TDK C3225X7S2A475K200AB, X7S. The part may be 2.8 mm high at most |
+| 19 | Order codes of the passives | Most resistor codes follow the coding rule of the maker and were not seen in a listing (column Origin of passives.csv) | Stock and exact code before ordering. First the parts for high voltage: C1, C2, C3, C7, R3, R4, R59, R146, R147, R160, R163, R164 |
 
 Not done in this revision:
 
@@ -1035,3 +1039,4 @@ Compared with revision A, part by part and track by track:
 - Pours: VIN_PWR (F.Cu and In2.Cu) has a new tab for D113, +23V5 (F.Cu and In2.Cu) a new tab for C301, with two small GND pours on their other pins. VPROT and VSNS_FE have a notch at the taps of R201. All other pours have the same outline.
 - VBAT_RAW, VSRC, VCAR, SW, CS, VO, the feedback, compensation, gate drive and crystal nets are unchanged.
 - Silkscreen: revision, the J8 text, and four labels moved to make room for the larger connectors.
+- After the last check of revision B: the job file no longer asks for controlled impedance, and the order notes have point 9 for the assembler. Parts, nets, tracks, vias, holes and areas are the same as before, compared with a script.

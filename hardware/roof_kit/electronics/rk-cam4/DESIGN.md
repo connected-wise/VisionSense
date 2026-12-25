@@ -618,13 +618,31 @@ A healthy 2.4 W camera at 12 V reads about 67 steps (C). An open coax reads 0 to
 Stackup, from the board file (D): 35 um copper, 0.12 mm prepreg, 1.2 mm core, 0.12 mm prepreg, relative permittivity 4.5, 1.6 mm total. A 0.187 mm line over 0.12 mm gives 48.6 ohm with the IPC formula (C).
 Do **not** use the file `assets/stackup.csv` of the upstream project. It lists 0.474 mm dielectrics and does not match the board.
 
-Order notes for the board maker:
+**Holes in solder pads.** 32 of the 376 vias sit in the solder pads of U7, U9, J1, J6 and U4 (D). Upstream leaves them open. The 14 holes under U7 hold 2.2 mm³, and the paste on that pad leaves about 0.6 mm³ of solder with a 0.12 mm stencil (C). Open holes could take the solder away from the chip. So the order asks for filled and capped holes. Copper, holes and mask are the ones of upstream.
 
-- 4 layers, 1.6 mm, stackup as above, smallest track and gap 0.125 mm, smallest drill 0.35 mm.
-- ENIG surface. The board file and the job file say so. Upstream said "None".
-- Impedance control for both classes of the table, tolerance 10 %. The maker may change the track width to hit the impedance. The plane layers must stay solid under the GMSL2 and CSI-2 lines.
-- The ground areas on In1 and In2 come to 0.125 mm of the edge, ground vias to 0.18 mm (D). The maker may cut the planes back to 0.2 mm. Routed edges, no V-cut.
-- Parts sit on **both sides**, and the board has **no fiducials**. Order it in a frame of 5 mm with tooling holes and three fiducials on each side.
+**Order notes.** The gerber zip holds these notes for the board maker as plain text. They are the file [order-notes.txt](order-notes.txt). [scripts/order_notes.py](scripts/order_notes.py) compares them with the board file, the drill file and the job file:
+
+```text
+RK-CAM4 rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 75 x 60 mm, 4 layers, 1.6 mm, tolerance 10 %, ENIG, black mask, white print. Layer order and dielectrics stand in
+   rk-cam4-job.gbrjob. Finished copper 35 um on all four layers, inner layers too.
+2. Fill all 376 holes of 0.35 mm (T1 in rk-cam4-PTH.drl): resin filled, copper capped and plated flat, IPC-4761 type VII. 32 of them open
+   into solder pads: 14 under U7, 8 under J6, 5 under U9, 4 under J1 and 1 at U4. An open or only tented hole there is not allowed.
+   Pad 0.60 mm, ring 0.125 mm.
+3. Do not fill the plated holes of 1.45 mm (T2, 16 holes) and 3.70 mm (T3, 4 holes). There are no other holes.
+4. Smallest track 0.125 mm, smallest gap 0.125 mm.
+5. Controlled impedance, 10 %. The widths and gaps are the ones in the data. The maker may adjust the width to reach the target.
+     50 ohm single, F.Cu               0.187 to 0.20 mm wide              reference In1
+     90 ohm differential, F.Cu, B.Cu   0.155 mm wide, 0.125 mm gap        reference In1 and In2
+   Keep the planes under these lines whole. Send the stackup and the impedance report with the boards.
+6. The planes on In1 and In2 end 0.125 mm from the board edge, some ground vias 0.18 mm. You may cut the planes back to 0.2 mm.
+7. Panel: a frame of 5 mm with tooling holes and three fiducials on both sides. The board has parts on both sides and no fiducials of its
+   own. Agree the frame with the assembler. Routed edges, no V-cut.
+8. Electrical test of every board against the netlist in the gerber attributes.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.
+```
 
 Rules for later changes:
 
@@ -744,6 +762,8 @@ It rebuilds the whole board from the untouched upstream files, runs all checks a
 | New copper within 0.5 mm of these tracks | None |
 | Net classes, assignments, rules | 3, 32 and 19, all equal to upstream |
 | Board of 2026-12-25 against the board of 2026-12-23, checked once with a separate script | 2760 tracks and vias, 646 pads, 227 positions and 15 copper areas identical. Copper, mask, paste, silkscreen and drill files have the same content |
+| Marking of the vias as filled and capped, checked once with a separate script against the board before it | All parts, pads, tracks, vias and copper areas identical, and every line, flash and area in the gerber files too |
+| Order notes (`scripts/order_notes.py`) | All 10 checks pass. DESIGN.md, order notes, board file, drill file and job file agree |
 | Board file | 2.3 MB |
 
 Rules that are switched off. The upstream project ignores these, and we kept that:
@@ -753,7 +773,7 @@ Rules that are switched off. The upstream project ignores these, and we kept tha
 
 A separate run of the electrical rule check with every rule switched on found no pin-to-pin conflict. It added only notes on four-way junctions, footprint filters and library links. That run was made by hand on a copy and is not part of the script.
 
-Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers and drill files), `rk-cam4-placement.csv`, `rk-cam4-bom.csv` (49 lines, each with manufacturer and part number, column "Fitted" says no for H1 to H4, R10, R12, R14, R58 and R59). The eight parts that Antmicro leaves off (R8, R18, R48, R50, R61, R63, R68, R69) are in neither file. Drawings: `rk-cam4-schematic.pdf`, `rk-cam4-top.jpg`, `rk-cam4-bottom.jpg`. The FAKRA jacks in the pictures are plain shapes with an assumed height.
+Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers, drill files and order notes), `rk-cam4-order-notes.txt`, `rk-cam4-placement.csv`, `rk-cam4-bom.csv` (49 lines, each with manufacturer and part number, column "Fitted" says no for H1 to H4, R10, R12, R14, R58 and R59). The eight parts that Antmicro leaves off (R8, R18, R48, R50, R61, R63, R68, R69) are in neither file. Drawings: `rk-cam4-schematic.pdf`, `rk-cam4-top.jpg`, `rk-cam4-bottom.jpg`. The FAKRA jacks in the pictures are plain shapes with an assumed height.
 
 ## 15. Open items
 

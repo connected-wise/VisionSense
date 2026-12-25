@@ -1,6 +1,6 @@
 # RK-CAR rev A: changes against the Antmicro Jetson AGX Thor baseboard
 
-Base: `jetson-agx-thor-baseboard` 1.1.3, copyright 2025 to 2026 Antmicro, Apache License 2.0, commit 507847a5f806. Date of the changes: 2026-12-23, ECO-11 to ECO-18 on 2026-12-25.
+Base: `jetson-agx-thor-baseboard` 1.1.3, copyright 2025 to 2026 Antmicro, Apache License 2.0, commit 507847a5f806. Date of the changes: 2026-12-23, ECO-11 to ECO-19 on 2026-12-25.
 
 The scripts in `scripts/` make every change from the untouched upstream files. Nobody has built or tested this board. The reasons are in short here and in full in [DESIGN.md](DESIGN.md).
 
@@ -8,12 +8,12 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 
 | | Upstream | RK-CAR rev A |
 |---|---|---|
-| Outline, mounting holes, connectors | 180.1 x 100.1 mm | same place, same parts, except the order codes of J1 and J18 |
+| Outline, mounting holes, connectors | 180 x 100 mm | same place, same parts, except the order codes of J1 and J18 |
 | Layers, dielectrics, net classes | 10 layers | same. In6 has 18 instead of 35 µm copper |
 | Design rules | smallest hole 0.10 mm, hole to copper 0.22 mm, hole to hole 0.25 mm | 0.20 mm, 0.17 mm, 0.29 mm. Holes above 0.20 mm keep 0.22 mm to copper |
 | Differential pairs | 293 nets | same copper, checked by `scripts/verify_copper.py` |
 | Parts on the board | | 3 added, none removed |
-| Parts fitted in the RK1 build | | 67 left out, 7 added to the build, 7 values changed. 341 parts with another order code or value text, 297 of them in the build |
+| Parts fitted in the RK1 build | | 68 left out, 7 added to the build, 7 values changed. 341 parts with another order code or value text, 297 of them in the build |
 | Tracks | 22953 segments | 14 removed, 34 added, on 7 nets |
 | Vias | 3260 with 0.10 mm hole | 35 added, 1 moved by 0.5 mm. All small holes are 0.20 mm, filled and capped |
 | Size of the board file | 86 MB | 19.4 MB |
@@ -41,6 +41,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | ECO-16 | Order codes for 105 or 125 °C | All other 22 µF 0805, all 0.1 µF 0402, all 22 µF 0603, all 10 µF 0402, six 4.7 µF 0402 at the driver supplies, U3 (H grade). List in DESIGN.md section 12 | X5R ends at 85 °C, the board gets warmer beside the converters. Capacitors on 5 V rails are rated for 10 V. The eleven 10 µF 0402 on 5 V changed to a 10 V part, which is still X5R |
 | ECO-17 | Value text only: C30 and C34 read `C_4u7_35V_X5R_0603` | C30, C34 | Upstream writes 2.2 µF on C30 and orders 4.7 µF, 35 V. The order code was right |
 | ECO-18 | In6 with 18 µm copper (was 35 µm). Job file asks for controlled impedance | stackup | In5 and In6 are the two sides of one core. No impedance changed. DESIGN.md section 8.1 |
+| ECO-19 | Power connector for large FMC cards left out. J4 and J20 are no longer in the BOM and in the placement file | Out: J8 | RK-NET does not reach J8, and the connector is hard to buy. J4 and J20 are bare pads for a Tag-Connect cable |
 
 "Out" means the DNP attribute in the schematic and in the board. The footprints and the copper stay, so any of these parts can be fitted by hand.
 
@@ -53,7 +54,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 - R308 pin 2 cut from `~PWR_BTN` and joined to `+5V_AON` (F.Cu, 0.1 mm). `~PWR_BTN` goes round R308 on the left, its via moved by 0.5 mm, and a short piece on In5 follows.
 - Zones that touch a change are filled again. Outside the areas above the fill differs from upstream by slivers of at most 44 µm.
 - No differential pair and no reference plane under a pair was changed.
-- ECO-12 to ECO-18 move no copper. Against the version before them all 22973 track segments, 3295 vias and 5067 pads have the same place, size and net, and the zone fills are the same to less than 1 µm. Only the holes changed.
+- ECO-12 to ECO-19 move no copper. Against the version before them all 22973 track segments, 3295 vias and 5067 pads have the same place, size and net, and the zone fills are the same to less than 1 µm. Only the holes changed.
 
 ## 4. Marking and files
 

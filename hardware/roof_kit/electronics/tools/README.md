@@ -19,6 +19,14 @@ vias, runs DRC with schematic parity, then writes gerbers, drill, placement, BOM
 KiCad 10 with its libraries, the Antmicro hardware-components library, Freerouting 2.x with Java 25, and Python 3.11+ with
 numpy, matplotlib and pillow. Paths come from the `KIGEN_*` environment variables at the top of `build.py` and `libs.py`.
 
+KiCad runs behind the command `k10`, a wrapper that shows the repository as `/work`, the Antmicro designs as `/ref` and one folder for
+temporary files as `/scratch`. Name that folder before you build:
+
+    export KIGEN_SCRATCH=/path/that/k10/mounts/as/scratch
+
+Without the variable the tools use the folder `kigen-scratch` in the temporary folder of the system. They stop with a message if KiCad
+does not see it.
+
 ## Finding parts
 
     python -m kigen.find sym 'ISO1044|TPS2660'      # symbols, KiCad and Antmicro ('ant:' prefix)
@@ -68,7 +76,8 @@ def build():
 - `b.spacing` adds distance between automatically placed parts (default 0.1 mm). Raise it when routing fails.
 - `make_symbol(...)` and `make_footprint(...)` define parts missing from both libraries, used as `local:NAME`. Cite the source
   of every pin table in the board file.
-- Stackups: 4L, 4L-2oz, 6L, 6L-2oz, see `stackups.py`.
+- Stackups: 4L, 4L-2oz, 6L, 6L-2oz, see `stackups.py`. `z=False` in a stackup says that no line needs a target impedance. The job file
+  for the board maker then says so too. 4L-2oz has it.
 
 ## Order codes of passive parts
 

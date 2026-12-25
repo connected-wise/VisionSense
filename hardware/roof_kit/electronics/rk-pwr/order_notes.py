@@ -4,6 +4,7 @@ board file. Run it after every build with --to out, because the build writes a n
     python order_notes.py
 """
 import collections
+import csv
 import json
 import os
 import re
@@ -58,7 +59,7 @@ check('revision, layers, finish, thickness', f'rev {g["ProjectId"]["Revision"]},
 check('copper 70 um on every layer', [m['Thickness'] for m in job['MaterialStackup'] if m['Type'] == 'Copper'] == [.07] * 4)
 least = [min(r[k] for r in job['DesignRules'] for k in ks if r.get(k)) for ks in (('MinLineWidth',), ('PadToPad', 'PadToTrack', 'TrackToTrack', 'TrackToRegion', 'RegionToRegion'))]
 check('smallest track and gap', f'Smallest track {least[0]:.2f} mm, smallest gap {least[1]:.2f} mm' in flat, least)
-check('impedance entry of the job file', g['ImpedanceControlled'] == ('The job file says yes' in flat))
+check('no controlled impedance', not g.get('ImpedanceControlled') and '6. No controlled impedance.' in flat)
 
 with tempfile.TemporaryDirectory(dir=SCR) as tmp:
     k10('python3', inner(f'{HERE}/../rk-net/route_dump.py'), inner(f'{HERE}/rk-pwr.kicad_pcb'), inner(f'{tmp}/d.json'))
@@ -68,6 +69,14 @@ check('vias with a 0.10 mm ring', min(v[3] - v[4] for v in d['vias']) > .199 and
 smd = [(q[1], Polygon(q[4])) for q in d['pads'] if not q[7] and not q[1].startswith(('H', 'TP', 'FID'))]
 hit = {(v[1], v[2]) for v in d['vias'] for _, p in smd if p.distance(Point(v[1], v[2])) < v[4] / 2}
 check('no via opens into a solder pad', not hit and 'None of them opens into a solder pad' in flat, len(hit))
+# through-hole pins and the solder pads of fitted parts on the bottom side
+fitted = {r for b in csv.DictReader(open(f'{HERE}/fab/rk-pwr-bom.csv', encoding='utf-8')) if b['Fitted'] == 'yes' for r in b['References'].split()}
+wide = {(x, y) for x, y, dia, np in d['holes'] if dia > .45 and not np}
+pins = [(q[1], Polygon(q[4])) for q in d['pads'] if q[7] and (q[5], q[6]) in wide and q[1] in fitted and q[1] not in ('J1', 'J101')]        # J1 and J101 are soldered as SMT parts
+low = [Polygon(q[4]) for q in d['pads'] if not q[7] and q[3] == [5] and q[1] in fitted]
+near = min(p.distance(q) for _, p in pins for q in low)
+check('through-hole parts', sorted({r for r, _ in pins}) == sorted('J2 J3 J4 J5 J8 J9 J10 J11 J14 JP1'.split()) and 'pins of J2 to J5, J8 to J11, J14 and JP1' in flat)
+check('distance to the parts on the bottom side', f'as close as {near:.1f} mm' in flat, f'{near:.2f} mm')
 small = {(x, y) for x, y, dia, np in d['holes'] if dia < .45 and not np}
 owner = {q[1] for q in d['pads'] if q[7] and (q[5], q[6]) in small}
 check('parts with holes in the large pad', f'large solder pads of {len(owner)} parts' in flat, len(owner))

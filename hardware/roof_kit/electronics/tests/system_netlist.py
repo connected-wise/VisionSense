@@ -4,7 +4,7 @@
 Reads the copper netlists from the KiCad board files, joins them through connections.yaml and tests the joined net.
 Usage:
   python3 system_netlist.py                   all checks, about 5 s, exit code 1 on a FAIL
-  python3 system_netlist.py --selftest        put ten faults into the netlist in memory and show that each one is found
+  python3 system_netlist.py --selftest        put fourteen faults into the netlist in memory and show that each one is found
   python3 system_netlist.py --sch             also export the schematics with kicad-cli and compare them with the boards
   python3 system_netlist.py --root DIR        read the board folders from DIR (for example a copy with a changed pin)
   python3 system_netlist.py --connections F   use another connection table
@@ -233,6 +233,22 @@ class Result:
 def ends(c): return [e for e in 'ab' if 'board' in c[e]]
 
 
+COLOUR, PLATING = {'1': 'black', '2': 'natural'}, {'1': 'tin', '2': 'gold'}
+
+
+def nano_fit(code):
+    """What the order code of a Nano-Fit header says: one or two rows, colour, plating, contacts, and the key and plug that follow from them."""
+    m = re.match(r'^(105313|105309|105430|105314|105310)-([12])([12])(\d\d)$', code or '')
+    if not m: return None
+    n = int(m.group(4)); rows = 2 if m.group(1) in ('105314', '105310') else 1; c = COLOUR[m.group(2)]
+    return dict(family='Nano-Fit', gender='pins', way=n, rated_a=3.0, plating=PLATING[m.group(3)], key=f'NF-{rows}x{n // rows}-{c}', takes=[f"{'105308' if rows == 2 else '105307'}-{m.group(2)}2{n:02d}"])
+
+
+def part_type(D, code):
+    """The entry of the table. A Nano-Fit header that is not in the table gets what its order code says, so that the later checks still see it."""
+    return D['connector_parts'].get(code) or nano_fit(code)
+
+
 def check_parts(N, R):
     R.section('1 Connectors: part, contacts, plug, use')
     used = defaultdict(set); D = N.d
@@ -242,15 +258,20 @@ def check_parts(N, R):
             p = N.b[bd].parts.get(ref)
             if not R.add(p is not None, f"{c['id']}: {bd} {ref} exists"): continue
             R.add(not p['dnp'], f"{c['id']}: {bd} {ref} is fitted")
-            k = D['connector_parts'].get(p['mpn'])
-            if not R.add(k is not None, f"{c['id']}: {bd} {ref} part {p['mpn'] or '(no order code)'} is in connector_parts"): continue
-            c[e]['type'] = k
+            k = part_type(D, p['mpn']); c[e].pop('type', None)
+            R.add(p['mpn'] in D['connector_parts'], f"{c['id']}: {bd} {ref} part {p['mpn'] or '(no order code)'} is in connector_parts")
+            if k is None: continue
+            c[e]['type'] = k; nf = nano_fit(p['mpn'])
+            if nf:
+                bad = [f'{x} {k[x]}, the code says {nf[x]}' for x in ('way', 'plating', 'key', 'takes') if k[x] != nf[x]]
+                R.add(not bad, f"{c['id']}: {bd} {ref} {p['mpn']}, order code and table agree on contacts, plating, colour and plug" + (f'. Not so: {"; ".join(bad)}' if bad else ''))
             n = len([q for q in p['pin'] if q[:2] not in ('MP', 'SH')])
             if k['way'] > 1: R.add(k['way'] == n, f"{c['id']}: {bd} {ref} has {k['way']} contacts, the file has {n}")
             plug = c.get('harness_plug_' + e)
             if plug: R.add(plug in k['takes'], f"{c['id']}: plug {plug} fits {bd} {ref} ({p['mpn']})")
         if len(ends(c)) == 2 and not c.get('harness_plug_a'):
             a, b = (N.b[c[e]['board']].parts[c[e]['ref']]['mpn'] for e in 'ab')
+            if a not in D['connector_parts'] or b not in D['connector_parts']: continue
             R.add(b in D['connector_parts'][a]['takes'] and a in D['connector_parts'][b]['takes'], f"{c['id']}: {a} mates with {b}")
             ga, gb = D['connector_parts'][a]['gender'], D['connector_parts'][b]['gender']
             R.add({ga, gb} == {'pins', 'socket'}, f"{c['id']}: {a} has {ga}, {b} has {gb}")
@@ -511,28 +532,49 @@ def check_i2c(N, R):
         R.add(not dup, f"{b['name']}, {b['segment']}: {len(got)} addresses, " + (f'clash {dup}' if dup else 'no clash'))
 
 
+def swap_result(P, Q):
+    """Two connectors that take the same plug, contact by contact. Gives the worst case: (level, text). Level 2 = a supply above 5 V meets something else,
+    1 = a supply of 5 V or less does, 0 = no supply meets anything but the same voltage or an open contact."""
+    level, txt, off = 0, '', []
+    for k in sorted(set(P) & set(Q), key=lambda q: (len(q), q)):
+        x, y = P[k], Q[k]
+        for g, h in ((x, y), (y, x)):
+            if g['kind'] != 'power' or h['kind'] == 'nc' or h['kind'] == 'power' and h['v'] == g['v']: continue
+            v = max(g['v'], h['v']) if h['kind'] == 'power' else g['v']; n = 2 if v > 5 else 1
+            if n > level: level, txt = n, f"contact {k}: {g['v']} V of {g['signal']} meets {h['signal']}" + (f" for {h['v']} V" if h['kind'] == 'power' else '') + (f". {g['limited_by']} limits the current" if g.get('limited_by') else '')
+        if x['kind'] != y['kind'] and 'power' not in (x['kind'], y['kind']): off.append(k)
+    if not level: txt = 'no supply meets anything but the same voltage or an open contact' + (f", signals differ on contact {', '.join(off)}" if off else '')
+    return level, txt
+
+
 def check_swap(N, R):
     R.section('12 Plugs that also fit another connector')
-    by = defaultdict(list)
-    for c in N.d['connections']:
+    by, single, D = defaultdict(list), defaultdict(list), N.d
+    for c in D['connections']:
         for e in ends(c):
-            if c[e].get('type') and len(c['pins']) > 1: by[c[e]['type']['key']].append((c, e))
-    for key, v in by.items():
+            if c[e].get('type'): (by if len(c['pins']) > 1 else single)[c[e]['type']['key']].append((c['id'], c[e]['board'], c[e]['ref'], {p[e]: p for p in c['pins']}))
+    for f in D.get('free_but_fitted') or []:
+        p = N.b[f['board']].parts.get(f['ref'])
+        if not R.add(p is not None and not p['dnp'], f"{f['board']} {f['ref']} is fitted and free"): continue
+        k = part_type(D, p['mpn'])
+        if not R.add(k is not None, f"{f['board']} {f['ref']} part {p['mpn']} is in connector_parts"): continue
+        for q in f['pins']: R.add(N.net(f['board'], f['ref'], q['a']) == q['net_a'], f"{f['board']} {f['ref']}.{q['a']} {q['signal']} is on {N.net(f['board'], f['ref'], q['a']) or 'nothing'}")
+        by[k['key']].append(('free', f['board'], f['ref'], {q['a']: q for q in f['pins']}))
+    why = D.get('same_plug') or {}
+    for key, v in sorted(by.items()):
+        name = ', '.join(f'{b} {r}' for _, b, r, _ in v)
+        if len(v) == 1: R.add(True, f"{key}: only {name}. " + why.get(key, 'The plug fits nowhere else in the kit')); continue
+        R.add(True, f'{key}: {name}' + (f'. {why[key]}' if key in why else '')); free = defaultdict(list)
         for i in range(len(v)):
             for j in range(i + 1, len(v)):
-                (c, e), (d, f) = v[i], v[j]
-                if c is d or e != f and False: continue
-                worst = 0; txt = ''
-                P = {p[e]: p for p in c['pins']}; Q = {p[f]: p for p in d['pins']}
-                for k in sorted(set(P) & set(Q), key=lambda q: (len(q), q)):
-                    x, y = P[k], Q[k]
-                    if (x['kind'], x.get('v')) == (y['kind'], y.get('v')): continue
-                    for g, h in ((x, y), (y, x)):
-                        if g['kind'] == 'power' and h['kind'] not in ('power', 'nc') and g['v'] > worst:
-                            worst = g['v']; txt = f"{g['v']} V of {g['signal']} meets {h['signal']}"
-                        if g['kind'] == 'power' and h['kind'] == 'power' and abs(g['v'] - h['v']) > worst:
-                            worst = max(g['v'], h['v']); txt = f"{g['v']} V meets {h['signal']} for {h['v']} V"
-                if worst: R.warn(f"{key}: {c[e]['board']} {c[e]['ref']} ({c['id']}) and {d[f]['board']} {d[f]['ref']} ({d['id']}) take the same plug. Swapped: {txt} on contact level")
+                (c, b1, r1, P), (d, b2, r2, Q) = v[i], v[j]
+                if c == d: continue                             # the two ends of one cable
+                level, txt = swap_result(P, Q); text = f'{key}: {b1} {r1} ({c}) and {b2} {r2} ({d}) take the same plug. {txt}'
+                if level == 1 and 'free' in (c, d): free[f'{b2} {r2}' if d == 'free' else f'{b1} {r1}'].append((c if d == 'free' else d, txt))
+                else: R.add(level == 0, text)
+        for f, w in free.items(): R.warn(f"{key}: {f} stays free but takes the plugs of {', '.join(dict.fromkeys(x for x, _ in w))}. Worst case, {w[0][1]}. Close it with a cap or tape")
+    for key, v in sorted(single.items()):
+        if len(v) > 1: R.add(key in why, f"{key}: {', '.join(f'{b} {r}' for _, b, r, _ in v)}. " + why.get(key, 'No word in same_plug on what a swap does'))
 
 
 def check_feed(N, R):
@@ -554,8 +596,24 @@ def check_feed(N, R):
     R.add(True, 'all other drivers share the supply group of the receiver, or the receiver allows it')
 
 
+def check_harness(N, R, path):
+    """The plugs in the cable list of mechanical/cable/cable.py against the plugs of the table. A difference is a WARN, because the table follows the boards."""
+    R.section('14 Plugs in the cable list')
+    if not os.path.exists(path): R.warn(f'{os.path.basename(path)} not found, not compared'); return
+    text = open(path, encoding='utf-8').read()
+    for c in N.d['connections']:
+        m = re.search(rf"'{re.escape(c['id'])}': \('([^']*)', '([^']*)', '[^']*', [\d.]+, '([^']*)', '([^']*)'", text)
+        for e in 'ab':
+            want = c.get('harness_plug_' + e) or ''
+            i = next((i for i in (1, 2) if m and 'board' in c[e] and re.search(rf"{c[e]['board']} {c[e]['ref']}\b", m.group(i))), 0)
+            if not i or not re.match(r'^\d+-\d+(-\d+)?$', want): continue
+            got = m.group(2 + i); text_ = f"{c['id']}: plug on {c[e]['board']} {c[e]['ref']} is {want}"
+            if want in got: R.add(True, text_)
+            else: R.warn(f"{text_}, {os.path.basename(path)} says {got}")
+
+
 def check_sch(N, R, root):
-    R.section('14 Schematic against copper')
+    R.section('15 Schematic against copper')
     tmp = tempfile.mkdtemp(dir=os.environ.get('SYSTEM_NETLIST_TMP'))
     done = {}
     for n, v in N.d['boards'].items():
@@ -579,6 +637,14 @@ FAULTS = [      # what is changed, then the pins whose nets are exchanged
     ('plus and minus of a CSI lane exchanged', 'RK-CAM4-A', 'J6', '7', '8'),
     ('data and clock of the camera I2C exchanged', 'RK-CAR', 'J10', '39', '40'),
     ('address pin of an expander exchanged with ground', 'RK-PWR', 'U29', '21', '12'),
+]
+
+
+PART_FAULTS = [     # a connector goes back to another order code: what, board, part, order code
+    ('natural header of the RK-NAV cable replaced by the black one of the radar CAN', 'RK-NET', 'J7', '105310-1110'),
+    ('radar supply header back to 2x5', 'RK-PWR', 'J8', '105314-1110'),
+    ('lidar header back to the 1x2 type of the camera boards', 'RK-PWR', 'J5', '105313-1102'),
+    ('gold contacts back on the 12 V input of a camera board', 'RK-CAM4-A', 'J1', '105430-1202'),
 ]
 
 
@@ -607,7 +673,12 @@ def self_test(N, spec):
         swap(N, bd, ref, a, b)
         real = [x for s, x in new if not s.startswith('2 ')]; missed += not real
         print(f"{'found ' if real else 'MISSED'} {text} ({bd} {ref}.{a}/{b}): {len(new)} FAIL" + (f', for example "{real[0]}"' if real else ''))
-    print(f'{len(FAULTS)} faults, {missed} missed'); return missed
+    for text, bd, ref, code in PART_FAULTS:
+        p = N.b[bd].parts[ref]; old = p['mpn']; p['mpn'] = code; fresh = lambda: {(k, s, x) for k, s, x in run(Net(N.d, None, N.b), spec).rows if k in ('FAIL', 'WARN')}
+        new = fresh(); p['mpn'] = old; new -= fresh()
+        want = '1 ' if '1202' in code else '12 '; real = sorted(x for k, s, x in new if s.startswith(want)); missed += not real      # the plug swap must be found by section 12 itself
+        print(f"{'found ' if real else 'MISSED'} {text} ({bd} {ref} = {code}): {len(new)} FAIL or WARN" + (f', for example "{next((x for x in real if "contact" in x or "plating" in x), real[0])}"' if real else ''))
+    print(f'{len(FAULTS) + len(PART_FAULTS)} faults, {missed} missed'); return missed
 
 
 def main():
@@ -621,7 +692,7 @@ def main():
         for p in c['pins']: p['a'], p['b'] = str(p['a']), str(p['b'])
     N = Net(data, o.root)
     if o.selftest: return 1 if self_test(N, spec) else 0
-    R = run(N, spec)
+    R = run(N, spec); check_harness(N, R, os.path.join(HERE, '..', '..', 'mechanical', 'cable', 'cable.py'))
     if o.sch: check_sch(N, R, o.root)
     for k, s, x in R.rows:
         if k == 'SECTION': print(f"\n{x}: {R.count('ok', s)} ok, {R.count('FAIL', s)} FAIL, {R.count('WARN', s)} WARN")

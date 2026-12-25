@@ -69,7 +69,7 @@ fab() {         # fabrication outputs, schematic PDF, pictures
     (cd "$W/fab" && python3 -m zipfile -c "$S/fab/rk-car-gerbers.zip" ./*)
     cp "$W"/fab/*.drl "$S/fab/"
     k10 kicad-cli pcb export pos --format csv --units mm --side both --exclude-dnp -o "$R/fab/rk-car-placement.csv" "$R/rk-car.kicad_pcb" | tail -1
-    sed -i '/^"TP[0-9]/d' "$S/fab/rk-car-placement.csv"           # test points are copper, not parts
+    sed -i -E '/^"(TP[0-9]+|J4|J20)"/d' "$S/fab/rk-car-placement.csv"   # test points and the pads for the Tag-Connect cable are copper, not parts
     python3 -B "$S/scripts/bom.py" "$W/rk-car.net" "$W/up.net" "$S/fab/rk-car-bom.csv"
     k10 kicad-cli sch export pdf -o "$R/rk-car-schematic.pdf" "$R/rk-car.kicad_sch" | tail -1
     for side in top bottom; do

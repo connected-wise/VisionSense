@@ -418,7 +418,7 @@ print(f'  budget of the compact pod in spec.yaml: T4000 {90 / .95 + spec_:.0f} W
 print(f'  board limit 300 W: {i_in:.1f} A at 9.5 V, {i_in / 50 * 100:.0f} % of a 50 A fuse, {i_in / 40 * 100:.0f} % of a 40 A fuse')
 awg8 = 2.06e-3
 print(f'  kit wiring, two 8 AWG per pole: {awg8 * 1e3:.2f} mOhm per metre of cable (out and back), {i_in * awg8:.2f} V per metre at {i_in:.1f} A')
-print(f'  loop inductance: about 0.36 uH per metre with the four wires in one bundle, {8 * .36:.1f} uH at 8 m; about 1.5 uH per metre with the poles 100 mm apart, 4 uH after {4 / 1.5:.1f} m')
+print(f'  loop inductance: about 0.36 uH per metre with the four wires in one bundle, {6 * .36:.1f} uH at 6 m; about 1.5 uH per metre with the poles 100 mm apart, 4 uH after {4 / 1.5:.1f} m')
 
 # ================================================================================================ copper
 head('Copper, IPC-2221, 2 oz (70 um) on every layer')

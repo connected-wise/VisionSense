@@ -40,7 +40,7 @@ def main(net, upnet, path):
     new, old = parts(net), parts(upnet)
     rows = collections.defaultdict(list)
     for r, p in new.items():
-        if not p['mpn'] and r.startswith(('TP', 'H', 'FID', 'LOGO')):
+        if not p['mpn'] and r.startswith(('TP', 'H', 'FID', 'LOGO')) or r in c.CABLE_PADS:
             continue
         why = '. '.join(x for x in (CHANGED.get(r), (c.new_part(r, old[r]['mpn']) or [''] * 5)[4] if r in old else '') if x)
         was = 'part not in upstream' if r not in old else 'no' if old[r]['dnp'] else 'yes'
@@ -56,6 +56,11 @@ def main(net, upnet, path):
     print(f'BOM: {len(rows)} lines, {len(fit)} parts fitted in RK1, {sum(map(len, rows.values())) - len(fit)} not fitted, fitted without MPN: {nompn}')
     lost = sorted(set(old) - set(new)), sorted(set(new) - set(old))
     print('parts removed and added against upstream:', *lost)
+    assert all(new[r]['nobom'] for r in c.CABLE_PADS)
+    placed = {r['Ref'] for r in csv.DictReader(open(os.path.join(os.path.dirname(path), 'rk-car-placement.csv'), encoding='utf-8'))}
+    print(f'placement file: {len(placed)} lines, the same parts as the fitted parts of the BOM: {placed == set(fit)}')
+    if placed != set(fit):
+        raise SystemExit(sorted(placed ^ set(fit)))
 
 
 if __name__ == '__main__':

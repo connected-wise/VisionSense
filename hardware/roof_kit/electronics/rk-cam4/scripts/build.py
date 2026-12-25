@@ -3,7 +3,8 @@
     /opt/avkit/venv/bin/python scripts/build.py [--to check|out] [--fresh] [-n N]
 
 Steps: copy upstream, upgrade it to the KiCad 10 format, apply edit_sch.py, strip_art.py, edit_pcb.py,
-compare the high speed copper with upstream (verify_copper.py), ERC, DRC with schematic parity, outputs.
+compare the high speed copper with upstream (verify_copper.py), ERC, DRC with schematic parity, outputs,
+order notes (order_notes.py).
 Paths come from environment variables: RKCAM4_UPSTREAM (folder with gmsl-deserializer), KIGEN_SCRATCH.
 """
 import argparse
@@ -118,6 +119,7 @@ def outputs(d, tmp, parts):
     from PIL import Image
     for s in ('top', 'bottom'):
         Image.open(f'{tmp}/out-{s}.png').convert('RGB').save(f'{d}/{NAME}-{s}.jpg', quality=88)
+    host('order_notes.py')
     print(f'  outputs written, BOM has {n} lines')
     return placement
 

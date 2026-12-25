@@ -8,9 +8,9 @@ This document describes the board for the compact pod (one lidar, six cameras). 
 
 | Item | Value |
 |---|---|
-| Revision | A, 2026-12-25, ECO-01 to ECO-18. **Never built, never powered.** The values below are calculated, simulated, measured in the layout file or read from documents |
-| Size | 180.1 x 100.1 mm, 10 layers, 1.69 mm thick (stackup in the board file, includes the mask) |
-| Parts, variant RK1 | 907 fitted, 173 not fitted, 186 BOM lines (fiducials included, no test points) |
+| Revision | A, 2026-12-25, ECO-01 to ECO-19. **Never built, never powered.** The values below are calculated, simulated, measured in the layout file or read from documents |
+| Size | 180 x 100 mm, 10 layers, 1.69 mm thick (stackup in the board file, includes the mask) |
+| Parts, variant RK1 | 904 fitted, 174 not fitted, 185 BOM lines (fiducials included, no test points) |
 | Supply | 23.5 V ±2 % on J2, 11 A continuous. RK-PWR allows peaks up to its fault limit of 27.5 A |
 | Module | Jetson T4000 (standard) or T5000, connector 203456-0008 |
 | Schematic | [rk-car-schematic.pdf](rk-car-schematic.pdf) |
@@ -474,8 +474,8 @@ The design rules of the project follow: smallest hole 0.20 mm, hole to copper 0.
 ```text
 RK-CAR rev A, notes for the board maker. Please confirm every point before production.
 
-1. Board: 10 layers, 1.69 mm with solder mask, tolerance 10 %, ENIG, black mask, white print. Layer order, dielectrics and copper weights
-   stand in rk-car-job.gbrjob. Outer copper 35 um finished. All eight inner layers 18 um, In6 as well.
+1. Board: 180 x 100 mm, 10 layers, 1.69 mm with solder mask, tolerance 10 %, ENIG, black mask, white print. Layer order, dielectrics and
+   copper weights stand in rk-car-job.gbrjob. Outer copper 35 um finished. All eight inner layers 18 um, In6 as well.
 2. 3285 holes of 0.20 mm (T1 and T2 in rk-car-PTH.drl): drill tool 0.20 mm, resin filled, copper capped and plated flat, IPC-4761 type VII.
    1059 of them open into solder pads (968 pads). An open or only tented hole there is not allowed. Pad 0.45 mm, ring in the data
    0.125 mm, aspect ratio 8.5 to 1.
@@ -491,6 +491,10 @@ RK-CAR rev A, notes for the board maker. Please confirm every point before produ
      90 ohm, In2 and In7         0.125 mm wide, 0.10 mm gap   reference: the planes above and below
    Send the stackup and the impedance report with the boards.
 7. Electrical test of every board against the netlist in the gerber attributes.
+8. Panel: a frame with 5 mm rails and tooling holes. The board has four fiducials on each side. Parts and connectors stand close to the
+   edges on both sides. Agree the frame with the assembler. Routed edges, no V-cut, no slot under a connector.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.
 ```
 
 **For the assembly house.** Stencil 0.127 mm or thicker, for the ball connectors J1 and J18. X-ray J18 (and J1 of RK-NET) on the first boards. The placement file holds the fitted parts and the eight fiducials, no test points.
@@ -913,8 +917,8 @@ J3 is the flash port. USB0 of the module goes straight to it.
 | J14 | M.2 key E 2242, PCIe C1 x1, USB 2.0 | free, for a radio card |
 | J15 | 4-pin fan, 12 V. Pin 1 ground, 2 +12 V through R25, 3 tachometer, 4 PWM | inside fan of the pod, cable W17. The two outside fans connect to RK-PWR |
 | J16, J17 | JST-SH 4-pin, 3.3 V I2C5 | free |
-| J8 | Samtec UMPT, 3.3 V, 5 V and VCC for large FMC cards | not used |
-| J4, J20 | Tag-Connect pads: flash of the USB-PD controller, JTAG | service only |
+| J8 | Samtec UMPT, 3.3 V, 5 V and VCC for large FMC cards | not used, not fitted (ECO-19) |
+| J4, J20 | Tag-Connect pads: flash of the USB-PD controller, JTAG | service only. Bare pads, no part |
 | J21 | reset, recovery, power button | not fitted |
 
 Buttons on the top side: S1 reset, S2 and S3 user, S5 power, S6 recovery.
@@ -1032,7 +1036,7 @@ In the closed pod S6 cannot be reached. A running system can go to recovery by s
 | U3 | LTC6994HDCB-1#TRMPBF | -40 to 125 °C | C grade, specified 0 to 70 °C |
 
   All order codes come from distributor listings and maker pages in a web search (EX). The maker data sheets could not be opened. The 10 µF 0402 parts on 5 V stay X5R: no 10 V X6S part was found in that size. They reach 82 °C at 70 °C air and 87 °C at 75 °C air, 2 K over.
-- Still rated for 85 °C: C84, C359, C365, C366 and C404 (1 µF 25 V 0402), C30 and C34 (4.7 µF 35 V 0603), C138, C146, C226 and C251 (4.7 µF 25 V 0402), and 16 coupling capacitors of 0.22 µF. At 70 °C air all of them stay inside. At 75 °C air C146 reaches 88 °C and C138 87 °C, the others 86 °C or less (CALC, model of mechanical/pod/board_temperatures.py). C138 and C146 see up to 20 V, so the 10 V part does not fit there.
+- Still rated for 85 °C: C84, C359, C365, C366 and C404 (1 µF 25 V 0402), C30 and C34 (4.7 µF 35 V 0603), C138, C146, C226 and C251 (4.7 µF 25 V 0402), and 16 coupling capacitors of 0.22 µF. At 70 °C air all of them stay inside. At 75 °C air C146 reaches 88 °C and C138 87 °C, the others 86 °C or less (CALC, model of mechanical/pod/board_temperatures.py). This is a known limit of revision A. No 4.7 µF 25 V 0402 part in X6S was found in two searches (EX). C138 and C146 are on USBPD1_HV and USBPD2_HV. Since ECO-07a only U30 and two 0.1 µF capacitors are left on these nets, so they have no supply in the closed pod. Voltage can only come from a charger on a USB-C port on the bench, up to 20 V, so a 10 V part does not fit there either. Look again for warmer types before a test above 70 °C air.
 - **NVMe drive.** It hangs under the board and faces the pod floor. Put a 3 to 5 mm gap pad between the drive and the floor boss, and choose an industrial drive.
 - **C405 to C407** are 16.8 mm tall and stand on their own pads. The vibration-proof version of this capacitor was not confirmed. Fix them with a bead of silicone at the base, on two sides.
 - **No harness may cross under C405 to C407.** The 2.8 mm gap must stay free.
