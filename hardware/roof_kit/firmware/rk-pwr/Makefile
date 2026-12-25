@@ -56,8 +56,11 @@ LDFLAGS += src/g4/shared.ld $(if $(filter loader,$(IMAGE)),loader/loader.ld)
 HOSTCFLAGS += -O2
 $(addprefix $(BUILD)/host/,$(TESTS)): $(wildcard src/*.h src/boot/*.h tests/*.h)
 
-.PHONY: everything images coverage emulate check
+.PHONY: everything images coverage emulate check test-tool
 everything: test images emulate
+test: test-tool
+test-tool:
+	$(PYTHON) -B tests/test_service.py
 images:
 	+$(MAKE) --no-print-directory image IMAGE=app APP_OFFSET=0x8000
 	+$(MAKE) --no-print-directory image IMAGE=loader

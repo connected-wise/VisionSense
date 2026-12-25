@@ -499,7 +499,7 @@ static uint16_t status_bits(const nav_t *n)
     return (uint16_t)((n->rail == RAIL_GOOD ? RKP_NAV_STATUS_RAIL_3V3A_GOOD : 0u) | (n->gnss.state == GNSS_RUN && !n->gnss.failed ? RKP_NAV_STATUS_GNSS_CONFIGURED : 0u) |
                       (imu_running(&n->imu) ? RKP_NAV_STATUS_IMU_RUNNING : 0u) | (n->pulse[NAV_TRIGGER].set.on ? RKP_NAV_STATUS_TRIGGER_ON : 0u) |
                       (n->corrections_at != 0u && n->now - n->corrections_at < 10000u ? RKP_NAV_STATUS_CORRECTIONS_FLOWING : 0u) |
-                      (n->gnss.raw_on ? RKP_NAV_STATUS_RAW_ON : 0u) | (n->node.service ? RKP_NAV_STATUS_SERVICE_MODE : 0u));
+                      (n->gnss.raw_on ? RKP_NAV_STATUS_RAW_ON : 0u) | (rk_node_service(&n->node, UART) ? RKP_NAV_STATUS_SERVICE_MODE : 0u));
 }
 
 static uint16_t u16_of(uint32_t v) { return v > 0xffffu ? 0xffffu : (uint16_t)v; }
@@ -598,7 +598,6 @@ static uint8_t c_command(void *ctx, unsigned link, const rkp_frame_t *f)
 {
     nav_t *n = ctx;
 
-    (void)link;
     switch (f->type) {
     case RKP_ID_RTCM: {
         rkp_rtcm_t m;
@@ -626,7 +625,7 @@ static uint8_t c_command(void *ctx, unsigned link, const rkp_frame_t *f)
     }
     case RKP_ID_GNSS_TEXT: {
         rkp_gnss_text_t m;
-        if (!n->node.service)
+        if (!rk_node_service(&n->node, link))
             return RKP_RESULT_NOT_ALLOWED;
         if (rkp_gnss_text_decode(&m, f->payload, f->len) != RKP_OK || m.text_len == 0u)
             return RKP_RESULT_BAD_VALUE;
@@ -638,7 +637,7 @@ static uint8_t c_command(void *ctx, unsigned link, const rkp_frame_t *f)
         /* Not while a recording runs, and not before the running image is confirmed: the old one would be lost. */
         if (n->boot == NULL || (f->type == RKP_ID_FW_BEGIN && (n->unconfirmed || n->time.hold_step)))
             return RKP_RESULT_NOT_NOW;
-        return update_command(&n->update, f->type, f->payload, f->len, n->now);
+        return update_command(&n->update, f->type, f->payload, f->len, rk_node_service(&n->node, link), n->now);
     case RKP_ID_RESET: {
         rkp_reset_t m;
         if (rkp_reset_decode(&m, f->payload, f->len) != RKP_OK || m.mode < RKP_RESET_MODE_NORMAL || m.mode > RKP_RESET_MODE_FACTORY_PARAMETERS)

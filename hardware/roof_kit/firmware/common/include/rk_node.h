@@ -48,17 +48,19 @@ typedef struct {
     uint32_t next_heartbeat, next_info, next_replay;
     uint32_t last_mismatch;
     uint32_t last_host;
-    uint32_t service_until;
     uint32_t tx_dropped;
     uint32_t replay_from;
     uint16_t replay_left;
     uint8_t replay_link;
     uint8_t reset_cause, slot;
     uint8_t uid[12];
-    uint8_t service_link; /* where the service mode was opened */
     uint8_t stores;       /* writes of the settings that are allowed now */
     uint32_t store_at;
-    bool service, host_seen, mismatch_sent;
+    bool host_seen, mismatch_sent;
+    struct {
+        bool on;
+        uint32_t until;
+    } service[2]; /* UART, CAN. What one link opens gives no right to the other one */
 } rk_node_t;
 
 void rk_node_init(rk_node_t *n, const rk_node_config_t *cfg, rk_params_t *params, rk_evlog_t *log, uint8_t reset_cause, uint8_t slot, const uint8_t uid[12], uint32_t now_ms);
@@ -70,8 +72,10 @@ void rk_node_tick(rk_node_t *n, uint32_t now_ms);
 /* Sends on every link in links. The header time is now, or the given time. */
 bool rk_node_send(rk_node_t *n, unsigned links, uint8_t type, const uint8_t *payload, size_t len);
 bool rk_node_send_at(rk_node_t *n, unsigned links, uint8_t type, const uint8_t *payload, size_t len, uint64_t time_ns, uint8_t flags);
-/* Ends the service mode before its time. */
-void rk_node_service_end(rk_node_t *n);
+/* True if the service mode of one of these links is open. For a right, ask with the link that the command came from. */
+bool rk_node_service(const rk_node_t *n, unsigned links);
+/* Ends the service mode of one link before its time. */
+void rk_node_service_end(rk_node_t *n, unsigned link);
 /* Stores an event and sends it on all links. */
 void rk_node_event(rk_node_t *n, uint16_t code, uint8_t source, uint8_t severity, int32_t value);
 /* True if HOST_STATE came on the UART within the last timeout_ms. */

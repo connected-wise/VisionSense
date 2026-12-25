@@ -537,6 +537,7 @@ static void check_ms(void)
     if (P.pin_sup_ok) {
         rule(P.not_ready_ms <= 1050u, /* HOST_STATE comes once a second */ "motion permitted only with a ready module");
         rule(a->ctl.pwr.faults == 0u, "motion permitted only without a fault");
+        rule(a->ctl.pwr.state == RKP_POWER_STATE_RUNNING, "motion permitted only in the normal running state");
     }
     if (P.ch_on[8] || P.ch_on[9])
         rule(P.car_on, "camera boards only with the carrier");

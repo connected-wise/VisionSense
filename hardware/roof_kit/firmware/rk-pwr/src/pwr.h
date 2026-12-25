@@ -49,6 +49,7 @@
 #define ADC_GAP 19u               /* a missing result counts 19, a good one takes 1 back: more than 5 % missing add up. Proposed */
 #define ADC_GAP_FAULT 950u        /* 50 missing results in a row */
 #define ASK_LIMIT 300000u         /* longest time that SHUTDOWN can ask for */
+#define T_HOLD_ASK 600000u        /* a service hold that was asked for waits this long for the start of the kit. Proposed */
 
 typedef enum {
     ST_IDLE = 0,
@@ -67,7 +68,7 @@ typedef enum {
 typedef enum { CAR_OFF, CAR_RISE, CAR_SUPPLY, CAR_BOOT, CAR_UP, CAR_CAM_OFF, CAR_WAIT_DOWN } car_state_t;
 
 typedef struct {
-    uint32_t ignition_off_delay, battery_stop_delay, host_start_limit, host_restarts, shutdown_timeout; /* ms, except the count */
+    uint32_t ignition_off_delay, battery_stop_delay, host_start_limit, host_restarts, shutdown_timeout, service_hold; /* ms, except the count */
     int32_t battery_stop, battery_start, ignition_threshold, carrier_limit, loop_threshold;
     uint32_t channels; /* bits of enum rkp_channel */
 } pwr_config_t;
@@ -140,6 +141,10 @@ void pwr_tick(pwr_t *p, const pwr_in_t *in, pwr_out_t *out);
 /* Commands of the host. The results are enum rkp_result. */
 uint8_t pwr_channel_set(pwr_t *p, uint8_t channel, uint8_t action);
 uint8_t pwr_shutdown(pwr_t *p, uint8_t action, uint16_t timeout_s);
+/* The service hold: the carrier stays on without a host, nothing moves, the sensors stay off. console: the command came over the module UART.
+   Only from there the hold can begin with the carrier on. The caller has checked the service mode. The rules are in README.md. */
+uint8_t pwr_service_hold(pwr_t *p, uint8_t action, bool console);
+bool pwr_held(const pwr_t *p); /* the hold is on, not only asked for */
 /* service: from the service bus in service mode. Only then the lock after three over-voltage events opens. */
 void pwr_fault_clear(pwr_t *p, uint32_t mask, bool service);
 bool pwr_event_get(pwr_t *p, pwr_event_t *e);

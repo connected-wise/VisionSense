@@ -21,7 +21,8 @@ typedef enum {
 } bl_kind_t;
 
 typedef struct {
-    uint32_t magic, sequence, image_size, reserved;
+    uint32_t magic, sequence, image_size;
+    uint32_t older_ok; /* 1: service mode was on, the image may have a lower version than the running one */
     uint8_t sha256[32], signature[64];
     uint32_t crc, reserved2; /* in the last word that is written */
 } bl_header_t;
@@ -41,6 +42,6 @@ typedef struct {
 /* Finds the newest record. */
 void bootlog_open(bootlog_t *b, const rk_flash_t *flash, uint32_t base);
 /* Starts a new record in the other area. Erases three pages, about 70 ms. */
-bool bootlog_begin(bootlog_t *b, uint32_t image_size, const uint8_t sha256[32], const uint8_t signature[64]);
+bool bootlog_begin(bootlog_t *b, uint32_t image_size, const uint8_t sha256[32], const uint8_t signature[64], bool older_ok);
 bool bootlog_add(bootlog_t *b, bl_kind_t kind, uint16_t arg);
 #endif

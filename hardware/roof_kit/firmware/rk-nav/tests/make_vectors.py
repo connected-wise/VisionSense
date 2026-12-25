@@ -17,7 +17,7 @@ from sign_image import DEVELOPMENT  # noqa: E402
 ORDER = 2**252 + 27742317777372353535851937790883648493
 
 
-def image(seed, size, board=1, start=0x08008000):
+def image(seed, size, board=1, start=0x08008000, version=(0, 0, 0)):
     """Must do the same as make_image() in test_boot.c."""
     x, out = seed, bytearray()
     while len(out) < size:
@@ -25,7 +25,7 @@ def image(seed, size, board=1, start=0x08008000):
         out += struct.pack("<I", x)
     out = out[:size]
     struct.pack_into("<II", out, 0, 0x20002000, start + 0x401)
-    struct.pack_into("<IIIIIII", out, 0x200, 0x57464B52, board, 0, 0, 0, size, start)
+    struct.pack_into("<IIIIIII", out, 0x200, 0x57464B52, board | version[0] << 8 | version[1] << 16, version[2], 0, 0, size, start)
     return bytes(out)
 
 
@@ -37,11 +37,13 @@ def main():
     rng = random.Random(1)
     lines = ["/* SPDX-License-Identifier: Apache-2.0 */", "/* Written by tests/make_vectors.py. Do not edit. */", "#ifndef VECTORS_H", "#define VECTORS_H", "#include <stdint.h>", ""]
     lines.append(f"static const uint8_t test_key[32] = {c(DEVELOPMENT.public_key().public_bytes_raw())};")
-    lines.append("typedef struct {\n    uint32_t seed, size, board, start;\n    uint8_t sha256[32], signature[64];\n} image_vector_t;")
+    lines.append("typedef struct {\n    uint32_t seed, size, board, start, version, patch;\n    uint8_t sha256[32], signature[64];\n} image_vector_t;")
     lines.append("static const image_vector_t images[] = {")
-    for seed, size, board, start in ((1, 30000, 1, 0x08008000), (2, 34567, 1, 0x08008000), (3, 9001, 1, 0x08008000), (4, 20480, 2, 0x08008000), (5, 20480, 1, 0x08000000), (6, 227328, 1, 0x08008000), (7, 5000, 1, 0x08008000)):
-        h = hashlib.sha256(image(seed, size, board, start)).digest()
-        lines.append(f"    {{{seed}, {size}, {board}, 0x{start:08x}, {c(h)}, {c(DEVELOPMENT.sign(h))}}},")
+    for seed, size, board, start, version in ((1, 30000, 1, 0x08008000, (0, 0, 0)), (2, 34567, 1, 0x08008000, (0, 0, 0)), (3, 9001, 1, 0x08008000, (0, 0, 0)),
+                                              (4, 20480, 2, 0x08008000, (0, 0, 0)), (5, 20480, 1, 0x08000000, (0, 0, 0)), (6, 227328, 1, 0x08008000, (0, 0, 0)),
+                                              (7, 5000, 1, 0x08008000, (0, 0, 0)), (8, 12000, 1, 0x08008000, (0, 2, 0)), (9, 17000, 1, 0x08008000, (0, 1, 65535))):
+        h = hashlib.sha256(image(seed, size, board, start, version)).digest()
+        lines.append(f"    {{{seed}, {size}, {board}, 0x{start:08x}, 0x{version[0] << 8 | version[1] << 16:08x}, {version[2]}, {c(h)}, {c(DEVELOPMENT.sign(h))}}},")
     lines.append("};")
     lines.append("typedef struct {\n    uint8_t good, len;\n    uint8_t key[32], signature[64], message[64], sha256[32];\n} ed_vector_t;")
     lines.append("static const ed_vector_t ed_vectors[] = {")

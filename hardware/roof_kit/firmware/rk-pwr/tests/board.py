@@ -38,6 +38,7 @@ class Plant:
         self.regs = [{0: 0, 2: 0xFFFF, 4: 0, 6: 0xFFFF, 0x46: 0, 0x48: 0xFFFF} for _ in range(3)]
         self.en_edges, self.car_edges = [], []
         self.fan_rpm = [3000, 3000]
+        self.recovery = False                                                        # the module waits in recovery mode and draws nearly nothing
         self.loop = None                                                             # None: no stop button connected. True: closed
 
     def level(self, chip, bit, off):
@@ -73,7 +74,7 @@ class Plant:
 
     def current(self, n):
         if n == 12:
-            return 0 if not self.car_ms else 3500 if self.car_ms > 3100 else 50
+            return 0 if not self.car_ms else 3500 if self.car_ms > 3100 and not self.recovery else 50
         if n < 12:
             bit = n if n < 10 else n
             return 400 if self.bus > 20 and self.level(0, bit, 0) else 0
@@ -341,6 +342,7 @@ class Kit:
 
     def command(self, m, can=False, limit=200):
         (self.say_can if can else self.say)(m)
+        seq = self.seq                                                                 # HOST_STATE of run takes the next one
         self.state.pop('Ack', None)
-        self.until(lambda: getattr(self.state.get('Ack'), 'acked_seq', None) == self.seq, limit)
+        self.until(lambda: getattr(self.state.get('Ack'), 'acked_seq', None) == seq, limit)
         return self.state['Ack'].result

@@ -8,9 +8,11 @@
 
 #include "rk_cobs.h"
 #include "rk_crc32.h"
+#include "rk_fw_info.h"
 #include "rk_node.h"
 #include "rk_ring.h"
 #include "rk_sched.h"
+#include "rk_version.h"
 #include "rk_wdt.h"
 
 #define CHECK(x) \
@@ -691,18 +693,44 @@ static void test_node(void)
     SEND(RK_LINK_CAN, 3, SERVICE, service, .mode = 1, .key = 1, .timeout_s = 5);
     CHECK(ack(RKP_ID_SERVICE, 3) == RKP_RESULT_BAD_VALUE);
     SEND(RK_LINK_CAN, 4, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 5);
-    CHECK(ack(RKP_ID_SERVICE, 4) == RKP_RESULT_OK && node.service);
+    CHECK(ack(RKP_ID_SERVICE, 4) == RKP_RESULT_OK && rk_node_service(&node, RK_LINK_CAN));
     SEND(RK_LINK_CAN, 5, CHANNEL_SET, channel_set, .channel = 1, .action = 1);
     CHECK(ack(RKP_ID_CHANNEL_SET, 5) == RKP_RESULT_OK && commands == 3u);
     now += 5100u;
     rk_node_tick(&node, now);
-    CHECK(!node.service);
+    CHECK(!rk_node_service(&node, RK_LINK_UART | RK_LINK_CAN));
     /* The board can end it earlier. */
     SEND(RK_LINK_CAN, 6, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 3600);
-    CHECK(ack(RKP_ID_SERVICE, 6) == RKP_RESULT_OK && node.service && node.service_link == RK_LINK_CAN);
-    rk_node_service_end(&node);
+    CHECK(ack(RKP_ID_SERVICE, 6) == RKP_RESULT_OK && rk_node_service(&node, RK_LINK_CAN));
+    rk_node_service_end(&node, RK_LINK_CAN);
     SEND(RK_LINK_CAN, 7, CHANNEL_SET, channel_set, .channel = 1, .action = 1);
-    CHECK(ack(RKP_ID_CHANNEL_SET, 7) == RKP_RESULT_NOT_ALLOWED && commands == 3u && !node.service);
+    CHECK(ack(RKP_ID_CHANNEL_SET, 7) == RKP_RESULT_NOT_ALLOWED && commands == 3u && !rk_node_service(&node, RK_LINK_CAN));
+
+    /* Each link has its own service mode. What the module opens gives no right to the service bus, and the other way round. */
+    SEND(RK_LINK_UART, 7, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 20);
+    CHECK(ack(RKP_ID_SERVICE, 7) == RKP_RESULT_OK && rk_node_service(&node, RK_LINK_UART) && !rk_node_service(&node, RK_LINK_CAN));
+    SEND(RK_LINK_CAN, 8, CHANNEL_SET, channel_set, .channel = 1, .action = 1);
+    CHECK(ack(RKP_ID_CHANNEL_SET, 8) == RKP_RESULT_NOT_ALLOWED && commands == 3u);
+    const uint32_t kept = l.next_index;
+    SEND(RK_LINK_CAN, 9, EVENT_LOG_REQ, event_log_req, .action = RKP_LOG_ACTION_CLEAR);
+    CHECK(ack(RKP_ID_EVENT_LOG_REQ, 9) == RKP_RESULT_NOT_ALLOWED && l.next_index == kept);
+    SEND(RK_LINK_CAN, 10, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 5);
+    CHECK(ack(RKP_ID_SERVICE, 10) == RKP_RESULT_OK && rk_node_service(&node, RK_LINK_CAN));
+    SEND(RK_LINK_CAN, 11, SERVICE, service, .mode = 0);
+    CHECK(ack(RKP_ID_SERVICE, 11) == RKP_RESULT_OK && !rk_node_service(&node, RK_LINK_CAN) && rk_node_service(&node, RK_LINK_UART));
+    SEND(RK_LINK_CAN, 12, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 5);
+    CHECK(ack(RKP_ID_SERVICE, 12) == RKP_RESULT_OK);
+    now += 5100u; /* each one has its own time */
+    rk_node_tick(&node, now);
+    CHECK(!rk_node_service(&node, RK_LINK_CAN) && rk_node_service(&node, RK_LINK_UART));
+    SEND(RK_LINK_CAN, 13, SERVICE, service, .mode = 1, .key = RK_SERVICE_KEY, .timeout_s = 3600);
+    CHECK(ack(RKP_ID_SERVICE, 13) == RKP_RESULT_OK);
+    SEND(RK_LINK_UART, 8, SERVICE, service, .mode = 0);
+    CHECK(ack(RKP_ID_SERVICE, 8) == RKP_RESULT_OK && !rk_node_service(&node, RK_LINK_UART) && rk_node_service(&node, RK_LINK_CAN));
+    SEND(RK_LINK_CAN, 14, CHANNEL_SET, channel_set, .channel = 1, .action = 1);
+    CHECK(ack(RKP_ID_CHANNEL_SET, 14) == RKP_RESULT_OK && commands == 4u);
+    rk_node_service_end(&node, RK_LINK_CAN);
+    commands = 3;
 
     /* Another protocol version: no answer to the command, but INFO, at most once per second. */
     outs = 0;
@@ -765,13 +793,51 @@ static void test_node(void)
     CHECK(fl.misuse == 0u);
 }
 
+/* ------------------------------------------------------------------ versions */
+static void put_info(uint32_t program, uint32_t magic, uint32_t board, uint32_t version, uint32_t patch)
+{
+    const uint32_t w[4] = {magic, board | version, patch, 0};
+    for (uint32_t at = 0; at < sizeof w; at += 8u)
+        CHECK(m_program(NULL, program + RK_FW_INFO_OFFSET + at, &w[at / 4u], 8) == 0);
+}
+
+/* The rule of both boards and both boot loaders: major, then minor, then patch. */
+static void test_version(void)
+{
+    const uint32_t running = BASE, image = BASE + 4u * PAGE;
+
+    for (unsigned k = 0; k < 4000u; k++) {
+        uint32_t a[3], b[3];
+        for (unsigned i = 0; i < 3u; i++) { /* often equal, and with the ends of the range */
+            a[i] = rnd(4) != 0u ? rnd(3) : i < 2u ? 255u - rnd(2) : 65535u - rnd(2);
+            b[i] = rnd(2) != 0u ? a[i] : rnd(3);
+        }
+        const bool older = a[0] != b[0] ? a[0] < b[0] : a[1] != b[1] ? a[1] < b[1] : a[2] < b[2];
+        flash_new();
+        put_info(image, RK_FW_MAGIC, 2, a[0] << 8 | a[1] << 16, a[2]);
+        put_info(running, RK_FW_MAGIC, 2, b[0] << 8 | b[1] << 16, b[2]);
+        CHECK(rk_version_older(&flash, image, running) == older);
+    }
+    /* Nothing to compare with: no program there, a word that cannot be read, a program for the other board, a copy that was cut before the
+       last part of the version. */
+    for (unsigned k = 0; k < 7u; k++) {
+        flash_new();
+        put_info(image, k == 0u ? 0u : RK_FW_MAGIC, k == 1u ? 1u : 2u, 1u << 16, 0);
+        if (k != 2u)
+            put_info(running, k == 3u ? 0u : RK_FW_MAGIC, 2, k == 6u ? 1u << 16 : 2u << 16, k == 6u ? 0xffffffffu : 0u);
+        fl.broken[RK_FW_INFO_OFFSET / 8u] = k == 4u;
+        CHECK(rk_version_older(&flash, image, running) == (k == 5u));
+    }
+    CHECK(fl.misuse == 0u);
+}
+
 int main(void)
 {
     static const struct {
         const char *name;
         void (*run)(void);
     } tests[] = {{"crc", test_crc}, {"cobs", test_cobs}, {"ring", test_ring}, {"sched", test_sched}, {"wdt", test_wdt}, {"log", test_log},
-                 {"store", test_store}, {"params", test_params}, {"evlog", test_evlog}, {"node", test_node}};
+                 {"store", test_store}, {"params", test_params}, {"evlog", test_evlog}, {"node", test_node}, {"version", test_version}};
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; i++) {
         const unsigned long before = checks;
         tests[i].run();

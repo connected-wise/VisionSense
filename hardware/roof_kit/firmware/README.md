@@ -59,6 +59,7 @@ include ../common/rk.mk
 | `rk_params` | Parameters of the YAML file with limits, kept in flash. `rk_node` answers BUSY when the host stores more often than 8 times at once and then once per minute, because every store erases a page |
 | `rk_chip_temp` | Temperature of the chip from its factory calibration at 30 and 130 °C |
 | `rk_store` | Data in flash with two copies |
+| `rk_version` | Compares the versions of two programs in flash. Both boards and their boot loaders refuse an older program with it, except in service mode |
 | `rk_evlog` | Event log in flash, 512 entries |
 | `rk_log` | Text lines to the module. No floating point |
 | `rk_ring`, `rk_cobs`, `rk_crc32` | Byte ring, framing, check sum |
@@ -97,7 +98,7 @@ An image can have 224 KB. It ends below 0x08040000 in every case, so writes to t
 ## Notes for the board firmware
 
 - Used by the common part: USART1, DMA1 channels 1 and 2, SysTick, the independent watchdog. Interrupt priorities 1, 4 and 6 are taken by SysTick, USART1 and the DMA.
-- `service_allowed` decides who may open the service mode. On a bus that leaves the pod the answer must depend on the state of the board. `rk_node_service_end` closes it early.
+- `service_allowed` decides who may open the service mode. On a bus that leaves the pod the answer must depend on the state of the board. Each link has its own service mode. Ask `rk_node_service` with the link that a command came from, never for all links together. `rk_node_service_end` closes it early.
 - `rk_params_save` and `rk_evlog_flush` can block the main loop for the time of a page erase, about 25 ms. Fast sampling must run from interrupts or DMA.
 - `rk_pins_start` sets the start mode of every pin. The board switches a pin to its run mode with `rk_pin_run` when the rail behind it is up.
 - RK-PWR: 13 fault lines at the input expander have no resistor. The firmware must switch on the pull-ups in the expander (`RK_INEXP_PULLUPS`).

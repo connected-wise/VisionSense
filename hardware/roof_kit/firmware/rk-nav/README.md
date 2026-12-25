@@ -84,7 +84,9 @@ The trigger and all time stamps use one time line. It follows the PPS and never 
 4. The new image confirms itself after 30 s with the module, the IMU and the receiver, or after 120 s with the module alone.
 5. Without this the loader brings the old image back after three starts.
 
-A loss of power at any moment is allowed. RESET with mode BOOT_LOADER, or a chip without a good image, leaves the loader on the link, where it takes an image by itself. **There is no protection against an older image that has a valid signature.**
+A loss of power at any moment is allowed. RESET with mode BOOT_LOADER, or a chip without a good image, leaves the loader on the link, where it takes an image by itself.
+
+**An older image is refused**, also with a valid signature. FW_STATUS then says FAILED with the error OLDER. Service mode allows it if it is open when FW_BEGIN comes. The boot loader compares again, and it follows the same rule when it takes an image itself. The way back after a failed trial does not compare. When the run slot holds no image that can start, the loader takes a waiting image whatever its version is, but a new download still compares with the header in the run slot. The same version is taken once more, so raise the version for every image that leaves the desk. RK-PWR has the same rule with the same code, `common/src/rk_version.c`.
 
 PARAM_SET stores 8 times at once, then once per minute. More requests get BUSY, because every write erases a page.
 

@@ -32,9 +32,10 @@ typedef struct {
     bool ignition_seen, loop_seen, flat, block, host_ready, host_seen;
     uint32_t carrier_ms; /* since the carrier came on */
     uint32_t locked;     /* outputs that stay off after too many trips, bits of enum rkp_channel */
+    uint32_t hold_ms;    /* what is left of the service hold, 0: none */
     uint32_t crc;
 } keep_t;
-_Static_assert(sizeof(keep_t) == 40u, "no gaps, the program compares whole records");
+_Static_assert(sizeof(keep_t) == 44u, "no gaps, the program compares whole records");
 
 typedef struct {
     keep_t copy[2];

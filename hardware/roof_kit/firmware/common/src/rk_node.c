@@ -8,6 +8,7 @@
 #define REPLAY_PERIOD_MS 20u /* 50 events per second */
 
 static bool reached(uint32_t now, uint32_t at) { return now - at < 0x80000000u; }
+static unsigned link_index(unsigned link) { return link == RK_LINK_CAN ? 1u : 0u; }
 
 static bool send_uart(rk_node_t *n, const rkp_frame_t *f)
 {
@@ -169,7 +170,7 @@ static uint8_t log_request(rk_node_t *n, unsigned link, const rkp_event_log_req_
     }
     if (m->action != RKP_LOG_ACTION_CLEAR)
         return RKP_RESULT_BAD_VALUE;
-    if (link == RK_LINK_CAN && !n->service)
+    if (link == RK_LINK_CAN && !rk_node_service(n, link))
         return RKP_RESULT_NOT_ALLOWED;
     const bool good = rk_evlog_clear(n->log);
     /* This event also keeps the counter of the index over the next start. */
@@ -183,20 +184,25 @@ static uint8_t set_service(rk_node_t *n, unsigned link, const rkp_service_t *m)
         return RKP_RESULT_BAD_VALUE;
     if (m->mode == 1u && !n->cfg->service_allowed(n->cfg->ctx, link))
         return RKP_RESULT_NOT_NOW;
-    if (n->service != (m->mode == 1u))
-        rk_node_event(n, RKP_EVENT_SERVICE_MODE, 255, RKP_LEVEL_INFO, m->mode);
-    n->service = m->mode == 1u;
-    n->service_link = (uint8_t)link;
-    n->service_until = n->now_ms + m->timeout_s * 1000u;
+    if (m->mode == 0u) {
+        rk_node_service_end(n, link);
+        return RKP_RESULT_OK;
+    }
+    if (!rk_node_service(n, link))
+        rk_node_event(n, RKP_EVENT_SERVICE_MODE, (uint8_t)link, RKP_LEVEL_INFO, 1);
+    n->service[link_index(link)].on = true;
+    n->service[link_index(link)].until = n->now_ms + m->timeout_s * 1000u;
     return RKP_RESULT_OK;
 }
 
-void rk_node_service_end(rk_node_t *n)
+bool rk_node_service(const rk_node_t *n, unsigned links) { return ((links & RK_LINK_UART) != 0u && n->service[0].on) || ((links & RK_LINK_CAN) != 0u && n->service[1].on); }
+
+void rk_node_service_end(rk_node_t *n, unsigned link)
 {
-    if (!n->service)
+    if (!rk_node_service(n, link))
         return;
-    n->service = false;
-    rk_node_event(n, RKP_EVENT_SERVICE_MODE, 255, RKP_LEVEL_INFO, 0);
+    n->service[link_index(link)].on = false;
+    rk_node_event(n, RKP_EVENT_SERVICE_MODE, (uint8_t)link, RKP_LEVEL_INFO, 0);
 }
 
 static uint8_t run(rk_node_t *n, unsigned link, const rkp_frame_t *f)
@@ -229,13 +235,13 @@ static void handle(rk_node_t *n, unsigned link, const rkp_frame_t *f, uint64_t r
 {
     rkp_msg_info_t info;
     uint8_t result;
-    rkp_repeat_t *repeat = &n->repeat[link == RK_LINK_CAN ? 1 : 0];
+    rkp_repeat_t *repeat = &n->repeat[link_index(link)];
 
     if (!rkp_msg_info(f->type, &info) || !info.down || (info.boards & (1u << n->cfg->board)) == 0u)
         return; /* unknown messages are ignored, also those for the other board */
     if (f->type == RKP_ID_ACK)
         return;
-    if (link == RK_LINK_CAN && (info.can == 0u || (info.can == 1u && !n->service))) {
+    if (link == RK_LINK_CAN && (info.can == 0u || (info.can == 1u && !rk_node_service(n, link)))) {
         send_ack(n, link, f, RKP_RESULT_NOT_ALLOWED);
         return;
     }
@@ -323,8 +329,10 @@ void rk_node_tick(rk_node_t *n, uint32_t now_ms)
         n->next_heartbeat = now_ms + HEARTBEAT_PERIOD_MS;
         send_heartbeat(n, RK_LINK_UART | RK_LINK_CAN);
     }
-    if (n->service && reached(now_ms, n->service_until))
-        rk_node_service_end(n);
+    for (unsigned link = RK_LINK_UART; link <= RK_LINK_CAN; link++) {
+        if (rk_node_service(n, link) && reached(now_ms, n->service[link_index(link)].until))
+            rk_node_service_end(n, link);
+    }
     if (n->stores >= RK_STORE_BURST) {
         n->store_at = now_ms;
     } else if (now_ms - n->store_at >= RK_STORE_PERIOD_MS) {

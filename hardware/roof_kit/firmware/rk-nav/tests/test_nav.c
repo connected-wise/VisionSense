@@ -630,6 +630,24 @@ static void test_commands(void)
     CHECK(w.nav.time.delay_ns == 0 && w.nav.imu.wanted == 200u);
 }
 
+/* FW_BEGIN to FW_END with an image of 4 KB. */
+static void send_image(const uint8_t *image, const rkp_fw_begin_t *b)
+{
+    uint8_t p[RKP_PAYLOAD_MAX];
+    host_send(RKP_ID_FW_BEGIN, p, (size_t)rkp_fw_begin_encode(b, p, sizeof p));
+    run(0.1);
+    CHECK(got.fw.state == RKP_FW_STATE_RECEIVING);
+    for (uint32_t at = 0; at < b->image_size; at += 232u) {
+        rkp_fw_data_t d = {.offset = at, .data_len = (uint8_t)(b->image_size - at < 232u ? b->image_size - at : 232u)};
+        memcpy(d.data, &image[at], d.data_len);
+        host_send(RKP_ID_FW_DATA, p, (size_t)rkp_fw_data_encode(&d, p, sizeof p));
+        run(0.01);
+        CHECK(got.ack_result == RKP_RESULT_OK);
+    }
+    HOST_SEND(FW_END, fw_end, {.action = RKP_FW_ACTION_VERIFY_AND_USE});
+    run(0.1);
+}
+
 static void test_update_over_link(void)
 {
     static uint8_t image[4096];
@@ -644,7 +662,7 @@ static void test_update_over_link(void)
     sha256_end(&s, b.sha256);
 
     /* The image on trial must confirm itself before it takes the next one. */
-    CHECK(bootlog_begin(&w.boot, 4096, b.sha256, b.signature) && bootlog_add(&w.boot, BL_SWAP, 1) && bootlog_add(&w.boot, BL_TRIAL, 1));
+    CHECK(bootlog_begin(&w.boot, 4096, b.sha256, b.signature, false) && bootlog_add(&w.boot, BL_SWAP, 1) && bootlog_add(&w.boot, BL_TRIAL, 1));
     power_on(3.0, true, RKP_SLOT_SLOT_TRIAL);
     clear();
     uint8_t p[RKP_PAYLOAD_MAX];
@@ -656,18 +674,15 @@ static void test_update_over_link(void)
     CHECK(!w.nav.unconfirmed && w.boot.phase == BL_CONFIRMED);
 
     clear();
-    host_send(RKP_ID_FW_BEGIN, p, (size_t)rkp_fw_begin_encode(&b, p, sizeof p));
-    run(0.1);
-    CHECK(got.fw.state == RKP_FW_STATE_RECEIVING);
-    for (uint32_t at = 0; at < sizeof image; at += 232u) {
-        rkp_fw_data_t d = {.offset = at, .data_len = (uint8_t)(sizeof image - at < 232u ? sizeof image - at : 232u)};
-        memcpy(d.data, &image[at], d.data_len);
-        host_send(RKP_ID_FW_DATA, p, (size_t)rkp_fw_data_encode(&d, p, sizeof p));
-        run(0.01);
-        CHECK(got.ack_result == RKP_RESULT_OK);
-    }
-    HOST_SEND(FW_END, fw_end, {.action = RKP_FW_ACTION_VERIFY_AND_USE});
-    run(0.1);
+    /* The running one has the version 0.0.1, so this one is older. Only service mode lets it in. */
+    const uint32_t running[3] = {0x57464b52u, 1, 1};
+    memcpy(&fl.data[0x8200], running, sizeof running);
+    send_image(image, &b);
+    CHECK(got.fw.state == RKP_FW_STATE_FAILED && got.fw.error == RKP_FW_ERROR_OLDER && w.boot.phase == BL_CONFIRMED);
+    HOST_SEND(SERVICE, service, {.mode = 1, .timeout_s = 60, .key = RK_SERVICE_KEY});
+    run(0.05);
+    clear();
+    send_image(image, &b);
     CHECK(got.fw.state == RKP_FW_STATE_READY && w.boot.phase == BL_NEW && memcmp(&fl.data[0x40000], image, sizeof image) == 0 && events(RKP_EVENT_UPDATE) == 1u);
     CHECK(got.imu_gaps == 0u);
     HOST_SEND(RESET, reset, {.mode = RKP_RESET_MODE_BOOT_LOADER});

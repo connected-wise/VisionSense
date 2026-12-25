@@ -34,7 +34,8 @@ enum { BOOT_IDLE = 0, BOOT_INSTALL = 1, BOOT_TRIAL = 2, BOOT_REVERT = 3 };
 /* Result of the last update, also the value of the event UPDATE. The program adds 4 (on trial) and 5 (restart into the boot loader). */
 enum { BOOT_NOTHING = 0, BOOT_CONFIRMED = 1, BOOT_REVERTED = 2, BOOT_REFUSED = 3, BOOT_NO_WAY_BACK = 6 };
 typedef struct {
-    uint8_t state, tries, result, reserved;
+    uint8_t state, tries, result;
+    uint8_t older_ok; /* with BOOT_INSTALL: service mode was on, the new program may have a lower version than the running one */
     uint32_t updates; /* counts the installed programs */
 } boot_record_t;
 

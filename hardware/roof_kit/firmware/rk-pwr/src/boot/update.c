@@ -6,6 +6,7 @@
 #include "ed25519.h"
 #include "rk_crc32.h"
 #include "rk_fw_info.h"
+#include "rk_version.h"
 
 static void enter(update_t *u, uint8_t state, uint8_t error)
 {
@@ -39,7 +40,7 @@ rkp_fw_status_t update_status(const update_t *u)
     return (rkp_fw_status_t){.state = u->state, .error = u->error, .next_offset = u->next, .image_size = u->want.image_size};
 }
 
-uint8_t update_begin(update_t *u, const rkp_fw_begin_t *m, uint32_t now)
+uint8_t update_begin(update_t *u, const rkp_fw_begin_t *m, bool older_ok, uint32_t now)
 {
     rk_store_t store;
     boot_record_t r;
@@ -48,6 +49,7 @@ uint8_t update_begin(update_t *u, const rkp_fw_begin_t *m, uint32_t now)
         return RKP_RESULT_BUSY;
     /* The host asks for the same image again after a break of the link: go on where it stopped. */
     if ((u->state == RKP_FW_STATE_RECEIVING || u->state == RKP_FW_STATE_ERASING) && memcmp(m, &u->want, sizeof *m) == 0) {
+        u->older_ok = older_ok;
         u->last = now;
         u->changed = true;
         return RKP_RESULT_OK;
@@ -56,6 +58,7 @@ uint8_t update_begin(update_t *u, const rkp_fw_begin_t *m, uint32_t now)
     if (r.state != BOOT_IDLE && u->backup)
         return RKP_RESULT_NOT_NOW; /* the running program is on trial itself. The OLD slot is still needed */
     u->want = *m;
+    u->older_ok = older_ok;
     u->next = 0;
     if (m->target != u->slots.board) {
         (void)fail(u, RKP_FW_ERROR_WRONG_TARGET);
@@ -150,6 +153,10 @@ static void verify(update_t *u)
         (void)fail(u, RKP_FW_ERROR_SIGNATURE);
         return;
     }
+    if (!u->older_ok && rk_version_older(u->slots.flash, SLOT_NEW_ADDR, SLOT_RUN_ADDR)) {
+        (void)fail(u, RKP_FW_ERROR_OLDER); /* without the trailer the slot does not count as a program */
+        return;
+    }
     slot_trailer_fill(&t, u->slots.board, u->want.image_size, u->crc, hash, u->want.signature);
     if (u->slots.flash->program(u->slots.flash->ctx, SLOT_NEW_ADDR + SLOT_IMAGE_MAX, &t, sizeof t) != 0 || !slot_good(&u->slots, SLOT_NEW_ADDR, &t)) {
         (void)fail(u, RKP_FW_ERROR_FLASH);
@@ -215,5 +222,6 @@ bool update_install(update_t *u)
     r.state = BOOT_INSTALL;
     r.tries = 0;
     r.result = BOOT_NOTHING;
+    r.older_ok = u->older_ok ? 1u : 0u;
     return boot_record_save(&store, &r);
 }

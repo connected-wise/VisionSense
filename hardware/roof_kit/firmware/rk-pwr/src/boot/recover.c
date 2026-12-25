@@ -14,14 +14,13 @@ static uint8_t command(void *ctx, unsigned link, const rkp_frame_t *f)
     recover_t *r = ctx;
     const uint32_t now = hw_millis();
 
-    (void)link;
     switch (f->type) {
     case RKP_ID_HOST_STATE:
         return RK_NO_ACK;
     case RKP_ID_FW_BEGIN: {
         rkp_fw_begin_t m;
         r->last = now;
-        return rkp_fw_begin_decode(&m, f->payload, f->len) == RKP_OK ? update_begin(&r->update, &m, now) : RKP_RESULT_BAD_VALUE;
+        return rkp_fw_begin_decode(&m, f->payload, f->len) == RKP_OK ? update_begin(&r->update, &m, rk_node_service(&r->node, link), now) : RKP_RESULT_BAD_VALUE;
     }
     case RKP_ID_FW_DATA: {
         rkp_fw_data_t m;

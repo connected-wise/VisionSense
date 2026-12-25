@@ -46,17 +46,18 @@ enums:
   value_type: {text: How the 4 value bytes of a parameter are read, values: {U32: 0, I32: 1, F32: 2}}
   fw_action: {text: Action in FW_END, values: {ABORT: 0, VERIFY_AND_USE: 1}}
   fw_state: {text: State of a firmware update, values: {IDLE: 0, ERASING: 1, RECEIVING: 2, VERIFYING: 3, READY: 4, FAILED: 5}}
-  fw_error: {text: Why an update failed, values: {NONE: 0, WRONG_TARGET: 1, TOO_LARGE: 2, FLASH: 3, OFFSET: 4, HASH: 5, SIGNATURE: 6, TIMEOUT: 7}}
+  fw_error: {text: Why an update failed, values: {NONE: 0, WRONG_TARGET: 1, TOO_LARGE: 2, FLASH: 3, OFFSET: 4, HASH: 5, SIGNATURE: 6, TIMEOUT: 7, OLDER: 8}}
+  hold_action: {text: Action in SERVICE_HOLD, values: {END: 0, START: 1}}
   reset_mode: {text: Mode in RESET, values: {NORMAL: 1, BOOT_LOADER: 2, FACTORY_PARAMETERS: 3}}
   log_action: {text: Action in EVENT_LOG_REQ, values: {READ: 0, CLEAR: 1}}
   time_state: {text: State of the time base of RK-NAV, values: {FREE_RUN: 0, ACQUIRING: 1, LOCKED: 2, HOLDOVER: 3}}
   fix: {text: GNSS position type, values: {NO_FIX: 0, FIX_2D: 1, SINGLE: 2, DGNSS: 3, SBAS: 4, RTK_FLOAT: 5, RTK_FIXED: 6}}
   heading_mode: {text: Heading solution, values: {NO_HEADING: 0, FLOAT: 1, FIXED: 2}}
-  power_state: {text: State of the power sequence, values: {OFF: 0, STANDBY: 1, STARTING: 2, RUNNING: 3, STOPPING: 4, FAULT: 5}}
+  power_state: {text: State of the power sequence, values: {OFF: 0, STANDBY: 1, STARTING: 2, RUNNING: 3, STOPPING: 4, FAULT: 5, SERVICE_HOLD: 6}}
   power_reason:
     text: Why the power state changed last
     values: {NONE: 0, BATTERY_CONNECTED: 1, PWR_EN_HIGH: 2, IGNITION_ON: 3, PWR_EN_LOW: 4, IGNITION_OFF: 5, BATTERY_LOW: 6, HOST_REQUEST: 7, OVER_TEMPERATURE: 8,
-             FANS_STOPPED: 9, BUS_FAULT: 10, OVER_VOLTAGE: 11, CARRIER_FAULT: 12, HOST_SILENT: 13, SEQUENCE_TIMEOUT: 14}
+             FANS_STOPPED: 9, BUS_FAULT: 10, OVER_VOLTAGE: 11, CARRIER_FAULT: 12, HOST_SILENT: 13, SEQUENCE_TIMEOUT: 14, SERVICE_HOLD: 15}
   channel:
     text: Switched outputs of RK-PWR
     values: {LIDAR_A: 0, LIDAR_B: 1, LIDAR_C: 2, RADAR_0: 3, RADAR_1: 4, RADAR_2: 5, RADAR_3: 6, RADAR_4: 7, CAMERA_A: 8, CAMERA_B: 9, CARRIER: 10, FAN_0: 11, FAN_1: 12}
@@ -67,9 +68,11 @@ enums:
   module_type: {text: Fitted module, values: {UNKNOWN: 0, T4000: 1, T5000: 2}}
   shutdown_action: {text: Action in SHUTDOWN, values: {POWER_OFF: 1, POWER_CYCLE: 2, CANCEL: 3}}
   event:
-    text: Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends
+    text: >-
+      Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends.
+      SERVICE_MODE has the value 1 when it opens and 0 when it closes. SERVICE_HOLD has 1 when it was asked for, 2 when it begins and 0 when it ends
     values: {START: 0x0001, CRASH: 0x0002, WATCHDOG: 0x0003, PARAMETER_STORED: 0x0004, UPDATE: 0x0005, LOG_CLEARED: 0x0006, SERVICE_MODE: 0x0007, CLOCK_FALLBACK: 0x0008,
-             STATE: 0x0010, CARRIER_RESTART: 0x0011, CHANNEL_TRIP: 0x0012, CHANNEL_SET: 0x0013, STOP_PRESSED: 0x0014, STOP_RELEASED: 0x0015, SHUTDOWN_REQUEST: 0x0016,
+             STATE: 0x0010, CARRIER_RESTART: 0x0011, CHANNEL_TRIP: 0x0012, CHANNEL_SET: 0x0013, STOP_PRESSED: 0x0014, STOP_RELEASED: 0x0015, SHUTDOWN_REQUEST: 0x0016, SERVICE_HOLD: 0x0017,
              TIME_STATE: 0x0020, PPS_REJECTED: 0x0021, GNSS_RESET: 0x0022, TIME_STEP: 0x0023, FAULT_SET: 0x0100, FAULT_CLEARED: 0x0200}
 
 bits:
@@ -186,7 +189,9 @@ messages:
     dir: down
     ack: true
     can: never
-    text: The board erases the download slot and reports with FW_STATUS
+    text: >-
+      The board erases the download slot and reports with FW_STATUS. An image with a lower version than the running one ends with the error OLDER, unless service mode is on
+      for the same link when this message comes. An equal version is taken
     fields:
       - [target, u8, "", "enum board. The board refuses an image for another board"]
       - [reserved, "u8[3]", "", ""]
@@ -249,7 +254,8 @@ messages:
     can: always
     text: >-
       Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before
-      the carrier gets power. Service mode from the UART opens the CAN bus too, as long as it lasts
+      the carrier gets power. While a service hold is on, RK-PWR also takes it with the carrier on. Every link has its own service mode: what the UART opens gives no
+      right to the CAN bus, and the other way round
     fields:
       - [mode, u8, "", "0 off, 1 on"]
       - [reserved, u8, "", ""]
@@ -393,14 +399,16 @@ messages:
     boards: [PWR]
     rate: {uart: 2, can: 1}
     on: every change
-    text: STOPPING with a running timer is the request to the module to shut down
+    text: >-
+      STOPPING with a running timer is the request to the module to shut down. SERVICE_HOLD: a service hold was asked for. With step 0 the kit is still off and the next start
+      is a held one, with a higher step the bus is on and the carrier is held. The timer then runs to the end of the request or of the hold
     fields:
       - [state, u8, "", "enum power_state"]
       - [reason, u8, "", "enum power_reason"]
       - [inputs, u16, "", "bits power_inputs"]
       - [faults, u32, "", "bits power_faults, now"]
       - [faults_latched, u32, "", "since the start or the last FAULT_CLEAR"]
-      - [timer, u16, s, "until the power goes off, 0xffff if no stop is planned"]
+      - [timer, u16, s, "until the power goes off, 0xffff if no stop is planned. In SERVICE_HOLD until that ends"]
       - [step, u8, "", "step of the sequence, for service"]
       - [carrier_restarts, u8, "", "in a row"]
   - id: 0x31
@@ -499,6 +507,19 @@ messages:
     text: Clears latched faults and lets the carrier restart again. A fault that is still there comes back
     fields:
       - [mask, u32, "", "bits power_faults"]
+  - id: 0x55
+    name: SERVICE_HOLD
+    dir: down
+    boards: [PWR]
+    ack: true
+    can: service
+    text: >-
+      Keeps the carrier on without a running host, to flash the module in the pod. Motion stays forbidden and the sensors stay off. START needs service mode on the same link
+      (else NOT_ALLOWED) and the kit off, or a console on J12 in the place of a module that has not spoken since its start (else NOT_NOW). It ends with END, with
+      SERVICE_HOLD_LIMIT, with every stop and with the loss of the supply. See rk-pwr/README.md
+    fields:
+      - [action, u8, "", "enum hold_action"]
+      - [reserved, "u8[3]", "", ""]
 
   # ------------------------------------------------------------------ event log of both boards
   - id: 0x70
@@ -511,7 +532,7 @@ messages:
       - [index, u32, "", "counts all events of the board, survives a restart"]
       - [start, u16, "", "number of the start of the board"]
       - [code, u16, "", "enum event"]
-      - [source, u8, "", "channel or fan, 255 if none"]
+      - [source, u8, "", "channel or fan, 255 if none. SERVICE_MODE: the link, 1 UART, 2 CAN"]
       - [severity, u8, "", "enum level"]
       - [flags, u8, "", "bits event_flags"]
       - [reserved, u8, "", ""]
@@ -577,6 +598,7 @@ parameters:
     - [0x010E, LIMIT_T4000, u32, 860, 100, 2000, 0.1 W, Module power with one fan]
     - [0x010F, LIMIT_T5000, u32, 1150, 100, 2000, 0.1 W, Module power with one fan]
     - [0x0110, STOP_LOOP_THRESHOLD, u32, 1500, 500, 4000, mV, Loop counts as closed above this at J11 pin 6]
+    - [0x0111, SERVICE_HOLD_LIMIT, u32, 7200, 60, 14400, s, Longest service hold]
     - {each: [LIDAR_A, LIDAR_B, LIDAR_C, RADAR_0, RADAR_1, RADAR_2, RADAR_3, RADAR_4, CAMERA_A, CAMERA_B, CARRIER, FAN_0, FAN_1, PHASE_A, PHASE_B, BATTERY], first: 0x0120, name: GAIN,
        type: f32, default: 1.0, min: 0.8, max: 1.25, unit: "", text: "Correction of the current monitor, set at the end of line test"}
 
@@ -591,3 +613,5 @@ changes:
   - "FW_DATA carries at most 232 bytes, because the flash is written in steps of 8 bytes."
   - "The defaults for ignition off (60 s) and low battery (11.5 V for 60 s) follow rk-pwr/DESIGN.md, 12.4. The draft had 300 s and 10.0 V for 10 s."
   - "The longest frame on the wire has 259 bytes with the closing zero. The draft said 258."
+  - "SERVICE_HOLD 0x55 is new, with the state SERVICE_HOLD, the reason, the event and the parameter SERVICE_HOLD_LIMIT. No field of an older message moved, so both sides still read each other."
+  - "FW_STATUS has the new error OLDER. Service mode counts for the link that opened it."

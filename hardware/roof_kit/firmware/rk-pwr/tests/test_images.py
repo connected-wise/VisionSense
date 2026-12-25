@@ -144,7 +144,10 @@ def version(kit):
     return kit.chip.flash()[RUN + 0x206]
 
 
-def download(kit, image, signature, can=False):
+KEY = 0x4B523153
+
+
+def download(kit, image, signature, can=False, error=rk.FwError.NONE):
     begin = rk.FwBegin(target=rk.Board.PWR, image_size=len(image), sha256=list(hashlib.sha256(image).digest()), signature=list(signature))
     assert kit.command(begin, can) == 0
     kit.until(lambda: kit.state.get('FwStatus') and kit.state['FwStatus'].state == rk.FwState.RECEIVING, 3000)
@@ -152,7 +155,8 @@ def download(kit, image, signature, can=False):
         assert kit.command(rk.FwData(offset=at, data=image[at:at + 192]), can) == 0, at
     assert kit.command(rk.FwEnd(action=1), can) == 0
     kit.until(lambda: kit.state['FwStatus'].state in (rk.FwState.READY, rk.FwState.FAILED), 5000)
-    assert kit.state['FwStatus'].state == rk.FwState.READY, kit.state['FwStatus']
+    s = kit.state['FwStatus']
+    assert (s.state, s.error) == (rk.FwState.FAILED if error else rk.FwState.READY, error), s
 
 
 def test_update():
@@ -186,6 +190,18 @@ def test_update():
     assert version(kit) == 7 and info.slot == rk.Slot.SLOT_PREVIOUS, info
     print(f'     a program that hangs: back to the old one after {len(kit.resets) - before} resets, bus {"stayed on" if len(kit.plant.en_edges) == 1 else "went off once, as planned after more than 3 resets"}')
 
+    kit.until(lambda: kit.chip.sup_ok, 20000)
+    image, signature = patched(6)
+    download(kit, image, signature, error=rk.FwError.OLDER)
+    assert kit.command(rk.Service(mode=1, timeout_s=60, key=KEY)) == 0
+    download(kit, image, signature)
+    kit.say(rk.Reset(mode=1))
+    kit.run(200)
+    kit.until(lambda: kit.chip.start == 0x08008000 and version(kit) == 6, 20000)
+    kit.run(3000)
+    assert kit.state['Info'].slot == rk.Slot.SLOT_TRIAL, kit.state['Info']
+    print('     an older program: refused, taken in service mode')
+
 
 def test_recovery():
     """Only the boot loader is there. A program comes over the service bus."""
@@ -195,7 +211,7 @@ def test_recovery():
     assert kit.state['Info'].slot == rk.Slot.NO_LOADER and kit.state['Info'].hw_rev == REVISION and kit.plant.regs[2][2] & 4 == 0, kit.state
     image, signature = patched(9)
     download(kit, image, signature, can=True)
-    assert kit.command(rk.Service(mode=1, timeout_s=10, key=0x4B523153), can=True) == 0
+    assert kit.command(rk.Service(mode=1, timeout_s=10, key=KEY), can=True) == 0
     assert kit.command(rk.Reset(mode=1), can=True) == 0
     kit.until(lambda: kit.chip.start == 0x08008000 and kit.chip.en_main, 6000)
     print('     empty board: program over the service bus, then a normal start')
@@ -222,6 +238,85 @@ def test_sleep():
     assert len(kit.resets) == 1
     kit.until(lambda: kit.chip.en_main, 1000)
     print('     PWR_EN low: shutdown, all outputs off, Stop mode. PWR_EN high: starts again')
+
+
+class Wire:
+    """The emulated board as a link for tools/service.py."""
+
+    def __init__(self, kit, can):
+        self.kit, self.uart, self.at = kit, not can, len(kit.seen)
+
+    def write(self, frame):
+        if not self.uart:
+            self.kit.chip.send_can(frame)
+        elif self.kit.chip.read(emulate.CH1) & 1:
+            self.kit.chip.receive(frame.wire())
+
+    def read(self, seconds):
+        self.kit.run(round(seconds * 1000))
+        new, self.at = self.kit.seen[self.at:], len(self.kit.seen)
+        return [Got(m) for name, m in new if name == ('uart' if self.uart else 'can')]
+
+    def now(self):
+        return self.kit.plant.time / 1000
+
+
+class Got:
+    def __init__(self, m):
+        self.message = lambda: m
+
+
+def test_hold():
+    """The service hold with a module in recovery mode, asked for with tools/service.py over the service bus and over the UART."""
+    import service
+
+    def held():
+        s = kit.state['PwrState']
+        assert kit.plant.regs[0][2] & 0x3FF == 0 and not kit.chip.sup_ok and kit.chip.en_main and kit.plant.carrier, hex(kit.plant.regs[0][2])
+        return s.state == rk.PowerState.SERVICE_HOLD and s.faults == 0
+
+    kit = board.Kit(flash_of(factory))
+    kit.plant.recovery, kit.plant.pwr_en = True, False
+    kit.run(1500)
+    assert kit.command(rk.ServiceHold(action=1), can=True) == rk.Result.NOT_ALLOWED
+    said, tool = [], service.Board(Wire(kit, can=True))
+
+    def say(line):
+        said.append(line)
+        kit.plant.pwr_en = True                                                        # the person switches the kit on
+    assert service.hold(tool, say).step >= 3 and kit.plant.carrier and len(said) == 2 and said[0].startswith('asked'), said
+    kit.run(15000)                                                                     # without the hold the carrier goes off after 11 s
+    left = kit.state['PwrState'].timer
+    assert held() and 7170 < left < 7186, kit.state['PwrState']                        # it counts from the start of the bus
+    kit.again(board.WATCHDOG)
+    kit.run(15000)
+    assert held() and left - 18 < kit.state['PwrState'].timer < left - 13 and len(kit.plant.car_edges) == len(kit.plant.en_edges) == 1, kit.state['PwrState']
+    assert kit.command(rk.ServiceHold(action=0), can=True) == rk.Result.NOT_ALLOWED, 'the reset has closed the service mode'
+    service.channel(tool, 3, True, say)
+    kit.run(100)
+    assert kit.plant.regs[0][2] & 0x3FF == 8
+    service.end(tool, say)
+    kit.plant.recovery = False
+    kit.until(lambda: not kit.chip.en_main, 90000)
+    kit.until(lambda: kit.plant.carrier, 20000)
+    kit.host = True
+    kit.until(lambda: kit.chip.sup_ok, 12000)
+    kit.run(1500)
+    assert kit.state['PwrState'].state == rk.PowerState.RUNNING and kit.plant.regs[0][2] & 0x3FF == 0x3F9, kit.state['PwrState']
+    print('     over the bus: 30 s with a module that is silent and draws 50 mA, a watchdog reset in it, END, then a normal start')
+
+    kit = board.Kit(flash_of(factory))
+    kit.plant.recovery = True
+    tool = service.Board(Wire(kit, can=False))
+    service.hold(tool, say)                                                            # sends until the carrier is on
+    kit.run(15000)
+    assert service.status(tool).state == rk.PowerState.SERVICE_HOLD
+    assert held()
+    kit.plant.dip()                                                                    # the supply ends it, also when the SRAM keeps its contents
+    kit.again(board.POWER)
+    kit.run(1500)
+    assert kit.state['PwrState'].state != rk.PowerState.SERVICE_HOLD, kit.state['PwrState']
+    print('     over the UART: asked for with the carrier on, ended by a dip of the supply')
 
 
 def test_no_crystal():
@@ -276,7 +371,7 @@ def test_bringup():
 
 
 def main():
-    tests = [test_restart, test_dip, test_stop_loop, test_update, test_recovery, test_sleep, test_no_crystal, test_bringup]
+    tests = [test_restart, test_dip, test_stop_loop, test_update, test_recovery, test_hold, test_sleep, test_no_crystal, test_bringup]
     if len(sys.argv) > 2 and sys.argv[2] not in [t.__name__ for t in tests]:
         sys.exit('no such test: ' + sys.argv[2])
     for test in tests:

@@ -206,8 +206,8 @@ def test_trigger_off():
     print('PASS trigger off   the pin is low and quiet, numbers begin at 0 with the first edge, 10 times')
 
 
-def update(h, image, other_key=False):
-    """Sends an image like the module does and leaves the board before its restart. Returns the last state and error."""
+def update(h, image, other_key=False, error=rk.FwError.NONE):
+    """Sends an image like the module does and leaves the board before its restart. error: what the board says to it."""
     digest, signature = signed(image, other_key)
     assert h.command(rk.FwBegin(target=1, image_size=len(image), sha256=digest, signature=signature)) == rk.Result.OK
     h.until(lambda f: f.type == rk.FwStatus.ID and f.message().state == rk.FwState.RECEIVING, 4000)
@@ -215,7 +215,11 @@ def update(h, image, other_key=False):
         assert h.command(rk.FwData(at, image[at:at + 232])) == rk.Result.OK, at
     assert h.command(rk.FwEnd(rk.FwAction.VERIFY_AND_USE)) == rk.Result.OK
     m = h.until(lambda f: f.type == rk.FwStatus.ID and f.message().state in (rk.FwState.READY, rk.FwState.FAILED), 4000)
-    assert m.state == rk.FwState.READY, m
+    assert (m.state, m.error) == (rk.FwState.FAILED if error else rk.FwState.READY, error), m
+
+
+def service(h):
+    assert h.command(rk.Service(mode=1, timeout_s=60, key=0x4B523153)) == rk.Result.OK
 
 
 def running(h, version, slot, cause=None):
@@ -256,6 +260,9 @@ def test_update(receiver):
     running(h, '0.2.0', rk.Slot.SLOT_PREVIOUS, rk.ResetCause.WATCHDOG)
     print('PASS broken image  hangs at its first instruction, three trials, then the loader brings version 0.2.0 back')
 
+    update(h, APP, error=rk.FwError.OLDER)
+    print('PASS older image   version 0.1.0 is refused')
+    service(h)
     update(h, APP, other_key=True)
     assert h.command(rk.Reset(rk.ResetMode.NORMAL)) == 0
     h = h.reset_to()
@@ -268,11 +275,13 @@ def test_update(receiver):
     assert h.command(rk.Reset(rk.ResetMode.BOOT_LOADER)) == 0
     h = h.reset_to()
     assert any('boot loader, waits' in t for t in texts(h.run(100))) and h.chip.start == emulate.FLASH
+    update(h, APP, error=rk.FwError.OLDER)
+    service(h)
     update(h, APP)
     assert h.command(rk.Reset(rk.ResetMode.NORMAL)) == 0
     h = h.reset_to()
     running(h, '0.1.0', rk.Slot.SLOT_TRIAL, rk.ResetCause.UPDATE)
-    print('PASS loader mode   the loader itself takes version 0.1.0')
+    print('PASS loader mode   the loader refuses version 0.1.0 as well, and takes it in service mode')
     h.command(rk.Reset(rk.ResetMode.BOOT_LOADER))
     h = h.reset_to()
     h = h.reset_to(ms=61000)

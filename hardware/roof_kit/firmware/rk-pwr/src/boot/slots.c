@@ -6,6 +6,7 @@
 #include "ed25519.h"
 #include "rk_crc32.h"
 #include "rk_fw_info.h"
+#include "rk_version.h"
 #include "sha2.h"
 
 #define TRAILER_MAGIC 0x54464b52u /* the bytes R K F T */
@@ -211,8 +212,10 @@ static bool revert(slots_t *s, rk_store_t *store, boot_record_t *r)
 static bool install(slots_t *s, rk_store_t *store, boot_record_t *r)
 {
     slot_trailer_t t;
+    /* Only for an update. When RUN is damaged, any good program is better than none. */
+    const bool refused = r->state == BOOT_INSTALL && r->older_ok == 0u && rk_version_older(s->flash, SLOT_NEW_ADDR, SLOT_RUN_ADDR);
 
-    if (!slot_signed(s, SLOT_NEW_ADDR, &t) || !backup(s, &t)) {
+    if (refused || !slot_signed(s, SLOT_NEW_ADDR, &t) || !backup(s, &t)) {
         r->state = BOOT_IDLE;
         r->result = BOOT_REFUSED;
         (void)boot_record_save(store, r);
