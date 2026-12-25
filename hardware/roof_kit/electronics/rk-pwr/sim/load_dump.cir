@@ -1,0 +1,113 @@
+* RK-PWR front end under the ISO 16750-2 supply pulses. Run it with run_sims.py, which sets the .param line and plots.
+* What is modelled: battery and pulse source, TVS pair, VCC clamp, UV/OV/U36 divider with its capacitors, Q1 and Q2 as ONE
+* linear FET (no current sharing assumed), LTC4364-2 gate drive, output clamp, fault timer and gate cut (behavioural),
+* U36 stopping the converters, input filter and capacitors, constant power load, standby follower Q15 and diode OR.
+* What is not modelled: LTC4364 retry (simplified to "OV pin low and 370 ms passed"), current limit, FET temperature.
+.param VPK=101 TR=5m TD=400m RI=0.5 PLOAD=316 PSB=2.2 FLAT=0 CUT=1
+.param TS=20m
+* ---- battery 13.5 V behind 10 mOhm and a pulse source behind RI, joined by ideal diodes (the pulse replaces the battery)
+Vbat vb0 0 13.5
+Rbat vb0 vb1 10m
+Sb vb1 raw0 vb1 raw0 SWD
+Bpls vp0 0 V = time<{TS} ? 0 : (time<{TS+TR} ? 13.5+({VPK}-13.5)*(time-{TS})/{TR} : ({FLAT}>0.5 ? (time<{TS+TR+TD} ? {VPK} : 13.5) : 13.5+({VPK}-13.5)*exp(-(time-{TS+TR})/({TD}/2.3026))))
+Rpls vp0 vp1 {RI}
+Sp vp1 raw0 vp1 raw0 SWD
+.model SWD SW(VT=0 VH=0 RON=1m ROFF=1e6)
+Lcab raw0 raw 2u
+Rlcab raw0 raw 2
+* ---- D101 SMCJ120A and D102 SMCJ18A back to back, C on the raw node
+Dt1 mid raw DTV120
+Dt2 mid 0 DTV18
+.model DTV120 D(BV=140 IBV=1m RS=0.3 IS=1e-12)
+.model DTV18 D(BV=21 IBV=1m RS=0.1 IS=1e-12)
+Chv raw 0 200n
+* ---- VCC supply: 2.2 k, SMAJ58A, 100 nF
+Rvcc raw vcc 2.2k
+Dvcc 0 vcc DTV58
+.model DTV58 D(BV=66 IBV=1m RS=8 IS=1e-12)
+Cvcc vcc 0 100n
+Ivcc vcc 0 370u
+* ---- divider: UV, OV and the converter cut tap
+R1 raw uv 187k
+C1 uv 0 10n
+R2 uv ov 44.2k
+C2 ov 0 1n
+R3 ov dv 2.1k
+C3 dv 0 1n
+R4 dv 0 7.87k
+* ---- pass FET stand-in: Vth 3.3 V, about 4.8 mOhm at 10 V drive
+Mq1 raw hgi vsrc vsrc NLIN
+.model NLIN NMOS(LEVEL=1 VTO=3.3 KP=60 LAMBDA=0)
+Rg hg hgi 5
+Cgs hgi vsrc 12n
+Cgd raw hgi 60p
+Rgc hg hgc 33
+Cgate hgc 0 6.8n
+* gate drive: 20 uA up to 12 V above the source; strong pull-down to the source when cut; clamp amplifier when FB > 1.25 V
+Bup 0 hg I = V(on)>0.5 ? 20u*max(0,min(1,(12-(V(hg)-V(vsrc)))*2)) : 0
+Bcut hg vsrc I = V(on)>0.5 ? 0 : 0.13*tanh(V(hg)-V(vsrc))
+Rfa vprot fb 140k
+Rfb fb 0 4.99k
+Bclamp hg 0 I = V(on)>0.5 ? 20m*max(0,min(1,(V(fb)-1.25)*20)) : 0
+Rq3 vsrc vsns 2m
+Rs vsns vprot 1m
+* ---- fault timer, 22 nF: 2 uA + 0.644 uA/V x (VCC-OUT-0.5) while clamping, 5 uA after 1.25 V, 2 uA down otherwise
+Bovc ovact 0 V = (V(fb)>1.245 && V(on)>0.5) ? 1 : 0
+Btmr 0 tmr I = V(ovact)>0.5 ? (V(tmr)<1.25 ? 2u+0.644u*max(0,V(vcc)-V(vprot)-0.5) : 5u) : -2u*tanh(V(tmr)*100)
+Ctmr tmr 0 22n
+Rtmr tmr 0 1e9
+* gate cut latch, set when TMR passes 1.35 V, reset 370 ms later if the OV pin is below 1.25 V
+Bset set 0 V = V(tmr)>1.349 ? 1 : 0
+Bdly 0 dly I = V(on)>0.5 ? -1*tanh(V(dly)*100) : 1u*(V(dly)<2 ? 1 : 0)
+Cdly dly 0 0.37u
+Brst rst 0 V = (V(dly)>1 && V(ov)<1.22) ? 1 : 0
+Slat latch vdd1 set 0 SWL
+Srst latch 0 rst 0 SWL
+.model SWL SW(VT=0.5 VH=0.1 RON=100 ROFF=1e12)
+Vdd1 vdd1 0 1
+Clat latch 0 10n
+Rlat latch 0 1e12
+Bon on 0 V = V(latch)>0.5 ? 0 : 1
+* ---- input filter, ceramics and hybrid capacitors
+Cprot vprot 0 18u
+Lf vprot vin 0.45u
+Rlf vprot vin 0.5
+Ccer vin 0 38u
+Rcin vin cinx 7.5m
+Ccin cinx 0 224u
+* ---- converter: constant power while U36 allows it and EN_UVLO is above its threshold, soft return over 18 ms
+Ben cutx 0 V = ((V(dv)<1.24 || {CUT}<0.5) && V(vin)>8.4) ? 1 : 0
+Bss 0 ss I = V(cutx)>0.5 ? 1u*(V(ss)<1 ? 1 : 0) : -10m*tanh(V(ss)*100)
+Css ss 0 18n
+Bconv vin 0 I = {PLOAD}*max(0,min(1,V(ss)))/max(V(vin),8)
+* ---- standby path: ES1D, 200 V follower with a 27 V gate zener, diode OR with VPROT
+D104 raw bypd DS200
+.model DS200 D(IS=1e-9 RS=0.1 BV=250)
+Mq15 bypd bypg byps byps N200
+.model N200 NMOS(LEVEL=1 VTO=3.2 KP=4)
+Rg15 bypd bypg 470k
+Dz15 0 bypg DZ27
+.model DZ27 D(BV=27 IBV=10u RS=50 IS=1e-14)
+Cg15 bypg 0 10n
+Dgs byps bypg DZ12
+.model DZ12 D(BV=12 IBV=10u RS=20 IS=1e-14)
+Vbys byps bypx 0
+D105 bypx vsby DSCH
+D106 vprot vsby DSCH
+.model DSCH D(IS=1e-7 RS=0.1 BV=100)
+Csby vsby 0 4.6u
+Bsb vsby 0 I = {PSB}*tanh(V(vsby)/2)/max(V(vsby),4)
+* ---- probes
+Bpq pq 0 V = max(0,V(raw)-V(vsrc))*(V(vsrc)-V(vsns))/2m
+Bidc iq 0 V = (V(vsrc)-V(vsns))/2m
+Bvds vds 0 V = V(raw)-V(vsrc)
+Bpby pby 0 V = max(0,V(bypd)-V(byps))*I(Vbys)
+.ic v(vprot)=13.2 v(vsns)=13.2 v(vsrc)=13.25 v(vin)=13.2 v(cinx)=13.2 v(raw)=13.3 v(raw0)=13.3 v(hg)=25.2 v(hgi)=25.2 v(hgc)=25.2 v(vcc)=12.5
++ v(tmr)=0 v(latch)=0 v(vsby)=12.9 v(bypg)=12.6 v(byps)=9.4 v(bypd)=12.7 v(uv)=2.77 v(ov)=0.55 v(dv)=0.435 v(ss)=1 v(dly)=0 v(fb)=0.454
+.options method=gear reltol=2e-3 abstol=1e-9 vntol=1e-5 itl4=200 rshunt=1e12
+.control
+set wr_singlescale
+tran 5u 600m 0 10u uic
+wrdata OUTFILE v(raw) v(vprot) v(vsby) v(vds) v(iq) v(pq) v(tmr) v(on) v(ss) v(vcc) v(pby) v(vin) v(mid)
+.endc
+.end

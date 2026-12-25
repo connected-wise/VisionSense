@@ -1,0 +1,389 @@
+{
+ "model": "ngspice, switch and diode model of Q22",
+ "debounce_max_ms": 60.0,
+ "shutdown_min_ms": 4800.0,
+ "sets": {
+  "first issue": "R288 470k, C251 1 uF, C226 1 uF, R308 open",
+  "released": "R288 100k, C251 4.7 uF, C226 4.7 uF, R308 10k to +5V_AON"
+ },
+ "u72_delay_s": {
+  "first issue": {
+   "low": 0.23,
+   "typical": 0.62,
+   "high": 0.96
+  },
+  "released": {
+   "low": 0.94,
+   "typical": 2.91,
+   "high": 4.94
+  }
+ },
+ "press": [
+  {
+   "parts": "first issue",
+   "off_s": 0,
+   "press_low_ms": 0,
+   "worst_case": {
+    "c251_uf": 0.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 4.99,
+    "low_ms": 0,
+    "released_ms": 0,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 0,
+   "press_high_ms": 0,
+   "longest_until_released_ms": 0,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": false,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 0.1,
+   "press_low_ms": 0,
+   "worst_case": {
+    "c251_uf": 0.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 3.18,
+    "low_ms": 0,
+    "released_ms": 42,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 0,
+   "press_high_ms": 0,
+   "longest_until_released_ms": 42,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": false,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 0.2,
+   "press_low_ms": 0,
+   "worst_case": {
+    "c251_uf": 0.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 2.15,
+    "low_ms": 0,
+    "released_ms": 138,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 0,
+   "press_high_ms": 0,
+   "longest_until_released_ms": 138,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": false,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 0.39,
+   "press_low_ms": 0,
+   "worst_case": {
+    "c251_uf": 1.0,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 1.83,
+    "low_ms": 0,
+    "released_ms": 255,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 0,
+   "press_high_ms": 23,
+   "longest_until_released_ms": 265,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": false,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 0.55,
+   "press_low_ms": 0,
+   "worst_case": {
+    "c251_uf": 1.1,
+    "pull_up_mohm": 2.0,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 1.62,
+    "low_ms": 0,
+    "released_ms": 342,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 4,
+   "press_high_ms": 43,
+   "longest_until_released_ms": 342,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": false,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 1.5,
+   "press_low_ms": 63,
+   "worst_case": {
+    "c251_uf": 0.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.31,
+    "low_ms": 63,
+    "released_ms": 244,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 93,
+   "press_high_ms": 107,
+   "longest_until_released_ms": 464,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 5,
+   "press_low_ms": 66,
+   "worst_case": {
+    "c251_uf": 0.63,
+    "pull_up_mohm": 1.2,
+    "u72": "typical",
+    "d54": 6.7,
+    "start_v": 0.24,
+    "low_ms": 66,
+    "released_ms": 248,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 104,
+   "press_high_ms": 128,
+   "longest_until_released_ms": 485,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "first issue",
+   "off_s": 30,
+   "press_low_ms": 69,
+   "worst_case": {
+    "c251_uf": 0.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.17,
+    "low_ms": 69,
+    "released_ms": 250,
+    "peak_v": 4.99
+   },
+   "press_typical_ms": 109,
+   "press_high_ms": 134,
+   "longest_until_released_ms": 491,
+   "highest_pwr_btn_v": 4.99,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 0,
+   "press_low_ms": 69,
+   "worst_case": {
+    "c251_uf": 5.640000000000001,
+    "pull_up_mohm": 2.0,
+    "u72": "low",
+    "d54": 99,
+    "start_v": 1.03,
+    "low_ms": 69,
+    "released_ms": 526,
+    "peak_v": 9.55
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 190,
+   "longest_until_released_ms": 648,
+   "highest_pwr_btn_v": 9.55,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 0.1,
+   "press_low_ms": 82,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 99,
+    "start_v": 0.11,
+    "low_ms": 82,
+    "released_ms": 289,
+    "peak_v": 9.22
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 190,
+   "longest_until_released_ms": 648,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 0.2,
+   "press_low_ms": 84,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.07,
+    "low_ms": 84,
+    "released_ms": 291,
+    "peak_v": 6.61
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 191,
+   "longest_until_released_ms": 648,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 0.39,
+   "press_low_ms": 85,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.04,
+    "low_ms": 85,
+    "released_ms": 292,
+    "peak_v": 6.61
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 191,
+   "longest_until_released_ms": 648,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 0.55,
+   "press_low_ms": 86,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.03,
+    "low_ms": 86,
+    "released_ms": 293,
+    "peak_v": 6.61
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 191,
+   "longest_until_released_ms": 648,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 1.5,
+   "press_low_ms": 87,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.01,
+    "low_ms": 87,
+    "released_ms": 294,
+    "peak_v": 6.61
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 192,
+   "longest_until_released_ms": 649,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 5,
+   "press_low_ms": 87,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.01,
+    "low_ms": 87,
+    "released_ms": 294,
+    "peak_v": 6.61
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 192,
+   "longest_until_released_ms": 649,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  },
+  {
+   "parts": "released",
+   "off_s": 30,
+   "press_low_ms": 87,
+   "worst_case": {
+    "c251_uf": 2.63,
+    "pull_up_mohm": 1.2,
+    "u72": "low",
+    "d54": 6.7,
+    "start_v": 0.01,
+    "low_ms": 87,
+    "released_ms": 294,
+    "peak_v": 6.61
+   },
+   "press_typical_ms": 155,
+   "press_high_ms": 192,
+   "longest_until_released_ms": 649,
+   "highest_pwr_btn_v": 9.23,
+   "start_guaranteed": true,
+   "never_switches_off": true
+  }
+ ],
+ "rails_when_the_start_begins": [
+  {
+   "parts": "first issue",
+   "delay": "low",
+   "time_s": 0.29,
+   "sys_vin_hv_from_15v9": 11.19,
+   "som_5v_from_5v_mv": 578.0
+  },
+  {
+   "parts": "first issue",
+   "delay": "typical",
+   "time_s": 0.68,
+   "sys_vin_hv_from_15v9": 5.86,
+   "som_5v_from_5v_mv": 10.9
+  },
+  {
+   "parts": "released",
+   "delay": "low",
+   "time_s": 0.99,
+   "sys_vin_hv_from_15v9": 4.67,
+   "som_5v_from_5v_mv": 2.7
+  },
+  {
+   "parts": "released",
+   "delay": "typical",
+   "time_s": 2.97,
+   "sys_vin_hv_from_15v9": 0.2,
+   "som_5v_from_5v_mv": 0.0
+  }
+ ]
+}

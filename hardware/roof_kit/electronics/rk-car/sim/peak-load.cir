@@ -1,0 +1,29 @@
+* RK-CAR SYS_VIN_HV, T5000_18_80_3_80
+.param L=3.3u ILIM=15.950000000000001 VREF=15.9
+Vcc vcc 0 23.5
+* voltage loop: proportional and integral, integrator held back at the limit
+Btgt tgt 0 V = VREF*min(1, max(0, (time--1.0)/0.001))
+Berr err 0 V = V(tgt)-V(out)
+Bint 0 xi I = 0.5*V(err) - 0.05*(V(raw)-V(cmd))
+Cint xi 0 1u IC=0
+Braw raw 0 V = 60.0*V(err)+V(xi)
+Bcmd cmd 0 V = max(0, min(ILIM, V(raw)))
+* power stage: inductor current follows the command within the voltage that the duty limit allows
+Bsw sw 0 V = max(0, min(0.84*V(vcc), V(out)+L/4u*(V(cmd)-I(VL))))
+VL sw sl 0
+L1 sl out {L} IC=0
+Rs out hv 1m
+Ccer out 0 7.48e-05 IC=15.9
+Rb hv nb 0.0026666666666666666
+Cb nb 0 0.0024000000000000002 IC=15.9
+* module: constant power, resistor below 5 V
+Bload hv 0 I = V(hv) > 5 ? (time < 0.005 ? 130 : time < 0.006 ? 330 : 130)/V(hv) : V(hv)*(time < 0.005 ? 130 : time < 0.006 ? 330 : 130)/25
+.options method=gear reltol=1e-4
+.control
+tran 1e-06 0.01 0 1e-06 uic
+set wr_singlescale
+set wr_vecnames
+wrdata T5000_18_80_3_80.txt v(hv) i(VL) v(tgt)
+quit
+.endc
+.end

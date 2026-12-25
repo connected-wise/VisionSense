@@ -1,0 +1,31 @@
+RK-CAR compute carrier for Jetson T4000/T5000, rev A
+VisionSense RK1 roof kit
+
+This board is a derivative work of the Antmicro Jetson AGX Thor Baseboard.
+
+  Work:       jetson-agx-thor-baseboard, board version 1.1.3
+  Copyright:  Copyright (c) 2025-2026 Antmicro
+  Source:     https://github.com/antmicro/jetson-agx-thor-baseboard
+  Commit:     507847a5f8063fcba7b4f78de358bedb68962145
+  License:    Apache License, Version 2.0
+
+It also uses symbols and footprints from the Antmicro hardware components
+library:
+
+  Copyright:  Antmicro
+  Source:     https://github.com/antmicro/hardware-components
+  License:    Apache License, Version 2.0
+
+The upstream projects have no NOTICE file of their own.
+
+The KiCad files in this folder are not the original files. Every schematic
+sheet, the board file and the project files were changed. The changes are
+listed in CHANGES.md. The Antmicro logo was removed, because the license
+gives no right to use trade names or trademarks. The name Antmicro appears on
+the silkscreen, in the title blocks and in the library names only to state
+the origin of the design. Antmicro did not make, review or approve this
+derivative.
+
+The full license text is in the file LICENSE. The changes and the scripts in
+this folder are under the same license. The work comes "as is", without
+warranties or conditions of any kind.

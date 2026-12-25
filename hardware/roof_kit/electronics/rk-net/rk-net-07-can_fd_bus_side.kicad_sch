@@ -1,0 +1,2105 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "49904235-0286-5cdf-ade9-fcdae3d81521")
+	(paper "A3")
+	(title_block (title "RK-NET network, CAN and time: CAN FD bus side") (date "2026-12-23") (rev "A") (company "VisionSense RK1") (comment 1 "I210 PTP Ethernet, KSZ9567S switch, five CAN FD channels, PPS and FSYNC distribution") (comment 2 "Unprototyped engineering release. See docs for open items."))
+	(lib_symbols
+		(symbol "rk-net:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-net:Choke_ACT1210D-131-2P-TL00"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "T"
+				(at 15.24 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Value" "Choke_ACT1210D-131-2P-TL00"
+				(at 15.24 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Footprint" "Choke_ACT1210D-131-2P-TL00"
+				(at 15.24 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/emc/emc/cmf_cmc/catalog/cmf_automotive_signal_act1210d_en.pdf"
+				(at 15.24 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Description" "Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm"
+				(at 15.24 -17.78 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Manufacturer" "TDK"
+				(at 15.24 -20.32 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "MPN" "ACT1210D-131-2P-TL00"
+				(at 15.24 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "IMax" "0.115 A"
+				(at 15.24 -22.86 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Author" "Antmicro"
+				(at 15.24 -25.4 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "License" "Apache-2.0"
+				(at 15.24 -27.94 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "ki_keywords" "CHOKE, PASSIVE, RoHS"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "IND_ACM9070_TDK"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Choke_ACT1210D-131-2P-TL00_1_1"
+				(circle
+					(center 2.032 -1.016)
+					(radius 0.254)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.032 -3.81)
+					(radius 0.254)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -0.508)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.032)
+						(xy 7.62 -2.032)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -4.572)
+						(xy 2.54 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 3.556 -0.508)
+					(mid 3.048 -1.0138)
+					(end 2.54 -0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 2.54 -4.572)
+					(mid 3.048 -4.0662)
+					(end 3.556 -4.572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 4.572 -0.508)
+					(mid 4.064 -1.0138)
+					(end 3.556 -0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 3.556 -4.572)
+					(mid 4.064 -4.0662)
+					(end 4.572 -4.572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 5.588 -0.508)
+					(mid 5.08 -1.0138)
+					(end 4.572 -0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 4.572 -4.572)
+					(mid 5.08 -4.0662)
+					(end 5.588 -4.572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 6.604 -0.508)
+					(mid 6.096 -1.0138)
+					(end 5.588 -0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 5.588 -4.572)
+					(mid 6.096 -4.0662)
+					(end 6.604 -4.572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 7.62 -0.508)
+					(mid 7.112 -1.0138)
+					(end 6.604 -0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 6.604 -4.572)
+					(mid 7.112 -4.0662)
+					(end 7.62 -4.572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 7.62 0)
+						(xy 7.62 -0.508)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 7.62 -3.048)
+						(xy 2.54 -3.048)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 7.62 -4.572)
+						(xy 7.62 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 0 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 -5.08 180)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-net:Conn_02x05_Top_Bottom"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 1.27 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_02x05_Top_Bottom"
+				(at 1.27 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, double row, 02x05, top/bottom pin numbering scheme (row 1: 1...pins_per_row, row2: pins_per_row+1 ... num_pins), script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_2x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_02x05_Top_Bottom_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 3.81 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 5.207)
+					(end 2.54 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 2.667)
+					(end 2.54 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 0.127)
+					(end 2.54 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -2.413)
+					(end 2.54 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -4.953)
+					(end 2.54 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 5.08 180)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -5.08 180)
+					(length 3.81)
+					(name "Pin_10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-net:ESD2CAN24DBZRQ1"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 13.97 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Value" "ESD2CAN24DBZRQ1"
+				(at 13.97 -5.715 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Footprint" "ESD2CAN24DBZRQ1"
+				(at 13.97 -0.635 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd2canxl24-q1.pdf"
+				(at 13.97 -3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Description" "Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks"
+				(at 13.97 -15.875 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "MPN" "ESD2CAN24DBZRQ1"
+				(at 13.97 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Manufacturer" "Texas Instruments"
+				(at 13.97 -8.255 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "Author" "Antmicro"
+				(at 13.97 -10.795 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "License" "Apache-2.0"
+				(at 13.97 -13.335 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(thickness 0.15)
+					)
+					(justify left bottom)
+				)
+			)
+			(property "ki_keywords" "SMT, DIODE, SEMICONDUCTOR, TVS, ESD, RoHS"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ESD2CAN24DBZRQ1_0_1"
+				(polyline
+					(pts
+						(xy 2.54 -5.08)
+						(xy 6.35 -5.08)
+						(xy 6.35 0)
+						(xy 5.08 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 0)
+						(xy 2.54 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "ESD2CAN24DBZRQ1_1_1"
+				(rectangle
+					(start 2.54 2.54)
+					(end 7.62 -7.62)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54)
+						(xy 6.35 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.048 0.635)
+						(xy 3.048 -0.635)
+						(xy 4.318 0)
+						(xy 3.048 0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.048 -1.905)
+						(xy 3.048 -3.175)
+						(xy 4.318 -2.54)
+						(xy 3.048 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 0)
+						(xy 4.445 0.762)
+						(xy 4.699 0.762)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 0)
+						(xy 4.445 -0.762)
+						(xy 4.191 -0.762)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 -2.54)
+						(xy 4.445 -1.778)
+						(xy 4.699 -1.778)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 -2.54)
+						(xy 4.445 -3.302)
+						(xy 4.191 -3.302)
+					)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 5.842 -0.635)
+						(xy 5.842 0.635)
+						(xy 4.572 0)
+						(xy 5.842 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 5.842 -3.175)
+						(xy 5.842 -1.905)
+						(xy 4.572 -2.54)
+						(xy 5.842 -3.175)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 6.35 -2.54)
+					(radius 0.127)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin passive line
+					(at 0 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 0)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-net:PWR_GND" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 0 -3.81 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net GND" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_GND_0_1" (polyline (pts (xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_GND_1_1" (pin power_in line (at 0 0 270) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-net:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "CAN FD bus side" (exclude_from_sim no) (at 17.78 17.78 0) (effects (font (size 3.0 3.0) (bold yes)) (justify left top)) (uuid "3cc61bc7-3820-54a0-8ed4-34c0c856bba4"))
+	(text "Per channel: common mode choke, split 120 ohm termination, ESD clamp, then J6. RK-NET is one end of each radar bus." (exclude_from_sim no) (at 17.78 23.78 0) (effects (font (size 1.5 1.5)) (justify left top)) (uuid "1d94e5ee-4ecd-5271-b672-cf1c1d3c8035"))
+	(rectangle (start 17.78 39.37) (end 107.955 101.266) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "215a5477-af40-5739-a8fd-45a25b527c0b"))
+	(text "Radar channel 0 bus filter" (exclude_from_sim no) (at 19.78 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "6df740b2-18c1-5f96-9e3d-60e306f1be99"))
+	(symbol (lib_id "rk-net:Choke_ACT1210D-131-2P-TL00") (at 36.83 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "daf22457-f90e-557a-b7b0-bfd5a6667aa6")
+		(property "Reference" "L10" (at 22.3445 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ACT1210D-131-2P" (at 22.3445 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:Choke_ACT1210D-TL00" (at 36.83 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/emc/emc/cmf_cmc/catalog/cmf_automotive_signal_act1210d_en.pdf" (at 36.83 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm" (at 36.83 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ACT1210D-131-2P-TL00" (at 36.83 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "TDK" (at 36.83 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5a50228e-5de3-5678-a2a5-460c50132bc0"))
+		(pin "2" (uuid "68f65ed7-6fa7-5331-bd54-6d45c48e4496"))
+		(pin "3" (uuid "bd6e9946-6fa8-56ba-99cb-ff49f0eaea10"))
+		(pin "4" (uuid "3b11cdd6-6089-5adf-ac73-40451c044600"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "L10") (unit 1))))
+	)
+	(wire (pts (xy 36.83 54.61) (xy 34.29 54.61)) (stroke (width 0) (type default)) (uuid "fe6238e0-fd9e-5dc9-bb2b-81c7dfe355b2"))
+	(global_label "CAN0_CH" (shape passive) (at 34.29 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2f06f190-3bdb-5137-8f86-3e43172353fb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 34.29 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 36.83 59.69) (xy 34.29 59.69)) (stroke (width 0) (type default)) (uuid "01117f30-1fc5-585e-90e9-28f8ef4359d1"))
+	(global_label "CAN0_CL" (shape passive) (at 34.29 59.69 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1bc16b3f-89b3-54b3-b116-5100244b6c3f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 34.29 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 46.99 59.69) (xy 49.53 59.69)) (stroke (width 0) (type default)) (uuid "d646cea8-dc48-5a5f-be9d-26748f2fd71a"))
+	(global_label "RADAR0_CANL" (shape passive) (at 49.53 59.69 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "add225f3-d1c6-5881-98b8-2245c87e79ae") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 49.53 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 46.99 54.61) (xy 49.53 54.61)) (stroke (width 0) (type default)) (uuid "16cf1a0f-0c4b-5350-851c-a2b1f0c3ce88"))
+	(global_label "RADAR0_CANH" (shape passive) (at 49.53 54.61 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "78c493c5-09b1-5bb7-a5ce-e6408d1c8896") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 49.53 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:ESD2CAN24DBZRQ1") (at 91.44 55.88 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "4a07bdf7-1ed0-5316-bcbc-71e7a7d950cb")
+		(property "Reference" "D10" (at 72.1285 49.64 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ESD2CAN24DBZRQ1" (at 72.1285 51.84 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:SOT-23" (at 91.44 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd2canxl24-q1.pdf" (at 91.44 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks" (at 91.44 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ESD2CAN24DBZRQ1" (at 91.44 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 91.44 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "87f7ae2d-7813-53a6-b764-528bdecf39f9"))
+		(pin "2" (uuid "7d0cfc5b-7223-577c-95d7-f2b1354af29d"))
+		(pin "3" (uuid "a74b73d1-340d-5c70-9708-8dfbdb928d1b"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "D10") (unit 1))))
+	)
+	(wire (pts (xy 91.44 55.88) (xy 88.9 55.88)) (stroke (width 0) (type default)) (uuid "7cb06fc5-7a48-5b44-97c0-59b94303c4cf"))
+	(global_label "RADAR0_CANL" (shape passive) (at 88.9 55.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "601e7456-3a6c-5b7e-a898-e007fe187d22") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 88.9 55.88 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 91.44 58.42) (xy 88.9 58.42)) (stroke (width 0) (type default)) (uuid "77343ab8-09eb-58df-b9c7-270a41bbef69"))
+	(global_label "RADAR0_CANH" (shape passive) (at 88.9 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6ce9739a-ea65-5c4a-bd2f-a272f8e5d357") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 88.9 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 91.44 60.96) (xy 88.9 60.96)) (stroke (width 0) (type default)) (uuid "645baa58-933f-5669-8adc-cea08d214572"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 88.9 60.96 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "18b38d76-b207-5df0-ba08-c08a427f1b12")
+		(property "Reference" "#PWR0442" (at 88.9 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 85.9 60.96 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 88.9 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 88.9 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 88.9 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "cf0c5e5c-73b9-5bac-8d62-14af92b7e53d"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0442") (unit 1))))
+	)
+	(symbol (lib_id "rk-net:R") (at 45.72 72.39 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "9e28bdec-ac95-5f08-94d8-334abca15122")
+		(property "Reference" "R92" (at 45.72 69.774 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 45.72 75.006 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 45.72 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 45.72 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 45.72 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 45.72 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "255e1b85-91e4-5a1f-ac51-0c28004574c2"))
+		(pin "2" (uuid "60468e73-7639-53e3-ba4a-f44094cbf53d"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R92") (unit 1))))
+	)
+	(wire (pts (xy 41.91 72.39) (xy 39.37 72.39)) (stroke (width 0) (type default)) (uuid "91680e6f-5ab0-5bc5-92ce-f9e873580f2f"))
+	(global_label "RADAR0_CANL" (shape passive) (at 39.37 72.39 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "993e378a-5115-5bab-a0f9-51cbdad74139") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 39.37 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 49.53 72.39) (xy 52.07 72.39)) (stroke (width 0) (type default)) (uuid "eb2f9892-eeab-5f84-bc87-c43be8c92255"))
+	(global_label "CAN0_MID" (shape passive) (at 52.07 72.39 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c86632b3-41d9-54d8-b8b7-cc157466a0b1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 52.07 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:R") (at 45.72 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cd7a0a1b-0d7d-5196-a934-d9ded596b325")
+		(property "Reference" "R93" (at 45.72 83.744 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 45.72 88.976 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 45.72 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 45.72 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 45.72 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 45.72 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "870178ee-456d-5eba-916d-6e291d9d1ab6"))
+		(pin "2" (uuid "5bbbf075-3aeb-5535-9b0a-d3715137405f"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R93") (unit 1))))
+	)
+	(wire (pts (xy 41.91 86.36) (xy 39.37 86.36)) (stroke (width 0) (type default)) (uuid "50b25210-b2c5-56d7-880d-4d64e92107fe"))
+	(global_label "RADAR0_CANH" (shape passive) (at 39.37 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c0d70878-89bd-5bbd-8023-a5b60021a822") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 39.37 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 49.53 86.36) (xy 52.07 86.36)) (stroke (width 0) (type default)) (uuid "ebc17541-68eb-534b-9991-f2adbaaa8444"))
+	(global_label "CAN0_MID" (shape passive) (at 52.07 86.36 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c7fc9560-925c-587e-a41c-81cd022d30c1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 52.07 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:C") (at 90.17 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "bb6172e7-7656-5470-bf5b-5e180bda999b")
+		(property "Reference" "C143" (at 90.17 82.728 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7n 50V X7R" (at 90.17 89.992 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:C_0402_1005Metric" (at 90.17 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 90.17 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 90.17 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 90.17 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 90.17 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "cb726920-0620-5e4e-9cda-ca7f957d51d0"))
+		(pin "2" (uuid "bba98608-5c95-55ba-9336-bcd81c594f2c"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "C143") (unit 1))))
+	)
+	(wire (pts (xy 86.36 86.36) (xy 83.82 86.36)) (stroke (width 0) (type default)) (uuid "028edfde-db54-54dc-9492-fc733b6155df"))
+	(global_label "CAN0_MID" (shape passive) (at 83.82 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b48a1add-f7d8-5004-b6bb-9a3132b50854") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 83.82 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 93.98 86.36) (xy 96.52 86.36)) (stroke (width 0) (type default)) (uuid "cdc1062b-deaa-51e5-aa71-256a623c8c3d"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 96.52 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "2f603149-5e59-510a-bd1f-391b916185a5")
+		(property "Reference" "#PWR0443" (at 96.52 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 99.52 86.36 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 96.52 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 96.52 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 96.52 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "33d735be-7ba0-5ce3-a506-b1574531bb29"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0443") (unit 1))))
+	)
+	(rectangle (start 114.3 39.37) (end 204.475 101.266) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "b6abebf0-7d39-5bc1-8d42-2f2063850422"))
+	(text "Radar channel 1 bus filter" (exclude_from_sim no) (at 116.3 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "2ac4cb4e-57ae-574c-b482-dc5a0721a27e"))
+	(symbol (lib_id "rk-net:Choke_ACT1210D-131-2P-TL00") (at 133.35 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "5f7c2dcd-0f5b-5ef2-9b69-381e2f901eea")
+		(property "Reference" "L11" (at 118.8645 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ACT1210D-131-2P" (at 118.8645 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:Choke_ACT1210D-TL00" (at 133.35 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/emc/emc/cmf_cmc/catalog/cmf_automotive_signal_act1210d_en.pdf" (at 133.35 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm" (at 133.35 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ACT1210D-131-2P-TL00" (at 133.35 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "TDK" (at 133.35 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ad36e8cb-b38d-50ea-9fb2-bb2484c1d8eb"))
+		(pin "2" (uuid "9fcfc94a-284c-56b5-8951-d6f5465fec7e"))
+		(pin "3" (uuid "a1f0dd50-f745-5971-b4ad-25171ef1395d"))
+		(pin "4" (uuid "ca39a925-8007-58b5-b4f1-c84fd7933759"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "L11") (unit 1))))
+	)
+	(wire (pts (xy 133.35 54.61) (xy 130.81 54.61)) (stroke (width 0) (type default)) (uuid "3f4c4c83-2af7-5222-938e-cb79f3ca4ed0"))
+	(global_label "CAN1_CH" (shape passive) (at 130.81 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ab2fc21d-42eb-5131-88df-6c022b131e98") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 130.81 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 133.35 59.69) (xy 130.81 59.69)) (stroke (width 0) (type default)) (uuid "9a78b16b-acef-54d8-8d8a-1a3ed7abf089"))
+	(global_label "CAN1_CL" (shape passive) (at 130.81 59.69 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d5ece1a6-f61a-5322-a0a3-8d3d34415b81") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 130.81 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 143.51 59.69) (xy 146.05 59.69)) (stroke (width 0) (type default)) (uuid "414904c1-f0d3-5efd-bf09-1eda48936d82"))
+	(global_label "RADAR1_CANL" (shape passive) (at 146.05 59.69 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1e0c8748-d866-5c8c-9d2c-62a2594a02a7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 146.05 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 143.51 54.61) (xy 146.05 54.61)) (stroke (width 0) (type default)) (uuid "740ccfd2-9868-55b7-bf65-562a2e221e23"))
+	(global_label "RADAR1_CANH" (shape passive) (at 146.05 54.61 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "dc570877-be7b-5b1d-bab8-922e8ba181b6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 146.05 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:ESD2CAN24DBZRQ1") (at 187.96 55.88 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f53859ee-4549-5828-b92f-e70c51e0d60b")
+		(property "Reference" "D11" (at 168.6485 49.64 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ESD2CAN24DBZRQ1" (at 168.6485 51.84 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:SOT-23" (at 187.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd2canxl24-q1.pdf" (at 187.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks" (at 187.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ESD2CAN24DBZRQ1" (at 187.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 187.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "d7219778-2d32-5d85-a5de-b19e227d692c"))
+		(pin "2" (uuid "af87784c-9301-5ce7-879f-13b45c967e1d"))
+		(pin "3" (uuid "f953b1bc-6959-5b7a-bbd9-cf6673bb66d1"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "D11") (unit 1))))
+	)
+	(wire (pts (xy 187.96 55.88) (xy 185.42 55.88)) (stroke (width 0) (type default)) (uuid "1d7f9766-2ba3-57eb-90bc-a6adf1179859"))
+	(global_label "RADAR1_CANL" (shape passive) (at 185.42 55.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dae87de0-6945-58e2-b0a6-1dbec28585e0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 185.42 55.88 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 187.96 58.42) (xy 185.42 58.42)) (stroke (width 0) (type default)) (uuid "653b7b47-1dc8-58b6-9554-25f089b579f0"))
+	(global_label "RADAR1_CANH" (shape passive) (at 185.42 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4fc92969-9848-5a63-b0a9-7e2869207c09") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 185.42 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 187.96 60.96) (xy 185.42 60.96)) (stroke (width 0) (type default)) (uuid "fc51ee57-10ed-5623-b46a-5feef2fadd21"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 185.42 60.96 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e635fbd7-0af8-5b5d-9a55-4efa63b409d2")
+		(property "Reference" "#PWR0444" (at 185.42 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 182.42 60.96 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 185.42 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 185.42 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 185.42 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "539ef539-ae23-537c-995b-a09cb91ecc1b"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0444") (unit 1))))
+	)
+	(symbol (lib_id "rk-net:R") (at 142.24 72.39 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e1fc8a4e-6cbf-5c7b-9290-76bef87fd19e")
+		(property "Reference" "R94" (at 142.24 69.774 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 142.24 75.006 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 142.24 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 142.24 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 142.24 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 142.24 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 142.24 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "97cf20f0-2c5d-5267-818d-3f6e9a68f1cd"))
+		(pin "2" (uuid "e1b8ca1e-cbde-5348-979f-94ac03f3d15b"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R94") (unit 1))))
+	)
+	(wire (pts (xy 138.43 72.39) (xy 135.89 72.39)) (stroke (width 0) (type default)) (uuid "ef56abc3-08aa-5d2e-a345-6363fd4a7d2a"))
+	(global_label "RADAR1_CANL" (shape passive) (at 135.89 72.39 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f9be36ab-f908-5ce8-bdb0-54693d89ac0b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 146.05 72.39) (xy 148.59 72.39)) (stroke (width 0) (type default)) (uuid "8704ddbc-1db3-56a9-8d95-a1a5959feafb"))
+	(global_label "CAN1_MID" (shape passive) (at 148.59 72.39 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a579a5e3-2cb2-517b-b06e-bcd79f7eff18") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 148.59 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:R") (at 142.24 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cf4a80d1-8ce4-5fde-9f69-175859c3fea4")
+		(property "Reference" "R95" (at 142.24 83.744 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 142.24 88.976 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 142.24 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 142.24 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 142.24 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 142.24 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 142.24 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7d722d88-7bae-5d9f-84d3-633a6901bf55"))
+		(pin "2" (uuid "6cc2721f-9e30-57aa-8b02-c26e29fe151e"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R95") (unit 1))))
+	)
+	(wire (pts (xy 138.43 86.36) (xy 135.89 86.36)) (stroke (width 0) (type default)) (uuid "54a786da-cc4b-5daf-b5d2-dbab48f81117"))
+	(global_label "RADAR1_CANH" (shape passive) (at 135.89 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8b95c28e-33c6-5b51-a80a-f32293723d23") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 146.05 86.36) (xy 148.59 86.36)) (stroke (width 0) (type default)) (uuid "3a8a3cd8-389d-5a70-adc3-78aec681d39d"))
+	(global_label "CAN1_MID" (shape passive) (at 148.59 86.36 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "390c9bd1-acdf-5d89-90e6-ef80abc68765") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 148.59 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:C") (at 186.69 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c637cbe4-9731-570c-b6df-413ed5158ca0")
+		(property "Reference" "C144" (at 186.69 82.728 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7n 50V X7R" (at 186.69 89.992 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:C_0402_1005Metric" (at 186.69 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 186.69 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 186.69 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 186.69 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 186.69 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3261a87f-bdd0-5cad-9323-e90cb9ae8055"))
+		(pin "2" (uuid "b36b7cb5-aade-54ea-9cdb-c13444b51f8d"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "C144") (unit 1))))
+	)
+	(wire (pts (xy 182.88 86.36) (xy 180.34 86.36)) (stroke (width 0) (type default)) (uuid "3e45ad61-aed0-5ec3-ad56-850819631cf2"))
+	(global_label "CAN1_MID" (shape passive) (at 180.34 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "24552670-43fc-59d2-bf9c-3a302a00ec54") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 180.34 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 190.5 86.36) (xy 193.04 86.36)) (stroke (width 0) (type default)) (uuid "dd18f421-83a7-55bf-bd2a-cfe241701540"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 193.04 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1781adbf-0246-57e6-bd42-2693a84d692a")
+		(property "Reference" "#PWR0445" (at 193.04 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 196.04 86.36 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 193.04 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 193.04 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 193.04 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "547539a6-a126-5113-8776-14fa1b0da531"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0445") (unit 1))))
+	)
+	(rectangle (start 209.55 39.37) (end 299.725 101.266) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "4002e403-a54d-5baf-aebe-cb9e4e069cc4"))
+	(text "Radar channel 2 bus filter" (exclude_from_sim no) (at 211.55 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "1a10d44b-0aa0-59a6-a35a-95f733fe7187"))
+	(symbol (lib_id "rk-net:Choke_ACT1210D-131-2P-TL00") (at 228.6 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "289bf5f3-a1cd-586a-b206-14f2d64b949d")
+		(property "Reference" "L12" (at 214.1145 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ACT1210D-131-2P" (at 214.1145 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:Choke_ACT1210D-TL00" (at 228.6 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/emc/emc/cmf_cmc/catalog/cmf_automotive_signal_act1210d_en.pdf" (at 228.6 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm" (at 228.6 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ACT1210D-131-2P-TL00" (at 228.6 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "TDK" (at 228.6 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b492a723-6852-563d-b553-6e937ceba202"))
+		(pin "2" (uuid "2455614c-2b7d-5bb4-bc65-b593afadd0e7"))
+		(pin "3" (uuid "8c468e16-fbe6-5eb6-97cb-e0cdd612c809"))
+		(pin "4" (uuid "9031322d-6669-5523-9e65-7879f39ae9dc"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "L12") (unit 1))))
+	)
+	(wire (pts (xy 228.6 54.61) (xy 226.06 54.61)) (stroke (width 0) (type default)) (uuid "40ef31c9-ce5f-5082-9179-c60ee19bf478"))
+	(global_label "CAN2_CH" (shape passive) (at 226.06 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "922b31bf-fdb7-52a9-af8c-ea064e169a2d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 226.06 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 228.6 59.69) (xy 226.06 59.69)) (stroke (width 0) (type default)) (uuid "53379ca4-53ed-5933-8442-a0cc84b20871"))
+	(global_label "CAN2_CL" (shape passive) (at 226.06 59.69 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "446c5e29-a290-512b-9d76-ca41d305621f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 226.06 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 238.76 59.69) (xy 241.3 59.69)) (stroke (width 0) (type default)) (uuid "5d06f42e-f05c-5f09-9921-e3638c4b5681"))
+	(global_label "RADAR2_CANL" (shape passive) (at 241.3 59.69 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4a4472b2-5eea-5d9c-b8a9-11b65bb9110b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 238.76 54.61) (xy 241.3 54.61)) (stroke (width 0) (type default)) (uuid "fe75d06c-b8f6-543d-9879-8c3a74a7fa0b"))
+	(global_label "RADAR2_CANH" (shape passive) (at 241.3 54.61 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "327a32c3-1d43-5f7a-a466-3b2925b70112") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:ESD2CAN24DBZRQ1") (at 283.21 55.88 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f18a88a2-3de7-5309-a619-520267f82a70")
+		(property "Reference" "D12" (at 263.8985 49.64 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ESD2CAN24DBZRQ1" (at 263.8985 51.84 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:SOT-23" (at 283.21 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd2canxl24-q1.pdf" (at 283.21 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks" (at 283.21 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ESD2CAN24DBZRQ1" (at 283.21 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 283.21 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "654d7579-ea7c-5030-bd1d-6658dc3af844"))
+		(pin "2" (uuid "1b933561-4bf9-5a0a-8638-defcb6a71ec4"))
+		(pin "3" (uuid "5fa894c3-ec52-5b67-a56b-87d2513d44b0"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "D12") (unit 1))))
+	)
+	(wire (pts (xy 283.21 55.88) (xy 280.67 55.88)) (stroke (width 0) (type default)) (uuid "741a4ea0-e1da-56cd-b26b-78d20579caac"))
+	(global_label "RADAR2_CANL" (shape passive) (at 280.67 55.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6f9bbf57-0f78-5705-8efb-10dfcdcbca9d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 280.67 55.88 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 283.21 58.42) (xy 280.67 58.42)) (stroke (width 0) (type default)) (uuid "acdd0095-9ced-5f42-9473-d2b855813dd7"))
+	(global_label "RADAR2_CANH" (shape passive) (at 280.67 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7905de44-7230-5197-b550-20c0f8a884c5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 280.67 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 283.21 60.96) (xy 280.67 60.96)) (stroke (width 0) (type default)) (uuid "2ede2067-293c-5f93-b184-17a8e1d49543"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 280.67 60.96 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "910d9730-e041-5c1d-a38f-f122302fc7fd")
+		(property "Reference" "#PWR0446" (at 280.67 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 277.67 60.96 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 280.67 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 280.67 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 280.67 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9a7b9711-902b-5e3a-91f5-70975f123296"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0446") (unit 1))))
+	)
+	(symbol (lib_id "rk-net:R") (at 237.49 72.39 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c2948ceb-9a62-5118-b9f9-ddec0179f848")
+		(property "Reference" "R96" (at 237.49 69.774 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 237.49 75.006 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 237.49 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 237.49 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 237.49 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 237.49 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 237.49 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "532eeac9-bf30-543d-81cb-b19b7b12f2f0"))
+		(pin "2" (uuid "41e7c75e-8f56-5ef0-8d77-7a71e61f48e3"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R96") (unit 1))))
+	)
+	(wire (pts (xy 233.68 72.39) (xy 231.14 72.39)) (stroke (width 0) (type default)) (uuid "266e521f-bfd5-5d19-b784-27bef4533942"))
+	(global_label "RADAR2_CANL" (shape passive) (at 231.14 72.39 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1918e44a-6ace-5309-8f6d-ae5f6855073b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 231.14 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 241.3 72.39) (xy 243.84 72.39)) (stroke (width 0) (type default)) (uuid "fa38281d-54bf-5d3d-8a13-b77ccba9e870"))
+	(global_label "CAN2_MID" (shape passive) (at 243.84 72.39 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e9b0fc96-742b-575c-840b-195fed85ec63") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 243.84 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:R") (at 237.49 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e0be50b4-b768-5775-8f26-265e341690e5")
+		(property "Reference" "R97" (at 237.49 83.744 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 237.49 88.976 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 237.49 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 237.49 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 237.49 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 237.49 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 237.49 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b27e805d-862b-5412-a909-d6e3cb3c7576"))
+		(pin "2" (uuid "4261cb45-ef8c-50dd-b714-248018269d01"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R97") (unit 1))))
+	)
+	(wire (pts (xy 233.68 86.36) (xy 231.14 86.36)) (stroke (width 0) (type default)) (uuid "3e6bb1a2-eb18-5122-96b0-1595f1e2c5c5"))
+	(global_label "RADAR2_CANH" (shape passive) (at 231.14 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3dd6e4e7-2805-5530-b514-c495885824d3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 231.14 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 241.3 86.36) (xy 243.84 86.36)) (stroke (width 0) (type default)) (uuid "321990b8-9f35-586f-9828-638e90fbc1cd"))
+	(global_label "CAN2_MID" (shape passive) (at 243.84 86.36 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "08903bad-5e5f-5d97-9388-ab4edc0ff2fb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 243.84 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:C") (at 281.94 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "d7d2b8c0-3c03-5ad9-abd1-a61dc1c6b926")
+		(property "Reference" "C145" (at 281.94 82.728 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7n 50V X7R" (at 281.94 89.992 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:C_0402_1005Metric" (at 281.94 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 281.94 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 281.94 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 281.94 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 281.94 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "17077b22-f435-5a9e-88ff-80b73dedf7a9"))
+		(pin "2" (uuid "549c371a-ecdc-5245-a4fc-9f1c94d2fb38"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "C145") (unit 1))))
+	)
+	(wire (pts (xy 278.13 86.36) (xy 275.59 86.36)) (stroke (width 0) (type default)) (uuid "15023e58-2244-5c35-99b5-643fd0dcc7f9"))
+	(global_label "CAN2_MID" (shape passive) (at 275.59 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "46ca655b-ae38-5ec1-b911-4c6e9b1e8ce9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 275.59 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 285.75 86.36) (xy 288.29 86.36)) (stroke (width 0) (type default)) (uuid "bbeeb6d5-ad52-510d-924c-b068f765235d"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 288.29 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "87a2b884-03fd-519f-a90f-a242801a380e")
+		(property "Reference" "#PWR0447" (at 288.29 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 291.29 86.36 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 288.29 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 288.29 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 288.29 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "80fe487f-c9e7-5e9c-a562-e38c5aa23a17"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0447") (unit 1))))
+	)
+	(rectangle (start 306.07 39.37) (end 396.245 101.266) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "6f22b06a-a422-5721-b257-1296cb5be080"))
+	(text "Radar channel 3 bus filter" (exclude_from_sim no) (at 308.07 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "7199bd8f-4d4b-5b6e-ab7d-9dd0554acaa9"))
+	(symbol (lib_id "rk-net:Choke_ACT1210D-131-2P-TL00") (at 325.12 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "79282bf7-6820-545e-8381-61e421f3a636")
+		(property "Reference" "L13" (at 310.6345 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ACT1210D-131-2P" (at 310.6345 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:Choke_ACT1210D-TL00" (at 325.12 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/emc/emc/cmf_cmc/catalog/cmf_automotive_signal_act1210d_en.pdf" (at 325.12 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm" (at 325.12 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ACT1210D-131-2P-TL00" (at 325.12 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "TDK" (at 325.12 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b08ca881-8f66-5244-a8fb-ed4c4fea259b"))
+		(pin "2" (uuid "37e79733-1c1a-5f5e-af50-bc32aafe4863"))
+		(pin "3" (uuid "3ff1aa60-c9db-5a0e-a9d2-4b379677c255"))
+		(pin "4" (uuid "5e02c931-5838-574f-920b-05f9ca33ec72"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "L13") (unit 1))))
+	)
+	(wire (pts (xy 325.12 54.61) (xy 322.58 54.61)) (stroke (width 0) (type default)) (uuid "d3c72a60-7317-5e59-affc-18fe60286eca"))
+	(global_label "CAN3_CH" (shape passive) (at 322.58 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7bde3cc4-1f13-5261-adf1-da0a090d23d2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 322.58 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 325.12 59.69) (xy 322.58 59.69)) (stroke (width 0) (type default)) (uuid "f863ccb3-2d5b-59e8-af93-6babd0f30410"))
+	(global_label "CAN3_CL" (shape passive) (at 322.58 59.69 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8c4e7c5c-8e58-5cd3-b98e-1271d6f5e153") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 322.58 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 335.28 59.69) (xy 337.82 59.69)) (stroke (width 0) (type default)) (uuid "ca0a20f6-6d27-5d15-bd1d-f98976262747"))
+	(global_label "RADAR3_CANL" (shape passive) (at 337.82 59.69 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d26bfbd8-5a89-5b54-ba88-df2e42e2ae15") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 337.82 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 335.28 54.61) (xy 337.82 54.61)) (stroke (width 0) (type default)) (uuid "0d762607-3a18-54d4-a704-cbd9a1beb114"))
+	(global_label "RADAR3_CANH" (shape passive) (at 337.82 54.61 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b796d514-261c-564a-8718-5788dab2250a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 337.82 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:ESD2CAN24DBZRQ1") (at 379.73 55.88 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "aba5b265-d97c-5a81-aa4a-32b29116b702")
+		(property "Reference" "D13" (at 360.4185 49.64 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ESD2CAN24DBZRQ1" (at 360.4185 51.84 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:SOT-23" (at 379.73 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd2canxl24-q1.pdf" (at 379.73 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks" (at 379.73 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ESD2CAN24DBZRQ1" (at 379.73 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 379.73 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "630da4e8-e739-5fa6-9ade-ee8f64f1c903"))
+		(pin "2" (uuid "8a3cecfc-1635-571f-9e9f-c8afd5cbf85f"))
+		(pin "3" (uuid "2a386a86-590f-5d54-9350-b6a097dbfe01"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "D13") (unit 1))))
+	)
+	(wire (pts (xy 379.73 55.88) (xy 377.19 55.88)) (stroke (width 0) (type default)) (uuid "57a256dd-2509-5a22-bd7e-364f3f7d16ef"))
+	(global_label "RADAR3_CANL" (shape passive) (at 377.19 55.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "33360f17-82e0-5469-9140-7e53453b1478") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 377.19 55.88 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 379.73 58.42) (xy 377.19 58.42)) (stroke (width 0) (type default)) (uuid "7c30ecae-442e-5181-8569-8a34c7d2124e"))
+	(global_label "RADAR3_CANH" (shape passive) (at 377.19 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1611a1c4-cdde-55db-8409-d9c2cf077524") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 377.19 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 379.73 60.96) (xy 377.19 60.96)) (stroke (width 0) (type default)) (uuid "5c2e99d4-fc07-5b60-964e-e459bc80adb6"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 377.19 60.96 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c03d4260-5c50-549b-9f77-6c2da4ff6156")
+		(property "Reference" "#PWR0448" (at 377.19 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 374.19 60.96 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 377.19 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 377.19 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 377.19 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "4889a4b7-afb1-5aa9-8a61-2c223efe16f9"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0448") (unit 1))))
+	)
+	(symbol (lib_id "rk-net:R") (at 334.01 72.39 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "a6e93170-798f-5e2d-ab2c-0d9b7c7069c7")
+		(property "Reference" "R98" (at 334.01 69.774 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 334.01 75.006 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 334.01 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 334.01 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 334.01 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 334.01 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 334.01 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "0c56c3b2-6003-5e46-8ab6-3c35b402cb96"))
+		(pin "2" (uuid "a28fd9b2-4992-5bf7-95ce-44388a73fce8"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R98") (unit 1))))
+	)
+	(wire (pts (xy 330.2 72.39) (xy 327.66 72.39)) (stroke (width 0) (type default)) (uuid "81296b99-41e9-5d74-9fab-fc9f19494d95"))
+	(global_label "RADAR3_CANL" (shape passive) (at 327.66 72.39 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d36957a9-a436-5daa-9239-2ea41474f505") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 337.82 72.39) (xy 340.36 72.39)) (stroke (width 0) (type default)) (uuid "a871c9a3-3913-5664-b61f-21fd3e977bdc"))
+	(global_label "CAN3_MID" (shape passive) (at 340.36 72.39 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "63d058c0-d440-5e2a-8044-088bf89f4eea") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 340.36 72.39 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:R") (at 334.01 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cc399a02-4d4d-5765-bdf2-8328f1136bce")
+		(property "Reference" "R99" (at 334.01 83.744 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 334.01 88.976 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 334.01 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 334.01 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 334.01 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 334.01 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 334.01 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "debf98f9-a02e-5270-af51-7cbd17d0720a"))
+		(pin "2" (uuid "89b4e1f0-e988-53f8-ac39-1c45bbb7aeef"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R99") (unit 1))))
+	)
+	(wire (pts (xy 330.2 86.36) (xy 327.66 86.36)) (stroke (width 0) (type default)) (uuid "b18a6ec3-2046-56de-aae9-328d487c6b3f"))
+	(global_label "RADAR3_CANH" (shape passive) (at 327.66 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0b1ceb63-451a-55f1-ae2d-6e6d7ad2d0d1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 337.82 86.36) (xy 340.36 86.36)) (stroke (width 0) (type default)) (uuid "3573c6b5-7ade-5e94-8523-3578f98bdc07"))
+	(global_label "CAN3_MID" (shape passive) (at 340.36 86.36 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "43615f4a-c7f5-5cff-ba1e-81499bd43804") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 340.36 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:C") (at 378.46 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c78a0815-a060-5596-8ff1-b5d94bcd897f")
+		(property "Reference" "C146" (at 378.46 82.728 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7n 50V X7R" (at 378.46 89.992 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:C_0402_1005Metric" (at 378.46 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 378.46 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 378.46 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 378.46 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 378.46 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "f4641e1b-b7fc-52e5-a637-9e01bb2f4a32"))
+		(pin "2" (uuid "a52fe482-3098-5fd2-a2bb-5a1b52343fb9"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "C146") (unit 1))))
+	)
+	(wire (pts (xy 374.65 86.36) (xy 372.11 86.36)) (stroke (width 0) (type default)) (uuid "02627317-2275-5885-8dab-c5734b89624c"))
+	(global_label "CAN3_MID" (shape passive) (at 372.11 86.36 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0a9c2579-dbc6-5564-84f1-30c5b8060c1d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 372.11 86.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 382.27 86.36) (xy 384.81 86.36)) (stroke (width 0) (type default)) (uuid "3b22d47b-7261-5971-93ea-c770a522fdb1"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 384.81 86.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "0f0a2ff1-c757-5a1c-a587-78c98edbf905")
+		(property "Reference" "#PWR0449" (at 384.81 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 387.81 86.36 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 384.81 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 384.81 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 384.81 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "bb11d641-0494-5ed3-8120-83202ad3f0d7"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0449") (unit 1))))
+	)
+	(rectangle (start 17.78 107.95) (end 107.955 169.846) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "0c805d1a-980a-5732-8446-82d9c04a9956"))
+	(text "Radar channel 4 bus filter" (exclude_from_sim no) (at 19.78 109.95 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "124bc3ce-c66f-5b09-91fa-a615a3182ab5"))
+	(symbol (lib_id "rk-net:Choke_ACT1210D-131-2P-TL00") (at 36.83 123.19 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b856808e-5c80-556b-8c53-189ab296fcf9")
+		(property "Reference" "L14" (at 22.3445 118.19 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ACT1210D-131-2P" (at 22.3445 120.39 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:Choke_ACT1210D-TL00" (at 36.83 123.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://product.tdk.com/system/files/dam/doc/product/emc/emc/cmf_cmc/catalog/cmf_automotive_signal_act1210d_en.pdf" (at 36.83 123.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Common Mode Filter, 130 µH, 0.115A, 6.7 kohm, ACT Series, AEC-Q200, 3.2mm x 2.5mm x 2.5mm" (at 36.83 123.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ACT1210D-131-2P-TL00" (at 36.83 123.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "TDK" (at 36.83 123.19 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "be96607c-9080-57b0-a43f-655c5f67659f"))
+		(pin "2" (uuid "7269a23c-f7e2-5d14-883f-454f4332aeee"))
+		(pin "3" (uuid "4be9485b-6374-5f7b-8bc2-8ac211e5e887"))
+		(pin "4" (uuid "a6ccc9b2-7674-5758-abec-31f25f35af67"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "L14") (unit 1))))
+	)
+	(wire (pts (xy 36.83 123.19) (xy 34.29 123.19)) (stroke (width 0) (type default)) (uuid "2cfe7f36-be88-5fc5-b12e-a0b600068eb0"))
+	(global_label "CAN4_CH" (shape passive) (at 34.29 123.19 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "813d2ebf-084b-5915-a4e7-ab8a29bb1216") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 34.29 123.19 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 36.83 128.27) (xy 34.29 128.27)) (stroke (width 0) (type default)) (uuid "7748c06c-7e17-5a3c-84bb-82be90dbfb0e"))
+	(global_label "CAN4_CL" (shape passive) (at 34.29 128.27 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1db9eaa0-d340-5aed-9418-2680ce876368") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 34.29 128.27 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 46.99 128.27) (xy 49.53 128.27)) (stroke (width 0) (type default)) (uuid "43ea7383-4f2f-5044-8cba-2bb58c45221a"))
+	(global_label "RADAR4_CANL" (shape passive) (at 49.53 128.27 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0a934569-4c90-5c0c-b154-b274adf32bd7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 49.53 128.27 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 46.99 123.19) (xy 49.53 123.19)) (stroke (width 0) (type default)) (uuid "b3a249b6-bc33-5441-b75d-617047e85756"))
+	(global_label "RADAR4_CANH" (shape passive) (at 49.53 123.19 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ffebebc4-f41d-50b0-86c5-bb67f12d3dd0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 49.53 123.19 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:ESD2CAN24DBZRQ1") (at 91.44 124.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "11935ed9-d9c7-5219-a19b-8c1ee8e5e4e5")
+		(property "Reference" "D14" (at 72.1285 118.22 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ESD2CAN24DBZRQ1" (at 72.1285 120.42 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:SOT-23" (at 91.44 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/esd2canxl24-q1.pdf" (at 91.44 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Automotive 24V, 2-Channel ESD protection diode for in-vehicle networks" (at 91.44 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ESD2CAN24DBZRQ1" (at 91.44 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 91.44 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "63430b98-1675-58e5-b5bf-7677df285462"))
+		(pin "2" (uuid "bd09efc2-0efa-56ff-8bcf-a8dc8bc12e4c"))
+		(pin "3" (uuid "8740e5e5-6a61-5a2e-8de9-a4686ea3bd52"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "D14") (unit 1))))
+	)
+	(wire (pts (xy 91.44 124.46) (xy 88.9 124.46)) (stroke (width 0) (type default)) (uuid "104cae7f-68e5-5646-a84d-1f8a76ad0256"))
+	(global_label "RADAR4_CANL" (shape passive) (at 88.9 124.46 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "fe9afc7f-f78d-5fde-b33d-ee850383e55c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 88.9 124.46 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 91.44 127) (xy 88.9 127)) (stroke (width 0) (type default)) (uuid "f1b2f27e-e7fa-5576-a6de-3c30542721df"))
+	(global_label "RADAR4_CANH" (shape passive) (at 88.9 127 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ce7b8e05-9dcb-5841-b43a-f9b1415473fd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 88.9 127 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 91.44 129.54) (xy 88.9 129.54)) (stroke (width 0) (type default)) (uuid "4f75a348-f6b5-5156-bfb7-bfe405d1a905"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 88.9 129.54 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "add908aa-cf70-5fc2-a8dd-dc10c5bf80fc")
+		(property "Reference" "#PWR0450" (at 88.9 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 85.9 129.54 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 88.9 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 88.9 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 88.9 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "2be27585-0be4-5f58-b080-70c0b9b2d4b2"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0450") (unit 1))))
+	)
+	(symbol (lib_id "rk-net:R") (at 45.72 140.97 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cd646980-b306-52b3-8a8b-421227db310b")
+		(property "Reference" "R100" (at 45.72 138.354 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 45.72 143.586 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 45.72 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 45.72 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 45.72 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 45.72 140.97 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "80a0e7e6-de0a-5e59-a9be-12cd4968d993"))
+		(pin "2" (uuid "002a16bb-1965-55b8-905e-7ce24be3d526"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R100") (unit 1))))
+	)
+	(wire (pts (xy 41.91 140.97) (xy 39.37 140.97)) (stroke (width 0) (type default)) (uuid "cfd22931-f0bf-5de1-928c-6e02d9061dc2"))
+	(global_label "RADAR4_CANL" (shape passive) (at 39.37 140.97 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0a4851fc-8db6-5538-90aa-7f4a4632e5de") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 39.37 140.97 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 49.53 140.97) (xy 52.07 140.97)) (stroke (width 0) (type default)) (uuid "b99da37c-63c9-5fd7-80f1-1d5fb4763f63"))
+	(global_label "CAN4_MID" (shape passive) (at 52.07 140.97 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7609af64-2d4c-52dd-aaa4-ab0098cd7a69") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 52.07 140.97 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:R") (at 45.72 154.94 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c746595d-671f-5adc-9373-43fa3bc0f564")
+		(property "Reference" "R101" (at 45.72 152.324 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "60.4 1% 0.1W" (at 45.72 157.556 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:R_0603_1608Metric" (at 45.72 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 45.72 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 45.72 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 45.72 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "186a88af-8145-5f4b-bbdd-53ea655bdba7"))
+		(pin "2" (uuid "cf06cb6c-4304-57e4-82fb-275962547eef"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "R101") (unit 1))))
+	)
+	(wire (pts (xy 41.91 154.94) (xy 39.37 154.94)) (stroke (width 0) (type default)) (uuid "3ef1f53b-db62-5f87-856d-bd9023d3e9d9"))
+	(global_label "RADAR4_CANH" (shape passive) (at 39.37 154.94 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "26c9d17a-18d9-5420-82e2-e351a4ac5245") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 39.37 154.94 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 49.53 154.94) (xy 52.07 154.94)) (stroke (width 0) (type default)) (uuid "2e6c1bc7-a1b4-58d8-9bc7-874548a116c0"))
+	(global_label "CAN4_MID" (shape passive) (at 52.07 154.94 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4d7074f6-b2c0-5398-9c02-944a9eb25764") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 52.07 154.94 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-net:C") (at 90.17 154.94 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "94757e80-c640-5adb-b4b5-671b5c080d78")
+		(property "Reference" "C147" (at 90.17 151.308 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7n 50V X7R" (at 90.17 158.572 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-net:C_0402_1005Metric" (at 90.17 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 90.17 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 90.17 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 90.17 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 90.17 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "f9373ba9-6a7c-5dc1-ad80-23b1220854e5"))
+		(pin "2" (uuid "d544fc6f-6f08-57be-9feb-c04b05992cef"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "C147") (unit 1))))
+	)
+	(wire (pts (xy 86.36 154.94) (xy 83.82 154.94)) (stroke (width 0) (type default)) (uuid "43ea0fad-ea7e-5b91-be05-8fc9dbcd448a"))
+	(global_label "CAN4_MID" (shape passive) (at 83.82 154.94 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "57e38959-1fc6-505e-86bd-57651104b858") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 83.82 154.94 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 93.98 154.94) (xy 96.52 154.94)) (stroke (width 0) (type default)) (uuid "60ed8830-95c1-5381-9f78-2a48e70b88c0"))
+	(symbol (lib_id "rk-net:PWR_GND") (at 96.52 154.94 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1f02d87a-940f-56a9-8be6-57956c1d1e49")
+		(property "Reference" "#PWR0451" (at 96.52 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 99.52 154.94 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 96.52 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 96.52 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 96.52 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "06fddc1f-9a80-5cac-bf6c-4741ae4d9fc8"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "#PWR0451") (unit 1))))
+	)
+	(rectangle (start 114.3 107.95) (end 175.623 143.39) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "4ab53aa1-a435-529c-9893-30c440a2d19b"))
+	(text "J6 radar CAN connector" (exclude_from_sim no) (at 116.3 109.95 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "6e8817b6-7731-55ba-8cf0-6d526b6f3b1a"))
+	(symbol (lib_id "rk-net:Conn_02x05_Top_Bottom") (at 143.51 128.27 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cdeb277e-617e-5407-89e5-080d1c264b7d")
+		(property "Reference" "J6" (at 119.1185 118.19 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "RADAR CAN Nano-Fit 2x5" (at 119.1185 120.39 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-net:Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical" (at 143.51 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 143.51 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Nano-Fit 2x5 vertical header" (at 143.51 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "105310-1110" (at 143.51 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Molex" (at 143.51 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "87cb1aee-93f7-5ce8-97f5-02487abef99c"))
+		(pin "2" (uuid "b13cda26-65be-538e-893b-8393f1b19156"))
+		(pin "3" (uuid "c9040448-dd45-5d4f-a659-d0d414c741ac"))
+		(pin "4" (uuid "631df570-c8a2-5491-a03c-59a90a6b585c"))
+		(pin "5" (uuid "6914e514-9f65-5208-8dd6-05bea6b42d32"))
+		(pin "6" (uuid "8f8e3363-013b-5685-9bf8-ec1101c64c89"))
+		(pin "7" (uuid "0c2721db-e44b-5437-8551-d5286a57f230"))
+		(pin "8" (uuid "ae62675d-fcea-5d09-9155-427a4f0afce3"))
+		(pin "9" (uuid "b124e48d-7d7f-5aea-8640-0c49b602affe"))
+		(pin "10" (uuid "67e2befa-8548-5563-9f34-6e544ae48039"))
+		(instances (project "rk-net" (path "/76b97d3a-dac4-59ff-94d3-e3eb126ed028/c55288e6-ad16-5db3-8654-7426c151aa65" (reference "J6") (unit 1))))
+	)
+	(wire (pts (xy 138.43 123.19) (xy 135.89 123.19)) (stroke (width 0) (type default)) (uuid "2b1086c6-7164-5119-971b-845dd9ea2bea"))
+	(global_label "RADAR0_CANH" (shape passive) (at 135.89 123.19 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b24998bf-da26-5d11-a22e-c7cebca45ed6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 123.19 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 138.43 125.73) (xy 135.89 125.73)) (stroke (width 0) (type default)) (uuid "15b0ec07-44e3-5303-af89-b7cbea4997ef"))
+	(global_label "RADAR1_CANH" (shape passive) (at 135.89 125.73 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0cc7f75b-8723-5911-a0f6-081340037787") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 125.73 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 138.43 128.27) (xy 135.89 128.27)) (stroke (width 0) (type default)) (uuid "261b110e-12e4-5d5c-8588-81db839b9c73"))
+	(global_label "RADAR2_CANH" (shape passive) (at 135.89 128.27 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "372798ac-de1c-516b-abd5-14d7a980dbc0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 128.27 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 138.43 130.81) (xy 135.89 130.81)) (stroke (width 0) (type default)) (uuid "4f3f71a4-e50a-599e-b8ae-f0b3abf951c9"))
+	(global_label "RADAR3_CANH" (shape passive) (at 135.89 130.81 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "23290dcf-eeb4-53e4-ad87-9c2404bb58dc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 130.81 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 138.43 133.35) (xy 135.89 133.35)) (stroke (width 0) (type default)) (uuid "24fd486f-ad3c-5052-b450-cf5f125671c9"))
+	(global_label "RADAR4_CANH" (shape passive) (at 135.89 133.35 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dbab5261-3748-5886-9277-5ea3143ba9c4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 133.35 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 151.13 123.19) (xy 153.67 123.19)) (stroke (width 0) (type default)) (uuid "56b46326-9a61-57ce-9ade-e6c87bb2156f"))
+	(global_label "RADAR0_CANL" (shape passive) (at 153.67 123.19 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7a12eaf8-7ea0-51c7-883e-9db8ddaaa95b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 123.19 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 151.13 125.73) (xy 153.67 125.73)) (stroke (width 0) (type default)) (uuid "442d7306-89c3-526d-a0d2-1bcf8fcc4923"))
+	(global_label "RADAR1_CANL" (shape passive) (at 153.67 125.73 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "35ba1290-0c88-5679-932b-d8ed5327defb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 125.73 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 151.13 128.27) (xy 153.67 128.27)) (stroke (width 0) (type default)) (uuid "fa434a4d-a9aa-56db-9c56-79c7874541f2"))
+	(global_label "RADAR2_CANL" (shape passive) (at 153.67 128.27 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0ceab3d1-7a49-56f0-8268-13c795f5586f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 128.27 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 151.13 130.81) (xy 153.67 130.81)) (stroke (width 0) (type default)) (uuid "6ced25a3-18fd-50a5-958e-066ba0c4c37f"))
+	(global_label "RADAR3_CANL" (shape passive) (at 153.67 130.81 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e16cf640-770f-5ab8-be7b-5cac62a8fefe") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 130.81 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 151.13 133.35) (xy 153.67 133.35)) (stroke (width 0) (type default)) (uuid "9c9d6175-f7d5-5af0-ac14-3acc6850a61b"))
+	(global_label "RADAR4_CANL" (shape passive) (at 153.67 133.35 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4379a5b4-12a5-5df9-b76c-e21086decf49") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 153.67 133.35 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(embedded_fonts no)
+)

@@ -1,0 +1,42 @@
+{
+ "board": "rk-car",
+ "title": "RK-CAR compute carrier for Jetson T4000/T5000",
+ "rev": "A",
+ "layers": 10,
+ "size_mm": [
+  180.1,
+  100.1
+ ],
+ "stackup": "10 layer, 1.71 mm, ENIG, unchanged from upstream",
+ "upstream": "Antmicro jetson-agx-thor-baseboard 1.1.3, Apache-2.0",
+ "pcb_bytes": 19392262,
+ "erc": {
+  "warning:footprint_link_issues": 1230,
+  "warning:lib_symbol_issues": 1994
+ },
+ "erc_excluded_by_upstream": {
+  "multiple_net_names (warning)": 4,
+  "pin_to_pin (warning)": 13
+ },
+ "unrouted": 0,
+ "schematic_parity": 0,
+ "drc": {
+  "warning:lib_footprint_issues": 199
+ },
+ "drc_excluded_by_upstream": {
+  "copper_edge_clearance: PTH pad 1 [GND] of H5 / Segment on Edge.Cuts": 1,
+  "copper_edge_clearance: PTH pad 1 [GND] of H6 / Segment on Edge.Cuts": 1,
+  "copper_edge_clearance: PTH pad 1 [GND] of H7 / Segment on Edge.Cuts": 1,
+  "copper_edge_clearance: PTH pad 1 [GND] of H8 / Segment on Edge.Cuts": 1,
+  "courtyards_overlap: Footprint J12 / Footprint J19": 1,
+  "npth_inside_courtyard (warning)": 8,
+  "pth_inside_courtyard (warning)": 2,
+  "silk_edge_clearance (warning)": 10,
+  "silk_over_copper (warning)": 4,
+  "silk_overlap (warning)": 2
+ },
+ "notes": [
+  "lib_symbol_issues, footprint_link_issues and lib_footprint_issues: the Antmicro library tables are not copied into this project, symbols and footprints are embedded in the files"
+ ],
+ "ok": true
+}

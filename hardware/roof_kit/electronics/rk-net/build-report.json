@@ -1,0 +1,22 @@
+{
+ "board": "rk-net",
+ "title": "RK-NET network, CAN and time",
+ "rev": "A",
+ "layers": 6,
+ "stackup": "6 layer, 1.6 mm, 1 oz outer, 0.5 oz inner, controlled impedance, ENIG",
+ "size_mm": [
+  64,
+  150
+ ],
+ "parts": 382,
+ "erc_overrides": {},
+ "drc_overrides": {},
+ "nets": 341,
+ "erc": {},
+ "pairs": [],
+ "unrouted": 0,
+ "segments": 3481,
+ "vias": 1090,
+ "drc": {},
+ "ok": true
+}

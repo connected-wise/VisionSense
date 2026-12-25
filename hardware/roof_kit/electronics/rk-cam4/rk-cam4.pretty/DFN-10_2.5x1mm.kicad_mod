@@ -1,0 +1,289 @@
+(footprint "DFN-10_2.5x1mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 1.22881 -1.358635 270)
+		(layer "F.SilkS")
+		(uuid "779c439f-2cda-47bf-935e-ef9762ad5e68")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "DFN-10_2.5x1mm"
+		(at 2.032 1.524 180)
+		(layer "F.Fab")
+		(uuid "08309d44-cf0e-4193-87f4-8c2676a20090")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify right bottom)
+		)
+	)
+	(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/PESD4USB5U-TTS.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b77382dc-58b2-4c67-b630-a4e5b4dc09a5")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "TVS diode array, 15kV, DFN-10, 5 V, 0.5 pF"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6f7868f1-8d64-4bf4-a6b9-9173d15a3624")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at -12.790036 123.554121 45)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "629cb9e9-fdea-45e0-862d-770c5b3bc9b1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at -12.790036 123.554121 45)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d167e6c9-b350-4840-8b76-8b6d1eb78af1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "PESD4USB5U-TTS"
+		(at -12.790036 123.554121 45)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8004764c-352f-4593-9b0b-756a6b3e85fd")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "Nexperia"
+		(at -12.790036 123.554121 45)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7c2fb383-339c-4139-8386-bbf41d2e070a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.4 1.4)
+		(end 0.4 1.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "bc21bcec-f045-424d-a20a-49135ea56b1b")
+	)
+	(fp_line
+		(start 0.4 -1.4)
+		(end -0.4 -1.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "7e6c101d-ecc5-43c2-8574-0b6d93e3146c")
+	)
+	(fp_circle
+		(center -0.762 -1.27)
+		(end -0.712 -1.270001)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "0efc9dc3-8d57-4067-a0a4-8762c17749a4")
+	)
+	(fp_poly
+		(pts
+			(xy -0.85 -1.6) (xy 0.85 -1.6) (xy 0.85 1.6) (xy -0.85 1.6)
+		)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "ae161ec7-3a4f-4b83-b473-569303a4e14f")
+	)
+	(fp_line
+		(start -0.5 1.25)
+		(end 0.5 1.25)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "978efbc0-4cc8-44d2-b909-ff53fe1b6835")
+	)
+	(fp_line
+		(start -0.499999 -0.9)
+		(end -0.5 1.25)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "cd917949-65f1-4492-b076-ba8a7e25962d")
+	)
+	(fp_line
+		(start -0.15 -1.249999)
+		(end -0.499999 -0.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "4754bf1b-970d-4389-9c04-f0c5801f7bc7")
+	)
+	(fp_line
+		(start 0.5 -1.25)
+		(end -0.15 -1.249999)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ceba2e64-669a-468c-8f8e-a8f24bf788ee")
+	)
+	(fp_line
+		(start 0.5 1.25)
+		(end 0.5 -1.25)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b8a49314-6a20-490d-8b9f-61d78031e136")
+	)
+	(pad "1" smd roundrect
+		(at -0.425 -1 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "11018d87-42fa-4993-8f68-ad4676d3306a")
+	)
+	(pad "2" smd roundrect
+		(at -0.425 -0.5 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "b8c4c566-263c-4965-b7ba-985f43df7bc5")
+	)
+	(pad "3" smd roundrect
+		(at -0.424999 0 270)
+		(size 0.4 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "8925c4f4-8792-462a-8d4a-6814746c4625")
+	)
+	(pad "4" smd roundrect
+		(at -0.425 0.5 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "5a8c5535-6941-4dc5-b791-fa38f5719fd0")
+	)
+	(pad "5" smd roundrect
+		(at -0.425 1 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "49cada2f-52e6-4364-8c60-a348f831c7bc")
+	)
+	(pad "6" smd roundrect
+		(at 0.425 1 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "ea57deaf-28ea-4082-acfa-091920ae91c8")
+	)
+	(pad "7" smd roundrect
+		(at 0.425 0.5 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "5ea3b70b-031e-4a91-bf5a-8ceb61152707")
+	)
+	(pad "8" smd roundrect
+		(at 0.424999 0 270)
+		(size 0.4 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "de8e9185-2dd5-4376-a604-51e3755640db")
+	)
+	(pad "9" smd roundrect
+		(at 0.425 -0.5 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "4d463126-cc54-497c-bb9f-68f957d0b4b0")
+	)
+	(pad "10" smd roundrect
+		(at 0.425 -1 270)
+		(size 0.2 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(solder_mask_margin 0.05)
+		(uuid "858cf3c3-4110-4feb-844d-ed8c863249cb")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/rk-cam4.3dshapes/DFN-10_2.5x1mm.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,0 +1,275 @@
+(footprint "SOT-363"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 1.321273 0.068518 0)
+		(layer "F.SilkS")
+		(uuid "03daf3f4-1bc5-4b6f-ada1-c9e7e6f57e0f")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "SOT-363"
+		(at 0 2.2 0)
+		(layer "F.Fab")
+		(uuid "e14a861c-0ffb-463d-8233-7304346c47a3")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Datasheet" "https://www.mouser.com/datasheet/2/115/DIOD_S_A0011803041_1-2543705.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f06611f4-9563-4344-be3e-3f3008f62097")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "OR Controller N+1 ORing Controller P-Channel 1:1 SOT-363"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4bde1323-afa7-4265-9a73-76bee9f978e2")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e8ac7fcb-c3a6-43dd-87e8-1c7e2836e911")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f045903a-456f-45eb-89c3-daf097f8a53f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "DZDH0401DW"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "50437c0c-0f34-439d-b6ed-dfb487ccc6ad")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "Diodes Incorporated"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "92802f9d-5193-419f-a865-3f0d045d9462")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.8 1.146)
+		(end -0.8 1.223)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0dd0c12f-def2-4808-ad44-29746421e59f")
+	)
+	(fp_line
+		(start -0.8 1.223)
+		(end 0.803 1.223)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "71bf1b7b-638c-49bc-b41f-a92d3bb167de")
+	)
+	(fp_line
+		(start -0.72 -1.153)
+		(end -0.72 -1.228)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "402a3526-09fa-42e3-9a5b-a0ccde93b881")
+	)
+	(fp_line
+		(start 0.803 -1.228)
+		(end -0.72 -1.228)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "41000b75-0819-45a0-b404-d5635305bea6")
+	)
+	(fp_line
+		(start 0.803 -1.153)
+		(end 0.803 -1.228)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1a07a82f-0000-4b52-a027-0a9515d818f5")
+	)
+	(fp_line
+		(start 0.803 1.146)
+		(end 0.803 1.223)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "15ee9a32-3d08-47e6-bcc5-605daedcc274")
+	)
+	(fp_circle
+		(center -0.978102 -1.2)
+		(end -0.928102 -1.2)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "e759d8ab-4802-497b-b2fa-5d69fb7db031")
+	)
+	(fp_rect
+		(start 1.3 -1.3)
+		(end -1.3 1.3)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "61c6d6a4-fffc-4bad-8eab-b9353789d9f8")
+	)
+	(fp_line
+		(start -0.1 -1.1)
+		(end -0.68 -0.52)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "06821e5e-d108-459a-8db6-18c3d713ebff")
+	)
+	(fp_rect
+		(start 0.68 1.1)
+		(end -0.68 -1.1)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "029888e7-ca56-4136-bed6-0b8aec47cd1a")
+	)
+	(pad "1" smd custom
+		(at -0.948 -0.752 270)
+		(size 0.6 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives)
+		(uuid "22d39389-3385-499a-8365-d6365a33e762")
+	)
+	(pad "2" smd rect
+		(at -0.948 -0.002 270)
+		(size 0.4 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "d89a72d4-1350-4bdc-9879-d66aa74069bf")
+	)
+	(pad "3" smd custom
+		(at -0.948 0.745 270)
+		(size 0.6 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives)
+		(uuid "7fcec250-e0fa-4de9-8904-0eff8bf74c5b")
+	)
+	(pad "4" smd custom
+		(at 0.951 0.745 270)
+		(size 0.6 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives)
+		(uuid "7507957b-ee04-4b17-957f-8a96f485aa98")
+	)
+	(pad "5" smd rect
+		(at 0.951 -0.002 270)
+		(size 0.4 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "984d044d-682d-4e5c-a2e7-47926adcd45c")
+	)
+	(pad "6" smd custom
+		(at 0.951 -0.752 270)
+		(size 0.6 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives)
+		(uuid "750e96ed-16f2-4344-88e3-75d3115f9492")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-363_SC-70-6.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,0 +1,22 @@
+{
+ "board": "rk-nav",
+ "title": "RK-NAV GNSS heading, IMU and time base",
+ "rev": "A",
+ "layers": 4,
+ "stackup": "4 layer, 1.6 mm, 1 oz outer, 0.5 oz inner, ENIG",
+ "size_mm": [
+  60,
+  60
+ ],
+ "parts": 133,
+ "erc_overrides": {},
+ "drc_overrides": {},
+ "nets": 79,
+ "erc": {},
+ "pairs": [],
+ "unrouted": 0,
+ "segments": 812,
+ "vias": 366,
+ "drc": {},
+ "ok": true
+}

@@ -1,0 +1,262 @@
+(footprint "L_Coilcraft-MSS6132T"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -0.635 -3.556 0)
+		(layer "F.SilkS")
+		(uuid "e0b3bef2-3e40-4871-98cc-81d8ebc9e0f5")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "L_Coilcraft-MSS6132T"
+		(at -0.508 4.826 0)
+		(layer "F.Fab")
+		(uuid "a24814b8-d4d0-4868-b9e0-4baddc0d78ed")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Datasheet" "https://www.coilcraft.com/getmedia/d035c9b3-191d-46aa-ab3f-5c1a849157c1/mss6132t.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "26424235-490b-4ec6-99b0-47721d756b0c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "Power inductor, 22 uH, shielded, MSS6132T series, PoC filter"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8de8b099-9f14-4ef1-bd42-7be84bcca2a8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Author" "Antmicro"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e5241c32-d2f3-4948-873e-df5d70ddf7ab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "IMax" "1.45A"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9bf6d4c5-40e3-4015-8360-01db4486a195")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "ISat" "1.12A"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "758338f5-9872-4130-ad35-0f362bd9d60a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "License" "Apache-2.0"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "03562181-a2f3-4c7a-8d55-f576c0016d91")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MPN" "MSS6132T-223"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "607fe60f-3d55-4e0c-9a9b-0eeff1333617")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "Coilcraft"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ffea50fa-5f8e-4396-b8f0-10662025e130")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Size" "6.1x6.1"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4cf35024-4639-4552-bcec-ff00f0552c18")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Val" "22u/1.12A"
+		(at 185.166 -61.214 270)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ecec659d-0050-44d3-8a81-962aaabd40d2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.8 -3.05)
+		(end 0.8 -3.05)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "790bf0fc-e6fa-4318-9083-81c060c146ba")
+	)
+	(fp_line
+		(start -0.8 3.05)
+		(end 0.8 3.05)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b15495f6-a144-4d71-b558-863d12a3cdc7")
+	)
+	(fp_rect
+		(start -3.35 -3.35)
+		(end 3.35 3.35)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "45801d4a-d1e2-4e00-aa96-70102e9859d1")
+	)
+	(fp_rect
+		(start -3.1 -3.1)
+		(end 3.1 3.1)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "72656c2e-4112-486d-bea7-4abc504ae591")
+	)
+	(pad "1" smd custom
+		(at -2.71 0 90)
+		(size 6 0.575)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy 2.4 1.71) (xy 2.117646 1.21) (xy 1.9 0.96) (xy 1.65 0.71) (xy 1.2 0.41) (xy 0.4 0.11) (xy 0.4 0.01)
+					(xy 2.9 0) (xy 2.9 1.71)
+				)
+				(width 0.2)
+				(fill yes)
+			)
+			(gr_poly
+				(pts
+					(xy -2.4 1.731128) (xy -2.117646 1.231128) (xy -1.9 0.981128) (xy -1.65 0.731128) (xy -1.2 0.431128)
+					(xy -0.4 0.131128) (xy -0.4 0.031128) (xy -2.9 0.021128) (xy -2.9 1.731128)
+				)
+				(width 0.2)
+				(fill yes)
+			)
+		)
+		(uuid "c713bd0c-eb4b-486e-a90f-2b9e2826081a")
+	)
+	(pad "2" smd custom
+		(at 2.71 0 270)
+		(size 6 0.575)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy -2.4 1.731128) (xy -2.117646 1.231128) (xy -1.9 0.981128) (xy -1.65 0.731128) (xy -1.2 0.431128)
+					(xy -0.4 0.131128) (xy -0.4 0.031128) (xy -2.9 0.021128) (xy -2.9 1.731128)
+				)
+				(width 0.2)
+				(fill yes)
+			)
+			(gr_poly
+				(pts
+					(xy 2.4 1.71) (xy 2.117646 1.21) (xy 1.9 0.96) (xy 1.65 0.71) (xy 1.2 0.41) (xy 0.4 0.11) (xy 0.4 0.01)
+					(xy 2.9 0) (xy 2.9 1.71)
+				)
+				(width 0.2)
+				(fill yes)
+			)
+		)
+		(uuid "69b293a7-f546-4f44-9e86-fb43f21b4b34")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/rk-cam4.3dshapes/L_Coilcraft-MSS6132T.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

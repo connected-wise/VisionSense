@@ -1,0 +1,103 @@
+* RK-PWR, 1 ms module peak on the 23.5 V bus: battery, U1 current limit, input filter, two LM5176 phases with peak current limit,
+* average current limit through the soft start pin, hiccup counter, UVLO, overvoltage cut and the carrier output. Run with run_sims.py.
+* VB battery voltage at the board before the peak, RB battery and cable, U1L limit of U1, VCS boost peak limit, HIC 1 = hiccup on,
+* ISB and IHY EN pin currents of both controllers together, CCZ the compensation capacitor, SLP 1 = slope ramp lowers the peak limit,
+* PO other loads, P0 and P1 module power behind the carrier with 35 W carrier loads, VOV trip level, VEN and IEN EN pin, KC bus capacitors.
+.param VB=9.5 RB=15m R1S=0.75m U1L=50m VCSA=120m VCSB=120m HIC=0 PO=89.3 P0=172 P1=383 VOV=24.68 VEN=1.22 ISB=4u IHY=6.3u RU1=71.5k RU2=11.8k CEN=100n CCZ=100n KC=1 VREF=0.8 VCM=2.7 SLP=0 GML=1m TPK=1m
+.param RS=4m ACS=5 L=4.7u FS=260k I0={(PO+P0)/23.47/0.94*23.47/VB}
+Vemf emf 0 {VB+RB*I0}
+Rb emf r1 {RB}
+Lb r1 raw 2u ic={I0}
+Cb raw 0 0.2u ic={VB}
+* front end: Q1 || Q2, Q3 and R201 with the U1 current limit; blocks reverse current
+Bfe raw vprot I = max(0,min((V(raw)-V(vprot))/(5.7m+{R1S}),{U1L/R1S}))
+Cp0 vprot 0 24u ic={VB-0.2}
+L1a vprot l1b 0.45u ic={I0}
+R1a l1b vin 1.8m
+Chy vin h9 224u ic={VB-0.2}
+Rhy h9 0 10m
+Ccy vin 0 30u ic={VB-0.2}
+* ---------------------------------------------------------------- UVLO, EN pin shared by both controllers
+Ru1 vin en {RU1}
+Ru2 en 0 {RU2}
+Cen en 0 {CEN} ic={VB*RU2/(RU1+RU2)}
+Bsb 0 en I = {ISB}+{IHY}*V(run)
+Brun runx 0 V = 0.5*(1+tanh((V(en)-{VEN})*400))
+Rrun runx run 1k
+Crun run 0 1n ic=1
+* overvoltage cut: 9.5 us filter, then Q14 pulls EN low
+Bovs ovx 0 V = V(bus)
+Rovs ovx ovs 9.5k
+Covs ovs 0 1n
+Bov en 0 I = V(en)/6*0.5*(1+tanh((V(ovs)-{VOV})*200))
+* ---------------------------------------------------------------- soft start, average limit, hiccup
+Css ss 0 220n
+Biss 0 ss I = V(ss)<1.21 ? 10u : 0
+Bavg ss 0 I = {GML}*V(ss)/(V(ss)+0.02)*(max(0,V(voa)-V(bus)-50m)+max(0,V(vob)-V(bus)-50m))
+Bstop ss 0 I = V(ss)*0.1*(1-min(1,V(run))+min(1,V(hicl)))
+Bcnt 0 cnt I = V(cnt)<1.2 ? 1u*max(V(lima),V(limb)) : 0
+Ccnt cnt 0 {1u*128/FS} ic=0
+Brst cnt 0 I = V(cnt)*1m*(1-max(V(lima),V(limb)))
+Bhic hicl 0 V = {HIC}*0.5*(1+tanh((V(cntm)-1)*200))
+* peak hold of the counter: a hiccup stays on for the rest of the run (the real part tries again after 4000 cycles)
+Bpk 0 cntm I = max(0,V(cnt)-V(cntm))*0.1
+Cpk cntm 0 10n ic=0
+* ---------------------------------------------------------------- one phase
+.subckt PHASE vin out fb comp ss lim il VCS=0.12
+.param RS=4m ACS=5 L=4.7u FS=260k
+Bea 0 comp I = max(-100u,min(100u, 1.31m*(min({VREF},V(ss))-V(fb))))
+Rea comp 0 20meg
+Rc comp cz 27k
+Cc cz 0 {CCZ}
+Ch comp 0 180p
+Bcl comp 0 I = V(comp)>{VCM} ? 1m*(V(comp)-{VCM}) : (V(comp)<-0.05 ? 1m*(V(comp)+0.05) : 0)
+Bd d 0 V = max(0,1-V(vin)*0.97/max(V(out),1))
+* highest average current: peak limit less half the ripple. SLP = 1 takes the slope ramp (470 pF) off the threshold
+Bim imx 0 V = max(0,({VCS}-{SLP}*0.4u*max(0,V(out)-V(vin))*V(d)/(FS*470p))/RS-V(vin)*V(d)/(2*L*FS))
+Bic icmd 0 V = min(V(comp)/(RS*ACS),V(imx))*min(1,max(0,V(ss)*50))
+Blm lim 0 V = V(comp)/(RS*ACS)>V(imx) ? 1 : 0
+Rd icmd idl 1k
+Cd idl 0 0.61n
+Bu u 0 V = max(-V(out),min(V(vin),(V(idl)-I(Vl))*{L*2*3.1416*FS/6}))
+Bvl la 0 V = V(u)
+Ll la lb {L}
+Vl lb 0 0
+Bdp dp 0 V = max(0.05,min(1,(V(vin)*0.97-V(u))/max(V(out),1)))
+Bout 0 out I = V(vin)<V(out) ? I(Vl)*V(dp) : I(Vl)
+Bin vin 0 I = V(vin)<V(out) ? I(Vl) : I(Vl)*V(out)/max(V(vin),1)
+Bil il 0 V = I(Vl)
+Rh out h1 {5.5m/KC}
+Ch1 h1 0 {940u*KC}
+Ccer out 0 33u
+.ends
+XA vin voa fba compa ss lima ila PHASE VCS={VCSA}
+XB vin vob fbb compb ss limb ilb PHASE VCS={VCSB}
+Rfa1 voa fba 102k
+Rfa2 fba 0 3.6k
+Rfb1 vob fbb 102k
+Rfb2 fbb 0 3.6k
+Rfb3 fbb 0 150k
+Rsa voa bus 6m
+Rsb vob bus 6m
+Cbus bus 0 30u
+Bma ma 0 V = 50*(V(voa)-V(bus))
+Bmb mb 0 V = 50*(V(vob)-V(bus))
+Rp mb shp 100k
+Cp shp 0 100n
+Rn ma shn 100k
+Cn shn share 100n
+Bamp ampo 0 V = max(0,min(3.3,1e4*(V(shp)-V(shn))))
+Ramp ampo share 100
+Rtr share fbb 169k
+* ---------------------------------------------------------------- loads: constant power above 16 V, from 25 ms; peak from 60 ms
+Rcar bus car 15m
+Ccar car 0 100u
+Blc car 0 I = V(car)>1 ? min(1,V(car)/16)*max(0,min(1,(time-25m)/1m))*({P0}+({P1}-{P0})*(max(0,min(1,(time-60m)/20u))-max(0,min(1,(time-60m-{TPK})/20u))))/max(V(car),16) : 0
+Blo bus 0 I = V(bus)>1 ? min(1,V(bus)/16)*max(0,min(1,(time-25m)/1m))*{PO}/max(V(bus),16) : 0
+.options method=gear reltol=1e-3 itl4=60
+.control
+set wr_singlescale
+tran 2u 72m 0 3u uic
+wrdata OUTFILE v(bus) v(car) v(vin) v(raw) v(ila) v(ilb) v(ss) v(run) v(cnt) v(compa) v(en) v(limb) v(vprot)
+.endc
+.end

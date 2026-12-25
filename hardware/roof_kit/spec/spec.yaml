@@ -1,0 +1,241 @@
+# VisionSense RK1 roof kit: single source of truth.
+# CAD, analysis scripts, BOM and documents read this file. Change numbers here, then rebuild.
+# Units: mm, degrees, watts, volts unless a key says otherwise.
+
+product:
+  name: VisionSense RK1
+  description: Roof-mounted sensor and compute kit for teams developing and testing automated driving
+  rev: A
+  date: 2026-12-23
+  status: Engineering release for prototype build. Not prototyped, not certified, not for unattended driving.
+  variants:
+    RK1-T4: {module: Jetson T4000, tflops_fp4: 1200, memory_gb: 64, note: standard configuration}
+    RK1-T5: {module: Jetson T5000, tflops_fp4: 2070, memory_gb: 128, note: same boards and enclosure, more module power}
+
+# Kit frame: x forward, y left, z up (REP-103). Origin on the crossbar top plane, midway between
+# the bars and centred on the car. Roof skin is about 60-90 mm below z = 0.
+frame:
+  origin: crossbar top plane, vehicle centreline, midway between crossbars
+  reference_vehicle:
+    description: generic mid-size SUV, used for coverage, aero and renders only
+    length: 4700
+    width: 1900
+    height_roof: 1680          # roof skin above ground
+    crossbar_top_above_roof: 85
+    kit_origin_from_front_bumper: 2350
+    roof_length: 1900
+    roof_width_at_bars: 1180
+    windshield_top_from_front_bumper: 1650
+
+envelope:
+  length_x: 1080
+  width_y: 1120
+  height_above_crossbar: 390    # top of lidar
+  body_height: 155              # top of skin over the compute box
+  skin_bottom_z: 6
+
+crossbars:
+  type: aluminium T-track bar, 20-24 mm slot, 70-90 mm wide (Thule WingBar Evo class)
+  spread_min: 600
+  spread_max: 940
+  spread_nominal: 760
+  fixings: 8x M8 T-bolt, plus U-bolt adapter plate for square and round bars, plus independent steel tether
+  min_bar_load_rating_kg: 65
+
+mass:
+  target_kg: 25
+  limit_kg: 30
+
+# ---------------------------------------------------------------- sensors
+sensors:
+  lidar:
+    units:
+      - id: L0
+        model: Ouster OS1-128 (REV8, REV7 accepted)
+        role: 360 degree primary lidar
+        pos: [0, 0, 350]            # optical centre
+        rpy: [0, 0, 0]
+        fov_h: 360
+        fov_v: [-22, 22]
+        body: {diameter: 87, height: 74.2, centre_above_base: 37}
+        mass_kg: 0.58
+        power_w: {typ: 15, max: 22, supply_design: 30}
+        supply_v: [9, 58]
+        data: 1000BASE-T
+        range_10pct_m: 90
+    options:
+      - {name: RoboSense Fairy 96, why: lower price, body: {diameter: 75, height: 70}, fov_v: [-16, 16], range_10pct_m: 80, supply_v: [9, 32], power_w_max: 15, data: 1000BASE-T1 or 100BASE-T1 through vendor box, restriction: vendor is on the US DoD 1260H list}
+      - {name: Ouster OS1 Max, why: 200 m at 10 percent, body: {diameter: 87, height: 87}, fov_v: [-22, 22], range_10pct_m: 200, power_w_max: 25}
+      - {name: 2x Ouster OS0-32 near-field pair, why: closes the ring of unseen ground beside the car, note: brackets at roof edges tilted 45 degrees; ports LIDAR-B and LIDAR-C are reserved for them}
+  radar:
+    common: {vendor: smartmicro, band: 77-81 GHz, data: 'CAN FD, one channel per radar', clear_zone_mm: 100, mount: exposed face, no secondary radome}
+    units:
+      - {id: R0, model: DRVEGRD 171, role: front long range, pos: [530, 0, 58], rpy: [0, 0, 0], fov_h: 100, fov_v: 20, range_m: 240, size: [97, 143, 25.7], mass_kg: 0.455, power_w_max: 7}
+      - {id: R1, model: DRVEGRD 169, role: front left corner, pos: [488, 508, 58], rpy: [0, -3, 45], fov_h: 130, fov_v: 15, range_m: 130, size: [97, 79, 17.7], mass_kg: 0.186, power_w_max: 4}
+      - {id: R2, model: DRVEGRD 169, role: front right corner, pos: [488, -508, 58], rpy: [0, -3, -45], fov_h: 130, fov_v: 15, range_m: 130, size: [97, 79, 17.7], mass_kg: 0.186, power_w_max: 4}
+      - {id: R3, model: DRVEGRD 169, role: rear left corner, pos: [-488, 508, 58], rpy: [0, -3, 135], fov_h: 130, fov_v: 15, range_m: 130, size: [97, 79, 17.7], mass_kg: 0.186, power_w_max: 4}
+      - {id: R4, model: DRVEGRD 169, role: rear right corner, pos: [-488, -508, 58], rpy: [0, -3, -135], fov_h: 130, fov_v: 15, range_m: 130, size: [97, 79, 17.7], mass_kg: 0.186, power_w_max: 4}
+    note: rpy pitch is written as elevation; negative means the beam points below the horizon. DRVEGRD 169 elevation is +/-7.5 deg in its long, medium and short range modes and +/-14 deg in ultra-short range mode.
+  camera:
+    common: {imager: Sony ISX031 3 MP HDR, resolution: [1920, 1536], fps: 30, link: GMSL2 over FAKRA coax with PoC, body: [25, 25, 18.6], mass_kg: 0.05, power_w: 2.4, poc_v: 12, sealing: IP67}
+    units:
+      - {id: C0, role: front wide, pos: [528, 120, 84], rpy: [0, -4, 0], fov_h: 118, fov_v: 92, board: A, port: 1}
+      - {id: C1, role: front tele, pos: [528, -120, 84], rpy: [0, 0, 0], fov_h: 30, fov_v: 24, board: A, port: 2}
+      - {id: C2, role: left cross, pos: [120, 552, 84], rpy: [0, -12, 90], fov_h: 118, fov_v: 92, board: A, port: 3}
+      - {id: C3, role: right cross, pos: [120, -552, 84], rpy: [0, -12, -90], fov_h: 118, fov_v: 92, board: A, port: 4}
+      - {id: C4, role: rear left, pos: [-380, 545, 84], rpy: [0, -4, 152], fov_h: 60, fov_v: 47, board: B, port: 1}
+      - {id: C5, role: rear right, pos: [-380, -545, 84], rpy: [0, -4, -152], fov_h: 60, fov_v: 47, board: B, port: 2}
+      - {id: C6, role: rear tele, pos: [-528, 0, 84], rpy: [0, 0, 180], fov_h: 30, fov_v: 24, board: B, port: 3}
+    spare_port: {board: B, port: 4, use: 'eighth camera or the interior camera already supported by VisionSense'}
+  gnss_antennas:
+    - {id: A0, model: u-blox ANN-MB2-00, role: main, pos: [-100, 500, 118], size: [108.5, 92.9, 24.7]}
+    - {id: A1, model: u-blox ANN-MB2-00, role: heading, pos: [-100, -500, 118], size: [108.5, 92.9, 24.7]}
+  imu: {id: I0, pos: [0, 0, 262], rpy: [0, 0, 0], note: on RK-NAV inside the lidar mast, rigid to the lidar base plate}
+
+# ---------------------------------------------------------------- compute and boards
+compute:
+  module_connector: Molex 203456-0008
+  module_size: [100, 87, 15.29]
+  module_mass_kg: 0.35
+  T4000: {power_default_w: 70, power_max_w: 90, peak_1ms_w: 200, ttp_max_c: 75}
+  T5000: {power_default_w: 120, power_max_w: 130, peak_1ms_w: 330, ttp_max_c: 80}
+  software: JetPack 7.2 (L4T R39.2), ROS 2
+  storage: M.2 2280 NVMe on the carrier M key slot
+  uplink: SFP+ cage with 10GBASE-T module, wired to an M12 X-coded panel connector
+
+boards:
+  RK-CAR:
+    title: Compute carrier
+    size: [180.1, 100.1]
+    layers: 10
+    origin: derived from the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0) with an engineering change list
+    qty: 1
+  RK-CAM4:
+    title: Quad GMSL2 camera deserializer
+    layers: 4
+    size: [75.1, 60.1]
+    origin: derived from the Antmicro GMSL deserializer (Apache-2.0) with an engineering change list
+    qty: 2
+  RK-NET:
+    title: Sensor network, CAN FD and time distribution (FMC+ mezzanine under the carrier)
+    layers: 6
+    size: [64, 150]
+    origin: original
+    qty: 1
+  RK-PWR:
+    title: Vehicle power, protection, switching and supervisor
+    layers: 4
+    size: [160, 90]
+    origin: original
+    qty: 1
+  RK-NAV:
+    title: GNSS heading receiver, IMU, PPS and camera trigger
+    layers: 4
+    size: [60, 60]
+    origin: original
+    qty: 1
+  RK-CAB:
+    title: Cabin unit with switch, stop loop, status lights and isolated vehicle CAN
+    layers: 4
+    size: [100, 70]
+    origin: original
+    qty: 1
+
+# Top-view positions inside the compute box, carrier drawing coordinates (x right, y down).
+# RK-NET top side faces the underside of the carrier and mates through the FMC+ connector J18 (10 mm stack).
+board_layout_in_carrier_coords:
+  RK-CAR: {x: [59.88, 239.98], y: [53.66, 153.76], level: carrier}
+  RK-NET: {x: [46, 110], y: [72, 222], level: 10 mm below carrier}
+  RK-CAM4-A: {x: [-24, 51], y: [74, 134], level: carrier, cable: 50 way 0.5 mm FFC to carrier J11}
+  RK-CAM4-B: {x: [150, 225], y: [-14, 46], level: carrier, cable: 50 way 0.5 mm FFC to carrier J10}
+  RK-PWR: {x: [118, 278], y: [162, 252], level: box floor}
+
+# ---------------------------------------------------------------- power
+power:
+  battery: {nominal_v: 12, operating_v: [9, 16], full_power_from_v: 9.5, survive_jump_start_v: 26, survive_jump_start_s: 60, survive_reverse_v: -14, survive_load_dump_v: 101, load_dump_class: ISO 16750-2 Test A (alternator without central suppression)}
+  battery_fuse_a: 40
+  battery_cable_awg: 8
+  main_bus: {v: 23.5, tol_pct: 2, ovp_v: 25.0, max_w: 300, note: the carrier input protection opens at 25.4 V so the bus is set below 24 V}
+  camera_bus: {v: 12.0, max_a: 5}
+  standby: {v: 5.0, max_a: 1, note: always on, feeds supervisor and cabin unit, quiescent target below 5 mA from the battery with the kit off}
+  module_rail: {v: 15.9, continuous_a: 9.5, range_v: [7, 20], note: made on the carrier}
+  switched_outputs:
+    lidar: {channels: 3, v: 23.5, limit_a: 2.0}
+    radar: {channels: 5, v: 23.5, limit_a: 1.0}
+    cameras: {channels: 2, v: 12, limit_a: 2.5}
+    carrier: {channels: 1, v: 23.5, limit_a: 11}
+    fans: {channels: 2, v: 23.5, limit_a: 1.0, control: PWM and tachometer}
+  budget_w:               # worst case, at the load
+    module: {T4000: 90, T5000: 130}
+    carrier_other: 14
+    nvme: 8
+    sfp_10gbase_t: 3
+    rk_net: 8
+    rk_nav: 2
+    lidar: 22
+    radar: 23
+    cameras: 17
+    fans: 26
+    supervisor_and_cabin: 2
+  efficiency: {main_converter: 0.94, module_buck: 0.95, camera_buck: 0.93}
+
+# ---------------------------------------------------------------- internal and external connections
+interfaces:
+  battery_in:   {from: battery through 40 A fuse, to: RK-PWR J1, external: Deutsch DTP04-4P bulkhead, pins: '1+2 BAT_IN, 3+4 GND'}
+  bus_carrier:  {from: RK-PWR J2, to: RK-CAR J2, connector: Molex Mini-Fit Jr 2x3, pins: '1-3 +23V5, 4-6 GND (matches carrier J2)'}
+  cam_power:    {from: 'RK-PWR J3, J4', to: 'RK-CAM4 power input', connector: Molex Nano-Fit 1x2, pins: '1 +12V, 2 GND'}
+  lidar_power:  {from: 'RK-PWR J5, J6, J7', connector: Molex Nano-Fit 1x2, pins: '1 +V_LIDAR, 2 GND'}
+  radar_power:  {from: RK-PWR J8, connector: Molex Nano-Fit 2x5, pins: '1-5 +V_RADAR0..4, 6-10 GND'}
+  fans:         {from: 'RK-PWR J9, J10', connector: 'Molex Micro-Fit or Nano-Fit 2x2', pins: '1 GND, 2 +V_FAN, 3 TACH, 4 PWM'}
+  control:      {from: RK-PWR J11, to: RK-CAB J1, external: M12 A-coded 8 pin, connector: 'Molex Micro-Fit 2x4 (board side)', pins: '1 VSTBY (5 V), 2 GND, 3 SVC_CAN_H, 4 SVC_CAN_L, 5 ESTOP_OUT, 6 ESTOP_RET, 7 PWR_EN, 8 IGN_SENSE'}
+  service_uart: {from: RK-PWR J12, to: RK-NET J12, connector: JST SH 1x4, pins: '1 +3V3 (reference only), 2 SUP_TX (RK-PWR to module), 3 SUP_RX (module to RK-PWR), 4 GND', level: 3.3 V, module_port: UART5}
+  fmc:          {from: RK-NET J1, to: RK-CAR J18, connector: 'Samtec ASP-184330-01 mating with the carrier FMC+ socket', signals: 'PCIe C2x1, SPI1, SPI2, SPI3, I2C7, UART2, UART5, GPIO, +12V_FMC, +3V3_FMC, V_ADJ 1.8 V'}
+  lidar_eth:    {from: 'RK-NET J2, J3, J4', to: 'panel M12 X-coded LIDAR-A, B, C', connector: ix Industrial type A, data: 1000BASE-T}
+  aux_eth:      {from: RK-NET J5, to: panel M12 X-coded AUX, connector: ix Industrial type A, data: 1000BASE-T}
+  radar_can:    {from: RK-NET J6, connector: Molex Nano-Fit 2x5, pins: '1/6 R0 H/L, 2/7 R1 H/L, 3/8 R2 H/L, 4/9 R3 H/L, 5/10 R4 H/L', note: screened twisted pairs, ground through the radar power cable}
+  nav:          {from: RK-NET J7, to: RK-NAV J1, connector: Molex Nano-Fit 2x5, pins: '1 +12V, 2 GND, 3 TX_P, 4 TX_N, 5 RX_P, 6 RX_N, 7 PPS_P, 8 PPS_N, 9 FSYNC_P, 10 FSYNC_N', level: 'RS-422; TX is RK-NAV to RK-NET', module_port: UART2}
+  fsync:        {from: 'RK-NET J8, J9', to: 'RK-CAM4 FSYNC input', connector: JST SH 1x4, pins: '1 FSYNC (3.3 V), 2 GND, 3 GND, 4 not connected'}
+  camera_coax:  {from: RK-CAM4 FAKRA ports, to: 'panel FAKRA, then each camera', impedance_ohm: 50}
+  gnss_coax:    {from: 'RK-NAV J2 (main), J3 (heading)', connector: SMA, impedance_ohm: 50, antenna_supply_v: 3.3}
+  cabin_eth:    {from: RK-CAR SFP+ 10GBASE-T module, to: panel M12 X-coded CABIN, data: 10GBASE-T with fallback to 1000BASE-T}
+  vehicle_can:  {from: RK-CAB J2, connector: 'Phoenix style 3 way 3.81 mm terminal', note: isolated, listen only by hardware jumper}
+
+time_sync:
+  pps_source: RK-NAV GNSS receiver
+  ptp_grandmaster: I210 on RK-NET, PHC disciplined by PPS on SDP0 (ts2phc)
+  camera_trigger: 30 Hz FSYNC made by the RK-NAV microcontroller, phase locked to PPS
+  budget_us: {lidar_to_utc: 10, camera_to_utc: 50, radar_to_utc: 5000}
+
+# ---------------------------------------------------------------- environment and loads
+environment:
+  ambient_c: [-25, 50]
+  storage_c: [-40, 70]
+  solar_w_m2: 1000
+  compute_box: IP67, IP6K9K by design intent
+  sensors: sealed units rated IP67 or better
+loads:
+  braking_g: 0.8
+  accel_g: 0.5
+  lateral_g: 0.5
+  speed_limit_kmh: 130
+  speed_ultimate_kmh: 160
+  safety_factor_yield: 3
+  random_vibration: ISO 16750-3 Test IV, 27.1 m/s2 rms, 8 h per axis
+  shock: 500 m/s2, 6 ms half sine
+  first_mode_min_hz: 60
+  assembly_mode_min_hz: 25
+
+thermal:
+  ttp_to_ambient_target_c_per_w: {T4000: 0.28, T5000: 0.20}
+  heatsink: {base: [250, 200, 6], fin_height: 40, fin_thickness: 1.6, fin_pitch: 6.0, material: 6063-T5}
+  fans: {qty: 2, size: 80, note: 24 V class run from the 23.5 V bus; no 80 mm IP68 fan found rated below -20 C so firmware keeps fans off until the sink is above 5 C}
+
+# ---------------------------------------------------------------- mechanical parts
+enclosure:
+  compute_box: {outer: [300, 320, 82], wall: 4, material: 6061-T6 machined or cast with machined faces, position_z_bottom: 14, centre: [-20, 0], finish: white powder coat outside, chromate conversion inside}
+  skin: {material: white ASA/ABS capped sheet, thickness: 3.0, process: thermoformed, pieces: 2 (front half and rear half, lap joint)}
+  frame: {material: 6061-T6, sections: 40x40x3 tube longerons and cross members, longeron_y: 300, longeron_length: 980}
+  mast: {material: 6061-T6 turned, base_diameter: 150, top_diameter: 100, height_z: [94, 313], cavity: holds RK-NAV}
+  windows: AR-coated glass with frame heater, 30x30 per camera
+  vent: Gore PMF100585 class membrane
+  seal: silicone cord 3 mm, 25 percent squeeze

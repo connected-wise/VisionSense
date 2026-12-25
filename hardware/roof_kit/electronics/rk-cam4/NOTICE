@@ -1,0 +1,29 @@
+RK-CAM4 quad GMSL2 camera deserializer, rev A
+VisionSense RK1 roof kit
+
+This board is a derivative work of the Antmicro GMSL Deserializer Board.
+
+  Work:       gmsl-deserializer, board version 1.0.4 (2025-10-09)
+  Copyright:  Copyright (c) 2023-2025 Antmicro
+  Source:     https://github.com/antmicro/gmsl-deserializer
+  License:    Apache License, Version 2.0
+
+It also uses symbols, footprints and 3D shapes from the Antmicro hardware
+components library:
+
+  Copyright:  Antmicro
+  Source:     https://github.com/antmicro/hardware-components
+  License:    Apache License, Version 2.0
+
+The upstream projects have no NOTICE file of their own.
+
+The KiCad files in this folder are not the original files. Every schematic
+sheet, the board file, the project file and the libraries were changed. The
+changes are listed in CHANGES.md. The Antmicro logo was removed,
+because the license gives no right to use trade names or trademarks. The name Antmicro
+appears on the silkscreen and in the title blocks only to state the origin of
+the design. Antmicro did not make, review or approve this derivative.
+
+The full license text is in the file LICENSE. The changes and the scripts in
+this folder are under the same license. The work comes "as is", without
+warranties or conditions of any kind.

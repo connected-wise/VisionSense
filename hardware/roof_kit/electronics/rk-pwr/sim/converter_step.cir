@@ -1,0 +1,67 @@
+* RK-PWR main converter, averaged two phase model, load step 4.7 A to 11 A on the 23.5 V bus. Run with run_sims.py.
+* Each phase: averaged current loop (Gm = 1/(Rs x Acs), right half plane zero made by the real power stage average),
+* error amplifier 1.31 mS with 27k + 100n || 180p, FB 102k/3.6k, 2 x 470 uF hybrid + ceramics, 6 mOhm output shunt.
+* Phase B carries the trim network and the sharing integrator U7 (100k, 100n, 169k). Reference error is set per phase.
+.param VIN=9.5 I0=4.7 I1=11 VRA=0.800 VRB=0.808 RSH=6m DV=0.0
+.param RS=4m ACS=5 L=4.7u FS=260k
+Vin vinx 0 {VIN}
+* ---------------------------------------------------------------- one phase
+.subckt PHASE vin out fb comp ibus VREF=0.8
+.param RS=4m ACS=5 L=4.7u FS=260k
+* soft start ramps the reference over 18 ms
+Bref ref 0 V = {VREF}*min(1,time/18m)
+Bea 0 comp I = max(-100u,min(100u, 1.31m*(V(ref)-V(fb)) + V(acin)*0))
+Vac acin 0 0
+Rea comp 0 20meg
+Rc comp cz 27k
+Cc cz 0 100n
+Ch comp 0 180p
+* clamp of COMP to the 0..2.4 V control range, 0 A at 0 V in this model
+Bcl comp 0 I = V(comp)>0.6 ? 1m*(V(comp)-0.6) : (V(comp)<-0.05 ? 1m*(V(comp)+0.05) : 0)
+* current command with sample delay, then the inductor with averaged duty: buck when vin > vo, boost when vin < vo
+Bic icmd 0 V = V(comp)/(RS*ACS)
+Rd icmd idl 1k
+Cd idl 0 0.61n
+* the inductor current follows the command through a fast current loop (crossover about fs/6)
+Bu u 0 V = max(-V(out),min(V(vin),(V(idl)-I(Vl))*{L*2*3.1416*FS/6}))
+Bvl la 0 V = V(u)
+Ll la lb {L}
+Vl lb 0 0
+* duty complement: vl = vin - (1-d) vo in boost mode, so (1-d) = (vin - vl)/vo; output current = iL x (1-d)
+Bdp dp 0 V = max(0.05,min(1,(V(vin)*0.97-V(u))/max(V(out),1)))
+Bout 0 out I = V(vin)<V(out) ? I(Vl)*V(dp) : I(Vl)
+Rh out h1 5.5m
+Ch1 h1 0 940u
+Ccer out 0 33u
+.ends
+XA vinx voa fba compa bus PHASE VREF={VRA}
+XB vinx vob fbb compb bus PHASE VREF={VRB}
+Rfa1 voa fba 102k
+Rfa2 fba 0 3.6k
+Rfb1 vob fbb 102k
+Rfb2 fbb 0 3.6k
+Rfb3 fbb 0 150k
+Vsa voa sa 0
+Vsb vob sb 0
+Rsa sa bus {RSH}
+Rsb sb bus {RSH}
+Cbus bus 0 30u
+* sharing amplifier U7: SHARE moves up when phase B gives more current, which lowers the phase B set point
+Bma ma 0 V = 50*(V(voa)-V(bus))
+Bmb mb 0 V = 50*(V(vob)-V(bus))
+Rp mb shp 100k
+Cp shp 0 100n
+Rn ma shn 100k
+Cn shn share 100n
+Bamp ampo 0 V = max(0,min(3.3,1e4*(V(shp)-V(shn))))
+Ramp ampo share 100
+Rtr share fbb 169k
+* 0.3 A while starting, I0 from 40 ms, I1 from 80 ms to 100 ms, 50 us edges
+Bload bus 0 I = tanh(V(bus))*(0.3+({I0}-0.3)*max(0,min(1,(time-40m)/50u))+({I1}-{I0})*(max(0,min(1,(time-80m)/50u))-max(0,min(1,(time-100m)/50u))))
+.options method=gear reltol=1e-3
+.control
+set wr_singlescale
+tran 2u 120m 0 4u uic
+wrdata OUTFILE v(bus) v(voa) v(vob) v(share) i(vsa) i(vsb) v(compa) v(compb)
+.endc
+.end

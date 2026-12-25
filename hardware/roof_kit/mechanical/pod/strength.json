@@ -1,0 +1,2555 @@
+{
+ "status": "estimate by hand formulas and a beam model, nothing was built or tested",
+ "check": {
+  "sag_hand_mm": 0.6529,
+  "sag_model_mm": 0.6539,
+  "mode_hand_hz": 19.5,
+  "mode_model_hz": 18.64,
+  "psd_rms_m_s2": 27.09
+ },
+ "assumptions": {
+  "pod_design_kg": 17.0,
+  "cad": {
+   "pod_kg": 13.36,
+   "cg": [
+    0.0013,
+    0.004,
+    0.0783
+   ],
+   "inertia": [
+    0.172,
+    0.239,
+    0.352
+   ],
+   "front_m2": 0.0643,
+   "front_z": 0.104,
+   "side_m2": 0.0671,
+   "side_z": 0.103,
+   "plan_m2": 0.1564,
+   "upper_m2": 0.0065,
+   "rail_a": 404.6,
+   "rail_iy": 7993.0,
+   "rail_iz": 34300.0,
+   "rail_zc": 7.22,
+   "rails_hooks_levers_kg": 2.07
+  },
+  "cd": 0.8,
+  "cl": 0.4,
+  "cs": 1.0,
+  "roof_speed_factor": 1.2,
+  "gust_m_s": 20.0,
+  "friction": 0.2,
+  "q_factor": 10.0,
+  "bar_i_mm4": 40000.0,
+  "bar_span_m": 1.0,
+  "rack_foot_n_per_m": 1000000.0,
+  "corner_n_per_m": 5000000.0,
+  "rail_alloy": {
+   "30 x 16 slotted (CAD)": "6063-T6",
+   "30 x 30 x 3 tube": "6061-T6",
+   "40 x 40 x 3 tube": "6061-T6",
+   "40 x 50 x 3 tube": "6061-T6",
+   "50 x 50 x 3 tube": "6061-T6"
+  },
+  "cd_tumbling": 1.2,
+  "unequal_share": 1.3,
+  "yield_mpa": {
+   "6063-T5": 130.0,
+   "6063-T6": 170.0,
+   "6061-T6": 240.0
+  },
+  "asa_yield_mpa": 45.0,
+  "car": {
+   "ms": 420.0,
+   "mu": 45.0,
+   "ks": 28000.0,
+   "cs": 2000.0,
+   "kt": 220000.0,
+   "travel": 0.07,
+   "kstop": 400000.0
+  },
+  "pothole": {
+   "depth": 0.06,
+   "length": 0.6,
+   "patch": 0.12
+  },
+  "crash_g": 10.0,
+  "crash_peak_factor": 1.5
+ },
+ "sections_mm": {
+  "30 x 16 slotted (CAD)": {
+   "kg_per_m": 1.092,
+   "iy_mm4": 7993.0,
+   "zy_mm3": 910.4
+  },
+  "30 x 30 x 3 tube": {
+   "kg_per_m": 0.8748,
+   "iy_mm4": 39850.0,
+   "zy_mm3": 2657.0
+  },
+  "40 x 40 x 3 tube": {
+   "kg_per_m": 1.199,
+   "iy_mm4": 102000.0,
+   "zy_mm3": 5099.0
+  },
+  "40 x 50 x 3 tube": {
+   "kg_per_m": 1.361,
+   "iy_mm4": 175300.0,
+   "zy_mm3": 7012.0
+  },
+  "50 x 50 x 3 tube": {
+   "kg_per_m": 1.523,
+   "iy_mm4": 208500.0,
+   "zy_mm3": 8340.0
+  }
+ },
+ "wind": {
+  "130 km/h": {
+   "q_pa": 1150.0,
+   "drag_n": 59.16,
+   "lift_n": 71.95,
+   "side_n": 0.0
+  },
+  "130 km/h, head gust": {
+   "q_pa": 2777.0,
+   "drag_n": 142.8,
+   "lift_n": 173.7,
+   "side_n": 0.0
+  },
+  "130 km/h, side gust": {
+   "q_pa": 1503.0,
+   "drag_n": 77.31,
+   "lift_n": 94.02,
+   "side_n": 100.8
+  },
+  "160 km/h": {
+   "q_pa": 1742.0,
+   "drag_n": 89.62,
+   "lift_n": 109.0,
+   "side_n": 0.0
+  },
+  "160 km/h, head gust": {
+   "q_pa": 3663.0,
+   "drag_n": 188.4,
+   "lift_n": 229.2,
+   "side_n": 0.0
+  },
+  "160 km/h, side gust": {
+   "q_pa": 2095.0,
+   "drag_n": 107.8,
+   "lift_n": 131.1,
+   "side_n": 140.6
+  },
+  "160 km/h, head gust, high coefficients": {
+   "q_pa": 3663.0,
+   "drag_n": 282.6,
+   "lift_n": 458.3,
+   "side_n": 0.0
+  }
+ },
+ "modes": {
+  "30 x 16 slotted (CAD), 600 mm": {
+   "rigid bars": {
+    "first_hz": 30.99,
+    "vertical_hz": 33.45,
+    "lateral_hz": 73.84,
+    "fore_aft_hz": 139.5
+   },
+   "wing bars": {
+    "first_hz": 16.83,
+    "vertical_hz": 16.83,
+    "lateral_hz": 73.16,
+    "fore_aft_hz": 75.16
+   }
+  },
+  "30 x 16 slotted (CAD), 700 mm": {
+   "rigid bars": {
+    "first_hz": 20.67,
+    "vertical_hz": 22.44,
+    "lateral_hz": 51.28,
+    "fore_aft_hz": 134.8
+   },
+   "wing bars": {
+    "first_hz": 14.7,
+    "vertical_hz": 14.7,
+    "lateral_hz": 51.05,
+    "fore_aft_hz": 74.79
+   }
+  },
+  "30 x 16 slotted (CAD), 760 mm": {
+   "rigid bars": {
+    "first_hz": 17.03,
+    "vertical_hz": 18.52,
+    "lateral_hz": 42.72,
+    "fore_aft_hz": 133.2
+   },
+   "wing bars": {
+    "first_hz": 13.41,
+    "vertical_hz": 13.41,
+    "lateral_hz": 42.58,
+    "fore_aft_hz": 74.5
+   }
+  },
+  "30 x 16 slotted (CAD), 820 mm": {
+   "rigid bars": {
+    "first_hz": 14.38,
+    "vertical_hz": 15.67,
+    "lateral_hz": 36.35,
+    "fore_aft_hz": 133.4
+   },
+   "wing bars": {
+    "first_hz": 12.19,
+    "vertical_hz": 12.19,
+    "lateral_hz": 36.27,
+    "fore_aft_hz": 74.19
+   }
+  },
+  "30 x 16 slotted (CAD), 900 mm": {
+   "rigid bars": {
+    "first_hz": 11.83,
+    "vertical_hz": 12.9,
+    "lateral_hz": 30.08,
+    "fore_aft_hz": 131.8
+   },
+   "wing bars": {
+    "first_hz": 10.72,
+    "vertical_hz": 10.72,
+    "lateral_hz": 30.03,
+    "fore_aft_hz": 76.58
+   }
+  },
+  "30 x 30 x 3 tube, 600 mm": {
+   "rigid bars": {
+    "first_hz": 56.82,
+    "vertical_hz": 70.19,
+    "lateral_hz": 56.82,
+    "fore_aft_hz": 113.9
+   },
+   "wing bars": {
+    "first_hz": 18.81,
+    "vertical_hz": 18.81,
+    "lateral_hz": 46.79,
+    "fore_aft_hz": 75.14
+   }
+  },
+  "30 x 30 x 3 tube, 700 mm": {
+   "rigid bars": {
+    "first_hz": 39.25,
+    "vertical_hz": 48.8,
+    "lateral_hz": 39.25,
+    "fore_aft_hz": 108.0
+   },
+   "wing bars": {
+    "first_hz": 18.03,
+    "vertical_hz": 18.03,
+    "lateral_hz": 35.48,
+    "fore_aft_hz": 74.99
+   }
+  },
+  "30 x 30 x 3 tube, 760 mm": {
+   "rigid bars": {
+    "first_hz": 32.66,
+    "vertical_hz": 40.68,
+    "lateral_hz": 32.66,
+    "fore_aft_hz": 103.9
+   },
+   "wing bars": {
+    "first_hz": 17.5,
+    "vertical_hz": 17.5,
+    "lateral_hz": 30.4,
+    "fore_aft_hz": 74.89
+   }
+  },
+  "30 x 30 x 3 tube, 820 mm": {
+   "rigid bars": {
+    "first_hz": 27.78,
+    "vertical_hz": 34.63,
+    "lateral_hz": 27.78,
+    "fore_aft_hz": 99.49
+   },
+   "wing bars": {
+    "first_hz": 16.92,
+    "vertical_hz": 16.92,
+    "lateral_hz": 26.35,
+    "fore_aft_hz": 74.8
+   }
+  },
+  "30 x 30 x 3 tube, 900 mm": {
+   "rigid bars": {
+    "first_hz": 22.98,
+    "vertical_hz": 28.66,
+    "lateral_hz": 22.98,
+    "fore_aft_hz": 93.51
+   },
+   "wing bars": {
+    "first_hz": 16.04,
+    "vertical_hz": 16.04,
+    "lateral_hz": 22.16,
+    "fore_aft_hz": 74.11
+   }
+  },
+  "40 x 40 x 3 tube, 600 mm": {
+   "rigid bars": {
+    "first_hz": 80.07,
+    "vertical_hz": 98.22,
+    "lateral_hz": 80.07,
+    "fore_aft_hz": 117.6
+   },
+   "wing bars": {
+    "first_hz": 19.37,
+    "vertical_hz": 19.37,
+    "lateral_hz": 55.68,
+    "fore_aft_hz": 72.99
+   }
+  },
+  "40 x 40 x 3 tube, 700 mm": {
+   "rigid bars": {
+    "first_hz": 58.62,
+    "vertical_hz": 72.79,
+    "lateral_hz": 58.62,
+    "fore_aft_hz": 114.1
+   },
+   "wing bars": {
+    "first_hz": 18.75,
+    "vertical_hz": 18.75,
+    "lateral_hz": 46.88,
+    "fore_aft_hz": 72.96
+   }
+  },
+  "40 x 40 x 3 tube, 760 mm": {
+   "rigid bars": {
+    "first_hz": 49.66,
+    "vertical_hz": 61.74,
+    "lateral_hz": 49.66,
+    "fore_aft_hz": 112.4
+   },
+   "wing bars": {
+    "first_hz": 18.41,
+    "vertical_hz": 18.41,
+    "lateral_hz": 41.94,
+    "fore_aft_hz": 72.93
+   }
+  },
+  "40 x 40 x 3 tube, 820 mm": {
+   "rigid bars": {
+    "first_hz": 42.72,
+    "vertical_hz": 53.14,
+    "lateral_hz": 42.72,
+    "fore_aft_hz": 110.6
+   },
+   "wing bars": {
+    "first_hz": 18.07,
+    "vertical_hz": 18.07,
+    "lateral_hz": 37.53,
+    "fore_aft_hz": 72.91
+   }
+  },
+  "40 x 40 x 3 tube, 900 mm": {
+   "rigid bars": {
+    "first_hz": 35.68,
+    "vertical_hz": 44.39,
+    "lateral_hz": 35.68,
+    "fore_aft_hz": 108.1
+   },
+   "wing bars": {
+    "first_hz": 17.53,
+    "vertical_hz": 17.53,
+    "lateral_hz": 32.5,
+    "fore_aft_hz": 72.11
+   }
+  },
+  "40 x 50 x 3 tube, 600 mm": {
+   "rigid bars": {
+    "first_hz": 89.05,
+    "vertical_hz": 123.1,
+    "lateral_hz": 89.05,
+    "fore_aft_hz": 110.7
+   },
+   "wing bars": {
+    "first_hz": 19.69,
+    "vertical_hz": 19.69,
+    "lateral_hz": 57.2,
+    "fore_aft_hz": 70.98
+   }
+  },
+  "40 x 50 x 3 tube, 700 mm": {
+   "rigid bars": {
+    "first_hz": 67.15,
+    "vertical_hz": 89.18,
+    "lateral_hz": 67.15,
+    "fore_aft_hz": 115.9
+   },
+   "wing bars": {
+    "first_hz": 19.06,
+    "vertical_hz": 19.06,
+    "lateral_hz": 50.24,
+    "fore_aft_hz": 71.03
+   }
+  },
+  "40 x 50 x 3 tube, 760 mm": {
+   "rigid bars": {
+    "first_hz": 57.45,
+    "vertical_hz": 77.01,
+    "lateral_hz": 57.45,
+    "fore_aft_hz": 114.5
+   },
+   "wing bars": {
+    "first_hz": 18.76,
+    "vertical_hz": 18.76,
+    "lateral_hz": 45.91,
+    "fore_aft_hz": 71.06
+   }
+  },
+  "40 x 50 x 3 tube, 820 mm": {
+   "rigid bars": {
+    "first_hz": 49.76,
+    "vertical_hz": 67.05,
+    "lateral_hz": 49.76,
+    "fore_aft_hz": 113.3
+   },
+   "wing bars": {
+    "first_hz": 18.47,
+    "vertical_hz": 18.47,
+    "lateral_hz": 41.78,
+    "fore_aft_hz": 71.09
+   }
+  },
+  "40 x 50 x 3 tube, 900 mm": {
+   "rigid bars": {
+    "first_hz": 41.8,
+    "vertical_hz": 56.55,
+    "lateral_hz": 41.8,
+    "fore_aft_hz": 111.7
+   },
+   "wing bars": {
+    "first_hz": 18.03,
+    "vertical_hz": 18.03,
+    "lateral_hz": 36.79,
+    "fore_aft_hz": 70.23
+   }
+  },
+  "50 x 50 x 3 tube, 600 mm": {
+   "rigid bars": {
+    "first_hz": 97.71,
+    "vertical_hz": 126.2,
+    "lateral_hz": 97.71,
+    "fore_aft_hz": 113.0
+   },
+   "wing bars": {
+    "first_hz": 19.87,
+    "vertical_hz": 19.87,
+    "lateral_hz": 58.77,
+    "fore_aft_hz": 70.54
+   }
+  },
+  "50 x 50 x 3 tube, 700 mm": {
+   "rigid bars": {
+    "first_hz": 76.33,
+    "vertical_hz": 94.53,
+    "lateral_hz": 76.33,
+    "fore_aft_hz": 116.4
+   },
+   "wing bars": {
+    "first_hz": 19.26,
+    "vertical_hz": 19.26,
+    "lateral_hz": 53.1,
+    "fore_aft_hz": 70.65
+   }
+  },
+  "50 x 50 x 3 tube, 760 mm": {
+   "rigid bars": {
+    "first_hz": 66.16,
+    "vertical_hz": 82.19,
+    "lateral_hz": 66.16,
+    "fore_aft_hz": 115.1
+   },
+   "wing bars": {
+    "first_hz": 18.93,
+    "vertical_hz": 18.93,
+    "lateral_hz": 49.36,
+    "fore_aft_hz": 70.71
+   }
+  },
+  "50 x 50 x 3 tube, 820 mm": {
+   "rigid bars": {
+    "first_hz": 57.81,
+    "vertical_hz": 71.86,
+    "lateral_hz": 57.81,
+    "fore_aft_hz": 114.0
+   },
+   "wing bars": {
+    "first_hz": 18.64,
+    "vertical_hz": 18.64,
+    "lateral_hz": 45.63,
+    "fore_aft_hz": 70.78
+   }
+  },
+  "50 x 50 x 3 tube, 900 mm": {
+   "rigid bars": {
+    "first_hz": 48.95,
+    "vertical_hz": 60.82,
+    "lateral_hz": 48.95,
+    "fore_aft_hz": 112.7
+   },
+   "wing bars": {
+    "first_hz": 18.17,
+    "vertical_hz": 18.17,
+    "lateral_hz": 40.91,
+    "fore_aft_hz": 69.88
+   }
+  }
+ },
+ "mode_sensitivity_760mm_vertical_hz": {
+  "design case": {
+   "30 x 16 slotted (CAD)": 13.41,
+   "40 x 40 x 3 tube": 18.41
+  },
+  "pod 13.4 kg": {
+   "30 x 16 slotted (CAD)": 14.89,
+   "40 x 40 x 3 tube": 20.31
+  },
+  "pod 15 kg": {
+   "30 x 16 slotted (CAD)": 14.17,
+   "40 x 40 x 3 tube": 19.4
+  },
+  "pod 19 kg": {
+   "30 x 16 slotted (CAD)": 12.75,
+   "40 x 40 x 3 tube": 17.56
+  },
+  "rails at y 170 mm": {
+   "30 x 16 slotted (CAD)": 13.86,
+   "40 x 40 x 3 tube": 19.82
+  },
+  "rails at y 250 mm": {
+   "30 x 16 slotted (CAD)": 14.85,
+   "40 x 40 x 3 tube": 23.29
+  },
+  "soft bar, 25,000 mm4": {
+   "30 x 16 slotted (CAD)": 11.9,
+   "40 x 40 x 3 tube": 15.13
+  },
+  "stiff bar, 60,000 mm4": {
+   "30 x 16 slotted (CAD)": 14.53,
+   "40 x 40 x 3 tube": 21.63
+  },
+  "soft corners, 1 kN/mm": {
+   "30 x 16 slotted (CAD)": 13.26,
+   "40 x 40 x 3 tube": 17.96
+  }
+ },
+ "bar_i_for_25hz_mm4": 88720.0,
+ "widest_distance_for_60hz_on_rigid_bars_mm": 692.0,
+ "road_response_by_mode_hz": {
+  "8": {
+   "pull_up_g": 2.737,
+   "push_down_g": 3.123,
+   "road_rms_g": 0.1867
+  },
+  "10": {
+   "pull_up_g": 3.392,
+   "push_down_g": 3.45,
+   "road_rms_g": 0.2251
+  },
+  "12": {
+   "pull_up_g": 3.57,
+   "push_down_g": 3.594,
+   "road_rms_g": 0.2281
+  },
+  "14": {
+   "pull_up_g": 3.192,
+   "push_down_g": 3.425,
+   "road_rms_g": 0.1967
+  },
+  "16": {
+   "pull_up_g": 2.723,
+   "push_down_g": 3.211,
+   "road_rms_g": 0.1633
+  },
+  "18": {
+   "pull_up_g": 2.144,
+   "push_down_g": 2.967,
+   "road_rms_g": 0.1388
+  },
+  "20": {
+   "pull_up_g": 1.61,
+   "push_down_g": 2.719,
+   "road_rms_g": 0.122
+  },
+  "22": {
+   "pull_up_g": 1.32,
+   "push_down_g": 2.628,
+   "road_rms_g": 0.1104
+  },
+  "25": {
+   "pull_up_g": 1.159,
+   "push_down_g": 2.647,
+   "road_rms_g": 0.09896
+  },
+  "30": {
+   "pull_up_g": 1.036,
+   "push_down_g": 2.377,
+   "road_rms_g": 0.08841
+  },
+  "40": {
+   "pull_up_g": 1.13,
+   "push_down_g": 2.02,
+   "road_rms_g": 0.07963
+  },
+  "60": {
+   "pull_up_g": 1.018,
+   "push_down_g": 1.577,
+   "road_rms_g": 0.07463
+  }
+ },
+ "dynamics_g": {
+  "30 x 16 slotted (CAD), 600 mm": {
+   "vertical_hz": 16.83,
+   "pothole_up": 2.486,
+   "pothole_down": 3.116,
+   "road_c_80_rms": 0.1521,
+   "vib_3s": 19.13,
+   "shock": 19.0,
+   "vib_3s_rigid": 16.91,
+   "shock_rigid": 36.71,
+   "shock_x": 70.46,
+   "shock_y": 69.31,
+   "vib_move_mm": 16.78
+  },
+  "30 x 16 slotted (CAD), 760 mm": {
+   "vertical_hz": 13.41,
+   "pothole_up": 3.336,
+   "pothole_down": 3.498,
+   "road_c_80_rms": 0.2074,
+   "vib_3s": 19.93,
+   "shock": 15.19,
+   "vib_3s_rigid": 18.81,
+   "shock_rigid": 20.86,
+   "shock_x": 70.09,
+   "shock_y": 45.63,
+   "vib_move_mm": 27.54
+  },
+  "30 x 16 slotted (CAD), 900 mm": {
+   "vertical_hz": 10.72,
+   "pothole_up": 3.54,
+   "pothole_down": 3.548,
+   "road_c_80_rms": 0.2318,
+   "vib_3s": 20.74,
+   "shock": 12.18,
+   "vib_3s_rigid": 20.06,
+   "shock_rigid": 14.62,
+   "shock_x": 71.25,
+   "shock_y": 33.19,
+   "vib_move_mm": 44.79
+  },
+  "40 x 40 x 3 tube, 600 mm": {
+   "vertical_hz": 19.37,
+   "pothole_up": 1.768,
+   "pothole_down": 2.793,
+   "road_c_80_rms": 0.1266,
+   "vib_3s": 18.66,
+   "shock": 21.79,
+   "vib_3s_rigid": 13.95,
+   "shock_rigid": 79.79,
+   "shock_x": 69.22,
+   "shock_y": 57.08,
+   "vib_move_mm": 12.36
+  },
+  "40 x 40 x 3 tube, 760 mm": {
+   "vertical_hz": 18.41,
+   "pothole_up": 2.027,
+   "pothole_down": 2.913,
+   "road_c_80_rms": 0.1348,
+   "vib_3s": 18.82,
+   "shock": 20.74,
+   "vib_3s_rigid": 15.16,
+   "shock_rigid": 61.75,
+   "shock_x": 69.18,
+   "shock_y": 45.03,
+   "vib_move_mm": 13.8
+  },
+  "40 x 40 x 3 tube, 900 mm": {
+   "vertical_hz": 17.53,
+   "pothole_up": 2.279,
+   "pothole_down": 3.027,
+   "road_c_80_rms": 0.1437,
+   "vib_3s": 18.99,
+   "shock": 19.78,
+   "vib_3s_rigid": 16.08,
+   "shock_rigid": 47.31,
+   "shock_x": 68.69,
+   "shock_y": 35.74,
+   "vib_move_mm": 15.35
+  }
+ },
+ "corner_forces": {
+  "Braking 0.8 g": {
+   "group": "service",
+   "hook_n": 0.0,
+   "lever_n": 0.0,
+   "one_open_hook_n": 0.0,
+   "one_open_lever_n": 0.0,
+   "net_up_n": -166.7,
+   "forward_n": 133.4,
+   "sideways_n": 0.0
+  },
+  "Acceleration 0.5 g, 130 km/h, head gust": {
+   "group": "service",
+   "hook_n": 56.13,
+   "lever_n": 3.127,
+   "one_open_hook_n": 56.13,
+   "one_open_lever_n": 3.416,
+   "net_up_n": 7.012,
+   "forward_n": -226.2,
+   "sideways_n": 0.0
+  },
+  "Lateral 0.5 g, 130 km/h, side gust": {
+   "group": "service",
+   "hook_n": 41.75,
+   "lever_n": 20.38,
+   "one_open_hook_n": 46.62,
+   "one_open_lever_n": 20.38,
+   "net_up_n": -72.69,
+   "forward_n": -77.31,
+   "sideways_n": 184.2
+  },
+  "160 km/h, head gust": {
+   "group": "service",
+   "hook_n": 78.67,
+   "lever_n": 25.77,
+   "one_open_hook_n": 78.67,
+   "one_open_lever_n": 48.69,
+   "net_up_n": 62.45,
+   "forward_n": -188.4,
+   "sideways_n": 0.0
+  },
+  "160 km/h, head gust, high coefficients": {
+   "group": "service",
+   "hook_n": 185.4,
+   "lever_n": 105.8,
+   "one_open_hook_n": 215.6,
+   "one_open_lever_n": 208.7,
+   "net_up_n": 291.6,
+   "forward_n": -282.6,
+   "sideways_n": 0.0
+  },
+  "Pothole rebound 3.6 g": {
+   "group": "service",
+   "hook_n": 144.8,
+   "lever_n": 143.0,
+   "one_open_hook_n": 287.8,
+   "one_open_lever_n": 276.7,
+   "net_up_n": 428.5,
+   "forward_n": 0.0,
+   "sideways_n": 0.0
+  },
+  "Combined: braking, lateral, pothole, 160 km/h, side gust": {
+   "group": "service",
+   "hook_n": 246.2,
+   "lever_n": 240.3,
+   "one_open_hook_n": 465.0,
+   "one_open_lever_n": 379.5,
+   "net_up_n": 559.6,
+   "forward_n": 25.6,
+   "sideways_n": 223.9
+  },
+  "Combined: acceleration, pothole, 160 km/h, head gust, high coefficients": {
+   "group": "service",
+   "hook_n": 380.0,
+   "lever_n": 281.4,
+   "one_open_hook_n": 585.7,
+   "one_open_lever_n": 553.4,
+   "net_up_n": 886.8,
+   "forward_n": -366.0,
+   "sideways_n": 0.0
+  },
+  "Vibration, 3 sigma, up, 19 g": {
+   "group": "qualification",
+   "hook_n": 1014.0,
+   "lever_n": 1001.0,
+   "one_open_hook_n": 2014.0,
+   "one_open_lever_n": 1937.0,
+   "net_up_n": 2999.0,
+   "forward_n": 0.0,
+   "sideways_n": 0.0
+  },
+  "Shock up, on wing bars, 22 g": {
+   "group": "qualification",
+   "hook_n": 1172.0,
+   "lever_n": 1157.0,
+   "one_open_hook_n": 2328.0,
+   "one_open_lever_n": 2238.0,
+   "net_up_n": 3466.0,
+   "forward_n": 0.0,
+   "sideways_n": 0.0
+  },
+  "Shock up, pod on a rigid fixture, 84 g": {
+   "group": "qualification",
+   "hook_n": 4688.0,
+   "lever_n": 4628.0,
+   "one_open_hook_n": 9316.0,
+   "one_open_lever_n": 8956.0,
+   "net_up_n": 13870.0,
+   "forward_n": 0.0,
+   "sideways_n": 0.0
+  },
+  "Shock sideways, pod on a rigid fixture, 84 g": {
+   "group": "qualification",
+   "hook_n": 2240.0,
+   "lever_n": 2240.0,
+   "one_open_hook_n": 4480.0,
+   "one_open_lever_n": 2240.0,
+   "net_up_n": -166.7,
+   "forward_n": 0.0,
+   "sideways_n": 14040.0
+  },
+  "City crash forward, 15 g": {
+   "group": "crash",
+   "hook_n": 0.0,
+   "lever_n": 196.8,
+   "one_open_hook_n": 0.0,
+   "one_open_lever_n": 389.9,
+   "net_up_n": -166.7,
+   "forward_n": 2501.0,
+   "sideways_n": 0.0
+  },
+  "Hit from behind, 15 g": {
+   "group": "crash",
+   "hook_n": 196.0,
+   "lever_n": 0.0,
+   "one_open_hook_n": 196.0,
+   "one_open_lever_n": 0.0,
+   "net_up_n": -166.7,
+   "forward_n": -2501.0,
+   "sideways_n": 0.0
+  }
+ },
+ "both_levers_open_rear_lifts": {
+  "Braking 0.8 g": false,
+  "Acceleration 0.5 g, 130 km/h, head gust": false,
+  "Lateral 0.5 g, 130 km/h, side gust": true,
+  "160 km/h, head gust": true,
+  "160 km/h, head gust, high coefficients": true,
+  "Pothole rebound 3.6 g": true,
+  "Combined: braking, lateral, pothole, 160 km/h, side gust": true,
+  "Combined: acceleration, pothole, 160 km/h, head gust, high coefficients": true,
+  "Vibration, 3 sigma, up, 19 g": true,
+  "Shock up, on wing bars, 22 g": true,
+  "Shock up, pod on a rigid fixture, 84 g": true,
+  "Shock sideways, pod on a rigid fixture, 84 g": true,
+  "City crash forward, 15 g": true,
+  "Hit from behind, 15 g": false
+ },
+ "unheld_pod_gap_mm": {
+  "30 x 16 slotted (CAD), no wind": 15.2,
+  "30 x 16 slotted (CAD), 130 km/h": 24.66,
+  "30 x 16 slotted (CAD), 130 km/h and head gust": 78.02,
+  "30 x 16 slotted (CAD), 130 km/h, head gust, high coefficients": null,
+  "40 x 40 x 3 tube, no wind": 5.709,
+  "40 x 40 x 3 tube, 130 km/h": 22.96,
+  "40 x 40 x 3 tube, 130 km/h and head gust": 62.74,
+  "40 x 40 x 3 tube, 130 km/h, head gust, high coefficients": null
+ },
+ "lift_off_kmh": {
+  "CL 0.4, no gust": 175.4,
+  "CL 0.4, gust 20 m/s": 103.4,
+  "CL 0.8, gust 20 m/s": 52.04
+ },
+ "lever": {
+  "service_pull_n": 281.4,
+  "one_open_pull_n": 553.4,
+  "vibration_pull_n": 1001.0,
+  "shock_wing_bar_pull_n": 1157.0,
+  "shock_rigid_pull_n": 4688.0,
+  "preload_needed_n": 830.1,
+  "rear_catch_pull_n": 432.9,
+  "proposal": {
+   "preload_down_n": 1200.0,
+   "hook_taper_deg": 15.0,
+   "pull_forward_n": 833.3,
+   "lever_force_n": 1461.0,
+   "from_vertical_deg": 34.78,
+   "one_open_line_n": 673.8,
+   "shock_line_n": 5707.0,
+   "crash_line_without_rear_stop_n": 2850.0,
+   "capacity_road_n": 2021.0,
+   "capacity_shock_test_n": 8561.0
+  }
+ },
+ "stops": {
+  "crash_per_side_n": 1625.0,
+  "shock_fixture_along_per_side_n": 9124.0,
+  "shock_fixture_sideways_per_corner_n": 4562.0,
+  "on_rails": {
+   "wing bars": {
+    "sideways_n": 2670.0,
+    "vertical_n": 2497.0
+   },
+   "rigid bars": {
+    "sideways_n": 3213.0,
+    "vertical_n": 3470.0
+   }
+  }
+ },
+ "hook_lip": {
+  "arm": 8.0,
+  "width": 26.0,
+  "thick": 11.0,
+  "stress_mpa": 71.52,
+  "safety_6061": 3.356
+ },
+ "tube_top_wall": {
+  "span": 34.0,
+  "length": 60.0,
+  "t": 3.0,
+  "preload_mpa": 56.67,
+  "one_lever_open_mpa": 26.13,
+  "shock_fixture_mpa": 221.4,
+  "shock_safety_6061": 1.084
+ },
+ "dome_fixing": {
+  "suction_n": 458.3,
+  "driving_n": 474.7,
+  "design_n": 1424.0,
+  "shock_n": 536.7
+ },
+ "rail_lowest_safety_by_crossbar": {
+  "25,000 mm4": {
+   "Vibration": 3.178,
+   "Shock": 1.654
+  },
+  "40,000 mm4": {
+   "Vibration": 3.709,
+   "Shock": 1.616
+  },
+  "60,000 mm4": {
+   "Vibration": 3.822,
+   "Shock": 1.591
+  }
+ },
+ "fatigue_assumption": {
+  "category_mpa": 56.0,
+  "cycles": 2000000.0,
+  "slope": 4.0
+ },
+ "shock_top": {
+  "g": 84.2,
+  "hz": 135
+ },
+ "rail_stress": {
+  "30 x 16 slotted (CAD), 600 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 6.17,
+    "safety": 27.55,
+    "bar_mpa": 7.213,
+    "sag_mm": 0.8974
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 28.35,
+    "safety": 5.997,
+    "bar_mpa": 33.14,
+    "sag_mm": 4.122
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 30.54,
+    "safety": 5.566,
+    "bar_mpa": 32.62,
+    "sag_mm": 3.691
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 27.67,
+    "safety": 6.144,
+    "bar_mpa": 49.92,
+    "sag_mm": 0.7038
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 30.39,
+    "safety": 5.594,
+    "bar_mpa": 53.15
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 83.14,
+    "safety": 2.045,
+    "bar_mpa": 30.86
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 130.5,
+    "safety": 1.303,
+    "bar_mpa": 145.1
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 83.49,
+    "safety": 2.036,
+    "bar_mpa": 150.4
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 216.1,
+    "safety": 0.7868,
+    "bar_mpa": 55.44
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 131.2,
+    "safety": 1.295,
+    "bar_mpa": 148.5
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 34.07,
+    "safety": 4.99,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 88.09,
+    "safety": 1.93,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 109.5,
+    "safety": 1.552,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 160.3,
+    "safety": 1.061,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 232.3,
+    "safety": 0.7318,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 230.8,
+    "safety": 0.7365,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.05983,
+    "crossbar, along the car": 0.7742,
+    "rail, sideways, wing bars": 5.94,
+    "crossbar, sideways": 0.05294,
+    "rail, up, wing bars": 9.302,
+    "crossbar, up": 14.07,
+    "rail, along the car, rigid bars": 0.2211,
+    "rail, sideways, rigid bars": 8.028,
+    "rail, up, rigid bars": 9.131,
+    "rail, all axes, wing bars": 15.3,
+    "rail, all axes, rigid bars": 17.38,
+    "crossbar, all axes": 14.9
+   }
+  },
+  "30 x 16 slotted (CAD), 760 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 10.0,
+    "safety": 17.0,
+    "bar_mpa": 7.207,
+    "sag_mm": 1.416
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 45.95,
+    "safety": 3.7,
+    "bar_mpa": 33.11,
+    "sag_mm": 6.505
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 50.99,
+    "safety": 3.334,
+    "bar_mpa": 32.62,
+    "sag_mm": 5.814
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 36.55,
+    "safety": 4.651,
+    "bar_mpa": 45.49,
+    "sag_mm": 1.065
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 40.29,
+    "safety": 4.22,
+    "bar_mpa": 48.34
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 164.4,
+    "safety": 1.034,
+    "bar_mpa": 38.07
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 227.1,
+    "safety": 0.7485,
+    "bar_mpa": 150.3
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 102.5,
+    "safety": 1.658,
+    "bar_mpa": 153.6
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 241.9,
+    "safety": 0.7026,
+    "bar_mpa": 40.39
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 177.6,
+    "safety": 0.9571,
+    "bar_mpa": 126.4
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 43.97,
+    "safety": 3.866,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 173.9,
+    "safety": 0.9774,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 215.4,
+    "safety": 0.7893,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 164.3,
+    "safety": 1.035,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 251.6,
+    "safety": 0.6758,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 237.1,
+    "safety": 0.7171,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.145,
+    "crossbar, along the car": 0.4936,
+    "rail, sideways, wing bars": 56.02,
+    "crossbar, sideways": 0.08943,
+    "rail, up, wing bars": 68.93,
+    "crossbar, up": 13.02,
+    "rail, along the car, rigid bars": 0.4359,
+    "rail, sideways, rigid bars": 72.29,
+    "rail, up, rigid bars": 77.01,
+    "rail, all axes, wing bars": 125.1,
+    "rail, all axes, rigid bars": 149.7,
+    "crossbar, all axes": 13.6
+   }
+  },
+  "30 x 16 slotted (CAD), 900 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 13.51,
+    "safety": 12.58,
+    "bar_mpa": 7.267,
+    "sag_mm": 2.204
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 62.06,
+    "safety": 2.739,
+    "bar_mpa": 33.38,
+    "sag_mm": 10.12
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 69.4,
+    "safety": 2.449,
+    "bar_mpa": 32.92,
+    "sag_mm": 9.045
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 43.29,
+    "safety": 3.927,
+    "bar_mpa": 43.17,
+    "sag_mm": 1.715
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 51.26,
+    "safety": 3.316,
+    "bar_mpa": 47.0
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 250.4,
+    "safety": 0.6788,
+    "bar_mpa": 48.13
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 346.3,
+    "safety": 0.491,
+    "bar_mpa": 157.9
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 132.9,
+    "safety": 1.279,
+    "bar_mpa": 153.7
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 249.5,
+    "safety": 0.6815,
+    "bar_mpa": 35.93
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 211.1,
+    "safety": 0.8054,
+    "bar_mpa": 109.1
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 49.71,
+    "safety": 3.42,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 255.3,
+    "safety": 0.6659,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 317.6,
+    "safety": 0.5352,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 146.9,
+    "safety": 1.157,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 251.7,
+    "safety": 0.6755,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 234.0,
+    "safety": 0.7264,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.3599,
+    "crossbar, along the car": 0.4417,
+    "rail, sideways, wing bars": 219.0,
+    "crossbar, sideways": 0.1938,
+    "rail, up, wing bars": 304.2,
+    "crossbar, up": 12.78,
+    "rail, along the car, rigid bars": 0.5451,
+    "rail, sideways, rigid bars": 239.3,
+    "rail, up, rigid bars": 256.6,
+    "rail, all axes, wing bars": 523.5,
+    "rail, all axes, rigid bars": 496.4,
+    "crossbar, all axes": 13.42
+   }
+  },
+  "30 x 30 x 3 tube, 600 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 2.964,
+    "safety": 80.97,
+    "bar_mpa": 7.079,
+    "sag_mm": 0.7128
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 13.62,
+    "safety": 17.63,
+    "bar_mpa": 32.52,
+    "sag_mm": 3.275
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 15.2,
+    "safety": 15.79,
+    "bar_mpa": 32.02,
+    "sag_mm": 2.933
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 15.4,
+    "safety": 15.59,
+    "bar_mpa": 51.26,
+    "sag_mm": 0.6509
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 16.25,
+    "safety": 14.77,
+    "bar_mpa": 56.1
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 43.49,
+    "safety": 5.519,
+    "bar_mpa": 33.43
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 59.55,
+    "safety": 4.03,
+    "bar_mpa": 140.4
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 45.5,
+    "safety": 5.275,
+    "bar_mpa": 155.5
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 152.6,
+    "safety": 1.573,
+    "bar_mpa": 90.75
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 67.13,
+    "safety": 3.575,
+    "bar_mpa": 158.5
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 16.63,
+    "safety": 14.44,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 45.36,
+    "safety": 5.291,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 29.8,
+    "safety": 8.053,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 90.6,
+    "safety": 2.649,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 174.6,
+    "safety": 1.374,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 129.2,
+    "safety": 1.857,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.005421,
+    "crossbar, along the car": 1.004,
+    "rail, sideways, wing bars": 0.292,
+    "crossbar, sideways": 0.05222,
+    "rail, up, wing bars": 0.4464,
+    "crossbar, up": 13.75,
+    "rail, along the car, rigid bars": 0.01277,
+    "rail, sideways, rigid bars": 0.4738,
+    "rail, up, rigid bars": 0.1,
+    "rail, all axes, wing bars": 0.7438,
+    "rail, all axes, rigid bars": 0.5866,
+    "crossbar, all axes": 14.8
+   }
+  },
+  "30 x 30 x 3 tube, 760 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 3.922,
+    "safety": 61.2,
+    "bar_mpa": 7.066,
+    "sag_mm": 0.8285
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 18.02,
+    "safety": 13.32,
+    "bar_mpa": 32.46,
+    "sag_mm": 3.806
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 21.55,
+    "safety": 11.14,
+    "bar_mpa": 31.91,
+    "sag_mm": 3.405
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 17.13,
+    "safety": 14.01,
+    "bar_mpa": 46.42,
+    "sag_mm": 0.7107
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 17.91,
+    "safety": 13.4,
+    "bar_mpa": 51.12
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 86.76,
+    "safety": 2.766,
+    "bar_mpa": 38.84
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 80.94,
+    "safety": 2.965,
+    "bar_mpa": 141.7
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 46.69,
+    "safety": 5.14,
+    "bar_mpa": 154.7
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 187.9,
+    "safety": 1.277,
+    "bar_mpa": 71.1
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 84.42,
+    "safety": 2.843,
+    "bar_mpa": 148.2
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 21.02,
+    "safety": 11.42,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 89.92,
+    "safety": 2.669,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 58.07,
+    "safety": 4.133,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 106.8,
+    "safety": 2.248,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 201.9,
+    "safety": 1.189,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 150.1,
+    "safety": 1.599,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.006636,
+    "crossbar, along the car": 0.6529,
+    "rail, sideways, wing bars": 3.312,
+    "crossbar, sideways": 0.07169,
+    "rail, up, wing bars": 1.425,
+    "crossbar, up": 13.29,
+    "rail, along the car, rigid bars": 0.02426,
+    "rail, sideways, rigid bars": 4.275,
+    "rail, up, rigid bars": 0.8534,
+    "rail, all axes, wing bars": 4.743,
+    "rail, all axes, rigid bars": 5.153,
+    "crossbar, all axes": 14.01
+   }
+  },
+  "30 x 30 x 3 tube, 900 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 4.937,
+    "safety": 48.61,
+    "bar_mpa": 7.11,
+    "sag_mm": 0.9908
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 22.68,
+    "safety": 10.58,
+    "bar_mpa": 32.66,
+    "sag_mm": 4.551
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 27.82,
+    "safety": 8.628,
+    "bar_mpa": 32.09,
+    "sag_mm": 4.071
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 18.65,
+    "safety": 12.87,
+    "bar_mpa": 43.81,
+    "sag_mm": 0.8249
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 19.33,
+    "safety": 12.42,
+    "bar_mpa": 48.78
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 129.3,
+    "safety": 1.857,
+    "bar_mpa": 43.15
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 105.8,
+    "safety": 2.268,
+    "bar_mpa": 144.4
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 49.04,
+    "safety": 4.894,
+    "bar_mpa": 155.0
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 196.3,
+    "safety": 1.222,
+    "bar_mpa": 58.05
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 100.6,
+    "safety": 2.386,
+    "bar_mpa": 138.0
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 23.32,
+    "safety": 10.29,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 132.4,
+    "safety": 1.812,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 85.24,
+    "safety": 2.816,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 109.5,
+    "safety": 2.191,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 203.8,
+    "safety": 1.178,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 151.7,
+    "safety": 1.582,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.007348,
+    "crossbar, along the car": 0.5169,
+    "rail, sideways, wing bars": 12.25,
+    "crossbar, sideways": 0.08655,
+    "rail, up, wing bars": 3.842,
+    "crossbar, up": 13.18,
+    "rail, along the car, rigid bars": 0.02755,
+    "rail, sideways, rigid bars": 14.28,
+    "rail, up, rigid bars": 2.829,
+    "rail, all axes, wing bars": 16.1,
+    "rail, all axes, rigid bars": 17.13,
+    "crossbar, all axes": 13.78
+   }
+  },
+  "40 x 40 x 3 tube, 600 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 2.279,
+    "safety": 105.3,
+    "bar_mpa": 7.291,
+    "sag_mm": 0.6711
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 10.47,
+    "safety": 22.92,
+    "bar_mpa": 33.49,
+    "sag_mm": 3.083
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 10.94,
+    "safety": 21.95,
+    "bar_mpa": 33.14,
+    "sag_mm": 2.771
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 10.12,
+    "safety": 23.7,
+    "bar_mpa": 53.48,
+    "sag_mm": 0.6407
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 10.85,
+    "safety": 22.12,
+    "bar_mpa": 59.39
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 22.55,
+    "safety": 10.64,
+    "bar_mpa": 32.62
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 45.29,
+    "safety": 5.299,
+    "bar_mpa": 144.0
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 30.91,
+    "safety": 7.765,
+    "bar_mpa": 162.9
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 92.0,
+    "safety": 2.609,
+    "bar_mpa": 102.3
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 52.65,
+    "safety": 4.558,
+    "bar_mpa": 167.5
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 11.58,
+    "safety": 20.73,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 22.16,
+    "safety": 10.83,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 14.44,
+    "safety": 16.62,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 65.71,
+    "safety": 3.652,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 111.8,
+    "safety": 2.148,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 78.02,
+    "safety": 3.076,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.0009118,
+    "crossbar, along the car": 1.244,
+    "rail, sideways, wing bars": 0.02174,
+    "crossbar, sideways": 0.05299,
+    "rail, up, wing bars": 0.1534,
+    "crossbar, up": 15.65,
+    "rail, along the car, rigid bars": 0.003463,
+    "rail, sideways, rigid bars": 0.03748,
+    "rail, up, rigid bars": 0.00752,
+    "rail, all axes, wing bars": 0.176,
+    "rail, all axes, rigid bars": 0.04846,
+    "crossbar, all axes": 16.95
+   }
+  },
+  "40 x 40 x 3 tube, 760 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 2.748,
+    "safety": 87.35,
+    "bar_mpa": 7.267,
+    "sag_mm": 0.745
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 12.62,
+    "safety": 19.01,
+    "bar_mpa": 33.38,
+    "sag_mm": 3.422
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 14.12,
+    "safety": 17.0,
+    "bar_mpa": 32.96,
+    "sag_mm": 3.075
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 11.27,
+    "safety": 21.29,
+    "bar_mpa": 48.29,
+    "sag_mm": 0.685
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 12.07,
+    "safety": 19.88,
+    "bar_mpa": 54.06
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 42.39,
+    "safety": 5.662,
+    "bar_mpa": 36.37
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 55.38,
+    "safety": 4.334,
+    "bar_mpa": 144.6
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 32.4,
+    "safety": 7.406,
+    "bar_mpa": 162.0
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 134.0,
+    "safety": 1.791,
+    "bar_mpa": 89.67
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 60.9,
+    "safety": 3.941,
+    "bar_mpa": 159.2
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 12.16,
+    "safety": 19.73,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 43.63,
+    "safety": 5.501,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 28.98,
+    "safety": 8.282,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 64.08,
+    "safety": 3.746,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 150.0,
+    "safety": 1.6,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 112.6,
+    "safety": 2.132,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.001275,
+    "crossbar, along the car": 0.8091,
+    "rail, sideways, wing bars": 0.2396,
+    "crossbar, sideways": 0.06961,
+    "rail, up, wing bars": 0.3269,
+    "crossbar, up": 15.16,
+    "rail, along the car, rigid bars": 0.003107,
+    "rail, sideways, rigid bars": 0.3547,
+    "rail, up, rigid bars": 0.079,
+    "rail, all axes, wing bars": 0.5678,
+    "rail, all axes, rigid bars": 0.4368,
+    "crossbar, all axes": 16.04
+   }
+  },
+  "40 x 40 x 3 tube, 900 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 3.156,
+    "safety": 76.05,
+    "bar_mpa": 7.325,
+    "sag_mm": 0.8251
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 14.5,
+    "safety": 16.55,
+    "bar_mpa": 33.65,
+    "sag_mm": 3.79
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 16.89,
+    "safety": 14.21,
+    "bar_mpa": 33.2,
+    "sag_mm": 3.407
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 11.87,
+    "safety": 20.21,
+    "bar_mpa": 45.55,
+    "sag_mm": 0.7397
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 12.48,
+    "safety": 19.23,
+    "bar_mpa": 51.67
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 62.53,
+    "safety": 3.838,
+    "bar_mpa": 39.59
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 64.7,
+    "safety": 3.709,
+    "bar_mpa": 146.9
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 32.11,
+    "safety": 7.475,
+    "bar_mpa": 161.8
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 148.5,
+    "safety": 1.616,
+    "bar_mpa": 76.93
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 67.51,
+    "safety": 3.555,
+    "bar_mpa": 153.3
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 13.72,
+    "safety": 17.49,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 64.34,
+    "safety": 3.73,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 42.44,
+    "safety": 5.655,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 69.32,
+    "safety": 3.462,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 159.7,
+    "safety": 1.502,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 120.0,
+    "safety": 1.999,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.001263,
+    "crossbar, along the car": 0.6454,
+    "rail, sideways, wing bars": 0.9346,
+    "crossbar, sideways": 0.08152,
+    "rail, up, wing bars": 0.5821,
+    "crossbar, up": 15.38,
+    "rail, along the car, rigid bars": 0.00415,
+    "rail, sideways, rigid bars": 1.217,
+    "rail, up, rigid bars": 0.2648,
+    "rail, all axes, wing bars": 1.518,
+    "rail, all axes, rigid bars": 1.486,
+    "crossbar, all axes": 16.1
+   }
+  },
+  "50 x 50 x 3 tube, 600 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 1.801,
+    "safety": 133.3,
+    "bar_mpa": 7.502,
+    "sag_mm": 0.6372
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 8.274,
+    "safety": 29.01,
+    "bar_mpa": 34.46,
+    "sag_mm": 2.927
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 8.376,
+    "safety": 28.65,
+    "bar_mpa": 34.29,
+    "sag_mm": 2.64
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 7.049,
+    "safety": 34.05,
+    "bar_mpa": 55.72,
+    "sag_mm": 0.6196
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 7.638,
+    "safety": 31.42,
+    "bar_mpa": 63.02
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 14.09,
+    "safety": 17.04,
+    "bar_mpa": 33.48
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 35.56,
+    "safety": 6.75,
+    "bar_mpa": 147.6
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 21.89,
+    "safety": 10.96,
+    "bar_mpa": 170.4
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 58.72,
+    "safety": 4.087,
+    "bar_mpa": 109.8
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 42.5,
+    "safety": 5.647,
+    "bar_mpa": 176.4
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 6.736,
+    "safety": 35.63,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 13.2,
+    "safety": 18.18,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 8.988,
+    "safety": 26.7,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 38.16,
+    "safety": 6.29,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 73.94,
+    "safety": 3.246,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 53.14,
+    "safety": 4.516,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.0001895,
+    "crossbar, along the car": 1.551,
+    "rail, sideways, wing bars": 0.003099,
+    "crossbar, sideways": 0.06193,
+    "rail, up, wing bars": 0.05968,
+    "crossbar, up": 17.69,
+    "rail, along the car, rigid bars": 0.000371,
+    "rail, sideways, rigid bars": 0.005699,
+    "rail, up, rigid bars": 0.001446,
+    "rail, all axes, wing bars": 0.06296,
+    "rail, all axes, rigid bars": 0.007517,
+    "crossbar, all axes": 19.3
+   }
+  },
+  "50 x 50 x 3 tube, 760 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 2.285,
+    "safety": 105.0,
+    "bar_mpa": 7.475,
+    "sag_mm": 0.7028
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 10.5,
+    "safety": 22.86,
+    "bar_mpa": 34.34,
+    "sag_mm": 3.229
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 11.14,
+    "safety": 21.55,
+    "bar_mpa": 34.08,
+    "sag_mm": 2.91
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 8.224,
+    "safety": 29.18,
+    "bar_mpa": 50.21,
+    "sag_mm": 0.6667
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 8.911,
+    "safety": 26.93,
+    "bar_mpa": 57.48
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 25.78,
+    "safety": 9.311,
+    "bar_mpa": 35.99
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 45.6,
+    "safety": 5.264,
+    "bar_mpa": 148.1
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 23.9,
+    "safety": 10.04,
+    "bar_mpa": 170.0
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 95.6,
+    "safety": 2.51,
+    "bar_mpa": 102.6
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 51.67,
+    "safety": 4.645,
+    "bar_mpa": 167.9
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 8.778,
+    "safety": 27.34,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 25.55,
+    "safety": 9.392,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 17.23,
+    "safety": 13.93,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 47.53,
+    "safety": 5.05,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 112.7,
+    "safety": 2.13,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 84.02,
+    "safety": 2.857,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.0003154,
+    "crossbar, along the car": 1.023,
+    "rail, sideways, wing bars": 0.03478,
+    "crossbar, sideways": 0.0755,
+    "rail, up, wing bars": 0.1542,
+    "crossbar, up": 17.12,
+    "rail, along the car, rigid bars": 0.000939,
+    "rail, sideways, rigid bars": 0.05498,
+    "rail, up, rigid bars": 0.01297,
+    "rail, all axes, wing bars": 0.1893,
+    "rail, all axes, rigid bars": 0.06889,
+    "crossbar, all axes": 18.22
+   }
+  },
+  "50 x 50 x 3 tube, 900 mm": {
+   "1 g": {
+    "group": "static",
+    "rail_mpa": 2.515,
+    "safety": 95.43,
+    "bar_mpa": 7.546,
+    "sag_mm": 0.7651
+   },
+   "Pothole, 3.6 g down": {
+    "group": "service",
+    "rail_mpa": 11.55,
+    "safety": 20.77,
+    "bar_mpa": 34.66,
+    "sag_mm": 3.515
+   },
+   "Combined down: braking, lateral, pothole, 130 km/h, side gust": {
+    "group": "service",
+    "rail_mpa": 12.76,
+    "safety": 18.81,
+    "bar_mpa": 34.37,
+    "sag_mm": 3.171
+   },
+   "City crash, 15 g": {
+    "group": "crash",
+    "rail_mpa": 8.663,
+    "safety": 27.71,
+    "bar_mpa": 47.35,
+    "sag_mm": 0.7134
+   },
+   "Vibration, 3 sigma along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 9.334,
+    "safety": 25.71,
+    "bar_mpa": 55.11
+   },
+   "Vibration, 3 sigma sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 37.06,
+    "safety": 6.476,
+    "bar_mpa": 38.61
+   },
+   "Vibration, 3 sigma up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 50.74,
+    "safety": 4.73,
+    "bar_mpa": 150.5
+   },
+   "Shock along the car, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 24.08,
+    "safety": 9.965,
+    "bar_mpa": 169.8
+   },
+   "Shock sideways, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 114.8,
+    "safety": 2.091,
+    "bar_mpa": 92.98
+   },
+   "Shock up, wing bars": {
+    "group": "qualification",
+    "rail_mpa": 54.97,
+    "safety": 4.366,
+    "bar_mpa": 163.4
+   },
+   "Vibration, 3 sigma along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 9.14,
+    "safety": 26.26,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 37.57,
+    "safety": 6.388,
+    "bar_mpa": null
+   },
+   "Vibration, 3 sigma up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 25.27,
+    "safety": 9.499,
+    "bar_mpa": null
+   },
+   "Shock along the car, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 47.2,
+    "safety": 5.085,
+    "bar_mpa": null
+   },
+   "Shock sideways, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 128.1,
+    "safety": 1.873,
+    "bar_mpa": null
+   },
+   "Shock up, rigid bars": {
+    "group": "qualification",
+    "rail_mpa": 96.85,
+    "safety": 2.478,
+    "bar_mpa": null
+   },
+   "fatigue_damage_8h_per_axis": {
+    "rail, along the car, wing bars": 0.0003496,
+    "crossbar, along the car": 0.8273,
+    "rail, sideways, wing bars": 0.1348,
+    "crossbar, sideways": 0.08809,
+    "rail, up, wing bars": 0.2274,
+    "crossbar, up": 17.57,
+    "rail, along the car, rigid bars": 0.0008939,
+    "rail, sideways, rigid bars": 0.192,
+    "rail, up, rigid bars": 0.04498,
+    "rail, all axes, wing bars": 0.3625,
+    "rail, all axes, rigid bars": 0.2379,
+    "crossbar, all axes": 18.48
+   }
+  }
+ },
+ "pod_tilt_deg": {
+  "30 x 16 slotted (CAD), acceleration 0.5 g, 130 km/h, head gust": {
+   "pitch": 0.04203,
+   "roll": 0.0109
+  },
+  "30 x 16 slotted (CAD), braking 0.8 g": {
+   "pitch": 0.01974,
+   "roll": 0.0001037
+  },
+  "30 x 16 slotted (CAD), lateral 0.5 g, 130 km/h, side gust": {
+   "pitch": 0.01607,
+   "roll": 0.2191
+  },
+  "40 x 40 x 3 tube, acceleration 0.5 g, 130 km/h, head gust": {
+   "pitch": 0.02852,
+   "roll": 0.001346
+  },
+  "40 x 40 x 3 tube, braking 0.8 g": {
+   "pitch": 0.01384,
+   "roll": 1.156e-05
+  },
+  "40 x 40 x 3 tube, lateral 0.5 g, 130 km/h, side gust": {
+   "pitch": 0.01076,
+   "roll": 0.03094
+  }
+ },
+ "rail_clamp": {
+  "moving_mass_kg": 21.0,
+  "4 Nm": {
+   "preload_n": 2500.0,
+   "slot_lip_mpa": 156.2,
+   "slip_n": {
+    "4 bolts": 2000.0,
+    "8 bolts": 4000.0
+   }
+  },
+  "6 Nm": {
+   "preload_n": 3750.0,
+   "slot_lip_mpa": 234.4,
+   "slip_n": {
+    "4 bolts": 3000.0,
+    "8 bolts": 6000.0
+   }
+  },
+  "slot_lip_mpa_4_nm_with_60_mm_nut": 85.23,
+  "demand_n": {
+   "service, sideways": 276.6,
+   "service, along the car": 452.1,
+   "crash, forward": 3089.0,
+   "shock sideways on wing bars": 10150.0,
+   "vibration sideways, 3 sigma": 3345.0
+  },
+  "safety": {
+   "4 bolts at 4 Nm": {
+    "service, sideways": 6.59,
+    "service, along the car": 4.032,
+    "crash, forward": 0.5901,
+    "shock sideways on wing bars": 0.1796,
+    "vibration sideways, 3 sigma": 0.5449
+   },
+   "4 bolts at 6 Nm": {
+    "service, sideways": 10.21,
+    "service, along the car": 6.244,
+    "crash, forward": 0.9138,
+    "shock sideways on wing bars": 0.2782,
+    "vibration sideways, 3 sigma": 0.8439
+   },
+   "8 bolts at 4 Nm": {
+    "service, sideways": 13.82,
+    "service, along the car": 8.456,
+    "crash, forward": 1.238,
+    "shock sideways on wing bars": 0.3767,
+    "vibration sideways, 3 sigma": 1.143
+   },
+   "8 bolts at 6 Nm": {
+    "service, sideways": 21.05,
+    "service, along the car": 12.88,
+    "crash, forward": 1.885,
+    "shock sideways on wing bars": 0.5738,
+    "vibration sideways, 3 sigma": 1.741
+   }
+  }
+ },
+ "lidar": {
+  "dome only, 3 mm ASA (CAD)": {
+   "tilt_nm_per_rad": 744.3,
+   "tilt_hz": 69.64,
+   "vertical_hz": 51.94,
+   "tilt_wind_brake_deg": 0.1363,
+   "vib_3s": {
+    "g_tilt": 14.83,
+    "g_vertical": 15.63,
+    "stress_mpa": 5.72,
+    "safety": 7.868
+   },
+   "shock": {
+    "g_tilt": 67.16,
+    "g_vertical": 54.0,
+    "stress_mpa": 22.11,
+    "safety": 2.035
+   }
+  },
+  "dome only, sun-heated to about 80 C": {
+   "tilt_nm_per_rad": 372.1,
+   "tilt_hz": 49.24,
+   "vertical_hz": 36.73,
+   "tilt_wind_brake_deg": 0.2725,
+   "vib_3s": {
+    "g_tilt": 15.78,
+    "g_vertical": 16.63,
+    "stress_mpa": 6.086,
+    "safety": 3.697
+   },
+   "shock": {
+    "g_tilt": 51.68,
+    "g_vertical": 39.99,
+    "stress_mpa": 17.01,
+    "safety": 1.323
+   }
+  },
+  "dome only, thinned to 2 mm by forming": {
+   "tilt_nm_per_rad": 220.5,
+   "tilt_hz": 37.91,
+   "vertical_hz": 28.27,
+   "tilt_wind_brake_deg": 0.4598,
+   "vib_3s": {
+    "g_tilt": 16.54,
+    "g_vertical": 17.43,
+    "stress_mpa": 14.35,
+    "safety": 3.136
+   },
+   "shock": {
+    "g_tilt": 41.15,
+    "g_vertical": 31.36,
+    "stress_mpa": 30.48,
+    "safety": 1.476
+   }
+  },
+  "four 12 mm posts on the lid": {
+   "sideways_hz": 201.7,
+   "vertical_hz": 469.9,
+   "fin_length_cut_mm": 168.0,
+   "added_kg": 0.247,
+   "tilt_wind_brake_deg": 0.004049,
+   "vib_3s_g": 12.26,
+   "shock_g": 78.93,
+   "shock_vertical_g": 55.25,
+   "stress_mpa": 62.96,
+   "safety": 3.812
+  }
+ },
+ "tether": {
+  "pull_n": 212.5,
+  "pull_tumbling_n": 687.5,
+  "4 mm steel rope, 0.5 m": {
+   "slack 20 mm": {
+    "peak_n": 5543.0,
+    "safety": 1.606
+   },
+   "slack 50 mm": {
+    "peak_n": 8318.0,
+    "safety": 1.07
+   },
+   "slack 100 mm": {
+    "peak_n": 11460.0,
+    "safety": 0.7769
+   }
+  },
+  "6 mm steel rope, 0.5 m": {
+   "slack 20 mm": {
+    "peak_n": 7941.0,
+    "safety": 2.519
+   },
+   "slack 50 mm": {
+    "peak_n": 12130.0,
+    "safety": 1.649
+   },
+   "slack 100 mm": {
+    "peak_n": 16850.0,
+    "safety": 1.187
+   }
+  },
+  "25 mm polyester sling, 0.5 m": {
+   "slack 20 mm": {
+    "peak_n": 3481.0,
+    "safety": 5.745
+   },
+   "slack 50 mm": {
+    "peak_n": 5024.0,
+    "safety": 3.981
+   },
+   "slack 100 mm": {
+    "peak_n": 6782.0,
+    "safety": 2.949
+   }
+  }
+ },
+ "roof": {
+  "kit_cad_kg": 15.43,
+  "kit_design_kg": 21.0,
+  "rack_kg": 8.0,
+  "on_roof_design_kg": 29.6,
+  "free_kg": {
+   "34 kg limit": 4.402,
+   "50 kg limit": 20.4,
+   "68 kg limit": 38.4,
+   "75 kg limit": 45.4
+  },
+  "share_of_65kg_bars": 0.323,
+  "worst_down_n": 945.9
+ },
+ "geometry": {
+  "rail_reach_mm": 820.0,
+  "rail_length_for_900_mm": 940.0,
+  "rail_length_for_940_mm": 980.0,
+  "hook_overlap_mm3": 8221,
+  "lever_block_overlap_mm3": 4964,
+  "right_lever_hits_plug_from_deg": 20,
+  "metal_between_underside_and_corner_radar_pocket_mm": 10.5,
+  "rear_stop_height_mm": 9.0,
+  "height_above_crossbar_with_new_rail_mm": 287.0,
+  "gap_between_fins_mm": 4.4
+ }
+}
