@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# rk1-can.service switches the port on after the time gate.
+# 500 kbit/s arbitration is assumed. The sample points must come from the radar's documents.
+[Match]
+Name=radar1
+
+[Link]
+ActivationPolicy=manual
+RequiredForOnline=no
+
+[CAN]
+BitRate=500K
+DataBitRate=5M
+FDMode=yes
+RestartSec=100ms
+BusErrorReporting=yes

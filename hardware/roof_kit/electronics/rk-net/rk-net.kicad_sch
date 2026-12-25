@@ -4,7 +4,7 @@
 	(generator_version "10.0")
 	(uuid "76b97d3a-dac4-59ff-94d3-e3eb126ed028")
 	(paper "A3")
-	(title_block (title "RK-NET network, CAN and time") (date "2026-12-23") (rev "A") (company "VisionSense RK1") (comment 1 "I210 PTP Ethernet, KSZ9567S switch, five CAN FD channels, PPS and FSYNC distribution") (comment 2 "Unprototyped engineering release. See docs for open items."))
+	(title_block (title "RK-NET network, CAN and time") (date "2026-12-25") (rev "A") (company "VisionSense RK1") (comment 1 "I210 PTP Ethernet, KSZ9567S switch, five CAN FD channels, PPS and FSYNC distribution") (comment 2 "Unprototyped engineering release. See docs for open items."))
 	(lib_symbols
 
 	)

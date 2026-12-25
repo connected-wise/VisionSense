@@ -1,0 +1,66 @@
+{
+ "duty": 0.677,
+ "capacitance_left": "assumed, low and high share",
+ "cases": [
+  {
+   "part": "upstream, 22 uF 25 V X5R, CL21A226MAYNNNE",
+   "nominal_uf": 528,
+   "low": {
+    "share": 0.1,
+    "total_uf": 53,
+    "ripple_mv_all_24": {
+     "T4000 5.7 A": 47,
+     "T5000 8.2 A": 68
+    },
+    "ripple_mv_only_the_4_beside_U11": {
+     "T4000 5.7 A": 283,
+     "T5000 8.2 A": 408
+    }
+   },
+   "high": {
+    "share": 0.2,
+    "total_uf": 106,
+    "ripple_mv_all_24": {
+     "T4000 5.7 A": 24,
+     "T5000 8.2 A": 34
+    },
+    "ripple_mv_only_the_4_beside_U11": {
+     "T4000 5.7 A": 142,
+     "T5000 8.2 A": 204
+    }
+   }
+  },
+  {
+   "part": "ECO-15, 10 uF 35 V X6S, GRM21BC8YA106KE11L",
+   "nominal_uf": 240,
+   "low": {
+    "share": 0.2,
+    "total_uf": 48,
+    "ripple_mv_all_24": {
+     "T4000 5.7 A": 52,
+     "T5000 8.2 A": 75
+    },
+    "ripple_mv_only_the_4_beside_U11": {
+     "T4000 5.7 A": 312,
+     "T5000 8.2 A": 449
+    }
+   },
+   "high": {
+    "share": 0.3,
+    "total_uf": 72,
+    "ripple_mv_all_24": {
+     "T4000 5.7 A": 35,
+     "T5000 8.2 A": 50
+    },
+    "ripple_mv_only_the_4_beside_U11": {
+     "T4000 5.7 A": 208,
+     "T5000 8.2 A": 299
+    }
+   }
+  }
+ ],
+ "ripple_current_a_rms": {
+  "T4000 5.7 A": 2.67,
+  "T5000 8.2 A": 3.84
+ }
+}

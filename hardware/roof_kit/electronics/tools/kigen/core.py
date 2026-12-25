@@ -3,7 +3,7 @@ import os
 import re
 import uuid
 
-from . import fpgeom, libs
+from . import fpgeom, libs, passives
 
 NS = uuid.UUID('7b1a6c1e-5d0c-4a52-9d3a-52b1e2f0a001')
 
@@ -39,6 +39,7 @@ class Part:
         self.fp_path = libs.find_footprint(fp)
         self.fp = fpgeom.load(self.fp_path)
         self.mpn = mpn or props.get('MPN', '')
+        self.grade = ''     # row of passives.csv, set by passives.fill
         self.mfr = mfr or props.get('Manufacturer', '')
         self.desc = desc or props.get('Description', '')
         self.datasheet = datasheet or props.get('Datasheet', '')
@@ -106,6 +107,11 @@ class Part:
             return self.nets[pad]
         return self.board.extra.get(self.ref, {}).get(pad)
 
+    @property
+    def ordered(self):
+        """False for features of the bare board: holes, fiducials, test points, net ties, solder jumpers."""
+        return bool(self.mpn) or not (self.ref.startswith(('H', 'FID', 'TP')) or self.fp.name.startswith(('NetTie', 'SolderJumper')))
+
 
 class Board:
     """x runs right and y runs down from the top-left corner of the outline, in mm."""
@@ -152,10 +158,11 @@ class Board:
         return f'{prefix}{n}'
 
     def part(self, ref, lib_id, value=None, fp=None, pins=None, nc=(), at=None, rot=0, side='top', near=None,
-             mpn='', mfr='', desc='', dnp=False, fields=None, datasheet='', silk=None, pads=None, clear=0.0):
+             mpn='', mfr='', desc='', dnp=False, fields=None, datasheet='', silk=None, pads=None, clear=0.0, grade=''):
         """ref may be a bare prefix ('U') for automatic numbering.
         at=(x, y) fixes the position; near=('U1', '5') or near='U1' or near=(x, y) lets the placer
-        put the part as close as it can. pads={pad: net} names pads the symbol does not have."""
+        put the part as close as it can. pads={pad: net} names pads the symbol does not have.
+        Without mpn the order code comes from passives.csv; grade picks a row when one value text has two ratings."""
         if not self._sheet:
             raise DesignError('call sheet() before part()')
         if ref[-1].isalpha():
@@ -166,6 +173,10 @@ class Board:
             self.extra[ref] = dict(pads)
         p = Part(self, ref, lib_id, value, fp, pins, nc, self._sheet, self._block or self._sheet, at, rot, side,
                  near, mpn, mfr, desc, dnp, fields, datasheet, silk, clear)
+        if not p.mpn:
+            passives.fill(p, grade)
+        elif grade:
+            raise DesignError(f'{ref}: give mpn or grade, not both')
         self.parts.append(p)
         self.by_ref[ref] = p
         return p
@@ -275,5 +286,11 @@ class Board:
             for k in self.extra.get(p.ref, {}):
                 if k not in p.extra_pads:
                     errs.append(f'{p.ref}: pads= names "{k}", which is not an extra pad; extra pads: {p.extra_pads}')
+        bare = {}
+        for p in self.parts:
+            if p.ordered and not p.dnp and not p.mpn:
+                bare.setdefault(passives.key(p, p.grade), []).append(p.ref)
+        for (kind, value, size, grade), refs in bare.items():
+            errs.append(f'no order code: {kind} "{value}" {size}' + (f' grade {grade}' if grade else '') + ' (' + ' '.join(refs) + '); give mpn= or add a line to passives.csv')
         if errs:
             raise DesignError('\n'.join(errs))

@@ -1,0 +1,20 @@
+RK-NET rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 64 x 150 mm, 6 layers, 1.6 mm, tolerance 10 %, ENIG, green mask, white print. Layer order, dielectrics and copper weights
+   stand in rk-net-job.gbrjob. Outer copper 35 um finished, inner copper 15 um.
+2. Fill all vias: 1082 holes of 0.25 mm (T2 in rk-net-PTH.drl), 10 holes of 0.30 mm (T3) and 12 holes of 0.20 mm (T1). Resin filled,
+   copper capped and plated flat, IPC-4761 type VII. 118 of the vias open into solder pads of 15 parts, the holes of T1 into the large
+   pads of U3 to U5. An open or only tented hole there is not allowed.
+3. Do not fill the holes of T4 to T7 (0.50, 1.00, 1.20 and 2.70 mm) and the holes in rk-net-NPTH.drl. They take pins and screws.
+4. Controlled impedance, differential, 10 %, on F.Cu over In1 and on B.Cu over In4. The widths and gaps are the ones in the data. The
+   maker may adjust the width to reach the target.
+     100 ohm     0.12 mm wide, 0.17 mm gap
+     85 ohm      0.17 mm wide, 0.15 mm gap
+   Send the stack-up and the impedance report with the boards.
+5. Smallest track 0.10 mm, smallest gap 0.13 mm, smallest via ring 0.125 mm.
+6. Panel: a frame with conveyor rails, tooling holes and three fiducials on both sides. The bottom side has parts but no fiducials of
+   its own. Agree the frame with the assembler.
+7. Paste: the large pad of U2 has 25 windows of 1.6 x 1.6 mm. Do not join them to one opening.
+8. Electrical test of every board against the netlist in the gerber attributes.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 sensor switch: errata, transparent clock, unused ports off
+After=dev-rk_i2c_net.device sys-subsystem-net-devices-sens0.device
+Wants=dev-rk_i2c_net.device sys-subsystem-net-devices-sens0.device
+Before=rk1-ptp4l.service
+
+[Service]
+ExecStartPre=-/usr/sbin/ethtool --set-eee sens0 eee off
+ExecStart=/usr/lib/rk1/rk1-switch watch --ports 1,2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

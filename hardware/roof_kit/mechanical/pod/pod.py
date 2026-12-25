@@ -14,137 +14,57 @@ import cadquery as cq
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'cad'))
 import params as P
-
-# ------------------------------------------------------------------ outline
-A, B, CH = 210.0, 200.0, 80.0          # half length, half width, corner cut
-RAIL = dict(y=120.0, w=40.0, h=40.0, t=3.0, l=980.0)
-PADS = 2.0                             # rubber pads between rail and body
-Z0, ZR = 42.0, 145.0                   # underside of the body, top of the sensor ring
-WALL = 4.0
-ZS, ZL = 96.0, 106.0                   # seal plane, top of the lid plate
-FINS = dict(x0=-120, x1=122, y0=-92, y1=132, z1=142.0, t=1.6, p=5.0)
-COVER = (143.0, 144.0)                 # cover sheet over fins and fan bay
-SLOT = 12.0                            # air intake under the dome edge, in front and at both front corners
-SLOT_X = 128.0                         # the intake lies in front of this x
-ZD = ZR + .8 + SLOT                    # lower edge of the dome above the intake
-LIDAR_Z = 259.0                        # optical centre
-NECK_Z = LIDAR_Z - 37.0
-PLATE = 6.0                            # lidar plate
-POST_D = 13.0                          # lidar posts, in pairs in line with the air, beside RK-NAV
-POSTS = [(sx * 20.0, sy * 37.5) for sx in (1, -1) for sy in (1, -1)]
-XR, XF = -160.0, 163.0                 # inside faces of the sealed space, rear and front
-FACE = (A + B - CH) / math.sqrt(2)     # distance of the corner faces from the axis
-FAN_X, FAN_Z = (-205.0, -180.0), 99.0  # fans 16 mm behind the bay wall, 1 mm in front of the grille
-
-# ------------------------------------------------------------------ sensors
-CX, CY = (A + A - CH) / 2, (B + B - CH) / 2        # middle of a corner face
-ZRAD, ZCAM = 93.0, 120.0
-
-
-def S(sid, pos, rpy):
-    P.SENS[sid] = dict(P.SENS[sid], pos=list(pos), rpy=list(rpy))
-
-
-S('L0', (0, 0, LIDAR_Z), (0, 0, 0))
-S('R0', (A - 1, 0, ZRAD + .5), (0, 0, 0))
-for sid, sx, sy, yaw in (('R1', 1, 1, 45), ('R2', 1, -1, -45), ('R3', -1, 1, 135), ('R4', -1, -1, -135)):
-    S(sid, (sx * (CX - .7), sy * (CY - .7), ZRAD), (0, 0, yaw))
-S('C0', (A - 5, 96, ZCAM), (0, -4, 0)); S('C1', (A - 5, -96, ZCAM), (0, 0, 0))
-S('C2', (98, B - 5, ZCAM), (0, -12, 90)); S('C3', (98, -B + 5, ZCAM), (0, -12, -90))
-S('C4', (-A + 5, 100, ZCAM), (0, -4, 180)); S('C5', (-A + 5, -100, ZCAM), (0, 0, 180))      # rear wide, rear long range
-P.SENS.pop('C6', None)
-ANT = 118.0
-ANT_Z = COVER[1] + 13.4                 # underside of the antennas: air passes below them
-_ant = [dict(u, pos=[x, 0, ANT_Z + 12.35], size=[92.9, 108.5, 24.7]) for u, x in zip(P.SPEC['sensors']['gnss_antennas'], (ANT, -ANT))]
-P.antennas = lambda: _ant
-P.SENS['A0'], P.SENS['A1'] = _ant
-
-# ------------------------------------------------------------------ boards
-P.CARRIER_X0, P.CARRIER_Y0 = 97.0, 157.0
-CAR_T = 1.71                            # RK-CAR board thickness, the other boards have 1.6 mm
-P.TTP_Z = ZS - 9.4
-P.MOD_Z0 = P.TTP_Z - P.MOD_H
-P.CAR_TOP = P.MOD_Z0 - P.MOD_STANDOFF
-P.CAR_BOT = P.CAR_TOP - CAR_T
-P.CAM_TOP, P.NET_TOP = P.CAR_TOP, P.CAR_BOT - 10
-P.PWR_TOP = Z0 + WALL + 6 + P.PCB_T
-P.NAV_TOP = NECK_Z - 24
-_pw = P.LAYOUT['RK-PWR']; _pw['x'] = [v - 6 for v in _pw['x']]; _pw['y'] = [v - 5 for v in _pw['y']]
-P.LAYOUT['RK-CAM4-A'].update(x=[-24, 51.1], y=[69.7, 129.8])
-P.LAYOUT['RK-CAM4-B'].update(x=[179.9, 240.0], y=[-29, 46.1])      # turned 90 degrees clockwise, jacks to the right side of the car
-SHELF_T, STANDOFF = 2.0, 4.0            # shelf and standoffs under the camera boards
-
 import boards
 import sensors_cad
-from util import REG, add, at, bx, comp, cyl, fuse, poly, put, rbx, wp
-from mounts import pipe
+from boards import cam_holes
+from params import rects
+from util import REG, add, at, bx, comp, cyl, fuse, pipe, poly, put, rbx, wp
 
-BIG = {   # large parts of the finished boards, read from the KiCad files: footprint, side, x0, y0, x1, y1 in board coordinates. Parts that the pod does not fit are left out
-    'RK-PWR': ([160, 90], [(4, 86, 3.2), (49.6, 85.9, 3.2), (27, 7.4, 3), (141, 5.48, 3), (154.12, 15.36, 3), (102.4, 4.4, 3.2), (4, 4, 3.2), (156, 4, 3.2), (49.6, 4.4, 3.2), (102.4, 85.9, 3.2), (156, 86, 3.2)], [
-        ('Molex_Nano-Fit_105314', 'T', 37, 75, 44, 90), ('MP_Terminal_M5', 'T', 147, 39, 158, 49), ('XAL1510', 'T', 68, 70, 84, 87),
-        ('Molex_Nano-Fit_105314', 'T', 1, 51, 16, 65), ('TSSOP-24', 'T', 11, 39, 18, 47), ('CP_Elec_10x10.5', 'T', 97, 68, 108, 81),
-        ('CP_Elec_10x10.5', 'T', 86, 27, 97, 41), ('Molex_Nano-Fit_105313', 'T', 16, 0, 23, 13), ('Molex_Mini-Fit_Jr_5569', 'T', 24, 0, 39, 23),
-        ('L_XAL5050', 'T', 132, 77, 138, 83), ('TSSOP-24', 'T', 2, 39, 10, 47), ('Molex_Nano-Fit_105313', 'T', 8, 0, 15, 13),
-        ('Molex_Nano-Fit_105313', 'T', 8, 77, 15, 90), ('JST_SH_SM04', 'T', 127, 0, 134, 7), ('TO-263', 'T', 129, 38, 146, 50),
-        ('CP_Elec_10x12.6', 'T', 55, 71, 66, 85), ('TO-263', 'T', 21, 23, 38, 35), ('Molex_Nano-Fit_105314', 'T', 30, 75, 37, 90),
-        ('TO-263', 'T', 129, 50, 146, 62), ('Molex_Micro-Fit_3', 'T', 137, 0, 145, 14), ('CP_Elec_10x12.6', 'T', 44, 68, 55, 81),
-        ('MP_Terminal_M5', 'T', 147, 56, 158, 67), ('TO-263', 'T', 110, 44, 127, 56), ('XAL1010', 'T', 90, 44, 101, 56),
-        ('CP_Elec_10x10.5', 'T', 97, 24, 108, 37), ('Molex_Micro-Fit_3', 'T', 146, 9, 159, 26), ('XAL1510', 'T', 68, 26, 84, 43),
-        ('D_SMC', 'T', 138, 66, 147, 72), ('CP_Elec_10x12.6', 'T', 44, 24, 55, 37), ('TO-252', 'T', 113, 68, 124, 75), ('CP_Elec_10x12.6', 'T', 55, 27, 66, 41),
-        ('D_SMC', 'T', 127, 66, 137, 72), ('XAL1010', 'T', 1, 24, 12, 37), ('CP_Elec_10x10.5', 'T', 86, 71, 97, 85), ('PinHeader_2', 'T', 111, 10, 120, 18),
-        ('HTSSOP-28', 'T', 71, 7, 81, 14), ('LQFP-48', 'T', 120, 15, 130, 25), ('HTSSOP-28', 'T', 71, 51, 81, 58)]),
-    'RK-NET': ([64, 150], [(3.3, 3.3, 2.7), (29.8, 63.21, 2.7), (60.9, 146.8, 2.7), (60.7, 3.3, 2.7), (3.1, 146.8, 2.7)], [
-        ('Choke_ACT1210', 'T', 8, 62, 11, 67), ('Molex_Nano-Fit_105310', 'T', 1, 83, 11, 97), ('L_Coilcraft-XFL4020', 'T', 49, 10, 54, 15),
-        ('Choke_ACT1210', 'T', 14, 62, 18, 67), ('Trans_PulseElectronics-HX5120', 'T', 1, 102, 18, 113), ('Choke_ACT1210', 'T', 1, 62, 4, 67),
-        ('JST_SH_BM04', 'T', 58, 91, 64, 99), ('JST_SH_BM04', 'T', 58, 83, 64, 91), ('JST_SH_BM04', 'T', 38, 94, 46, 99),
-        ('Choke_ACT1210', 'T', 11, 62, 14, 67), ('TQFP-128', 'T', 34, 75, 52, 93), ('Choke_ACT1210', 'T', 4, 62, 7, 67), ('ASP-184329', 'T', 22, 3, 41, 61),
-        ('L_Coilcraft-XFL4020', 'T', 36, 63, 41, 68), ('QFN-64', 'T', 44, 43, 54, 53), ('Trans_PulseElectronics-HX5120', 'T', 46, 60, 64, 72),
-        ('ix_Industrial_Harting-09452812561', 'T', 6, 139, 19, 153), ('Molex_Nano-Fit_105310', 'T', 11, 83, 21, 97),
-        ('L_Coilcraft-XFL4020', 'T', 10, 52, 15, 57)]),
-    'RK-NAV': ([60, 60], [(55, 55, 3.2), (5, 5, 3.2), (5, 55, 3.2), (55, 5, 3.2)], [
-        ('L_Bourns-SRP3212', 'T', 13, 50, 17, 53), ('LQFP-48', 'T', 23, 38, 33, 48), ('PinHeader_2', 'T', 49, 28, 58, 35),
-        ('L_Bourns-SRP4020', 'T', 10, 35, 17, 40), ('Septentrio_mosaic-G5', 'T', 22, 11, 45, 28), ('SMA_Amphenol_132134', 'B', 41, 1, 49, 10),
-        ('SMA_Amphenol_132134', 'B', 29, 1, 37, 10), ('Molex_Nano-Fit_105310', 'B', 34, 46, 48, 56)]),
-}
-for _n, (_size, _holes, _parts) in BIG.items():
-    boards.BD[_n] = dict(size=_size, holes=_holes, parts=[dict(fp=f, val='', side=s, x0=a, y0=b, x1=c, y1=d) for f, s, a, b, c, d in _parts])
-# heights by type. MP_Terminal: M5 stud with two ring lugs, assumed. SMA: 9.6 mm jack
-boards.HEIGHTS[:0] = [('XAL10', 10, 'grey'), ('XAL15', 10, 'grey'), ('MP_Terminal', 14, 'steel'), ('SMA_', 9.6, 'gold'), ('CP_Elec_10x12.6', 12.8, 'steel'), ('CP_Elec', 10.7, 'steel'),
-                      ('ASP-184329', 5.5, 'black'), ('TO-2', 4.6, 'black'), ('HX5120', 2.1, 'black'), ('XFL4020', 2.1, 'grey'), ('SRP', 2.0, 'grey'), ('mosaic', 2.4, 'steel')]
-_car, _cam = boards.rk_car, boards.rk_cam4
+# Dimensions and positions that other files need come from spec/spec.yaml through params.py. Values set here belong to this model alone.
+# ------------------------------------------------------------------ outline
+A, B = P.SPEC['envelope']['length_x'] / 2, P.SPEC['envelope']['width_y'] / 2      # half length, half width
+CH, CORNER_R = float(P.POD['corner_cut']), float(P.POD['corner_radius'])
+RAIL = dict(zip('ywhtl', map(float, (P.MOUNT['rails']['y'], *P.MOUNT['rails']['section'], P.MOUNT['rails']['length']))))
+Z0, ZR = map(float, P.POD['body_z'])    # underside of the body, top of the sensor ring
+WALL = float(P.POD['wall'])
+ZS, ZL = map(float, P.POD['lid_z'])     # seal plane, top of the lid plate
+HS = P.SPEC['thermal']['heatsink']
+_l, _w = HS['base'][0] / 2, (HS['base'][1] - HS['fin_thickness']) / 2
+FINS = dict(x0=HS['centre'][0] - _l, x1=HS['centre'][0] + _l, y0=HS['centre'][1] - _w, y1=HS['centre'][1] + _w,      # y0, y1: middle of the outer fins
+            z1=ZL + HS['fin_height'], t=HS['fin_thickness'], p=HS['fin_pitch'])
+NFIN = round((FINS['y1'] - FINS['y0']) / FINS['p']) + 1
+COVER = tuple(map(float, P.POD['cover_z']))      # cover sheet over fins and fan bay
+DOME = P.POD['dome']
+SLOT = float(DOME['intake_slot'])       # air intake under the dome edge, in front and at both front corners
+SLOT_X = float(DOME['intake_from_x'])   # the intake lies in front of this x
+SEAM = .8                               # seam strip on the sensor ring
+ZD = ZR + SEAM + SLOT                   # lower edge of the dome above the intake
+SUP = P.POD['lidar_support']
+LIDAR_Z = float(P.SENS['L0']['pos'][2]) # optical centre
+NECK_Z = float(SUP['plate_top_z'])      # base of the lidar
+PLATE = float(SUP['plate_t'])           # lidar plate
+POST_D = float(SUP['post_d'])           # lidar posts, in pairs in line with the air, beside RK-NAV
+POSTS = [(float(x), float(y)) for x, y in SUP['posts']]
+XR, XF = map(float, P.POD['inside_x'])  # inside faces of the sealed space, rear and front
+FACE = (A + B - CH) / math.sqrt(2)      # distance of the corner faces from the axis
+FAN = P.SPEC['thermal']['fans']         # 16 mm behind the bay wall, 1 mm in front of the grille
+FAN_X = (FAN['centre'][0] - FAN['size'][2] / 2, FAN['centre'][0] + FAN['size'][2] / 2)
+FAN_Y, FAN_Z = float(FAN['centre'][1]), float(FAN['centre'][2])
 
-
-def rk_car():
-    t, P.PCB_T = P.PCB_T, CAR_T
-    out = _car()
-    P.PCB_T = t
-    return out
-
-
-def rk_cam4(which):
-    """Holes 3.7 mm for M3. Board B is turned by 90 degrees clockwise, seen from the top."""
-    a, o, z = _cam(which)
-    a.c['pcb'] = [boards.pcb(75.1, 60.1, P.HOLES['CAM4'], r=2, d=3.7)]
-    if which == 'B':
-        z0, z1 = cq.Vector(0, 0, 0), cq.Vector(0, 0, 1)
-        a.c = {k: [comp(v).rotate(z0, z1, -90).translate(cq.Vector(60.1, 0, 0))] for k, v in a.c.items()}
-    return a, o, z
-
-
-boards.rk_car, boards.rk_cam4 = rk_car, rk_cam4
-
-
-def cam_holes(which):
-    """Mounting holes of a camera board in the kit frame."""
-    ox, oy = P.LAYOUT[f'RK-CAM4-{which}']['x'][0], P.LAYOUT[f'RK-CAM4-{which}']['y'][0]
-    return [P.c2k(*((ox + x, oy + y) if which == 'A' else (ox + 60.1 - y, oy + x))) for x, y in P.HOLES['CAM4']]
-
-
+# ------------------------------------------------------------------ sensors and connector
+CX, CY = (A + A - CH) / 2, (B + B - CH) / 2        # middle of a corner face
+ZRAD, ZCAM = float(P.SENS['R1']['pos'][2]), float(P.SENS['C0']['pos'][2])
+RAD = tuple(k for k in P.SENS if k[0] == 'R')
+CAM = tuple(k for k in P.SENS if k[0] == 'C')
+_ant = P.antennas()
+ANT_Z = _ant[0]['pos'][2] - _ant[0]['size'][2] / 2      # underside of the antennas: air passes below them
+CONN = tuple(map(float, P.SPEC['interfaces']['vehicle']['pos']))
+PAD = float(P.POD['radar_gap'])         # gap around a radar in its pocket
+SHELF_T, STANDOFF = 2.0, 4.0            # shelf and standoffs under the camera boards
 CAMP, CAMR, PULL = (-183.0, 29.0), 16.0, math.radians(35)      # cam lever: pivot (x, z), radius at the contact point, force direction from vertical
-PAD = 1.0                               # gap around a radar in its pocket
 
 
-def octagon(off, z0, z1, r=16.0):
+def octagon(off, z0, z1, r=CORNER_R):
     a, b, c = A - off, B - off, CH - off * (2 - math.sqrt(2))
     p = [(a, b - c), (a - c, b), (-a + c, b), (-a, b - c), (-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c)]
     s = cq.Workplane('XY').workplane(offset=z0).polyline(p).close().extrude(z1 - z0)
@@ -170,11 +90,6 @@ def cam_hole(sid, half=16.0, grow=0.0, x0=-50.0, x1=40.0):
 
 def fan_bay(g=0.0):
     return bx(-A - 5, XR - 4 + g, -83 - g, 83 + g, FAN_Z - 42 - g, ZR + 5)
-
-
-RAD = ('R0', 'R1', 'R2', 'R3', 'R4')
-CAM = tuple(f'C{i}' for i in range(6))
-CONN = (-A, -100.0, 72.0)
 
 
 # ------------------------------------------------------------------ holding parts, left side (y > 0). The right side is the mirror image
@@ -274,12 +189,12 @@ def body():
         s = s.cut(bx(x - 6, x + 6, -B - 5, B + 5, ZL, ZL + 4))
     for y in (-70, 70):                                                                  # and in the fan bay floor
         s = s.cut(cyl((-172, y, Z0 - 1), (0, 0, 1), 3, 30))
-    f = Z0 + WALL
-    s = s.union(bx(-145, -65, -65, -5, f - 1, f + 4)).union(bx(-122, -98, -101, -65, f - 1, f + 4))       # raised floor for the gap pads of RK-PWR
+    f, h = Z0 + WALL, P.POD['raised_floor_h']
+    s = s.union(bx(-145, -65, -65, -5, f - 1, f + h)).union(bx(-122, -98, -101, -65, f - 1, f + h))       # raised floor for the gap pads of RK-PWR
     s = s.cut(cyl((-A - 5, CONN[1], CONN[2]), (1, 0, 0), 15.5, 60))
     lugs = body_lugs()
     s = s.union(lugs).union(mirror(lugs, -1)).union(striker())
-    inner = dome_solid(3.0)
+    inner = dome_solid(DOME['wall'])
     for x, y, z in dome_columns():
         s = s.union(cyl((x, y, z), (0, 0, 1), 4.5, ZR + 1.5 - z).union(cyl((x, y, ZR + 1), (0, 0, 1), 4.5, 50).intersect(inner)))
     return s
@@ -299,11 +214,9 @@ def lid():
     s = s.cut(fuse([pocket(q, WALL + .6) for q in RAD] + [cam_hole(q, grow=3.6) for q in CAM] + [fan_bay(WALL + .6)]))
     mx, my = P.c2k(*P.MODULE_C)
     s = s.union(bx(mx - 49, mx + 49, my - 42, my + 42, P.TTP_Z + .6, ZS))
-    f, y = FINS, FINS['y0']
+    f = FINS
     keep = fuse([pocket(q, WALL + 2) for q in RAD] + [cam_hole(q, grow=5) for q in CAM] + [cyl((x, y, ZL), (0, 0, 1), POST_D / 2 + 1, 60) for x, y in POSTS])
-    fins = []
-    while y <= f['y1']:
-        fins.append(bx(f['x0'], f['x1'], y - f['t'] / 2, y + f['t'] / 2, ZL - .2, f['z1'])); y += f['p']
+    fins = [bx(f['x0'], f['x1'], y - f['t'] / 2, y + f['t'] / 2, ZL - .2, f['z1']) for y in (f['y0'] + i * f['p'] for i in range(NFIN))]
     fins = comp(fins).cut(keep.val())
     return s, wp(fins)
 
@@ -312,8 +225,7 @@ def cover():
     """Sheet over fins and fan bay, with side sheets from the fins to the fan bay."""
     z0, z1 = COVER
     f, xw = FINS, -155.0                                # xw: front face of the rear camera pockets
-    n = int((f['y1'] - f['y0']) // f['p'])
-    ya, yb = f['y0'] - f['t'] / 2 - 1, f['y0'] + n * f['p'] + f['t'] / 2 + 1
+    ya, yb = f['y0'] - f['t'] / 2 - 1, f['y1'] + f['t'] / 2 + 1
     s = poly([(f['x1'], ya), (f['x1'], yb), (f['x0'], yb), (xw, 118.8), (XR + .3, 118.8), (XR + .3, 82.8), (-A + 2, 82.8), (-A + 2, -82.8), (XR + .3, -82.8), (XR + .3, ya)], z0, z1)
     for x, y in POSTS:
         s = s.cut(cyl((x, y, z0 - 1), (0, 0, 1), POST_D / 2 + .5, 4))
@@ -327,7 +239,7 @@ def cover():
 def outline(off):
     """Rounded octagon as a shapely polygon, the same one that octagon() extrudes."""
     from shapely.geometry import Polygon
-    r = max(3.0, 16.0 - off)
+    r = max(3.0, CORNER_R - off)
     o = off + r
     a, b, c = A - o, B - o, CH - o * (2 - math.sqrt(2))
     return Polygon([(a, b - c), (a - c, b), (-a + c, b), (-a, b - c), (-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c)]).buffer(r, 32)
@@ -342,7 +254,7 @@ def ray(th, off):
 PROFILE = [  # z, offset from the outline, share of the circle, circle radius
     (ZD, 0, 0, 0), (ZD + 2.5, .25, 0, 0), (ZD + 5, 1, 0, 0), (ZD + 9.5, 3.6, 0, 0), (ZD + 15, 9, 0, 0), (ZD + 20.5, 18, 0, 0), (ZD + 25, 28, 0, 0), (ZD + 28, 39, .1, 150),
     (ZD + 29.6, 70, .6, 118), (ZD + 31.6, 90, 1, 84), (ZD + 34.6, 0, 1, 67), (ZD + 37.6, 0, 1, 58)]
-BEAM = math.tan(math.radians(22.0))     # lowest lidar beam
+BEAM = math.tan(math.radians(-P.SENS['L0']['fov_v'][0]))     # lowest lidar beam
 CLEAR = 3.0                             # mm between the dome and the lowest beam
 COLLAR = (49.5, 53.0, 66.0)             # radii of the lidar collar: inside, outside, cooling rings
 
@@ -365,7 +277,7 @@ def dome_solid(d=0.0):
 
 
 def dome():
-    s = dome_solid().cut(dome_solid(3.0)).cut(cyl((0, 0, ZR + 30), (0, 0, 1), COLLAR[1] + .4, 60))
+    s = dome_solid().cut(dome_solid(DOME['wall'])).cut(cyl((0, 0, ZR + 30), (0, 0, 1), COLLAR[1] + .4, 60))
     return s.cut(bx(SLOT_X, A + 5, -B - 5, B + 5, ZR - 1, ZD))
 
 
@@ -373,7 +285,7 @@ def intake_mesh():
     """Bars of 1.6 mm every 8 mm stand for the mesh in the intake, 80 % open."""
     o = outline(1.6).exterior
     p = [o.interpolate(i * 8.0) for i in range(int(o.length // 8))]
-    return comp([cyl((q.x, q.y, ZR + .8), (0, 0, 1), .8, SLOT) for q in p if q.x > SLOT_X + 1.5])
+    return comp([cyl((q.x, q.y, ZR + SEAM), (0, 0, 1), .8, SLOT) for q in p if q.x > SLOT_X + 1.5])
 
 
 def lidar_plate():
@@ -434,23 +346,23 @@ def build(ctx=True):
         add(f'lidar_post_{i}', 'box', cyl((x, y, ZL), (0, 0, 1), POST_D / 2, NECK_Z - PLATE - ZL), 'alu', '6061', 'turned')
     add('lidar_plate', 'box', lidar_plate(), 'white', '6061', 'turned')
     add('pod_dome', 'skin', dome(), 'white', 'asa', 'thermoformed')
-    add('pod_seam', 'skin', octagon(1.2, ZR, ZR + .8).cut(octagon(WALL, ZR - 1, ZR + 2)), 'black', mass=.01)
+    add('pod_seam', 'skin', octagon(1.2, ZR, ZR + SEAM).cut(octagon(WALL, ZR - 1, ZR + 2)), 'black', mass=.01)
     add('pod_seam_mesh', 'skin', intake_mesh(), 'black', 'pa12', 'printed')
     add('rear_grille', 'skin', rear_grille(), 'grey', 'pa12', 'printed')
     xa, xb = FAN_X
     for sy, n in ((1, 'left'), (-1, 'right')):
-        y = sy * 41
+        y = sy * FAN_Y
         fr = rbx(xa, xb, y - 40, y + 40, FAN_Z - 40, FAN_Z + 40, 4, 'X').cut(cyl((xa - 2, y, FAN_Z), (1, 0, 0), 38, 30))
         fr = fr.union(cyl((xa + 2, y, FAN_Z), (1, 0, 0), 15, 20))
         for k in range(4):
             fr = fr.union(bx(xb - 4, xb - 1, y - 1.5, y + 1.5, FAN_Z, FAN_Z + 39).rotate((0, y, FAN_Z), (1, y, FAN_Z), 45 + 90 * k))
-        add(f'fan_{n}', 'box', fr, 'black', mass=.145)
+        add(f'fan_{n}', 'box', fr, 'black', mass=FAN['mass_kg'])
         xm = (xa + xb) / 2
         bl = [wp(bx(xm - 6, xm + 6, -1, 1, 14, 36).val().rotate(cq.Vector(xm, 0, 25), cq.Vector(xm, 0, 26), 40)).rotate((0, 0, 0), (1, 0, 0), 360 / 7 * k).translate((0, y, FAN_Z)) for k in range(7)]
         add(f'fan_{n}_rotor', 'box', comp(bl), 'black', mass=0)
     sh = bx(xb, xb + 2, -82.8, 82.8, FAN_Z - 41.8, COVER[0])                             # seals the fan frames to the bay
     for sy in (1, -1):
-        sh = sh.cut(cyl((xb - 1, sy * 41, FAN_Z), (1, 0, 0), 38, 5))
+        sh = sh.cut(cyl((xb - 1, sy * FAN_Y, FAN_Z), (1, 0, 0), 38, 5))
     add('fan_shroud', 'box', sh, 'black', 'pa12', 'printed')
     for q in CAM:                                       # window and bezel
         bez = cam_hole(q, 15.8, x0=-9, x1=30).cut(cam_hole(q, 12.5, x0=-14, x1=31)).intersect(octagon(.3, Z0, ZR))
@@ -488,9 +400,6 @@ def build(ctx=True):
     for w in 'AB':
         add(f'cam_shelf_{w.lower()}', 'box', cam_shelf(w), 'alu', '5052', 'sheet')
     add('rk_nav_cover', 'box', nav_cover(), 'steel', '5052', 'sheet')
-    plug = next(p for p in REG if p.name == 'nav_sma_plugs')                             # straight plugs on the two jacks on the underside
-    plug.note = 'straight SMA plugs, 20 mm assumed'
-    plug.shape = comp([cyl((*P.nav2k(xb, 5.7), P.NAV_TOP - P.PCB_T - 9.7), (0, 0, -1), 4.6, 20) for xb in (33.1, 44.9)])
     sensors_cad.build()
     for u in _ant:
         add(f'gnss_plate_{u["id"].lower()}', 'box', antenna_plate(u['pos'][0]), 'alu', '5052', 'sheet')
@@ -502,27 +411,33 @@ def build(ctx=True):
     return REG
 
 
-def rects():
-    """Board outlines in the kit frame, for the fit check."""
-    out = {}
-    for n, l in P.LAYOUT.items():
-        x1, y1 = P.c2k(l['x'][0], l['y'][0]); x0, y0 = P.c2k(l['x'][1], l['y'][1])
-        out[n] = (x0, x1, y0, y1)
-    return out
+def measured(ps):
+    """Values of the finished model that spec.yaml repeats for readers without a CAD library, as (name, model, spec, allowed difference)."""
+    kg, m, e = {}, P.SPEC['mass'], P.SPEC['envelope']
+    for p in ps:
+        kg[p.group] = kg.get(p.group, 0) + p.kg()
+    pod = [p for p in ps if p.group not in ('crossbars', 'rails', 'cabling')]
+    tot = sum(p.kg() for p in pod)
+    c = [p.shape.Center() for p in pod]
+    com = [sum(p.kg() * q.toTuple()[i] for p, q in zip(pod, c)) / tot for i in range(3)]
+    top = lambda n: next(p.shape.BoundingBox().zmax for p in ps if p.name == n)
+    out = [('mass.pod_kg', tot, m['pod_kg'], .01), ('mass.rails_kg', kg['rails'], m['rails_kg'], .01), ('mass.cable_kg', kg['cabling'], m['cable_kg'], .01),
+           ('envelope.height_above_crossbar', top('lidar_cap'), e['height_above_crossbar'], .1), ('pod.dome.top_z', top('pod_dome'), DOME['top_z'], .1)]
+    out += [(f'mass.pod_groups_kg.{n}', kg[g], m['pod_groups_kg'][n], .01) for n, g in (('housing', 'box'), ('dome_and_trim', 'skin'), ('windows', 'mounts'), ('boards', 'boards'), ('sensors', 'sensors'))]
+    return out + [(f'mass.pod_centre_of_mass[{i}]', v, m['pod_centre_of_mass'][i], 1) for i, v in enumerate(com)]
 
 
 if __name__ == '__main__':
     import export as X
-    X.COLORS['silver'] = ((.62, .65, .68), .15, .42)
-    X.COLORS['window'] = ((.02, .025, .03), .0, .04)
     ps = build()
-    out = sys.argv[1]
-    X.write_glb(ps, out, .12, .25)
-    g = {}
-    for p in ps:
-        g[p.group] = g.get(p.group, 0) + p.kg()
-    print({k: round(v, 2) for k, v in g.items()}, 'pod', round(sum(v for k, v in g.items() if k not in ('crossbars', 'rails', 'cabling')), 2))
+    bad = 0
+    for n, a, b, d in measured(ps):                     # before the export: a mesh on the shapes widens their bounding boxes
+        ok = abs(a - b) <= d
+        bad += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {n}: model {a:.2f}, spec {b}")
     for p in sorted(ps, key=lambda q: -q.kg())[:12]:
         print(p.name, round(p.kg(), 2))
     bb = [p.shape.BoundingBox() for p in ps if p.group not in ('crossbars', 'rails', 'cabling')]
     print('pod', *(f'{n} {min(getattr(b, n + "min") for b in bb):.1f} to {max(getattr(b, n + "max") for b in bb):.1f}' for n in 'xyz'))
+    X.write_glb(ps, sys.argv[1], .12, .25)
+    sys.exit('spec.yaml does not match the model' if bad else 0)

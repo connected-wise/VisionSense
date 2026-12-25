@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 system clock from the I210 clock
+After=rk1-time-ready.service
+Requires=rk1-time-ready.service
+Conflicts=chrony.service systemd-timesyncd.service ntp.service ntpsec.service
+Wants=time-sync.target
+Before=time-sync.target
+
+[Service]
+RuntimeDirectory=chrony
+RuntimeDirectoryMode=0750
+ExecStartPre=/usr/bin/chown _chrony:_chrony /run/chrony
+ExecStart=/usr/sbin/chronyd -n -f /etc/chrony/rk1.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

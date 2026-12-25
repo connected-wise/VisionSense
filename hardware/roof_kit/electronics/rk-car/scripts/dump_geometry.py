@@ -10,6 +10,7 @@ import pcbnew
 
 pcbnew.SwigPyIterator.next = pcbnew.SwigPyIterator.__next__
 mm = pcbnew.ToMM
+LAYERS = ['F.Cu'] + [f'In{i}.Cu' for i in range(1, 9)] + ['B.Cu']
 
 
 def polys(ps):
@@ -27,11 +28,12 @@ def polys(ps):
 
 def main(src, dst):
     b = pcbnew.LoadBoard(src)
-    d = dict(tracks=[], vias=[], pads=[], zones=[], parts=[])
+    d = dict(tracks=[], vias=[], rings=[], pads=[], zones=[], parts=[], padshapes=[], padholes=[])
     for t in b.Tracks():
         if t.GetClass() == 'PCB_VIA':
             p = t.GetPosition()
             d['vias'].append((mm(p.x), mm(p.y), mm(t.GetWidth(pcbnew.F_Cu)), mm(t.GetDrillValue()), t.GetNetname()))
+            d['rings'].append([x for x in LAYERS if t.FlashLayer(b.GetLayerID(x))])                  # layers with a copper ring
         else:
             s, e = t.GetStart(), t.GetEnd()
             mid = (mm(t.GetMid().x), mm(t.GetMid().y)) if t.GetClass() == 'PCB_ARC' else None
@@ -45,6 +47,15 @@ def main(src, dst):
             side = [x for x in ('F.Cu', 'B.Cu') if q.IsOnLayer(b.GetLayerID(x))]
             d['pads'].append((f.GetReference(), q.GetNumber(), q.GetNetname(), mm(p.x), mm(p.y), tuple(side), mm(q.GetSizeX()), mm(q.GetSizeY()),
                               q.GetOrientationDegrees() % 360, mm(q.GetDrillSize().x), int(q.GetShape()), mm(q.GetPadToDieLength())))
+            for x in LAYERS:                       # true outline of the pad on every copper layer it has
+                if q.FlashLayer(b.GetLayerID(x)):
+                    ps = pcbnew.SHAPE_POLY_SET()
+                    q.TransformShapeToPolygon(ps, b.GetLayerID(x), 0, 1000, pcbnew.ERROR_OUTSIDE)
+                    d['padshapes'].append((f.GetReference(), q.GetNumber(), q.GetNetname(), x, polys(ps)))
+            if q.GetDrillSize().x:
+                s = q.GetDrillSize()
+                d['padholes'].append((f.GetReference(), q.GetNumber(), q.GetNetname(), mm(p.x), mm(p.y), mm(s.x), mm(s.y), q.GetOrientationDegrees() % 360,
+                                      q.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH))
     for z in b.Zones():
         if not z.GetIsRuleArea():
             for lay in z.GetLayerSet().Seq():

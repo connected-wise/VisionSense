@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 2.604588 -5.512148 180)
 		(layer "F.SilkS")
-		(uuid "0eb194c8-2333-48c8-b63f-5b1c2d11e5c3")
+		(uuid "7ca9aba1-4069-472b-b2e0-2491f8ff38b2")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -20,7 +20,7 @@
 	(property "Value" "Conn_Molex_Nano-Fit_1x2_SMD_1054301202"
 		(at 0 7.1 180)
 		(layer "F.Fab")
-		(uuid "cd8d0985-162e-4e0b-9a73-5c6922fa4830")
+		(uuid "962cf37f-6357-42b9-863c-d1283f4b5244")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -33,7 +33,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "f03bc37c-f4dc-418a-94d0-4d18d366b009")
+		(uuid "d44850d2-9791-4c69-b7f7-dd7862ee2e42")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,11 +41,11 @@
 			)
 		)
 	)
-	(property "Description" "Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit"
+	(property "Description" "Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit, right angle, SMT, tin"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "30376b4a-3d31-4967-a8f0-434a1636c357")
+		(uuid "bc0b0f71-bd5a-4da4-920b-246353f16529")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -77,7 +77,7 @@
 			)
 		)
 	)
-	(property "MPN" "105430-1202"
+	(property "MPN" "105430-1102"
 		(at 351.028 87.376 180)
 		(layer "F.Fab")
 		(hide yes)

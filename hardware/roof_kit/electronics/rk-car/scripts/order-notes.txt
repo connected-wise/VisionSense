@@ -1,0 +1,19 @@
+RK-CAR rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 10 layers, 1.69 mm with solder mask, tolerance 10 %, ENIG, black mask, white print. Layer order, dielectrics and copper weights
+   stand in rk-car-job.gbrjob. Outer copper 35 um finished. All eight inner layers 18 um, In6 as well.
+2. 3285 holes of 0.20 mm (T1 and T2 in rk-car-PTH.drl): drill tool 0.20 mm, resin filled, copper capped and plated flat, IPC-4761 type VII.
+   1059 of them open into solder pads (968 pads). An open or only tented hole there is not allowed. Pad 0.45 mm, ring in the data
+   0.125 mm, aspect ratio 8.5 to 1.
+3. 33 holes of 0.30 mm (T3) sit in no solder pad. They may be filled and capped in the same step.
+4. Smallest distance on the inner layers from the hole wall to copper of another net: 0.17 mm in the data. This needs a good layer
+   registration. Smallest distance from hole wall to hole wall: 0.29 mm. Smallest track and gap: 0.10 mm.
+   Do not enlarge the 0.20 mm tool and do not shrink the copper planes without asking.
+5. Copper to board edge: 0.30 mm at the four module holes.
+6. Controlled impedance, differential, 10 %. The widths and gaps are the ones in the data. The maker may adjust the width to reach the target.
+     85 ohm, F.Cu and B.Cu       0.19 mm wide, 0.18 mm gap    reference In1 and In8
+     85 ohm, In5 and In7         0.15 mm wide, 0.125 mm gap   reference: the planes above and below
+     90 ohm, F.Cu and B.Cu       0.17 mm wide, 0.18 mm gap    reference In1 and In8
+     90 ohm, In2 and In7         0.125 mm wide, 0.10 mm gap   reference: the planes above and below
+   Send the stackup and the impedance report with the boards.
+7. Electrical test of every board against the netlist in the gerber attributes.

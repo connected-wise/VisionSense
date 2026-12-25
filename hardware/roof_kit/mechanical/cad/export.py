@@ -17,6 +17,7 @@ COLORS = {
     'lidar_window': ((.012, .012, .016), .0, .08), 'glass': ((.008, .010, .014), .0, .04), 'radar': ((.030, .035, .040), .0, .5),
     'pcb': ((.012, .10, .055), .0, .4), 'rubber': ((.018, .019, .021), .0, .85), 'orange': ((.80, .16, .01), .0, .5),
     'red': ((.55, .015, .012), .0, .4), 'green': ((.02, .35, .07), .0, .4), 'gel': ((.30, .36, .45), .0, .7), 'yellow': ((.72, .42, .01), .0, .45), 'gold': ((.75, .52, .15), 1., .3),
+    'silver': ((.62, .65, .68), .15, .42), 'window': ((.02, .025, .03), .0, .04),
 }
 
 
@@ -119,5 +120,5 @@ def clean_header(path):
     import re
     t = open(path, encoding='utf-8', errors='replace').read()
     h, sep, rest = t.partition('ENDSEC;')
-    h = re.sub(r"FILE_NAME\(.*?\);", "FILE_NAME('" + str(path).split('/')[-1] + "','2026-12-23T00:00:00',('VisionSense RK1'),('VisionSense RK1'),'CadQuery','CadQuery','');", h, flags=re.S)
+    h = re.sub(r"FILE_NAME\(.*?\);", "FILE_NAME('" + str(path).split('/')[-1] + "','2026-12-25T00:00:00',('VisionSense RK1'),('VisionSense RK1'),'CadQuery','CadQuery','');", h, flags=re.S)
     open(path, 'w', encoding='utf-8').write(h + sep + rest)

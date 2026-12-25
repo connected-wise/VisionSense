@@ -1,10 +1,6 @@
 """Bought sensors, simplified but at the right size and place."""
-import math
-
-import cadquery as cq
-
 import params as P
-from util import add, at, bx, comp, cyl, fuse, my, put, rbx, wp
+from util import add, at, bx, comp, cyl, fuse, put
 
 
 def lidar():
@@ -33,6 +29,14 @@ def radar(sid):
     return front, back
 
 
+def camera_body():
+    """Body, lens and coax plug of a camera. The origin is the front of the lens."""
+    sq = lambda x0, x1, w, r: bx(x0, x1, -w / 2, w / 2, -w / 2, w / 2).edges('|X').fillet(r)
+    lens = cyl((-14, 0, 0), (1, 0, 0), 9.0, 7).union(cyl((-7, 0, 0), (1, 0, 0), 7.6, 6.6))
+    fk = fuse([sq(-41.5, -32.6, 10.6, 1), cyl((-47, 0, 0), (1, 0, 0), 4.6, 7)])
+    return sq(-32.6, -14.0, 25, 1.5), lens, fk
+
+
 def antenna():
     l, w, h = P.antennas()[0]['size']
     s = bx(-l / 2, l / 2, -w / 2, w / 2, -h / 2, h / 2).edges('|Z').fillet(22).faces('>Z').edges().fillet(7)
@@ -53,7 +57,6 @@ def build():
         d = s['size'][2]
         c = bx(-d - 13, -d, -11, 11, -7, 7).edges('|X').fillet(2) if sid != 'R0' else bx(-d - 17, -d, 10, 34, -8, 8).edges('|X').fillet(2)
         add(f'radar_{sid.lower()}_plug', 'sensors', at(c, sid), 'black', mass=.012)
-    from mounts import camera_body
     body, lens, fk = camera_body()
     for sid in sorted(k for k in P.SENS if k.startswith('C')):
         s = P.SENS[sid]
@@ -61,4 +64,4 @@ def build():
         add(f'camera_{sid.lower()}_lens', 'sensors', at(lens, sid), 'glass', mass=0.0)
     a = antenna()
     for u in P.antennas():
-        add(f'gnss_{u["id"].lower()}', 'sensors', put(a, u['pos']), 'grey', mass=.260, note=u['model'] + ', mass with 5 m cable')
+        add(f'gnss_{u["id"].lower()}', 'sensors', put(a, u['pos']), 'grey', mass=u['mass_kg'], note=u['model'] + ', mass with 5 m cable')

@@ -7,12 +7,12 @@
   180.1,
   100.1
  ],
- "stackup": "10 layer, 1.71 mm, ENIG, unchanged from upstream",
+ "stackup": "10 layers, 1.69 mm, ENIG, controlled impedance. In6 has 18 um copper like In5, upstream 35 um (ECO-18). Via holes 0.20 mm, filled and capped, upstream 0.10 mm (ECO-12)",
  "upstream": "Antmicro jetson-agx-thor-baseboard 1.1.3, Apache-2.0",
- "pcb_bytes": 19392262,
+ "pcb_bytes": 19406815,
  "erc": {
   "warning:footprint_link_issues": 1230,
-  "warning:lib_symbol_issues": 1994
+  "warning:lib_symbol_issues": 1657
  },
  "erc_excluded_by_upstream": {
   "multiple_net_names (warning)": 4,

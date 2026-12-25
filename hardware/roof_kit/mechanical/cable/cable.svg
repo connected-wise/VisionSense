@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 700" font-family="Inter, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L9 5L0 8.5z" fill="#444"/></marker></defs><title>One cable from the pod to the car</title>
+<rect width="1240" height="700" fill="#fff"/>
+<text x="30.0" y="36.0" font-size="17" text-anchor="start" fill="#222" font-weight="600">Cable from the pod to the car</text>
+<text x="30.0" y="58.0" font-size="12" text-anchor="start" fill="#555">Lengths in m. Not to scale. The two battery branches are alternatives.</text>
+<path d="M40.0 205.0L100.0 205.0L100.0 295.0L40.0 295.0Z" stroke="#2b6cb0" stroke-width="1.6" fill="#bee3f8" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<text x="70.0" y="245.0" font-size="14" text-anchor="middle" fill="#222" font-weight="600">Plug</text>
+<text x="70.0" y="264.0" font-size="11" text-anchor="middle" fill="#222">sockets</text>
+<text x="40.0" y="194.0" font-size="12" text-anchor="start" fill="#222" font-weight="600">TV06QDT-25-17SA</text>
+<path d="M100.0 250.0L620.0 250.0" stroke="#444" stroke-width="16" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<path d="M620.0 236.0L650.0 236.0L650.0 264.0L620.0 264.0Z" stroke="#222" stroke-width="1.4" fill="#444" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<text x="330.0" y="228.0" font-size="13" text-anchor="middle" fill="#222">screened bundle, about 21 mm outside</text>
+<path d="M201.0 236.0L219.0 236.0L219.0 264.0L201.0 264.0Z" stroke="#c05621" stroke-width="1.4" fill="#fbd38d" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<text x="210.0" y="284.0" font-size="11" text-anchor="middle" fill="#9c4221">clamp A on the rail</text>
+<path d="M291.0 236.0L309.0 236.0L309.0 264.0L291.0 264.0Z" stroke="#c05621" stroke-width="1.4" fill="#fbd38d" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<text x="300.0" y="304.0" font-size="11" text-anchor="middle" fill="#9c4221">clamp B behind the rear crossbar</text>
+<path d="M440.0 239.0L560.0 239.0L560.0 261.0L440.0 261.0Z" stroke="#2f855a" stroke-width="1.4" fill="#c6f6d5" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<text x="500.0" y="284.0" font-size="11" text-anchor="middle" fill="#276749">flat section, 45 x 7, 0.6 long</text>
+<text x="500.0" y="300.0" font-size="11" text-anchor="middle" fill="#276749">under the tailgate seal</text>
+<line x1="100.0" y1="310.0" x2="100.0" y2="350.0" stroke="#888" stroke-width="0.7"/>
+<line x1="635.0" y1="310.0" x2="635.0" y2="350.0" stroke="#888" stroke-width="0.7"/>
+<line x1="100.0" y1="350.0" x2="635.0" y2="350.0" stroke="#444" stroke-width="0.9" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="367.5" y="345.0" font-size="12" text-anchor="middle" fill="#222">2.5</text>
+<text x="628.0" y="226.0" font-size="12" text-anchor="end" fill="#222" font-weight="600">split in the car</text>
+<path d="M650.0 250.0L700.0 120.0L760.0 120.0" stroke="#c53030" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="120.0" r="5.0" stroke="#c53030" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="116.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">Battery + and -, trunk battery</text>
+<text x="780.0" y="132.0" font-size="11" text-anchor="start" fill="#444">8 AWG, 2 wires for each pole, 2.0. Fuse 40 A (T4000) or 50 A</text>
+<text x="780.0" y="146.0" font-size="11" text-anchor="start" fill="#444">(T5000) within 0.2 of the battery. Ring lugs M8 or M6</text>
+<path d="M650.0 250.0L700.0 190.0L760.0 190.0" stroke="#c53030" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="190.0" r="5.0" stroke="#c53030" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="186.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">or battery in front</text>
+<text x="780.0" y="202.0" font-size="11" text-anchor="start" fill="#444">25 mm2, one wire for each pole, 5.5. Crimped splice at the split.</text>
+<text x="780.0" y="216.0" font-size="11" text-anchor="start" fill="#444">Same fuse at the battery</text>
+<path d="M650.0 250.0L700.0 270.0L760.0 270.0" stroke="#2b6cb0" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="270.0" r="5.0" stroke="#2b6cb0" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="266.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">10GBASE-T, RJ45</text>
+<text x="780.0" y="282.0" font-size="11" text-anchor="start" fill="#444">3.0, screened Cat 6A, no joint between plug and RJ45. To the</text>
+<text x="780.0" y="296.0" font-size="11" text-anchor="start" fill="#444">computer or switch</text>
+<path d="M650.0 250.0L700.0 340.0L760.0 340.0" stroke="#6b46c1" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="340.0" r="5.0" stroke="#6b46c1" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="336.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">CAN FD, D-sub 9 socket</text>
+<text x="780.0" y="352.0" font-size="11" text-anchor="start" fill="#444">0.5, pin 2 CAN_L, 7 CAN_H, 3 GND. 120 ohm at the far end of the bus</text>
+<path d="M650.0 250.0L700.0 410.0L760.0 410.0" stroke="#b7791f" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="410.0" r="5.0" stroke="#b7791f" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="406.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">Ignition tap</text>
+<text x="780.0" y="422.0" font-size="11" text-anchor="start" fill="#444">3.0, 22 AWG with 1 A fuse at the tap</text>
+<path d="M650.0 250.0L700.0 480.0L760.0 480.0" stroke="#b7791f" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="480.0" r="5.0" stroke="#b7791f" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="476.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">Stop switch and kit off</text>
+<text x="780.0" y="492.0" font-size="11" text-anchor="start" fill="#444">0.5, 4 way sealed plug: stop loop, PWR_EN, GND. Link plug for cars</text>
+<text x="780.0" y="506.0" font-size="11" text-anchor="start" fill="#444">without a stop switch</text>
+<path d="M650.0 250.0L700.0 550.0L760.0 550.0" stroke="#b7791f" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="550.0" r="5.0" stroke="#b7791f" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="546.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">Motion permitted contact</text>
+<text x="780.0" y="562.0" font-size="11" text-anchor="start" fill="#444">0.5, 2 way sealed plug, 60 V, 0.1 A</text>
+<path d="M650.0 250.0L700.0 620.0L760.0 620.0" stroke="#4a5568" stroke-width="3" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>
+<circle cx="764.0" cy="620.0" r="5.0" stroke="#4a5568" stroke-width="2" fill="#fff"/>
+<text x="780.0" y="616.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">Console, USB-A plug</text>
+<text x="780.0" y="632.0" font-size="11" text-anchor="start" fill="#444">0.5, service only, no more than 3.0 from the pod</text>
+<text x="40.0" y="470.0" font-size="13" text-anchor="start" fill="#222" font-weight="600">Inside the bundle</text>
+<text x="40.0" y="492.0" font-size="12" text-anchor="start" fill="#222">4 x 8 AWG, outside diameter 5.3 mm</text>
+<text x="40.0" y="510.0" font-size="12" text-anchor="start" fill="#222">10GBASE-T, outside diameter 6.0 mm</text>
+<text x="40.0" y="528.0" font-size="12" text-anchor="start" fill="#222">CAN FD pair, outside diameter 4.0 mm</text>
+<text x="40.0" y="546.0" font-size="12" text-anchor="start" fill="#222">stop, contact, ignition, outside diameter 5.5 mm</text>
+<text x="40.0" y="564.0" font-size="12" text-anchor="start" fill="#222">console, outside diameter 4.5 mm</text>
+<text x="40.0" y="592.0" font-size="12" text-anchor="start" fill="#222">Round 18 mm, with braid and jacket 21 mm.</text>
+<text x="40.0" y="610.0" font-size="12" text-anchor="start" fill="#222">Side by side 41 mm wide, 6 mm high.</text>
+<text x="40.0" y="640.0" font-size="12" text-anchor="start" fill="#222">Bend radius: 90 mm fixed, 180 mm when moved.</text></svg>

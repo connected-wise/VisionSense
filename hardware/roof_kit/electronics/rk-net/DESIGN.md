@@ -4,7 +4,7 @@ RK-NET is the network, radar and time board of the RK1 roof kit. It plugs into t
 
 | Item | Value |
 |---|---|
-| Revision | A, 2026-12-23. **Never built.** Everything below is calculated, checked by design rules or read from documents |
+| Revision | A, 2026-12-25. **Never built.** Everything below is calculated, checked by design rules or read from documents |
 | Size | 64 x 150 mm, 6 layers, 1.6 mm |
 | Position | Carrier coordinate = RK-NET coordinate + (46, 72). The top side faces the carrier, 10 mm below it |
 | Position in the kit frame | x = 25 - y, y = 111 - x, with x and y of RK-NET on the right side. The jack edge is at kit x = -125 mm |
@@ -13,8 +13,8 @@ RK-NET is the network, radar and time board of the RK1 roof kit. It plugs into t
 | Parts | 382 including holes and test points. The BOM has 356 parts, 316 fitted in the compact pod and 40 not fitted |
 | Schematic | [rk-net-schematic.pdf](rk-net-schematic.pdf) |
 | Source | [rk_net.py](rk_net.py), [j1_signals.py](j1_signals.py), [routes.json](routes.json) made by [route.py](route.py) |
-| Checks | [check_mating.py](check_mating.py), [check_isolation.py](check_isolation.py), [placement.py](placement.py), [impedance.py](impedance.py), [pair_lengths.py](pair_lengths.py), [calc.py](calc.py), [ir_drop.py](ir_drop.py) |
-| Fabrication files | [gerbers](fab/rk-net-gerbers.zip), [BOM](fab/rk-net-bom.csv), [placement](fab/rk-net-placement.csv) |
+| Checks | [check_mating.py](check_mating.py), [check_isolation.py](check_isolation.py), [placement.py](placement.py), [impedance.py](impedance.py), [pair_lengths.py](pair_lengths.py), [calc.py](calc.py), [ir_drop.py](ir_drop.py), [order_notes.py](order_notes.py) |
+| Fabrication files | [gerbers](fab/rk-net-gerbers.zip), [order notes](fab/rk-net-order-notes.txt), [BOM](fab/rk-net-bom.csv), [placement](fab/rk-net-placement.csv) |
 
 ![Top side](rk-net-top.jpg)
 
@@ -79,7 +79,7 @@ Sheet 1 is the file `rk-net-01-*.kicad_sch` and page 2 of the PDF. Page 1 of the
 
 ### 3.1 FMC connector (sheet 1)
 
-J1 is a Samtec ASP-184329-01. The brief asked for ASP-184330-01. That part has the same gender as the carrier's ASP-208571-01 and cannot mate with it: its pad pattern in the Antmicro library is the mirror image, and the Samtec names agree (EX). ASP-184329-01 is the other half. Its pads meet the carrier pads name by name at rotation 90 degrees.
+J1 is a Samtec ASP-184329-01, the lead-free socket (EX). It mates with J18 of the carrier. On RK-CAR J18 is ASP-184330-01, on the original board it is ASP-208571-01. Both are the other half of the pair (EX), with the same pads. A second ASP-184330-01 on RK-NET could not mate: its pad pattern in the Antmicro library is the mirror image. The pads of ASP-184329-01 meet the carrier pads name by name at rotation 90 degrees.
 
 J1 uses 47 signal and supply pins: 38 signals, 5 for 12 V and 4 for V_ADJ. Two more pins show the carrier that a card is present, and 239 pins are ground. The six FMC 3.3 V and VIO_B contacts are joined in two groups and not used. All other 266 pins stay open. Section 4 has the table.
 
@@ -108,7 +108,7 @@ Three details of the carrier (CAR):
 
 **Sequence.** U3 starts with 12 V. U6 follows U3 directly. The power-good of U3 then starts U5 and U4. This gives 3.3 V and 2.5 V before 1.2 V, which is one of the two orders the switch allows (EX, Microchip hardware checklist DS00004151). PG_5V goes only to a test point. The power-good of U5 is PG_M2C to the carrier.
 
-**Fuse.** F1 is a resettable fuse with 0.5 A hold current at room temperature. RK-NAV takes 0.163 A typical and 0.290 A peak (from its design document). Hold current drops with temperature. At 70 °C such parts hold about 0.3 A (EX), so a long peak on a hot day could trip it.
+**Fuse.** F1 is a resettable fuse, Bourns MF-NSMF075/16X-2, 16 V. It holds 0.75 A at room temperature and trips at 1.5 A (EX). RK-NAV takes 0.163 A typical and 0.290 A peak (from its design document). Hold current drops with heat: about 0.50 A at 70 °C and 0.42 A at 85 °C (EX, the excerpt shows the row of values without the temperatures). F1 is at 78 °C in the [estimate of the board temperatures](../../mechanical/pod/board-temperatures.md), so the peak has margin. F1 protects the cable to RK-NAV, which has 24 AWG wires. They can carry 1.5 A (MEM). On this board the current runs through tracks 0.6 mm wide or more. The inner piece of 0.6 mm is about 5 mm long and makes 21 mW at 1.5 A (CALC).
 
 ### 3.3 PCIe Ethernet controller (sheet 3)
 
@@ -129,7 +129,7 @@ U1 is the I210-IT, one PCIe 2.1 lane at 2.5 GT/s. The brief named I210-AT. That 
 | SDP1 | Free output for a 1 PPS or a trigger, TP9 through R29 (33 ohm) |
 | D1 | Link light |
 
-SDP1 is also read as a strap at start (EX). It has no external pull resistor. Its internal pull decides. **The flash is empty after assembly.** Without an image the chip has no MAC address and may use another device ID (section 11, step 7).
+SDP1 is also read as a strap at start (EX). It has no external pull resistor. Its internal pull decides. **Order U7 programmed.** Without an image the chip has no MAC address and shows device ID 0x1531. The igb driver of the kernel does not list that ID, only 0x1533 and 0x157B (kernel source). So the flash is written before assembly: the Intel copper image for the I210-IT, with one MAC address of its own for each board. The BOM line of U7 says so. The programming house needs the image file and the list of addresses. Write the address of each board on its label. Section 11, step 7 has the way back if a flash is empty.
 
 The local PTP clock of U1 is the time master of the lidar network. ts2phc sets it from the PPS on SDP0.
 
@@ -160,6 +160,28 @@ U2 is a KSZ9567S. Port 1 is the uplink to U1. Ports 2 to 5 go to the connectors.
 
 Check these three addresses against the other devices of the carrier on I2C7 with `i2cdetect` before writing to any of them.
 
+**Register writes at every start (required).** The ports forward frames without software. But the chip has known faults, and the maker lists register values against them. Without them a link can receive badly, drop or draw more current than the datasheet says. The program on the module must write them over I2C7 after each release of SW_RST_N. The values are from the Linux kernel, `drivers/net/phy/micrel.c`, table `ksz9477_errata_writes`. The kernel names the errata documents of KSZ9477, KSZ9897, KSZ9896 and KSZ9567 as the source and uses the table for PHY IDs that end in 1. Those documents were not opened here. `drivers/net/dsa/microchip/ksz_common.c` names errata DS80000756A, module 4, for the KSZ9567S: EEE is on by default, does not work fully and must be turned off.
+
+Registers have 16 bit addresses. N is the port, 1 to 5. Do this for each port that is fitted, port 1 included:
+
+| Step | Register | Value | Purpose |
+|---:|---|---|---|
+| 1 | 0xN100 | 0x2100 | 100 Mbit/s, full duplex, auto-negotiation off. Needed before the MMD writes |
+| 2 | 0xN11A, 0xN11C, 0xN11A, 0xN11C | device, register, 0x4000 + device, value | One MMD write. Repeat it for the 21 lines below |
+| 3 | the same four writes | device 0x07, register 0x3C, value 0x0000 | EEE is no longer offered |
+| 4 | 0xN100 | 0x1200 | Auto-negotiation on, start it again |
+
+| MMD device | Register = value | Purpose |
+|---|---|---|
+| 0x01 | 6F = DD0B, 8F = 6032, 9D = 248C, 75 = 0060, D3 = 7777 | Better reception |
+| 0x1C | 06 = 3008, 08 = 2000 | Better reception |
+| 0x1C | 04 = 00D0 | Transmit amplitude |
+| 0x1C | 13 = 6EFF, 14 = E6FF, 15 = 6EFF, 16 = E6FF, 17 = 00FF, 18 = 43FF, 19 = C3FF, 1A = 6FFF, 1B = 07FF, 1C = 0FFF, 1D = E7FF, 1E = EFFF, 20 = EEEE | Supply current as in the datasheet |
+
+All values are hexadecimal. On I2C the address goes first and then the value, high byte first. The program must check the chip number 0x9567 at address 0x0000 first. The program is `rk1-switch` in [software/linux](../../software/linux/README.md). It holds the same values, watches the switch and writes them again after each restart. Its unit tests passed here against a model of the registers. It has not run on a chip.
+
+The I210 has EEE on by default in the igb driver. Turn it off as well: `ethtool --set-eee <interface> eee off`.
+
 **Board memory.** U20 is on I2C7 and not on the FMC I2C pins. The carrier leaves the FMC I2C bus without a master (R436 and R437 are not fitted, CAR). R50 write protects the memory. To write it, connect TP18 to ground.
 
 ### 3.5 Ethernet links (sheet 5)
@@ -173,6 +195,8 @@ Check these three addresses against the other devices of the carrier on I2C7 wit
 Each of the eight centre taps has its own 100 nF to ground (C85 to C92). Neither chip feeds current into a centre tap: both have voltage mode drivers (EX for U1, the same circuit as T1 for U2). Intel support threads show 100 nF per tap for the I210 and advise not to join the taps (EX, [thread](https://community.intel.com/t5/Embedded-Connectivity/i210-Center-tap/td-p/1541365)). Pair A of U1 goes to pair A of U2, B to B, C to C and D to D, with the polarity kept. Both chips can swap pairs by themselves (MEM).
 
 T5 is 2.08 mm high (EX). A 5.85 mm high connector of the carrier (J8, height from the Antmicro 3D model) hangs over a part of it. That leaves about 2.0 mm of the 10 mm between the boards (CALC).
+
+**Test this link on the first board alone, before the other boards are ordered** (section 11, step 8). The layout stays as it is.
 
 **Ports 2 to 5.** T1 to T4 are HX5120NL gigabit modules, rated for -40 to 85 °C (EX). Each chip side centre tap has its own 100 nF to ground, as voltage mode PHYs need. The cable side centre taps go through 75 ohm each to one 1 nF, 2 kV capacitor to CHASSIS. J2 to J5 are HARTING ix Industrial type A jacks.
 
@@ -307,7 +331,7 @@ Matching plugs (EX): straight 09 45 181 2560 XL, 28.6 mm deep, or 90 degree 09 4
 
 ### J6, radar CAN FD
 
-Molex Nano-Fit 105310-1110, 2 x 5.
+Molex Nano-Fit 105310-1110, 2 x 5, **black**, tin plated (EX). Plug: black housing 105308-1210 (EX) with tin plated 105300 terminals.
 
 | Pin | Net | Pin | Net |
 |---:|---|---:|---|
@@ -321,7 +345,18 @@ There is no ground pin. The signal ground runs in the radar power cable from RK-
 
 ### J7, RK-NAV
 
-Molex Nano-Fit 105310-1110, 2 x 5.
+Molex Nano-Fit 105310-2210, 2 x 5, **natural colour**, gold plated 0.38 µm (EX). RK-NAV J1 is the same part. Plug: natural housing 105308-2210 (EX) with **gold plated** terminals, for 24 AWG 105300-1200 (EX). Never mix tin and gold.
+
+J6 and J7 are 10 mm apart and have the same number of pins. With two equal headers the radar plug in J7 would put 12 V on a CAN line of a radar, and the NAV plug in J6 would join the RS-422 lines to the radar buses. The colour also changes the key of the housing:
+
+| Point | State |
+|---|---|
+| Natural mates only with natural, black only with black | Confirmed in the words of the maker, read in a search excerpt of a Molex brochure: "you cannot mix colors. Natural mates to natural, and black mates to black" (EX, [brochure](https://www.content.molex.com/dxresources/93f0/93f0a0be-dcf0-4354-95a0-5a7c41e2d59e.pdf)) |
+| 105310-2210 is the natural part with 10 circuits, straight, kinked pins, gold | Confirmed by a distributor listing (EX) |
+| 105308-2210 is the natural plug housing with 10 circuits | Confirmed by a distributor listing (EX) |
+| The holes in the board are the same for 105310-1110 and 105310-2210 | **Not confirmed.** The KiCad footprint covers 105310-xx10, all colours, and names one Molex drawing for the family. No page was found that shows both keys |
+
+**Before the order:** open the Molex drawings of 105310 and 105308. Compare the pin holes (1.2 mm), the peg hole (1.3 mm, 1.34 mm beside the pin row) and the key of both colours with the footprint. If the holes differ, the footprint must change before the boards are made. If the key does not hold, use headers with 2 x 6 pins for J7 and RK-NAV J1. RK-PWR J8 must then have another number of pins than these.
 
 | Pin | Net | Direction |
 |---:|---|---|
@@ -353,7 +388,7 @@ JST BM04B-SRSS-TB, 1 x 4. 3.3 V level.
 | 3 | SUP_RX, module to RK-PWR, 100 ohm in series |
 | 4 | GND |
 
-J8, J9 and J12 have the same housing. A swapped cable puts 3.3 V logic against 3.3 V logic through at least 33 ohm. It does not work but should not damage anything. Mark the cables.
+J8, J9 and J12 have the same housing. A swapped cable puts 3.3 V logic against 3.3 V logic through at least 33 ohm. It does not work but should not damage anything. Mark the cables. J6 and J7 differ in colour and key, see J7.
 
 ## 5. Stack-up and impedance
 
@@ -383,6 +418,31 @@ The 4 mm PCIe neck is 19 % too high. At 2.5 GT/s a 4 mm piece is about 25 ps lon
 
 Order with controlled impedance: 100 ohm ±10 % on 0.12/0.17 mm and 85 ohm ±10 % on 0.17/0.15 mm, layers F.Cu and B.Cu.
 
+**Order notes.** The board file asks for filled and capped vias. Not every board maker reads that from the files, so the gerber zip holds these notes as plain text. They are the file [order-notes.txt](order-notes.txt). [order_notes.py](order_notes.py) compares them with the drill file, the job file, the board file and this section, and then puts them into the zip:
+
+```text
+RK-NET rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 64 x 150 mm, 6 layers, 1.6 mm, tolerance 10 %, ENIG, green mask, white print. Layer order, dielectrics and copper weights
+   stand in rk-net-job.gbrjob. Outer copper 35 um finished, inner copper 15 um.
+2. Fill all vias: 1082 holes of 0.25 mm (T2 in rk-net-PTH.drl), 10 holes of 0.30 mm (T3) and 12 holes of 0.20 mm (T1). Resin filled,
+   copper capped and plated flat, IPC-4761 type VII. 118 of the vias open into solder pads of 15 parts, the holes of T1 into the large
+   pads of U3 to U5. An open or only tented hole there is not allowed.
+3. Do not fill the holes of T4 to T7 (0.50, 1.00, 1.20 and 2.70 mm) and the holes in rk-net-NPTH.drl. They take pins and screws.
+4. Controlled impedance, differential, 10 %, on F.Cu over In1 and on B.Cu over In4. The widths and gaps are the ones in the data. The
+   maker may adjust the width to reach the target.
+     100 ohm     0.12 mm wide, 0.17 mm gap
+     85 ohm      0.17 mm wide, 0.15 mm gap
+   Send the stack-up and the impedance report with the boards.
+5. Smallest track 0.10 mm, smallest gap 0.13 mm, smallest via ring 0.125 mm.
+6. Panel: a frame with conveyor rails, tooling holes and three fiducials on both sides. The bottom side has parts but no fiducials of
+   its own. Agree the frame with the assembler.
+7. Paste: the large pad of U2 has 25 windows of 1.6 x 1.6 mm. Do not join them to one opening.
+8. Electrical test of every board against the netlist in the gerber attributes.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.
+```
+
 | Group | Length | Largest difference between P and N |
 |---|---:|---:|
 | PCIe TX | 7.7 + 1.5 mm | below 0.01 mm |
@@ -405,7 +465,8 @@ Order with controlled impedance: 100 ohm ±10 % on 0.12/0.17 mm and 85 ohm ±10 
 - **No screw may enter from the carrier at (34.4, 71.7) and (62.9, 40.7).** The carrier has two 8 mm high SMT spacers there (carrier H1 and H13). They leave 2 mm above RK-NET.
 - All differential pairs, the converter loops and the via fields are drawn by [rk_net.py](rk_net.py) with fixed geometry.
 - The other tracks come from [route.py](route.py), a grid router written for this board. The general autorouter of the tool chain did not finish it. The result is stored in [routes.json](routes.json), so every build gives the same board. Run route.py again after a change of parts, nets or positions. As a test, `route.py --fresh` was run once without the stored tracks, on the version before T5 was added. It connected all nets, and the build from that result passed the same rule checks. It was not repeated for this version. The fabrication files use the stored tracks.
-- 118 ground vias sit in the exposed pads of chips. 13 of them are in the small pads of the level translators. Have all of them plugged and capped, or accept some solder loss.
+- **All vias are filled and capped** (order notes in section 5). 118 of them open into solder pads: 105 in the large pads of U1, U2, U10 to U14 and U29, 12 in the six small pads (1.0 x 1.5 mm) under U21 to U26, and one at the edge of FB1. Without the filling these pads lose solder.
+- The switch node of U5 is cut in two on the top side by the track of PG_M2C. A piece of 1.0 mm track on the bottom joins the two parts, with two vias of 0.3 mm at each end.
 - Cable side copper (LINE class) keeps 1.5 mm to everything else. The design rule check tests this on each layer. [check_isolation.py](check_isolation.py) tests it across all layers in the top view, filled areas included, because the dielectric between two layers is as thin as 0.1 mm. All cable side pairs run over CHASSIS copper only, and no layer has a filled area in the 1.5 mm gap.
 - No signal runs on the top layer under T5. The ground areas below it are not cut, because both sides of T5 are on the same ground.
 - CAN pairs run on the bottom layer, 0.15 mm wide with a 0.25 mm gap.
@@ -423,9 +484,9 @@ Copper for 20 °C rise after IPC-2221, and the result of [ir_drop.py](ir_drop.py
 | +1V2A | 0.50 A | 0.08 mm | 0.45 mm | In3 area under U2 | 1.6 mV (0.13 %) at U2.71 | 0.21 A | 5 % |
 | +2V5 | 0.40 A | 0.06 mm | 0.33 mm | B.Cu area around U2 | 11.4 mV (0.45 %) at U2.72 | 0.40 A | 33 % |
 | +12V_FMC | 0.80 A | 0.15 mm | 0.87 mm | In2 area | 6.6 mV (0.05 %) at U3.10 | 0.31 A | 34 % |
-| +12V_NAV | 0.50 A | 0.08 mm | 0.45 mm | track, 0.4 to 0.8 mm | 12.1 mV (0.10 %) at J7.1 | 0.50 A | 82 % |
+| +12V_NAV | 0.50 A | 0.08 mm | 0.45 mm | track, 0.6 to 1.0 mm | 12.1 mV (0.10 %) at J7.1 | 0.50 A | 82 % |
 
-The limits in the script are 2 % drop, 1.0 A per via and 100 % track current. The return current in the ground planes and the higher resistance of hot copper are not included. The carrier link is specified for 2 A. RK-NET draws 0.80 A at most, and its 12 V copper is sized for that current, not for 2 A.
++12V_NAV is checked with 0.50 A. Its load is 0.29 A at most. The limits in the script are 2 % drop, 1.0 A per via and 100 % track current. The return current in the ground planes and the higher resistance of hot copper are not included. The carrier link is specified for 2 A. RK-NET draws 0.80 A at most, and its 12 V copper is sized for that current, not for 2 A.
 
 ## 7. Power and thermal budget
 
@@ -502,10 +563,12 @@ TP1 to TP14 and TP18 are under the carrier when the board is plugged in. Use the
 
 - Parts are on both sides. Two reflow passes. Do the bottom side first. It has only small parts.
 - J1 has 560 solder balls (MEM). Inspect it with X-ray.
-- U1, U2, U3 to U6, U10 to U14 and U21 to U26 have exposed pads. Print the paste in windows, about 60 % coverage.
+- U1, U2, U3 to U6, U10 to U14, U21 to U26 and U29 have exposed pads. The paste of the large ones is drawn in windows: 61 to 63 % of the pad on U1, U2, U6 and U10 to U14, 71 % on U3 to U5. U2 has 5 x 5 windows of 1.6 mm on its 10.15 mm pad. Do not join them in the stencil. The small pads of U21 to U26 (1.0 x 1.5 mm) and U29 (1.75 x 2.5 mm) are printed in full. Ask the assembler if these openings should be smaller.
+- **U7 comes programmed.** See the BOM line, and section 3.3.
+- The board has three fiducials on the top side and none on the bottom. The panel frame needs three on both sides (order notes in section 5).
 - Fit J1 before J2 to J7. J2 to J7 have through hole pins.
-- The [placement file](fab/rk-net-placement.csv) leaves out the parts that are not fitted. The lines FID1 to FID3 and H5 in it are not parts. The BOM lists every part and has a column "Fitted"
-- Generic resistors and capacitors have a value, a voltage and a dielectric in the BOM, but no part number. Choose parts for -40 to 85 °C or more.
+- The [placement file](fab/rk-net-placement.csv) leaves out the parts that are not fitted. The lines FID1 to FID3 and H5 in it are not parts. The BOM lists every part and has a column "Fitted".
+- Every fitted line of the BOM has an order code. The codes of resistors, capacitors and beads come from [passives.csv](../tools/kigen/passives.csv). The [README](../tools/README.md) says how each code was found and lists second sources. All ceramic capacitors are made for 125 °C. The 22 µF parts at the converters are X7R, 10 V. Codes with the mark "rule" in the table were not looked up. Check the stock and the life cycle of all codes before the order.
 - Mount RK-NET first with loose screws, press the carrier straight down onto J1, then fit the 10 mm standoff screw at H5 and tighten. J1 needs a high mating force. Press over the connector, never at the board corners.
 
 | Option | Change |
@@ -528,10 +591,19 @@ You need a supply with current limit, a multimeter, an oscilloscope with 200 MHz
 4. **Start level.** Lower the input to 6.5 V. All rails go off. Raise it. They return at 7.6 V or below.
 5. **Clocks.** Y3 must give 40 MHz ±25 ppm on the five CLK nets with clean edges. Measure with an active probe at the 33 ohm resistors.
 6. **On the carrier.** Check that R247 and R248 are fitted on RK-CAR. Mate the boards. Measure 12 V and 1.8 V on the carrier first, with the module removed. Then start the module. `lspci` must show an Intel device on PCIe C2 at 2.5 GT/s x1.
-7. **I210 flash.** Write the Intel copper image for the I210-IT with the vendor tool and a unique MAC address. Restart. `ip link` shows the port with the igb driver.
-8. **Port 1.** `ethtool` must show 1000 Mb/s full duplex without a cable on J2. Run traffic for one hour and read the error counters. Expect zero CRC errors. This is the first test of the link through T5. If it fails, set 100 Mb/s to see if two or four pairs are at fault, then check the solder joints of T5 and its eight capacitors.
+7. **I210 flash.** U7 comes programmed. `lspci -nn` must show 8086:1533, and `ip link` shows the port with the igb driver and the MAC address on the label. If `lspci` shows 8086:1531, the flash is empty. Then write it in place. R26 is fitted for this. Try these in order. None was tried on this module:
+   - `flashrom` lists the device 0x1531 for its programmer `nicintel_eeprom` (EX). A public tool for arm64 writes an empty flash through the FLA register over PCIe (EX).
+   - The Intel tool. Reports say that it fails on an empty flash on arm64 (EX).
+   - If both fail, take U7 off the board, write it in a programmer with a socket for SO-8, and solder it back.
+8. **Port 1, the gate for the other boards.** Do this on the first board alone. Order the other boards after it passed.
+   - Run `rk1-switch setup` first (section 3.4) and turn EEE off on the I210. `rk1-switch status` must say that the settings are complete.
+   - `ethtool` must show 1000 Mb/s full duplex without a cable on J2.
+   - Run traffic in both directions for 24 hours. Expect no CRC errors, no link drop in the kernel log and no error count in the switch.
+   - Switch the board off and on 100 times. The link must come up at 1000 Mb/s each time.
+   - If it fails, set 100 Mb/s to see if two or four pairs are at fault, then check the solder joints of T5 and its eight capacitors.
+   - Bench way around a dead link: fit the parts of the AUX port (T4, J5, C108 to C112, R63 to R66) and connect J5 by cable to the RK-CAR SFP+ port with a copper module. The lidar data then reach the module without U1. The PPS input of U1 is lost, so this is for the bench only.
 9. **LIDAR-A.** Connect a computer to J2 with a 5 m cable. The A light comes on. Expect 940 Mb/s with `iperf3`.
-10. **I2C7.** `i2cdetect` must show 0x50, 0x58 and the switch. Look at SDA and SCL at R48 and R49: the low level must stay below 0.4 V. Read the chip ID registers of the switch.
+10. **I2C7.** Do this before step 8. `i2cdetect` must show 0x50, 0x58 and the switch. Look at SDA and SCL at R48 and R49: the low level must stay below 0.4 V. Read the chip ID registers of the switch.
 11. **CAN.** Connect the CAN FD adapter with 120 ohm to J6 pins 1 and 6. The resistance between them with power off is 60 ohm with the adapter and 121 ohm without. Send at 500 kbit/s and 2 Mbit/s. Repeat for all five channels. Start with SPI at 8 MHz.
 12. **RK-NAV.** Connect J7. TP6 shows a pulse of 100 ms each second, TP16 shows 30 Hz. UART2 receives frames at 921600 baud. Both J1 PPS pins must follow TP6: count the edges on GPIO57 and on CAN2_DIN.
 13. **PTP.** Run ts2phc on SDP0. The offset must settle below 1 µs. Then read the offset at the lidar.
@@ -556,12 +628,14 @@ There is no microcontroller on this board. The device tree, drivers and services
 | RK-PWR | UART5 | | |
 
 - Radar number and chip select follow the table in section 3.6. The software document proposed another map (R3 on SPI3 CS0, R4 on SPI3 CS1). For R1 to R4 numbering use this table: J6 pin pairs decide.
+- The switch needs the register writes of section 3.4 after every reset, over I2C7. This is a requirement, not an option. The service `rk1-switch` in software/linux does them. Start the network services only after they are done and the links are up again.
+- Turn EEE off on the I210 at every start: `ethtool --set-eee <interface> eee off`.
 - Use the switch as a plain switch. Turn off ports 6 and 7 at start. Set the PTP mode of the switch over I2C.
 - The clock of the I210 is the master. The switch must run as a transparent clock, or the lidar sees its queue delay.
 
 ## 13. Verification results
 
-Nothing here was measured on a real board. No signal simulation was done.
+Nothing here was measured on a real board. The results of the build and of the scripts below are from 2026-12-25.
 
 From [build-report.json](build-report.json), written by the build:
 
@@ -571,7 +645,9 @@ From [build-report.json](build-report.json), written by the build:
 | Electrical rule check | 0 errors, 0 warnings, no overrides |
 | Design rule check with schematic parity | 0 errors, 0 warnings, no overrides |
 | Unrouted connections | 0 |
-| Parts, track segments, vias | 382, 3481, 1090 |
+| Parts, track segments, vias | 382, 3485, 1092 |
+
+**Changes on 2026-12-25.** The board was built again from the stored tracks. A script compared the new board file with the one before. Copper: two vias (0.6 mm, drill 0.3 mm) and four short tracks were added in the switch node of U5, at (41.2, 63.2) and (38.7, 63.15). The filled areas move back around these two vias. All other tracks, vias, pads, parts, positions and nets are the same. Not copper: the paste of U2 is now in windows, all vias are marked as filled and capped, and J7, F1, the eight 22 µF capacitors and the order codes of the passive parts are new.
 
 The build leaves some KiCad checks off for all boards of this kit. In the ERC these are single global labels, pins off the grid, four way junctions, simulation models and three library and footprint link checks. In the DRC they are the silkscreen, text size, missing courtyard and library comparison checks. Look at the silkscreen in the gerber viewer before ordering. The build also prints a warning that C21 and C162 are close. Their courtyards do not overlap in the DRC.
 
@@ -587,6 +663,8 @@ Other scripts, run on the same board file:
 | [ir_drop.py](ir_drop.py) | All seven rails inside the limits, table in section 6 |
 | [calc.py](calc.py) | Rail voltages, power, timing and coupling values used in this document |
 | [placement.py](placement.py) | 316 fitted parts are all in the placement file, 40 unfitted parts are not |
+| [order_notes.py](order_notes.py) | PASS. Text, drill file, job file, board file and section 5 agree. 1082 holes of 0.25 mm, 10 of 0.30 mm and 12 of 0.20 mm to fill |
+| [fab_check.py](../tests/fab_check.py) for all boards | Gerbers and drill files match the board file. No error in BOM and placement. Smallest track 0.10 mm, smallest gap 0.13 mm |
 
 Run check_mating.py again after every change of the RK-CAR board file.
 
@@ -597,6 +675,7 @@ cd hardware/roof_kit/electronics/tools
 python -m kigen.build ../rk-net/rk_net.py --to out --reuse-route
 cd ../rk-net
 python placement.py
+python order_notes.py          # after every build, because the build writes a new zip
 python check_mating.py
 CARRIER_PCB=../rk-car/rk-car.kicad_pcb python check_mating.py
 python check_isolation.py
@@ -612,23 +691,23 @@ python route.py
 
 | # | Item | Why it matters |
 |---:|---|---|
-| 1 | Link between I210 and KSZ9567S through T5. Join two evaluation boards with a cable and check the link, then ask both vendors about one transformer with 20 mm of track on each side | One transformer between two chips on one board is common practice (MEM), but this pair of chips has not been tried. The board is useless without it |
-| 2 | Order one ASP-184329-01 and one ASP-208571-01 and mate them. Confirm the 10 mm height | One distributor lists the gender the other way round. The spec names ASP-184330-01 and must change |
+| 1 | Link between I210 and KSZ9567S through T5. Build one RK-NET first and pass step 8 of section 11 with the register writes of section 3.4. Order the other boards after that. Ask both vendors about one transformer with 20 mm of track on each side | One transformer between two chips on one board is common practice (MEM), but this pair of chips has not been tried. The board is useless without it |
+| 2 | Order one ASP-184329-01 (this board) and one ASP-184330-01 (RK-CAR J18) and mate them by hand. Confirm the 10 mm height | One distributor lists the gender the other way round |
 | 3 | All EX values against full datasheets: straps and rails of KSZ9567S, I210 power and straps, TPS62130, MCP251863 pins | The documents were not opened |
-| 4 | I210 flash image and MAC addresses | The controller does not work without them. Needs an Intel tool and an address block |
+| 4 | I210 flash image, one MAC address for each board, and a shop that programs U7 before assembly | The controller does not work without them. The image comes from Intel, the addresses from an address block. Settle this before the parts order |
 | 5 | State of GPIO61 while the module starts | If the module pulls it up strongly, the switch stays in reset. R39 is 10k for this reason |
 | 6 | Which of GPIO57 and CAN2_DIN has a hardware time stamp, and if CAN2_DIN is an input at 1.8 V on a T4000, which has no CAN | The second PPS path is less exact without it. Both pins get the PPS, so no board change follows |
 | 7 | Space behind J2 for the plug | 35 mm to the pod wall |
 | 8 | Hole pattern in the CAD: `HOLES['RK-NET']` has M3 at (4, 146), (60, 146), (4, 78), (60, 78). The board has M2.5 at (3.3, 3.3), (60.7, 3.3), (3.1, 146.8), (60.9, 146.8) and H5 at (29.80, 63.21) | The boss positions in the pod are wrong until this is changed |
 | 9 | A ferrite bead in the core supply of the switch | The Microchip checklist recommends one (EX). The board has beads only on the analog 1.2 V |
 | 10 | SPI at more than 8 MHz | Depends on the receive delay setting of the module |
-| 11 | Nano-Fit suffix: 105310-1110 here, 105310-1210 on RK-NAV | Distributors list 105310-1110 as tin plated (EX). The other may have another plating or key. Choose one before the cable order |
-| 12 | F1 hold current at 75 °C | Little margin at the peak current of RK-NAV |
+| 11 | J7 and RK-NAV J1, 105310-2210: open the drawings of 105310 and 105308 and compare holes, peg and key (section 4, J7) | The key is confirmed by an excerpt, the hole pattern is not. The cable needs the natural plug 105308-2210 and gold terminals on both ends |
+| 12 | F1 and the 24 AWG cable: hold current at 78 °C and the current of the wire in the full datasheets | 0.42 A or more against a peak of 0.29 A, but read in excerpts only |
 | 13 | Temperature of U2 with all ports | 121 °C estimated with an assumed thermal resistance |
 | 14 | EMC and ESD tests | Not done |
-| 15 | HX5120NL supply | One distributor marks HX5120NLT "not recommended for new designs", others list it as active (EX). Ask the maker |
+| 15 | HX5120NL (T1, T5) supply | One distributor marks HX5120NLT "not recommended for new designs", others list it as active (EX). Ask the maker |
 | 16 | Temperature range of the parts without a mark in section 1 | Only U1, Y1 to Y3, T1 and T5 were looked up |
-| 17 | RK-NAV document gives 100 ohm for the line termination on RK-NET | The board has 120 ohm. Change the RK-NAV text |
+| 17 | Prove `rk1-switch` on the first board: the 21 writes, EEE off, and the same after a reset of the switch | The program was tested without a chip only. The board must not go into a vehicle without these writes |
 | 18 | Radar to chip select map in software-integration.md | It differs from section 3.6. The board decides |
-| 19 | Lead time of the CAN controllers | One distributor lists 36 weeks for MCP251863 (EX) |
+| 19 | Lead times, all from search excerpts of December 2026. **Buy these parts before you pay for the boards** | U10 to U14, MCP251863: 36 weeks at one distributor, 53 weeks in the shop of the maker. Y3, ECS-2520MVLC-400: no stock and 70 weeks for sister codes, 12 to 19 weeks for the 50 ppm version. U2, KSZ9567S: 5 to 20 weeks, out of stock at one large distributor. J7, 105310-2210: 16 weeks. Also check U1, J1, J2, T1 and T5. Any 40 MHz CMOS oscillator, 3.3 V, 2.5 x 2.0 mm, four pads, 25 ppm or better over -40 to 85 °C can replace Y3 |
 | 20 | Pull-ups of the module on I2C7 | Not known. R48 and R49 are fitted. With module pull-ups of 1k the chips must sink about 4.1 mA |

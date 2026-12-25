@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# Cabin network. The address of the kit is a proposal, no document of the kit gives one.
+[Match]
+Name=uplink0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Address=192.168.50.1/24
+IPv6AcceptRA=no
+IPForward=no

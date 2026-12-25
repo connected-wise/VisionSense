@@ -1,0 +1,17 @@
+RK-NAV rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 60 x 60 mm, 4 layers, 1.6 mm, tolerance 10 %, ENIG, green mask, white print. Layer order, dielectrics and copper weights
+   stand in rk-nav-job.gbrjob. Outer copper 35 um finished, inner copper 15 um.
+2. Fill all vias: 366 holes of 0.25 mm (T1 in rk-nav-PTH.drl). Resin filled, copper capped and plated flat, IPC-4761 type VII.
+   93 of the vias open into solder pads of 57 parts, some of them only 0.25 mm wide. An open or only tented hole there is not allowed.
+3. Do not fill the holes of T2 to T6 (0.50, 1.20, 1.50, 1.70 and 3.20 mm) and the hole in rk-nav-NPTH.drl. They take pins and screws.
+4. Controlled impedance, single line, 50 ohm, 10 %, on F.Cu over In1: the two antenna tracks from J2 and J3 to U4, 0.38 mm wide with
+   ground at 0.25 mm on both sides. Our calculation with solder mask gives 45 ohm for 0.38 mm and 50 ohm for 0.32 mm. The maker may
+   adjust the width of these two tracks between 0.30 and 0.42 mm to reach the target.
+   Send the stack-up and the impedance report with the boards.
+5. Smallest track 0.15 mm, smallest gap 0.15 mm, smallest via ring 0.125 mm.
+6. The four strips without solder mask along the edges stay bare ENIG. A metal cover sits on them.
+7. Panel: a frame with conveyor rails and tooling holes. Pads end 0.3 mm from the board edge, so nothing may be cut into the board.
+8. Electrical test of every board against the netlist in the gerber attributes.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.

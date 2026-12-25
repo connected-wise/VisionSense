@@ -6,7 +6,7 @@
 	(property "Reference" "REF**"
 		(at -3.147 0.381 0)
 		(layer "F.SilkS")
-		(uuid "14983d64-6634-47e1-9a2b-fecbd1c2d797")
+		(uuid "7a58bfe5-0962-45be-be4e-d042cff86439")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -18,7 +18,7 @@
 	(property "Value" "L_Coilcraft-PFL1609"
 		(at 0 2 0)
 		(layer "F.Fab")
-		(uuid "d2f0940a-c02d-4e0b-b1eb-9eb3ac34f7f8")
+		(uuid "b579a512-0450-449c-aa57-5e410ec8e84e")
 		(effects
 			(font
 				(size 0.7 0.7)
@@ -31,7 +31,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "663d07ff-4e73-4914-88f7-4be70ca221ca")
+		(uuid "10a4ab42-a9ef-41d4-bb8c-f5d365467b06")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -43,7 +43,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "a142452e-d999-4eb4-b3f7-b04cd71ba8ff")
+		(uuid "828490f1-2ca9-4a13-b963-9b79eef997e5")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -99,7 +99,7 @@
 			)
 		)
 	)
-	(property "MPN" "PFL1609-471"
+	(property "MPN" "PFL1609-471MEW"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

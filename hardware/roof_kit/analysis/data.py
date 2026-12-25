@@ -17,11 +17,11 @@ out = {}
 # ---------------------------------------------------------------- assumptions
 BPP_YUV, BPP_NV12 = 16, 12                   # bits per pixel, YUV422 8 bit from the camera, NV12 after conversion
 LANES, PORTS_PER_BOARD = 4, 2                # each deserializer board drives two CSI ports of four lanes
-LANE_SAFE, LANE_MAX = 1.5, 2.5               # Gbit/s per lane: highest rate reported to work, D-PHY limit (research M29, M30)
+LANE_SAFE, LANE_MAX = 1.5, 2.5               # Gbit/s per lane: highest rate reported to work, D-PHY limit
 LP_US = 1.0                                  # low-power gap plus headers per line, us
 H265 = {'review quality': 0.10, 'training quality': 0.25}   # coded bits per pixel, assumed
 NVME_TB, NVME_FILL = 4, 0.93                 # drive size, share usable after formatting and reserve
-CYCLE = 0.055                                # s, radar measurement cycle (research R04)
+CYCLE = 0.055                                # s, radar measurement cycle
 TARGET_BYTES = 16                            # bytes per radar target, assumed: two 8 byte words
 LISTS = [64, 128, 255]                       # targets per cycle; 255 is the largest count the driver message can carry
 ETH_OVERHEAD = 1 + (8 + 14 + 4 + 12 + 20 + 8) / 1500.0      # preamble, MAC, FCS, gap, IP, UDP on 1,500 byte packets
@@ -39,8 +39,9 @@ def port(n, lane_gbps):
 
 
 csi = {}
-for b, n in (('A', sum(u['board'] == 'A' for u in units)), ('B', sum(u['board'] == 'B' for u in units))):
-    for p, k in enumerate((math.ceil(n / 2), n // 2)):
+for b in 'AB':
+    for p in range(PORTS_PER_BOARD):                 # GMSL ports 1 and 2 of a board leave on its first CSI port, 3 and 4 on the second
+        k = sum(u['board'] == b and (u['port'] - 1) // 2 == p for u in units)
         csi[f'board {b} port {p + 1}'] = dict(cameras=k, active_gbps=k * cam_bps / 1e9, active_gbps_per_lane=k * cam_bps / 1e9 / LANES,
                                               load_pct_at_1p5=100 * port(k, LANE_SAFE), load_pct_at_2p5=100 * port(k, LANE_MAX))
 what_if = {f'{n} cameras on one port': dict(active_gbps_per_lane=n * cam_bps / 1e9 / LANES, load_pct_at_1p5=100 * port(n, LANE_SAFE),
@@ -59,9 +60,9 @@ def ouster(ch, cols, hz, bytes_px=12):
     return pk * (32 + 32 + 16 * (12 + bytes_px * ch)) * 8
 
 
-LMAX = 295e6      # datasheet maximum at 1024 x 10 Hz, 128 channels (research L12)
+LMAX = 295e6      # datasheet maximum at 1024 x 10 Hz, 128 channels
 lidar = {}
-for cols, hz in ((1024, 10), (1024, 20), (2048, 10), (2048, 20)):
+for cols, hz in ((1024, 10), (1024, 20), (2048, 10)):
     lidar[f'{cols}x{hz}'] = dict(points_s=128 * cols * hz, mbps_single_return=ouster(128, cols, hz) / 1e6,
                                  mbps_largest_profile=LMAX * cols * hz / 10240 / 1e6)
 out['lidar'] = lidar
@@ -100,16 +101,10 @@ out['can'] = dict(modes=can, targets_at_70pct_load=max_t, frames_per_s_five_rada
                   radar_payload_mbps=5 * 255 * TARGET_BYTES * 8 / CYCLE / 1e6, cycle_s=CYCLE, target_bytes=TARGET_BYTES)
 
 # ---------------------------------------------------------------- RK-NET 1 Gbit/s uplink
-os0 = ouster(32, 1024, 10)
 sc = {
-    'L0 at 1024 x 10 Hz': ouster(128, 1024, 10),
-    'L0 at 2048 x 10 Hz': ouster(128, 2048, 10),
-    'L0 at 2048 x 10 Hz and near pair': ouster(128, 2048, 10) + 2 * os0,
-    'L0 at 2048 x 20 Hz and near pair': ouster(128, 2048, 20) + 2 * os0,
-    'OS1 Max, 256 channels at 2048 x 10 Hz': ouster(256, 2048, 10),
-    'L0 at 2048 x 10 Hz, largest profile': LMAX * 2,
-    'L0 at 2048 x 10 Hz and near pair, largest profile': LMAX * 2 + 2 * LMAX / 4,
-    'L0 at 2048 x 20 Hz, largest profile': LMAX * 4,
+    '1024 x 10 Hz': ouster(128, 1024, 10),
+    '2048 x 10 Hz, default': ouster(128, 2048, 10),
+    '2048 x 10 Hz, largest data format': LMAX * 2,
 }
 net = {k: dict(mbps=v * ETH_OVERHEAD / 1e6, load_pct=v * ETH_OVERHEAD / 1e9 * 100) for k, v in sc.items()}
 pcie = 2.5e9 * 0.8 * 0.85                      # PCIe gen 1 x1 after line code and packet overhead, one direction
@@ -137,7 +132,7 @@ out['recording'] = {k: dict(gbps=v / 1e9, mbytes_s=v / 8e6, hours_on_4tb=use / (
 out['uplink_10g'] = dict(usable_gbps=9.4, raw_yuv422_load_pct=100 * rec['all raw, YUV422'] / 9.4e9, raw_nv12_load_pct=100 * rec['all raw, NV12'] / 9.4e9)
 
 # ---------------------------------------------------------------- figures
-fig, axs = plt.subplots(1, 2, figsize=(10.6, 4.4), width_ratios=[1, 1.15])
+fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.4), width_ratios=[1, 1.15])
 ax = axs[0]
 n = np.arange(1, 5)
 ax.bar(n, [k * cam_bps / 1e9 / LANES for k in n], width=.5, color=[c.BLUE if k <= 2 else c.BLUES[1] for k in n])
@@ -168,19 +163,19 @@ ax.legend(loc='upper right')
 ax.grid(axis='x', visible=False)
 c.save(fig, 'data_csi_can')
 
-fig, axs = plt.subplots(1, 2, figsize=(11.4, 4.2), width_ratios=[1.05, 1])
+fig, axs = plt.subplots(1, 2, figsize=(10.4, 3.9), width_ratios=[1, 1.05])
 ax = axs[0]
 ks = list(net)
 v = [net[k]['load_pct'] for k in ks]
-ax.barh(range(len(ks)), v, height=.5, color=[c.BLUE if x < 80 else c.ORANGE for x in v])
+ax.barh(range(len(ks)), v, height=.4, color=c.BLUE)
 for i, x in enumerate(v):
     ax.text(x + 1.5, i, f'{x:.0f}', va='center', fontsize=9.5)
 ax.set_yticks(range(len(ks)), ks)
 ax.invert_yaxis()
 ax.axvline(100, color=c.INK2, lw=1.4, ls=(0, (6, 4)))
-ax.set_xlim(0, 138)
-ax.set_xlabel('Load of the 1 Gbit/s uplink (%). Orange: above 80 %')
-ax.set_title('RK-NET uplink')
+ax.set_xlim(0, 108)
+ax.set_xlabel('Load of the 1 Gbit/s uplink (%)')
+ax.set_title('Lidar data on the RK-NET uplink')
 ax.grid(axis='y', visible=False)
 ax = axs[1]
 ks = list(rec)

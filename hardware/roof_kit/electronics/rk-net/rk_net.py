@@ -10,7 +10,7 @@ import math
 import os
 
 from j1_signals import SIGNALS
-from kigen import Board, libs, make_footprint, make_symbol
+from kigen import Board, libs, make_footprint, make_symbol, stackups
 from kigen.build import SCR
 from kigen.fpgeom import xform
 from kigen.pairs import _offset
@@ -75,8 +75,42 @@ def ix_footprint():
     return f'local:{name}'
 
 
+def tqfp_footprint():
+    """The Antmicro KSZ9567 footprint prints paste on the whole exposed pad, 10.15 x 10.15 mm. That is too much solder: the chip
+    can float and the pins lose contact. This copy has 5 x 5 windows of 1.6 mm, 62 % of the pad. Copper and mask are unchanged."""
+    name = 'TQFP-128_14x14mm_P0.4mm_paste-windows'
+    text = open(libs.find_footprint('ant:TQFP-128_14x14mm_P0.4mm'), encoding='utf-8').read()
+    text = text.replace('(footprint "TQFP-128_14x14mm_P0.4mm"', f'(footprint "{name}"', 1)
+    a = text.index('(pad "129" smd rect')
+    e = text.index('\n\t)\n', a) + 4
+    pad = text[a:e]
+    assert '(at 0 0)' in pad and '(size 10.15 10.15)' in pad and pad.count('"F.Cu" "F.Mask" "F.Paste"') == 1
+    win = ''.join(f'\t(pad "" smd rect\n\t\t(at {2 * i} {2 * j})\n\t\t(size 1.6 1.6)\n\t\t(layers "F.Paste")\n\t)\n' for i in range(-2, 3) for j in range(-2, 3))
+    text = text[:a] + pad.replace('"F.Cu" "F.Mask" "F.Paste"', '"F.Cu" "F.Mask"') + win + text[e:]
+    os.makedirs(f'{libs.LOCAL}/local.pretty', exist_ok=True)
+    libs.MADE_FP[name] = f'{libs.LOCAL}/local.pretty/{name}.kicad_mod'
+    with open(libs.MADE_FP[name], 'w', encoding='utf-8') as f:
+        f.write(text)
+    return f'local:{name}'
+
+
+def filled_vias():
+    """The board file says that all vias are filled and copper capped. order-notes.txt says the same to the board maker."""
+    if getattr(stackups.board_text, 'filled', False):
+        return
+    plain = stackups.board_text
+
+    def text(*a, **kw):
+        t = plain(*a, **kw)
+        assert t.count('(tenting front back)') == 1
+        return t.replace('(tenting front back)', '(tenting front back)\n\t\t(capping yes)\n\t\t(filling yes)')
+    text.filled = True
+    stackups.board_text = text
+
+
 def build():
-    b = Board('rk-net', 'RK-NET network, CAN and time', (64, 150), layers=6, stackup='6L',
+    filled_vias()
+    b = Board('rk-net', 'RK-NET network, CAN and time', (64, 150), layers=6, stackup='6L', date='2026-12-25',
               desc='I210 PTP Ethernet, KSZ9567S switch, five CAN FD channels, PPS and FSYNC distribution',
               notes=['J1 mates with the carrier FMC+ connector J18. The carrier must have R247 (12 V) and R248 (1.8 V) fitted, RK-CAR change ECO-06.',
                      'Ground islands: CHASSIS is the cable side of the Ethernet magnetics. Keep 1.5 mm to every other net.',
@@ -111,7 +145,7 @@ def build():
             pins[k] = 'GND'
     b.part('J1', 'ant:ASP-184329-01', 'ASP-184329-01', 'ant:ASP-184329-01', {'#' + k: v for k, v in pins.items()},
            nc=['#' + k for k in car if k not in pins], at=J1_AT, rot=90, mpn='ASP-184329-01', mfr='Samtec',
-           desc='FMC+ 14 x 40 array socket, mates with ASP-208571-01 on the carrier, 10 mm stack')
+           desc='FMC+ 14 x 40 array socket, mates with ASP-184330-01 or ASP-208571-01 on the carrier, 10 mm stack')
     # ================================================================ power
     b.sheet('Power', 'Three TPS62130 bucks from the carrier 12 V and one linear regulator. 3.3 V and 2.5 V come up first, then its power good starts 1.2 V and 5 V.')
 
@@ -128,7 +162,7 @@ def build():
         b.R(rt, rail, fb, near=(ref, '5'))
         b.R(rb, fb, 'GND', near=(ref, '5'))
         for i, v in enumerate(cout):
-            b.C(v, rail, 'GND', size='0805', at=(x - 8.95, y - 2.1 + 2.1 * i), rot=180, mpn='GRM21BR61A226ME44L', mfr='Murata')
+            b.C(v, rail, 'GND', size='0805', at=(x - 8.95, y - 2.1 + 2.1 * i), rot=180, mpn='GRM21BZ71A226ME15L', mfr='Murata')
         b.zone(sw, ['F.Cu'], poly=[(x - 4.05, y - 1.75), (x - 1.05, y - 1.0), (x - 1.05, y + .5), (x - 4.05, y + 1.55)], priority=6, solid=True)
         b.zone(rail, ['F.Cu'], poly=[(x - 8.6, y - 3.0), (x - 5.4, y - 3.0), (x - 5.4, y + 2.9), (x - 8.6, y + 2.9)], priority=6, solid=True)
         b.zone('+12V_FMC', ['F.Cu'], poly=[(x + .95, y - 3.9), (x + 2.05, y - 3.9), (x + 2.05, y + .4), (x + 1.05, y + .4), (x + 1.05, y - .9), (x + .95, y - 2.4)], priority=6, solid=True)
@@ -144,11 +178,11 @@ def build():
     b.C('10u 25V X7R', '+12V_FMC', 'GND', size='0805', near=(44.6, 58.7), mpn='GRM21BZ71E106KE15L', mfr='Murata')
     b.R('470k 1%', '+12V_FMC', 'EN_3V3', near=('U3', '13'))
     b.R('75k 1%', 'EN_3V3', 'GND', near=('U3', '13'))
-    buck('U3', '3.3 V, 3 A buck', 56.6, 12.6, '+3V3', 'SW_3V3', 'FB_3V3', '316k 1%', '100k 1%', 'EN_3V3', 'PG_3V3', ['22u 10V X5R'] * 3)
+    buck('U3', '3.3 V, 3 A buck', 56.6, 12.6, '+3V3', 'SW_3V3', 'FB_3V3', '316k 1%', '100k 1%', 'EN_3V3', 'PG_3V3', ['22u 10V X7R'] * 3)
     b.R('100k', 'PG_3V3', '+3V3', near=('U3', '4'))
-    buck('U4', '5 V, 3 A buck for the CAN transceivers', 17.6, 54.4, '+5V', 'SW_5V', 'FB_5V', '523k 1%', '100k 1%', 'PG_3V3', 'PG_5V', ['22u 10V X5R'] * 2)
+    buck('U4', '5 V, 3 A buck for the CAN transceivers', 17.6, 54.4, '+5V', 'SW_5V', 'FB_5V', '523k 1%', '100k 1%', 'PG_3V3', 'PG_5V', ['22u 10V X7R'] * 2)
     b.R('100k', 'PG_5V', '+3V3', near=('U4', '4'))
-    buck('U5', '1.2 V, 3 A buck for the switch core', 43.2, 65.3, '+1V2', 'SW_1V2', 'FB_1V2', '49.9k 1%', '100k 1%', 'PG_3V3', 'PG_M2C', ['22u 10V X5R'] * 3)
+    buck('U5', '1.2 V, 3 A buck for the switch core', 43.2, 65.3, '+1V2', 'SW_1V2', 'FB_1V2', '49.9k 1%', '100k 1%', 'PG_3V3', 'PG_M2C', ['22u 10V X7R'] * 3)
     b.R('10k', 'PG_M2C', 'V_ADJ', near=(37.0, 60.9))
     b.block('2.5 V, 1 A linear regulator')
     b.part('U6', 'Regulator_Linear:TLV75725PDRV', 'TLV75725PDRVR', None, {'IN': '+3V3', 'EN': '+3V3', 'OUT': '+2V5', 'GND': 'GND'}, at=(23.6, 64.4), rot=0,
@@ -206,7 +240,8 @@ def build():
     b.C('100n 16V X7R', 'PCIE_TXC_P', 'PCIE_TX_P', at=(42.72, yc + .475), rot=0, ref='C902')
     b.block('Configuration flash')
     b.part('U7', 'ant:W25Q16JV_SOIC-8', 'W25Q16JVSNIQ', 'ant:SOIC-8_3.9x4.9x1.75mm_P1.27mm', {'1': 'NVM_CS_N', '2': 'NVM_SO', '3': 'NVM_PU', '4': 'GND', '5': 'NVM_SI', '6': 'NVM_SK', '7': 'NVM_PU', '8': '+3V3'},
-           at=(55.6, 35.8), rot=90, mpn='W25Q16JVSNIQ', mfr='Winbond')
+           at=(55.6, 35.8), rot=90, mpn='W25Q16JVSNIQ', mfr='Winbond',
+           desc='SPI flash, 16 Mbit. PROGRAM BEFORE ASSEMBLY: Intel copper image for the I210-IT, with one MAC address of its own for each board')
     b.R('10k', 'NVM_PU', '+3V3', near=('U7', '3'))
     b.R('10k', 'NVM_CS_N', '+3V3', near=('U7', '1'))
     b.R('3.3k', 'NVM_SI', 'GND', near=('U7', '5'))
@@ -227,7 +262,7 @@ def build():
         sw.update({str(p): n for p in ps})
     sw.update({'67': 'SW_IBA', '86': 'SW_LED4_1', '90': 'SW_GPIO1', '94': 'SW_INT_3V3', '96': 'SW_RST_N', '98': 'I2C_SDA_3V3', '101': 'I2C_SCL_3V3', '100': 'SW_SCS_N', '125': 'XT2_O', '126': 'XT2_I',
                '127': 'SW_ISET', '76': 'SW_REXT', '91': 'LED_P2_N', '88': 'LED_P3_N', '85': 'LED_P4_N', '102': 'LED_P5_N'})
-    b.part('U2', 'ant:KSZ9567STXI', 'KSZ9567STXI', 'ant:TQFP-128_14x14mm_P0.4mm', {'#' + k: v for k, v in sw.items()}, nc=['#' + str(i) for i in range(1, 130) if str(i) not in sw],
+    b.part('U2', 'ant:KSZ9567STXI', 'KSZ9567STXI', tqfp_footprint(), {'#' + k: v for k, v in sw.items()}, nc=['#' + str(i) for i in range(1, 130) if str(i) not in sw],
            at=U2, rot=270, mpn='KSZ9567STXI', mfr='Microchip')
     for n in ('+1V2A', '+2V5', '+1V2', '+3V3'):
         for p_ in grp[n]:
@@ -339,7 +374,7 @@ def build():
     b.R('33', 'CLK40', 'CLK40_IN', near=('Y3', 'OUT'))
     dec('+3V3', 'U15', '5')
     dec('+3V3', 'U15', '14')
-    dec('+3V3', 'U15', '10', '1u 16V X7R')
+    dec('+3V3', 'U15', '10', '1u 16V X7S')
     # The KiCad symbol marks TXD (pin 20) as an output and leaves the exposed pad and pin 27 without a function. This copy has
     # the same pin numbers and names with the input and output directions of the two dies.
     can_sym = make_symbol('MCP251863', left=[('22', 'SCK', 'input'), ('23', 'SDI', 'input'), ('24', 'SDO', 'tri_state'), ('25', '~{CS}', 'input'), None, ('3', '~{INT}', 'output'), ('9', '~{INT0}', 'bidirectional'),
@@ -361,7 +396,7 @@ def build():
         b.R('10k', f'{s}_{cs}_N', '+3V3', near=(u, '25'))
         b.R('10k', f'CAN{i}_IO0', '+3V3', near=(u, '9'))
         b.R('10k', f'CAN{i}_IO1', '+3V3', near=(u, '8'))
-        dec('+5V', u, '13', '100n 16V X7R', '1u 16V X7R')
+        dec('+5V', u, '13', '100n 16V X7R', '1u 16V X7S')
         dec('+3V3', u, '14')
         dec('+3V3', u, '26', '100n 16V X7R', '10n 50V X7R')
         # the bus pairs of channels 0 and 1 pass below the left side of U12, so the supply parts there sit in a fixed pattern
@@ -383,7 +418,7 @@ def build():
         b.C('4.7n 50V X7R', f'CAN{i}_MID', 'GND', at=(x, 74.5), rot=0)
     b.block('J6 radar CAN connector')
     b.part('J6', 'Connector_Generic:Conn_02x05_Top_Bottom', 'RADAR CAN Nano-Fit 2x5', 'Connector_Molex:Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical',
-           {**{str(i + 1): f'RADAR{i}_CANH' for i in range(5)}, **{str(i + 6): f'RADAR{i}_CANL' for i in range(5)}}, at=(5.75, 84.9), rot=0, mpn='105310-1110', mfr='Molex', desc='Nano-Fit 2x5 vertical header')
+           {**{str(i + 1): f'RADAR{i}_CANH' for i in range(5)}, **{str(i + 6): f'RADAR{i}_CANL' for i in range(5)}}, at=(5.75, 84.9), rot=0, mpn='105310-1110', mfr='Molex', desc='Nano-Fit 2x5 vertical header, black, tin')
 
     # ================================================================ level shifting
     b.sheet('Level shifting', 'Fixed direction translators between the module at 1.8 V (V_ADJ) and 3.3 V. When V_ADJ is off every output floats and the pull-ups hold the chip selects high.')
@@ -422,8 +457,8 @@ def build():
     b.block('J7 to RK-NAV')
     b.part('J7', 'Connector_Generic:Conn_02x05_Top_Bottom', 'NAV Nano-Fit 2x5', 'Connector_Molex:Molex_Nano-Fit_105310-xx10_2x05_P2.50mm_Vertical',
            {'1': '+12V_NAV', '2': 'GND', '3': 'NAV_TX_P', '4': 'NAV_TX_N', '5': 'NAV_RX_P', '6': 'NAV_RX_N', '7': 'NAV_PPS_P', '8': 'NAV_PPS_N', '9': 'NAV_FSYNC_P', '10': 'NAV_FSYNC_N'},
-           at=(15.75, 84.9), rot=0, mpn='105310-1110', mfr='Molex', desc='Nano-Fit 2x5 vertical header')
-    b.part('F1', 'Device:Polyfuse', '0.5 A hold 13.2 V', 'Fuse:Fuse_1206_3216Metric', {'1': '+12V_FMC', '2': '+12V_NAV'}, at=(19.6, 64.8), rot=270, mpn='MF-NSMF050-2', mfr='Bourns')
+           at=(15.75, 84.9), rot=0, mpn='105310-2210', mfr='Molex', desc='Nano-Fit 2x5 vertical header, natural colour, gold. Not the same part as J6')
+    b.part('F1', 'Device:Polyfuse', '0.75 A hold 16 V', 'Fuse:Fuse_1206_3216Metric', {'1': '+12V_FMC', '2': '+12V_NAV'}, at=(19.6, 64.8), rot=270, mpn='MF-NSMF075/16X-2', mfr='Bourns')
     b.C('10u 25V X7R', '+12V_NAV', 'GND', size='0805', near=(21.0, 80.8), side='bottom', mpn='GRM21BZ71E106KE15L', mfr='Murata')
     b.block('Receivers')
     b.part('U28', 'Interface:AM26LV32xD', 'AM26LV32EIPWR', 'Package_SO:TSSOP-16_4.4x5mm_P0.65mm',
@@ -689,6 +724,12 @@ def layout(b, pad):
     b.track('+3V3', [pad('U12', 14), pad('C130', 1), (1.98, 38.0), (2.65, 38.0)], .25); b.via('+3V3', 2.65, 38.0)
     b.track('GND', [pad('C130', 2), (1.97, 38.95), (2.7, 38.95)], .25); b.via('GND', 2.7, 38.95)
     b.track('+5V', [pad('U12', 13), (.85, y + 1.0), (.85, 39.6), (1.1, 39.85), (3.2, 39.85), pad('C128', 1), pad('C129', 1)], .25)
+    # ---------------------------------------------------------------- switch node of U5
+    # A track of PG_M2C cuts the pour of SW_1V2 in two. route.py joins the parts on the bottom with one via at each end. This is the second via at each end.
+    for old, new in (((40.65, 63.0), (41.2, 63.2)), ((39.3, 63.15), (38.7, 63.15))):
+        b.via('SW_1V2', *new, .6, .3)
+        b.track('SW_1V2', [old, new], .6)
+        b.track('SW_1V2', [old, new], .6, 'B.Cu')
     # ---------------------------------------------------------------- connector fan-out
     fanout(b, pad)
     # ---------------------------------------------------------------- ground vias under the exposed pads

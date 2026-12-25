@@ -3,7 +3,9 @@
 
 usage: eco_pcb.py <stripped upstream board> <netlist of the RK-CAR schematic> <output board>
 """
+import json
 import os
+import re
 import sys
 
 import pcbnew
@@ -21,9 +23,20 @@ def pt(p):
     return pcbnew.VECTOR2I(MM(p[0]), MM(p[1]))
 
 
+def stackup(path):
+    """ECO-18, text level: copper weight, board thickness, controlled impedance. ECO-12: new vias are filled and capped"""
+    t = open(path, encoding='utf-8').read()
+    subs = [(rf'(\(layer "{lay}"\s*\(type "copper"\)\s*\(thickness ){old}\)', rf'\g<1>{new})') for lay, (old, new) in c.COPPER.items()]
+    subs += [(rf'(\(general\s*\(thickness ){c.THICKNESS[0]}\)', rf'\g<1>{c.THICKNESS[1]})'), (r'\(dielectric_constraints no\)', '(dielectric_constraints yes)')]
+    head, rest = t[:t.index('(net ')], t[t.index('(net '):]
+    for a, b in subs + [(r'\(capping no\)', '(capping yes)'), (r'\(filling no\)', '(filling yes)')]:
+        head, n = re.subn(a, b, head)
+        assert n == 1, (a, n)
+    open(path, 'w', encoding='utf-8').write(head + rest)
+
+
 def main(src, netfile, dst):
     b = pcbnew.LoadBoard(src)
-    ds = b.GetDesignSettings()
     changed = []        # (layer name or None for all layers, bounding box)
 
     def mark(it, layer=None):
@@ -75,6 +88,25 @@ def main(src, netfile, dst):
         v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu), v.SetNet(net(n))
         b.Add(v)
         mark(v)
+
+    # ------------------------------------------------ via holes, copper thickness (ECO-12, ECO-18)
+    # A 0.10 mm hole with 0.22 mm clearance and a 0.20 mm hole with 0.17 mm keep copper off by the same 0.27 mm from the centre.
+    # So the zone fill below stays the same as with the upstream holes.
+    n = [0, 0]
+    small = lambda d: abs(d - MM(c.DRILL_OLD)) < 100
+    for v in [t for t in b.Tracks() if t.GetClass() == 'PCB_VIA']:
+        fill = small(v.GetDrillValue()) or abs(v.GetDrillValue() - MM(c.DRILL_NEW)) < 100
+        if small(v.GetDrillValue()):
+            v.SetDrill(MM(c.DRILL_NEW))
+            n[0] += 1
+        v.SetFillingMode(pcbnew.FILLING_MODE_FILLED if fill else pcbnew.FILLING_MODE_NOT_FILLED)
+        v.SetCappingMode(pcbnew.CAPPING_MODE_CAPPED if fill else pcbnew.CAPPING_MODE_NOT_CAPPED)
+    for p in [p for f in b.Footprints() for p in f.Pads()]:
+        if small(p.GetDrillSize().x):
+            p.SetDrillSize(pcbnew.VECTOR2I(MM(c.DRILL_NEW), MM(c.DRILL_NEW)))
+            p.SetPrimaryDrillFilledFlag(True), p.SetPrimaryDrillCappedFlag(True)
+            n[1] += 1
+    print(f'{n[0]} via holes and {n[1]} pad holes of {c.DRILL_OLD} mm are now {c.DRILL_NEW} mm, filled and capped')
 
     # ------------------------------------------------ zones
     new_zones = []
@@ -136,7 +168,8 @@ def main(src, netfile, dst):
         f.Reference().SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER), f.Reference().SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
         mark(f, 'B.Cu')
     byref = {f.GetReference(): f for f in b.Footprints()}
-    for ref in ('J1', 'R41', 'R251', *c.START):
+    parts = json.load(open(os.path.join(os.path.dirname(netfile), 'parts.json')))      # ECO-13 to ECO-17, written by eco_sch.py
+    for ref in ('J1', 'R41', 'R251', *c.START, *parts):
         for k, v in fields(ref).items():
             byref[ref].SetField(k, v)
     r41 = byref['R41'].FindPadByNumber('1')
@@ -209,6 +242,7 @@ def main(src, netfile, dst):
     b.BuildConnectivity()
     print('unrouted', b.GetConnectivity().GetUnconnectedCount(True))
     pcbnew.SaveBoard(dst, b)
+    stackup(dst)
 
 
 if __name__ == '__main__':

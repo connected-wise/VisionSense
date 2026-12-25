@@ -6,7 +6,9 @@
 
 The check parses the URDF, walks the joints from the root and compares the pose of every
 sensor frame with the spec. It builds the expected axes from yaw and elevation with plain
-geometry, not with the roll-pitch-yaw code used to write the file. Exit code 0 means pass.
+geometry, not with the roll-pitch-yaw code used to write the file. It also looks up the topic
+names of the ROS 2 package in the repository, and compares the lens data with the spec.
+Exit code 0 means pass.
 
 Needs Python 3.9+, numpy and PyYAML.
 """
@@ -30,11 +32,20 @@ POS_TOL_M, ANGLE_TOL_RAD = 1e-6, 1e-6
 
 # Frame and topic names. They are fixed here so that rewording a role in the spec does not rename a topic.
 CAMERAS = {"C0": "front_wide", "C1": "front_tele", "C2": "left_cross", "C3": "right_cross",
-           "C4": "rear_left", "C5": "rear_right", "C6": "rear_tele"}
+           "C4": "rear_wide", "C5": "rear_tele"}
 RADARS = {"R0": "front", "R1": "front_left", "R2": "front_right", "R3": "rear_left", "R4": "rear_right"}
 LIDARS = {"L0": "top"}
-ANTENNAS = {"A0": "gnss_main_link", "A1": "gnss_heading_link"}
+# imu_link and gps_link are the frame names that src/node_imu_gps.cpp of this repository uses.
+ANTENNAS = {"A0": "gps_link", "A1": "gps_heading_link"}
 IMU = {"I0": "imu_link"}
+
+# Topics of the visionconnect package in this repository, and the kit topic that feeds each of them.
+LAUNCH = HERE.parents[2] / "launch" / "visionsense.launch.py"
+NODES = HERE.parents[2] / "src"
+VISIONCONNECT = {
+    "/detect/image_in": "/rk1/camera/front_wide/image_half", "/lanedet/image_in": "/rk1/camera/front_wide/image_half",
+    "/gui/image_in": "/rk1/camera/front_wide/image_half", "/dashboard/image_in": "/rk1/camera/front_wide/image_half",
+    "/imu_gps/imu/data": "/rk1/nav/imu/data_raw", "/imu_gps/gps/fix": "/rk1/nav/fix", "/imu_gps/gps/velocity": "/rk1/nav/velocity"}
 
 # Deserializer ports 1 and 2 leave on CSI output A, ports 3 and 4 on output B (two cameras per x4 port).
 # The Tegra port index follows the carrier netlist: J11 carries CSI2+3 and CSI0+1, J10 carries CSI4+5 and CSI6+7.
@@ -42,7 +53,7 @@ CSI_PORT = {("A", 0): 2, ("A", 1): 0, ("B", 0): 4, ("B", 1): 6}
 LANES = 4
 
 SIZEOF_OUSTER_POINT = 48  # ouster_ros::Point, 16-byte aligned (os_point.h, ros2 branch)
-LIDAR_CHANNELS, LIDAR_COLUMNS, LIDAR_HZ = 128, 1024, 10
+LIDAR_CHANNELS = 128
 
 
 # ------------------------------------------------------------------ geometry
@@ -154,6 +165,7 @@ def make_sensors(spec):
                      "topics": {"image": f"/rk1/camera/{n}/image_raw", "image_half": f"/rk1/camera/{n}/image_half",
                                 "info": f"/rk1/camera/{n}/camera_info"},
                      "type": "sensor_msgs/msg/Image", "encoding": "uyvy", "width": w, "height": h, "rate_hz": fps,
+                     "half": {"encoding": "rgb8", "width": w // 2, "height": h // 2},
                      "bandwidth_mb_s": round(frame_bytes * fps / 1e6, 1),
                      "frame_id": f"camera_{n}_optical",
                      "deserializer": f"RK-CAM4-{u['board']}", "gmsl_port": u["port"],
@@ -162,10 +174,11 @@ def make_sensors(spec):
     gbps_per_port = 2 * frame_bytes * 8 * fps / 1e9
     lidars = []
     for u, n in named(s["lidar"]["units"], LIDARS, "lidar"):
-        mb_s = LIDAR_CHANNELS * LIDAR_COLUMNS * SIZEOF_OUSTER_POINT * LIDAR_HZ / 1e6
+        columns, hz = map(int, u["mode"].split("x"))
+        mb_s = LIDAR_CHANNELS * columns * SIZEOF_OUSTER_POINT * hz / 1e6
         lidars.append({"id": u["id"], "name": n, "model": u["model"], "topic": f"/rk1/lidar/{n}/points",
-                       "type": "sensor_msgs/msg/PointCloud2", "rate_hz": LIDAR_HZ,
-                       "mode": f"{LIDAR_COLUMNS}x{LIDAR_HZ}", "bandwidth_mb_s": round(mb_s, 1),
+                       "type": "sensor_msgs/msg/PointCloud2", "rate_hz": hz,
+                       "mode": u["mode"], "bandwidth_mb_s": round(mb_s, 1),
                        "frame_id": f"lidar_{n}_base_link", "optical_centre_frame": f"lidar_{n}_link",
                        "ethernet_port": "LIDAR-A", "fov_h_deg": u["fov_h"], "fov_v_deg": u["fov_v"]})
     radars = []
@@ -187,7 +200,10 @@ def make_sensors(spec):
             "fix": {"topic": "/rk1/nav/fix", "type": "sensor_msgs/msg/NavSatFix", "rate_hz": 20, "frame_id": ANTENNAS["A0"]},
             "velocity": {"topic": "/rk1/nav/velocity", "type": "geometry_msgs/msg/TwistStamped", "rate_hz": 20, "frame_id": ANTENNAS["A0"]},
             "heading": {"topic": "/rk1/nav/heading", "type": "sensor_msgs/msg/Imu", "rate_hz": 20, "frame_id": KIT},
-            "antenna_baseline_m": baseline(spec)},
+            "antenna_baseline_m": baseline(spec), "heading_offset_deg": spec["sensors"]["gnss"]["heading_offset_deg"],
+            "antennas_measure": "heading and pitch"},
+        "visionconnect": {"note": "topic of the ROS 2 package in this repository: kit topic that feeds it. Remap or relay",
+                          "topics": dict(VISIONCONNECT)},
         "sync": {"camera_trigger_hz": fps, "budget_us": spec["time_sync"]["budget_us"]},
     }
     head = ("# Generated by generate.py from spec/spec.yaml. Do not edit.\n"
@@ -272,9 +288,18 @@ def check(spec):
     data = yaml.safe_load(SENSORS.read_text())
     entries = data["cameras"] + data["lidars"] + data["radars"] + [v for v in data["navigation"].values() if isinstance(v, dict)]
     problems += [f"sensors.yaml frame {e['frame_id']} is not in the URDF" for e in entries if e["frame_id"] not in poses]
+    topics = {t for c in data["cameras"] for t in c["topics"].values()} | {e["topic"] for e in entries if "topic" in e}
+    problems += [f"visionconnect map: {t} is not a kit topic" for t in data["visionconnect"]["topics"].values() if t not in topics]
+    if LAUNCH.exists():  # the names on the left side must exist in the launch file or in a node
+        text = LAUNCH.read_text() + "".join(f.read_text() for f in sorted(NODES.glob("node_*.cpp")))
+        problems += [f"visionconnect map: {t} is not used in this repository" for t in data["visionconnect"]["topics"] if f'"{t}"' not in text]
     slots = [(c["csi_port_index"], c["virtual_channel"]) for c in data["cameras"]]
     if len(slots) != len(set(slots)):
         problems.append("two cameras share one CSI port and virtual channel")
+    for c in data["cameras"]:  # the vertical field of view that follows from the horizontal one, against the spec
+        i = c["intrinsics"]
+        if abs(i["implied_fov_v_deg"] - i["spec_fov_v_deg"]) > 1:
+            problems.append(f"{c['id']}: lens gives {i['implied_fov_v_deg']} deg vertical, spec has {i['spec_fov_v_deg']}")
 
     print(f"{len(seen) - 2} sensor frames compared with {SPEC.name}: worst position error {worst_pos * 1e6:.3f} um, "
           f"worst angle error {math.degrees(worst_ang):.7f} deg")

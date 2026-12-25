@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# R1, front left
+[Match]
+Path=platform-810c590000.spi-cs-1
+
+[Link]
+Name=radar1
+TransmitQueueLength=100

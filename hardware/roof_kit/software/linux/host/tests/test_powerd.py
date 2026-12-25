@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""rk1-powerd against a simulated RK-PWR on a pseudo terminal. Needs no kit."""
+import configparser
+import importlib.machinery
+import importlib.util
+import os
+import pty
+import select
+import sys
+import tempfile
+import threading
+import time
+import tty
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LIB = os.path.join(HERE, '..', 'root', 'usr', 'lib', 'rk1')
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', 'firmware', 'protocol', 'python'))
+import rk_proto as p  # noqa: E402
+
+loader = importlib.machinery.SourceFileLoader('rk1_powerd', os.path.join(LIB, 'rk1-powerd'))
+powerd = importlib.util.module_from_spec(importlib.util.spec_from_loader('rk1_powerd', loader))
+loader.exec_module(powerd)
+HOST_STATE = p.MESSAGES[0x50]
+STARTING, READY, RECORDING, STOPPING = range(4)
+
+
+class Line(threading.Thread):
+    """One end of a serial line that keeps every frame it gets."""
+
+    def __init__(self, fd, answer=None):
+        super().__init__(daemon=True)
+        self.fd, self.answer, self.rx, self.got, self.seq, self.go = fd, answer, p.Receiver(), [], 0, True
+        self.start()
+
+    def run(self):
+        while self.go:
+            if select.select([self.fd], [], [], 0.02)[0]:
+                try:
+                    data = os.read(self.fd, 4096)
+                except OSError:
+                    time.sleep(0.01)
+                    continue
+                for f in self.rx.push(data):
+                    self.got.append((time.monotonic(), f))
+                    if self.answer:
+                        self.answer(f)
+
+    def send(self, m, seq=None):
+        if seq is None:
+            seq, self.seq = self.seq, self.seq + 1
+        os.write(self.fd, p.Frame(m.ID, seq, 0, m.pack()).wire())
+
+    def messages(self, kind, since=0.0):
+        return [f.message() for t, f in self.got if f.type == kind and t >= since]
+
+    def close(self):
+        self.go = False
+        self.join()
+        os.close(self.fd)
+
+
+class FakeSystem:
+    def __init__(self):
+        self.calls, self.up, self.good = [], True, False
+
+    def module(self):
+        return p.ModuleType.T4000
+
+    def temperature(self):
+        return 51.25
+
+    def power(self):
+        return 43.2
+
+    def started(self):
+        return self.up
+
+    def stopping_for_good(self):
+        return self.good
+
+    def power_off(self):
+        self.calls.append(('off', time.monotonic()))
+
+    def modes(self):
+        return [(40, 2), (70, 1)]
+
+    def set_mode(self, mode):
+        self.calls.append(('mode', mode))
+        return True
+
+
+def until(condition, limit=3.0):
+    end = time.monotonic() + limit
+    while time.monotonic() < end:
+        if condition():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+class PowerDaemon(unittest.TestCase):
+    grace = '1.0'
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        master, slave = pty.openpty()
+        tty.setraw(slave)
+        self.slave = slave
+        self.deaf = 0       # so many commands get no answer
+        self.commands = []
+        self.board = Line(master, self.answer)
+        conf = configparser.ConfigParser()
+        conf.read(os.path.join(LIB, '..', '..', '..', 'etc', 'rk1', 'host.conf'))
+        conf['power'].update({'device': os.ttyname(slave), 'link': f'{self.dir.name}/rk_pwr', 'client_grace': self.grace})
+        self.sys = FakeSystem()
+        self.d = powerd.Daemon(conf['power'], self.sys)
+        self.thread = threading.Thread(target=self.d.run, daemon=True)
+        self.client = None
+
+    def begin(self):
+        self.thread.start()
+        self.assertTrue(until(lambda: self.board.messages(0x50)))
+
+    def answer(self, f):
+        if p.MESSAGES[f.type].ACK:
+            self.commands.append((f.type, f.seq))
+            if self.deaf:
+                self.deaf -= 1
+            else:
+                self.board.send(p.Ack(acked_type=f.type, result=0, acked_seq=f.seq))
+
+    def open_client(self):
+        fd = os.open(f'{self.dir.name}/rk_pwr', os.O_RDWR | os.O_NOCTTY)
+        self.client = Line(fd)
+        self.assertTrue(until(lambda: self.d.has_client))
+
+    def tearDown(self):
+        self.d.running = False
+        self.thread.join(5)
+        self.assertFalse(self.thread.is_alive())
+        for line in (self.client, self.board):
+            if line:
+                line.close()
+        os.close(self.slave)
+        self.dir.cleanup()
+
+    def off(self):
+        return [c for c in self.sys.calls if c[0] == 'off']
+
+    def test_heartbeat_without_client(self):
+        self.sys.up = False
+        self.begin()
+        time.sleep(1.2)
+        self.sys.up = True
+        self.assertTrue(until(lambda: self.board.messages(0x50)[-1].state == READY))
+        m = self.board.messages(0x50)
+        self.assertEqual(m[0].state, STARTING)
+        self.assertEqual((m[-1].module_type, m[-1].module_temperature, m[-1].module_power), (1, 5125, 432))
+        self.assertEqual((m[-1].fan_request, m[-1].vehicle_speed), (255, 0xffff))
+        self.assertLessEqual(len(m), 4)
+
+    def test_client_takes_over_and_leaves(self):
+        self.begin()
+        self.open_client()
+        for _ in range(4):
+            self.client.send(HOST_STATE(state=RECORDING, module_temperature=0x7fff, module_power=0xffff, vehicle_speed=77))
+            time.sleep(1.0)
+        last = [m for m in self.board.messages(0x50, time.monotonic() - 2.5)]
+        self.assertTrue(last and all(m.state == RECORDING and m.vehicle_speed == 77 for m in last))
+        self.assertEqual((last[-1].module_type, last[-1].module_temperature), (1, 5125))
+        self.client.close()
+        self.client = None
+        self.assertTrue(until(lambda: self.board.messages(0x50)[-1].state == READY, 6))
+        self.assertEqual(self.board.rx.lost, 0)
+
+    def test_command_of_client(self):
+        self.deaf = 1
+        self.begin()
+        self.open_client()
+        set_ = p.ChannelSet(channel=5, action=1)
+        self.client.send(set_, 4711)
+        self.assertTrue(until(lambda: self.commands))
+        self.assertFalse(self.client.messages(p.Ack.ID))
+        self.client.send(set_, 4711)            # repeat keeps the number, also towards the board
+        self.assertTrue(until(lambda: self.client.messages(p.Ack.ID)))
+        ack = self.client.messages(p.Ack.ID)[0]
+        self.assertEqual((ack.acked_type, ack.acked_seq, ack.result), (0x51, 4711, 0))
+        self.assertEqual(self.commands[0], self.commands[1])
+        self.assertNotEqual(self.commands[0][1], 4711)
+
+    def test_loss_stays_visible(self):
+        self.begin()
+        self.open_client()
+        self.board.send(p.Heartbeat())
+        self.board.send(p.Ack(acked_type=0x51, acked_seq=9))     # nobody asked, not forwarded
+        self.board.send(p.Heartbeat())
+        self.board.seq += 2                                     # two frames lost on the line
+        self.board.send(p.Heartbeat())
+        self.assertTrue(until(lambda: len(self.client.messages(p.Heartbeat.ID)) == 3))
+        self.assertEqual(self.client.rx.lost, 2)
+
+    def test_limits(self):
+        self.begin()
+        self.assertEqual(self.sys.calls, [('mode', 1)])
+        for watt, want in ((860, 1), (550, 2), (200, 2)):
+            self.board.send(p.PwrLimit(request=1, module_power=watt))
+            self.assertTrue(until(lambda: self.d.limit == min(70, watt / 10)))
+            time.sleep(0.05)
+            self.assertEqual(self.sys.calls[-1], ('mode', want))
+        self.assertTrue(until(lambda: self.board.messages(0x50)[-1].flags & 2))      # 40 W is above 20 W: fault
+        self.board.send(p.PwrLimit(request=0, module_power=0xffff))
+        self.assertTrue(until(lambda: self.sys.calls[-1] == ('mode', 1)))
+        self.assertTrue(until(lambda: not self.board.messages(0x50)[-1].flags & 2))
+        self.assertFalse(self.off())
+
+    def test_stop_without_client(self):
+        self.deaf = 2
+        self.begin()
+        self.board.send(p.PwrState(state=4, reason=5, timer=60))
+        self.assertTrue(until(self.off))
+        s = self.board.messages(p.Shutdown.ID)
+        self.assertEqual((len(s), s[0].action, s[0].timeout), (3, 1, 60))
+        self.assertEqual(len(set(self.commands)), 1)
+        self.assertEqual(self.board.messages(0x50)[-1].state, STOPPING)
+
+    def test_stop_with_silent_client(self):
+        self.begin()
+        self.open_client()
+        t = time.monotonic()
+        self.board.send(p.PwrState(state=4, reason=5, timer=60))
+        self.assertTrue(until(self.off))
+        self.assertGreater(self.off()[0][1] - t, 0.9)
+        self.client.send(HOST_STATE(state=READY))       # the client still knows nothing
+        n = len(self.board.messages(0x50))
+        self.assertTrue(until(lambda: len(self.board.messages(0x50)) > n))
+        self.assertEqual(self.board.messages(0x50)[-1].state, STOPPING)
+
+    def test_stop_with_client(self):
+        self.begin()
+        self.open_client()
+        self.board.send(p.PwrState(state=4, reason=5, timer=60))
+        time.sleep(0.2)
+        self.client.send(p.Shutdown(action=1, timeout=60))
+        self.assertTrue(until(self.off))
+        self.assertEqual(len(self.board.messages(p.Shutdown.ID)), 1)    # the one of the client
+
+    def test_ignition_comes_back(self):
+        self.begin()
+        self.open_client()
+        self.board.send(p.PwrState(state=4, reason=5, timer=60))
+        time.sleep(0.3)
+        self.board.send(p.PwrState(state=3, timer=0xffff))
+        time.sleep(1.2)
+        self.assertFalse(self.off())
+
+    def test_both_fans_stopped(self):
+        self.begin()
+        self.open_client()
+        self.board.send(p.PwrLimit(request=2, module_power=0))
+        self.board.send(p.PwrState(state=3, timer=0xffff))      # still running, that is no cancel
+        self.assertTrue(until(self.off))
+
+    def test_system_goes_down(self):
+        self.begin()
+        self.sys.good = True
+        self.d.running = False
+        self.thread.join(3)
+        self.assertEqual([m.action for m in self.board.messages(p.Shutdown.ID)], [1])
+        self.assertFalse(self.off())
+
+    def test_restart_of_the_service(self):
+        self.begin()
+        self.d.running = False
+        self.thread.join(3)
+        self.assertFalse(self.board.messages(p.Shutdown.ID))
+
+    def test_noise(self):
+        self.begin()
+        os.write(self.board.fd, os.urandom(3000) + b'\0')
+        self.board.send(p.PwrLimit(request=1, module_power=400))
+        self.assertTrue(until(lambda: self.sys.calls[-1] == ('mode', 2)))
+
+
+class Host(unittest.TestCase):
+    """The class System on made-up files."""
+
+    def test_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            def put(path, text):
+                os.makedirs(os.path.dirname(f'{d}/{path}'), exist_ok=True)
+                with open(f'{d}/{path}', 'w', encoding='ascii') as f:
+                    f.write(text)
+            put('dt/compatible', 'rk1,rk-car-t5000\0rk1,rk-car\0nvidia,p3971\0')
+            put('sys/class/thermal/thermal_zone0/type', 'cpu-thermal\n')
+            put('sys/class/thermal/thermal_zone0/temp', '40000\n')
+            put('sys/class/thermal/thermal_zone3/type', 'tj-thermal\n')
+            put('sys/class/thermal/thermal_zone3/temp', '63500\n')
+            put('sys/class/hwmon/hwmon2/label', 'RK-CAR 5V\n')
+            put('sys/class/hwmon/hwmon2/power1_input', '1\n')
+            put('sys/class/hwmon/hwmon5/label', 'RK-CAR SYS_VIN_HV\n')
+            put('sys/class/hwmon/hwmon5/power1_input', '61250000\n')
+            put('nvpmodel.conf', '< POWER_MODEL ID=0 NAME=MAXN >\nCPU 1\n< POWER_MODEL ID=1 NAME=120W >\n'
+                '<POWER_MODEL ID=2 NAME=90W>\n< POWER_MODEL ID=3 NAME=70W >\n< PM_CONFIG DEFAULT=1 >\n')
+            s = powerd.System(f'{d}/sys', f'{d}/dt', f'{d}/nvpmodel.conf')
+            self.assertEqual(s.module(), p.ModuleType.T5000)
+            self.assertEqual((s.temperature(), s.power()), (63.5, 61.25))
+            self.assertEqual(s.modes(), [(70, 3), (90, 2), (120, 1)])
+            self.assertEqual(powerd.choose_mode(s.modes(), 100), (90, 2))
+            self.assertEqual(powerd.choose_mode(s.modes(), 55), (70, 3))
+            self.assertIsNone(powerd.choose_mode([], 55))
+        empty = powerd.System('/none', '/none', '/none')
+        self.assertEqual((empty.module(), empty.temperature(), empty.power(), empty.modes()), (0, None, None, []))
+
+
+if __name__ == '__main__':
+    unittest.main()

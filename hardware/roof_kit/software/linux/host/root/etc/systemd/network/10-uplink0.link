@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# 10 Gbit/s port of the module at the SFP+ cage of RK-CAR
+[Match]
+Path=platform-a808a10000.ethernet
+
+[Link]
+Name=uplink0

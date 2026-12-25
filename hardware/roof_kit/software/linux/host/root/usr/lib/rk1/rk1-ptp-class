@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Tells ptp4l how good its clock is: rk1-ptp-class locked | holdover | free
+# A program that reads TIME_STATUS of RK-NAV can call this on every change.
+# The numbers are from memory of IEEE 1588-2008, tables 5 to 7. Check them.
+set -eu
+case "${1:-$(cat /run/rk1/time 2>/dev/null || echo free)}" in
+locked)   class=6   accuracy=0x21 traceable=1 source=0x20 ;;
+holdover) class=7   accuracy=0x23 traceable=1 source=0x20 ;;
+free)     class=248 accuracy=0xfe traceable=0 source=0xa0 ;;
+*) echo "usage: $0 locked|holdover|free" >&2; exit 2 ;;
+esac
+exec pmc -u -b 0 -f "${RK1_PTP_CONF:-/etc/linuxptp/ptp4l-rk1.conf}" "set GRANDMASTER_SETTINGS_NP
+clockClass $class clockAccuracy $accuracy offsetScaledLogVariance 0xffff
+currentUtcOffset 37 leap61 0 leap59 0 currentUtcOffsetValid $traceable
+ptpTimescale 1 timeTraceable $traceable frequencyTraceable $traceable
+timeSource $source"

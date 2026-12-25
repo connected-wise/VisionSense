@@ -1,0 +1,406 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
+"""First start check of an RK1 kit. Prints one line per function.
+
+  PASS  works          FAIL  does not work, with a hint what to look at
+  SKIP  not tested, with the reason
+
+Run it as root after install.sh and a restart:  sudo rk1-selftest
+Give the names of functions to test only these: sudo rk1-selftest cameras radars
+"""
+import argparse
+import concurrent.futures
+import configparser
+import glob
+import json
+import os
+import re
+import select
+import subprocess
+import sys
+import termios
+import time
+import tty
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk_proto as p  # noqa: E402
+
+PASS, FAIL, SKIP = 'PASS', 'FAIL', 'SKIP'
+
+
+class Kit:
+    """Access to the machine. A test gives another root folder and other commands."""
+
+    def __init__(self, root=''):
+        self.root = root
+
+    def path(self, name):
+        return self.root + name
+
+    def text(self, name):
+        try:
+            with open(self.path(name), 'rb') as f:
+                return f.read().replace(b'\0', b' ').decode(errors='replace').strip()
+        except OSError:
+            return None
+
+    def number(self, name):
+        t = self.text(name)
+        try:
+            return float(t)
+        except (TypeError, ValueError):
+            return None
+
+    def find(self, pattern):
+        return sorted(f[len(self.root):] for f in glob.glob(self.path(pattern)))
+
+    def exists(self, name):
+        return os.path.exists(self.path(name))
+
+    def run(self, *words, timeout=10):
+        try:
+            r = subprocess.run(words, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, text=True, errors='replace')
+            return r.returncode, r.stdout
+        except FileNotFoundError:
+            return 127, f'{words[0]} is not installed'
+        except subprocess.TimeoutExpired:
+            return 124, f'{words[0]} took longer than {timeout} s'
+
+    def sleep(self, seconds):
+        time.sleep(seconds)
+
+    def in_use(self, name):
+        """True if another process has this device open."""
+        real = os.path.realpath(self.path(name))
+        for fd in glob.glob('/proc/[0-9]*/fd/*'):
+            try:
+                if os.readlink(fd) == real and int(fd.split('/')[2]) != os.getpid():
+                    return True
+            except OSError:
+                pass
+        return False
+
+    def listen(self, name, seconds):
+        """Frames that a board sends in this time."""
+        fd = os.open(self.path(name), os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        try:
+            tty.setraw(fd)
+            t = termios.tcgetattr(fd)
+            t[4] = t[5] = getattr(termios, f'B{p.BAUD}')
+            termios.tcsetattr(fd, termios.TCSANOW, t)
+            rx, frames, end = p.Receiver(), [], time.monotonic() + seconds
+            while (left := end - time.monotonic()) > 0:
+                if select.select([fd], [], [], left)[0]:
+                    frames += rx.push(os.read(fd, 4096))
+            return frames, rx
+        finally:
+            os.close(fd)
+
+
+def last(frames, message):
+    for f in reversed(frames):
+        if f.type == message.ID:
+            return f.message()
+    return None
+
+
+def names(flags, value):
+    return ', '.join(f.name for f in flags if value & f) or f'0x{value:x}'
+
+
+# Every check gives (result, text). The order is the order of a repair: power first.
+CHECKS = []
+
+
+def check(title):
+    def add(f):
+        CHECKS.append((f.__name__, title, f))
+        return f
+    return add
+
+
+@check('device tree of RK-CAR')
+def tree(k):
+    t = k.text('/proc/device-tree/compatible') or ''
+    if 'rk1,rk-car' not in t:
+        return FAIL, f'"{t}" is not the tree of RK-CAR. Flash the board file again'
+    return PASS, k.text('/proc/device-tree/model') or ''
+
+
+@check('board supplies')
+def supplies(k):
+    # name in the device tree, volt, tolerance
+    want = {'RK-CAR 5V': (5.0, 0.05), 'RK-CAR 3V3': (3.3, 0.05), 'RK-CAR SYS_VIN_HV': (15.9, 0.05), 'RK-CAR 5V_AON': (5.0, 0.05)}
+    bad, good = [], []
+    for d in k.find('/sys/class/hwmon/hwmon*'):
+        label = k.text(f'{d}/label')
+        if label in want:
+            volt, tol = want.pop(label)
+            mv = k.number(f'{d}/in1_input')
+            if mv is None or abs(mv / 1000 - volt) > volt * tol:
+                bad.append(f'{label} is {"not readable" if mv is None else f"{mv / 1000:.2f} V"} instead of {volt} V')
+            else:
+                good.append(f'{label[7:]} {mv / 1000:.2f} V')
+    bad += [f'{name}: no INA219 found on I2C2' for name in want]
+    return (FAIL, '; '.join(bad)) if bad else (PASS, ', '.join(good))
+
+
+@check('RK-PWR')
+def power_board(k):
+    if not k.exists('/dev/rk_pwr'):
+        return FAIL, 'no /dev/rk_pwr. Look at "systemctl status rk1-powerd" and at UART5'
+    if k.in_use('/dev/rk_pwr'):
+        return SKIP, 'a ROS node uses the port. Stop it for this test'
+    frames, _ = k.listen('/dev/rk_pwr', 3)
+    state, heat, rails = last(frames, p.PwrState), last(frames, p.PwrThermal), last(frames, p.PwrRails)
+    if not state:
+        return FAIL, 'silent. Check the cable to RK-PWR and "journalctl -u rk1-powerd"'
+    if state.state != p.PowerState.RUNNING:
+        return FAIL, f'state {p.PowerState(state.state).name}'
+    if state.faults:
+        return FAIL, f'faults: {names(p.PowerFaults, state.faults)}'
+    if heat and heat.flags & (p.ThermalFlags.FAN_0_STOPPED | p.ThermalFlags.FAN_1_STOPPED):
+        return FAIL, 'a fan of the pod stands still'
+    text = [f'battery {rails.battery / 100:.1f} V'] if rails else []
+    text += [f'fans {heat.fan_speed[0]} and {heat.fan_speed[1]} rpm'] if heat else []
+    return PASS, ', '.join(text)
+
+
+@check('RK-NAV')
+def nav_board(k):
+    if not k.exists('/dev/rk_nav'):
+        return FAIL, 'no /dev/rk_nav. Check UART2 in the device tree and the udev rules'
+    if k.in_use('/dev/rk_nav'):
+        return SKIP, 'a ROS node uses the port. Stop it for this test'
+    frames, _ = k.listen('/dev/rk_nav', 3)
+    if not frames:
+        return FAIL, 'silent. Check the cable to RK-NAV'
+    beat, t, health = last(frames, p.Heartbeat), last(frames, p.TimeStatus), last(frames, p.NavHealth)
+    imu = sum(f.type == 0x10 for f in frames) / 3
+    if beat and beat.faults:
+        return FAIL, f'faults: {names(p.NavFaults, beat.faults)}'
+    if imu < 150:
+        return FAIL, f'{imu:.0f} IMU messages per second instead of 200'
+    if not t:
+        return FAIL, 'no TIME_STATUS'
+    text = f'{imu:.0f} IMU messages per second, time {p.TimeState(t.state).name}'
+    if health:
+        text += f', signal {health.cn0_main} and {health.cn0_heading} dBHz'
+    return PASS, text
+
+
+@check('NVMe disk')
+def disk(k):
+    for d in k.find('/sys/class/nvme/nvme*'):
+        width, speed = k.text(f'{d}/device/current_link_width'), k.text(f'{d}/device/current_link_speed')
+        ok = width == '4' and speed == k.text(f'{d}/device/max_link_speed')
+        return PASS if ok else FAIL, f'{k.text(f"{d}/model")}, x{width}, {speed}' + ('' if ok else '. Expected x4 at the full speed of the disk')
+    return FAIL, 'no disk on PCIe C5. Check J13'
+
+
+@check('TPM')
+def tpm(k):
+    return (PASS, '') if k.exists('/dev/tpmrm0') else (FAIL, 'no /dev/tpmrm0. U14 answers at 0x2E on I2C2')
+
+
+@check('sensor Ethernet port')
+def sensor_port(k):
+    if not k.exists('/sys/class/net/sens0'):
+        return FAIL, 'no sens0. An empty flash U7 of the I210 looks like this: "lspci -n" shows 8086:1531'
+    if k.text('/sys/class/net/sens0/carrier') != '1':
+        return FAIL, 'no link to the switch'
+    speed = k.text('/sys/class/net/sens0/speed')
+    if speed != '1000':
+        return FAIL, f'{speed} Mbit/s instead of 1000'
+    return (PASS, '1000 Mbit/s') if k.exists('/dev/ptp_sens0') else (FAIL, 'no /dev/ptp_sens0')
+
+
+@check('switch on RK-NET')
+def switch(k):
+    code, out = k.run('/usr/lib/rk1/rk1-switch', 'status')
+    return PASS if code == 0 else FAIL, '; '.join(out.strip().splitlines()[-4:])
+
+
+@check('lidar')
+def lidar(k):
+    code, _ = k.run('ping', '-c3', '-i0.3', '-W1', '192.168.60.10')
+    return (PASS, '192.168.60.10 answers') if code == 0 else (FAIL, '192.168.60.10 does not answer. Check its output on RK-PWR, the cable and the address of the lidar')
+
+
+@check('radars')
+def radars(k):
+    found = {}
+    for n in range(5):
+        code, out = k.run('ip', '-details', '-statistics', '-json', 'link', 'show', f'radar{n}')
+        try:
+            found[n] = json.loads(out)[0] if code == 0 else None
+        except (ValueError, IndexError):
+            found[n] = None
+    if not any(found.values()):
+        return FAIL, 'no radar0 to radar4. Check the FMC connector of RK-NET and "dmesg | grep mcp251xfd"'
+    k.sleep(2)
+    bad, good = [], []
+    for n, link in found.items():
+        if not link:
+            bad.append(f'radar{n} missing')
+            continue
+        info = link.get('linkinfo', {}).get('info_data', {})
+        before = link.get('stats64', {}).get('rx', {}).get('packets', 0)
+        now = k.number(f'/sys/class/net/radar{n}/statistics/rx_packets') or 0
+        if 'UP' not in link.get('flags', []):
+            bad.append(f'radar{n} is off, see rk1-can.service')
+        elif info.get('state') != 'ERROR-ACTIVE':
+            bad.append(f'radar{n} {info.get("state")}, check the bit rates and the cable')
+        elif now <= before:
+            bad.append(f'radar{n} is silent')
+        else:
+            good.append(f'radar{n} {(now - before) / 2:.0f}/s')
+    return (FAIL, '; '.join(bad)) if bad else (PASS, 'frames: ' + ', '.join(good))
+
+
+@check('PPS')
+def pps(k):
+    def read():
+        m = re.match(r'(\d+)\.(\d+)#(\d+)$', k.text('/sys/class/pps/pps0/assert') or '')
+        return m and int(m[3])
+    if not k.exists('/dev/pps_nav'):
+        return FAIL, 'no /dev/pps_nav. GPIO57 is missing in the device tree'
+    first = read()
+    k.sleep(3.2)
+    second = read()
+    if first is None or second is None or second == first:
+        return FAIL, 'no pulse on GPIO57'
+    n = second - first
+    return PASS if n in (3, 4) else FAIL, f'{n} pulses in 3.2 s'
+
+
+@check('time')
+def clocks(k):
+    state = k.text('/run/rk1/time')
+    if state is None:
+        return FAIL, 'rk1-time-ready has not finished. ts2phc needs PPS and the ROS node rk_nav'
+    code, out = k.run('chronyc', '-c', 'tracking')
+    f = out.strip().split(',')
+    if code or len(f) < 5:
+        return FAIL, 'chronyd does not answer'
+    if f[1] != 'GNSS':
+        return FAIL, f'the system clock follows "{f[1]}", not the I210 clock'
+    offset = abs(float(f[4]))
+    if offset > 1e-4:
+        return FAIL, f'the system clock is {offset * 1e6:.0f} us off'
+    return PASS if state == 'locked' else FAIL, f'{state}, system clock within {offset * 1e6:.1f} us' + ('' if state == 'locked' else '. The I210 clock runs without PPS')
+
+
+@check('cameras')
+def cameras(k):
+    links = {}
+    boards = sorted((k.text(f'{d}/of_node/label') or os.path.basename(d), d) for d in k.find('/sys/bus/i2c/drivers/rk_gmsl/*-0027'))
+    for board, d in boards:
+        if k.text(f'{d}/ready') != '1':
+            return FAIL, f'{board} does not answer. RK-PWR gives it 12 V after the first READY'
+        for n in range(4):
+            if k.exists(f'{d}/of_node/link@{n}'):
+                links[len(links)] = (board, d, n)
+    if not links:
+        return FAIL, 'no camera board. Load rk_gmsl and check the camera overlay'
+    bad, good = [], []
+
+    def stream(cam):
+        return k.run('v4l2-ctl', '-d', k.path(f'/dev/rk_cam{cam}'), '--stream-mmap', '--stream-count=90', timeout=12)
+    up = []
+    for cam, (board, d, n) in links.items():
+        state, ma = k.text(f'{d}/link{n}/state'), k.number(f'{d}/link{n}/current_ma')
+        if state != 'up':
+            hint = 'no current, check the coax cable' if ma is not None and ma < 15 else 'has current, but no link'
+            bad.append(f'camera {cam} ({board} link {n}): {state}, {hint}')
+        else:
+            up.append(cam)
+    # All at the same time, because that is the load of the kit.
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        for cam, (code, out) in zip(up, pool.map(stream, up)):
+            rate = re.findall(r'([\d.]+) fps', out)      # output format of v4l2-ctl from memory
+            if code or not rate:
+                bad.append(f'camera {cam}: link is up, but no frames')
+            elif abs(float(rate[-1]) - 30) > 1:
+                bad.append(f'camera {cam}: {rate[-1]} frames per second instead of 30')
+            else:
+                good.append(f'{cam}: {rate[-1]}')
+    return (FAIL, '; '.join(bad)) if bad else (PASS, 'frames per second ' + ', '.join(good))
+
+
+@check('cabin Ethernet port')
+def uplink(k):
+    if not k.exists('/sys/class/net/uplink0'):
+        return FAIL, 'no uplink0'
+    if k.text('/sys/class/net/uplink0/carrier') != '1':
+        return SKIP, 'no cable, or no module in the SFP+ cage'
+    return PASS, f'{k.text("/sys/class/net/uplink0/speed")} Mbit/s'
+
+
+@check('USB')
+def usb(k):
+    roots = [d for d in k.find('/sys/bus/usb/devices/usb*')]
+    if not roots:
+        return FAIL, 'no USB host controller'
+    n = len([d for d in k.find('/sys/bus/usb/devices/[0-9]*') if ':' not in d])
+    return (PASS, f'{n} devices') if n else (SKIP, 'nothing is plugged in')
+
+
+@check('module temperature and power mode')
+def module(k):
+    zone = next((d for d in k.find('/sys/class/thermal/thermal_zone*') if k.text(f'{d}/type') == 'tj-thermal'), None)
+    t = k.number(f'{zone}/temp') if zone else None
+    if t is None:
+        return FAIL, 'no temperature zone tj-thermal'
+    code, out = k.run('nvpmodel', '-q')
+    m = re.search(r'NV Power Mode:\s*(\S+)', out)       # output format of nvpmodel from memory
+    if code or not m:
+        return FAIL, 'nvpmodel does not answer'
+    conf = configparser.ConfigParser()
+    conf.read(k.path('/etc/rk1/host.conf'))
+    t5000 = 'rk-car-t5000' in (k.text('/proc/device-tree/compatible') or '')
+    limit = conf.getfloat('power', 'normal_watt_t5000' if t5000 else 'normal_watt_t4000', fallback=70.0)
+    watt = re.search(r'(\d+)W', m[1])
+    if not watt or float(watt[1]) > limit:
+        return FAIL, f'power mode {m[1]} is above the {limit:.0f} W of host.conf'
+    return PASS if t < 90000 else FAIL, f'{t / 1000:.0f} degC, mode {m[1]}'
+
+
+@check('services')
+def services(k):
+    units = ('rk1-powerd', 'rk1-switch', 'rk1-ts2phc', 'rk1-time-ready', 'rk1-ptp4l', 'rk1-chrony', 'rk1-can')
+    bad = [u for u in units if k.run('systemctl', 'is-active', '--quiet', u)[0]]
+    return (FAIL, 'not active: ' + ', '.join(bad)) if bad else (PASS, '')
+
+
+def test(k, only=(), out=sys.stdout):
+    results = {}
+    for name, title, f in CHECKS:
+        if only and name not in only:
+            continue
+        try:
+            result, text = f(k)
+        except Exception as e:  # noqa: BLE001  one broken check must not hide the others
+            result, text = FAIL, f'{type(e).__name__}: {e}'
+        results[name] = (result, text)
+        print(f'{result}  {title}{": " if text else ""}{text}', file=out, flush=True)
+    count = {r: sum(v[0] == r for v in results.values()) for r in (PASS, FAIL, SKIP)}
+    print(f'\n{count[PASS]} passed, {count[FAIL]} failed, {count[SKIP]} not tested', file=out)
+    return results
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('only', nargs='*', metavar='function', help=', '.join(c[0] for c in CHECKS))
+    args = a.parse_args()
+    unknown = set(args.only) - {c[0] for c in CHECKS}
+    if unknown:
+        a.error(f'unknown function: {", ".join(sorted(unknown))}')
+    if os.geteuid():
+        a.error('needs root')
+    results = test(Kit(), args.only)
+    return any(r == FAIL for r, _ in results.values())
+
+
+if __name__ == '__main__':
+    sys.exit(main())

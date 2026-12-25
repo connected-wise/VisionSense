@@ -76,6 +76,11 @@ def nets(path):
     return {str(kid(n, 'name')[1]): {(str(kid(x, 'ref')[1]), str(kid(x, 'pin')[1])) for x in kids(n, 'node')} for n in kids(kid(t, 'nets'), 'net')}
 
 
+def drill(x):
+    """ECO-12: both boards count as if the small holes had the new drill"""
+    return c.DRILL_NEW if abs(x - c.DRILL_OLD) < 1e-4 else x
+
+
 def copper(d, layer):
     out = []
     for net, lay, ps, _ in d['zones']:
@@ -109,10 +114,12 @@ def main(work, report):
     up, eco, fin = (pickle.load(open(os.path.join(work, n + '.pkl'), 'rb')) for n in ('up', 'eco', 'final'))
     rep['zone fill, file compaction, widest difference um'] = {
         lay: round(widest(unary_union(copper(eco, lay)).symmetric_difference(unary_union(copper(fin, lay)))) * 1000, 1) for lay in LAYERS}
-    r = {}
+    r = {'holes by drill mm': {k: {n: dict(sorted(collections.Counter(str(round(x[i], 2)) for x in d[k] if x[i]).items())) for n, d in (('upstream', up), ('rk_car', fin))}
+                               for k, i in (('vias', 3), ('pads', 9))},
+         'drill change': f'holes of {c.DRILL_OLD} mm upstream are {c.DRILL_NEW} mm in RK-CAR (ECO-12). Position, pad size and net are compared below, the drill of these holes is not'}
     for k, key in (('tracks', lambda t: tuple(round(x, 4) if isinstance(x, float) else x for x in t[:7])),
-                   ('vias', lambda v: tuple(round(x, 4) if isinstance(x, float) else x for x in v)),
-                   ('pads', lambda p: tuple(round(x, 4) if isinstance(x, float) else x for x in p))):
+                   ('vias', lambda v: tuple(round(x, 4) if isinstance(x, float) else x for x in (*v[:3], drill(v[3]), v[4]))),
+                   ('pads', lambda p: tuple(round(x, 4) if isinstance(x, float) else x for x in (*p[:9], drill(p[9]), *p[10:])))):
         a, b = (collections.Counter(map(key, d[k])) for d in (up, fin))
         gone, new = a - b, b - a
         r[k] = dict(upstream=sum(a.values()), rk_car=sum(b.values()), removed=sum(gone.values()), added=sum(new.values()))

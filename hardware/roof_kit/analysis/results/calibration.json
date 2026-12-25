@@ -4,226 +4,197 @@
    "from_imu_mm": [
     0.0,
     0.0,
-    88.0
+    60.5
    ],
    "from_lidar_mm": [
     0.0,
     0.0,
     0.0
    ],
-   "length_from_imu_mm": 88.0,
-   "yaw_deg": 0,
-   "elevation_deg": 0
+   "length_from_imu_mm": 60.5,
+   "length_from_lidar_mm": 0.0
   },
   "C0": {
    "from_imu_mm": [
-    528.0,
-    120.0,
-    -178.0
+    205.0,
+    96.0,
+    -78.5
    ],
    "from_lidar_mm": [
-    528.0,
-    120.0,
-    -266.0
+    205.0,
+    96.0,
+    -139.0
    ],
-   "length_from_imu_mm": 569.972,
-   "yaw_deg": 0,
-   "elevation_deg": -4
+   "length_from_imu_mm": 239.59,
+   "length_from_lidar_mm": 265.635
   },
   "C1": {
    "from_imu_mm": [
-    528.0,
-    -120.0,
-    -178.0
+    205.0,
+    -96.0,
+    -78.5
    ],
    "from_lidar_mm": [
-    528.0,
-    -120.0,
-    -266.0
+    205.0,
+    -96.0,
+    -139.0
    ],
-   "length_from_imu_mm": 569.972,
-   "yaw_deg": 0,
-   "elevation_deg": 0
+   "length_from_imu_mm": 239.59,
+   "length_from_lidar_mm": 265.635
   },
   "C2": {
    "from_imu_mm": [
-    120.0,
-    552.0,
-    -178.0
+    98.0,
+    195.0,
+    -78.5
    ],
    "from_lidar_mm": [
-    120.0,
-    552.0,
-    -266.0
+    98.0,
+    195.0,
+    -139.0
    ],
-   "length_from_imu_mm": 592.274,
-   "yaw_deg": 90,
-   "elevation_deg": -12
+   "length_from_imu_mm": 231.929,
+   "length_from_lidar_mm": 258.747
   },
   "C3": {
    "from_imu_mm": [
-    120.0,
-    -552.0,
-    -178.0
+    98.0,
+    -195.0,
+    -78.5
    ],
    "from_lidar_mm": [
-    120.0,
-    -552.0,
-    -266.0
+    98.0,
+    -195.0,
+    -139.0
    ],
-   "length_from_imu_mm": 592.274,
-   "yaw_deg": -90,
-   "elevation_deg": -12
+   "length_from_imu_mm": 231.929,
+   "length_from_lidar_mm": 258.747
   },
   "C4": {
    "from_imu_mm": [
-    -380.0,
-    545.0,
-    -178.0
+    -205.0,
+    100.0,
+    -78.5
    ],
    "from_lidar_mm": [
-    -380.0,
-    545.0,
-    -266.0
+    -205.0,
+    100.0,
+    -139.0
    ],
-   "length_from_imu_mm": 687.829,
-   "yaw_deg": 152,
-   "elevation_deg": -4
+   "length_from_imu_mm": 241.22,
+   "length_from_lidar_mm": 267.107
   },
   "C5": {
    "from_imu_mm": [
-    -380.0,
-    -545.0,
-    -178.0
+    -205.0,
+    -100.0,
+    -78.5
    ],
    "from_lidar_mm": [
-    -380.0,
-    -545.0,
-    -266.0
+    -205.0,
+    -100.0,
+    -139.0
    ],
-   "length_from_imu_mm": 687.829,
-   "yaw_deg": -152,
-   "elevation_deg": -4
-  },
-  "C6": {
-   "from_imu_mm": [
-    -528.0,
-    0.0,
-    -178.0
-   ],
-   "from_lidar_mm": [
-    -528.0,
-    0.0,
-    -266.0
-   ],
-   "length_from_imu_mm": 557.197,
-   "yaw_deg": 180,
-   "elevation_deg": 0
+   "length_from_imu_mm": 241.22,
+   "length_from_lidar_mm": 267.107
   },
   "R0": {
    "from_imu_mm": [
-    530.0,
+    209.0,
     0.0,
-    -204.0
+    -105.0
    ],
    "from_lidar_mm": [
-    530.0,
+    209.0,
     0.0,
-    -292.0
+    -165.5
    ],
-   "length_from_imu_mm": 567.905,
-   "yaw_deg": 0,
-   "elevation_deg": 0
+   "length_from_imu_mm": 233.893,
+   "length_from_lidar_mm": 266.592
   },
   "R1": {
    "from_imu_mm": [
-    488.0,
-    508.0,
-    -204.0
+    169.3,
+    159.3,
+    -105.5
    ],
    "from_lidar_mm": [
-    488.0,
-    508.0,
-    -292.0
+    169.3,
+    159.3,
+    -166.0
    ],
-   "length_from_imu_mm": 733.365,
-   "yaw_deg": 45,
-   "elevation_deg": -3
+   "length_from_imu_mm": 255.283,
+   "length_from_lidar_mm": 285.648
   },
   "R2": {
    "from_imu_mm": [
-    488.0,
-    -508.0,
-    -204.0
+    169.3,
+    -159.3,
+    -105.5
    ],
    "from_lidar_mm": [
-    488.0,
-    -508.0,
-    -292.0
+    169.3,
+    -159.3,
+    -166.0
    ],
-   "length_from_imu_mm": 733.365,
-   "yaw_deg": -45,
-   "elevation_deg": -3
+   "length_from_imu_mm": 255.283,
+   "length_from_lidar_mm": 285.648
   },
   "R3": {
    "from_imu_mm": [
-    -488.0,
-    508.0,
-    -204.0
+    -169.3,
+    159.3,
+    -105.5
    ],
    "from_lidar_mm": [
-    -488.0,
-    508.0,
-    -292.0
+    -169.3,
+    159.3,
+    -166.0
    ],
-   "length_from_imu_mm": 733.365,
-   "yaw_deg": 135,
-   "elevation_deg": -3
+   "length_from_imu_mm": 255.283,
+   "length_from_lidar_mm": 285.648
   },
   "R4": {
    "from_imu_mm": [
-    -488.0,
-    -508.0,
-    -204.0
+    -169.3,
+    -159.3,
+    -105.5
    ],
    "from_lidar_mm": [
-    -488.0,
-    -508.0,
-    -292.0
+    -169.3,
+    -159.3,
+    -166.0
    ],
-   "length_from_imu_mm": 733.365,
-   "yaw_deg": -135,
-   "elevation_deg": -3
+   "length_from_imu_mm": 255.283,
+   "length_from_lidar_mm": 285.648
   },
   "A0": {
    "from_imu_mm": [
-    -100.0,
-    500.0,
-    -144.0
+    -118.0,
+    0.0,
+    -28.75
    ],
    "from_lidar_mm": [
-    -100.0,
-    500.0,
-    -232.0
+    -118.0,
+    0.0,
+    -89.25
    ],
-   "length_from_imu_mm": 529.845,
-   "yaw_deg": 0,
-   "elevation_deg": 0
+   "length_from_imu_mm": 121.452,
+   "length_from_lidar_mm": 147.951
   },
   "A1": {
    "from_imu_mm": [
-    -100.0,
-    -500.0,
-    -144.0
+    118.0,
+    0.0,
+    -28.75
    ],
    "from_lidar_mm": [
-    -100.0,
-    -500.0,
-    -232.0
+    118.0,
+    0.0,
+    -89.25
    ],
-   "length_from_imu_mm": 529.845,
-   "yaw_deg": 0,
-   "elevation_deg": 0
+   "length_from_imu_mm": 121.452,
+   "length_from_lidar_mm": 147.951
   },
   "I0": {
    "from_imu_mm": [
@@ -234,84 +205,67 @@
    "from_lidar_mm": [
     0.0,
     0.0,
-    -88.0
+    -60.5
    ],
    "length_from_imu_mm": 0.0,
-   "yaw_deg": 0,
-   "elevation_deg": 0
+   "length_from_lidar_mm": 60.5
   }
  },
- "lever_effect_of_0p1deg_mm": {
-  "L0": 0.153589,
-  "C0": 0.994789,
-  "C1": 0.994789,
-  "C2": 1.03371,
-  "C3": 1.03371,
-  "C4": 1.20049,
-  "C5": 1.20049,
-  "C6": 0.972491,
-  "R0": 0.991181,
-  "R1": 1.27996,
-  "R2": 1.27996,
-  "R3": 1.27996,
-  "R4": 1.27996,
-  "A0": 0.924754,
-  "A1": 0.924754,
-  "I0": 0.0
- },
  "gnss": {
-  "baseline_m": 1.0,
-  "heading_rms_deg": 0.15,
-  "roll_rms_deg": 0.25,
-  "cad_baseline_m": 0.94,
-  "cad_heading_rms_deg": 0.159574,
+  "antenna_distance_m": 0.236,
+  "heading_rms_deg": 0.64,
+  "pitch_rms_deg": 1.05932,
   "lateral_error_m": {
-   "50": 0.1309,
-   "100": 0.2618,
-   "150": 0.3927
+   "50": 0.558529,
+   "100": 1.11706,
+   "150": 1.67559
   },
-  "lateral_error_cad_m": {
-   "50": 0.139255,
-   "100": 0.278511,
-   "150": 0.417766
+  "antenna_1mm_deg": 0.242779,
+  "course_rms_deg": {
+   "5": 1.23759,
+   "10": 0.618794,
+   "30": 0.206265,
+   "50": 0.123759,
+   "130": 0.0475996
   },
-  "antenna_1mm_deg": 0.0572958,
-  "note": "a baseline along y gives heading and roll, not pitch"
+  "course_better_above_kmh": 9.66866,
+  "distance_for_0p15deg_m": 1.00693,
+  "note": "antennas in line with the car give heading and pitch, not roll"
  },
  "outage_m": {
   "50 km/h": {
    "5 s": {
-    "lateral": 0.0910023,
+    "lateral": 0.121278,
     "along": 0.208333
    },
    "10 s": {
-    "lateral": 0.182592,
+    "lateral": 0.242998,
     "along": 0.416667
    },
    "30 s": {
-    "lateral": 0.566148,
+    "lateral": 0.742896,
     "along": 1.25
    },
    "60 s": {
-    "lateral": 1.24816,
+    "lateral": 1.57588,
     "along": 2.5
    }
   },
   "130 km/h": {
    "5 s": {
-    "lateral": 0.236606,
+    "lateral": 0.315323,
     "along": 0.541667
    },
    "10 s": {
-    "lateral": 0.47474,
+    "lateral": 0.631794,
     "along": 1.08333
    },
    "30 s": {
-    "lateral": 1.47198,
+    "lateral": 1.93153,
     "along": 3.25
    },
    "60 s": {
-    "lateral": 3.24522,
+    "lateral": 4.09728,
     "along": 6.5
    }
   }
@@ -319,78 +273,84 @@
  "tolerance": {
   "lidar_to_camera": {
    "angle_1s_deg": [
-    0.420592,
-    0.422731,
-    0.418341
+    0.392558,
+    0.396321,
+    0.39435
    ],
-   "angle_total_95_deg": 1.14157,
+   "angle_total_95_deg": 1.06077,
    "pos_1s_mm": [
-    0.489653,
-    0.497097,
-    0.377889
+    0.138555,
+    0.135606,
+    0.122396
    ],
-   "pos_total_95_mm": 1.26412
+   "pos_total_95_mm": 0.365021
   },
   "lidar_to_imu": {
    "angle_1s_deg": [
-    0.232827,
-    0.232177,
-    0.232413
+    0.254354,
+    0.297704,
+    0.254538
    ],
-   "angle_total_95_deg": 0.630559,
+   "angle_total_95_deg": 0.723842,
    "pos_1s_mm": [
-    0.108674,
-    0.108892,
-    0.0913741
+    0.0666742,
+    0.0665441,
+    0.0650567
    ],
-   "pos_total_95_mm": 0.28378
+   "pos_total_95_mm": 0.170757
   },
   "lidar_part": {
    "angle_1s_deg": [
-    0.0846032,
-    0.0919532,
-    0.0744771
+    0.0490915,
+    0.0691608,
+    0.0661906
    ],
-   "angle_total_95_deg": 0.232946,
+   "angle_total_95_deg": 0.171252,
    "pos_1s_mm": [
-    0.373222,
-    0.383835,
-    0.219749
+    0.111811,
+    0.108165,
+    0.0913546
    ],
-   "pos_total_95_mm": 0.942401
+   "pos_total_95_mm": 0.286018
   },
   "camera_part": {
    "angle_1s_deg": [
-    0.411792,
-    0.412343,
-    0.41168
+    0.389263,
+    0.390337,
+    0.388857
    ],
-   "angle_total_95_deg": 1.11478,
+   "angle_total_95_deg": 1.04394,
    "pos_1s_mm": [
-    0.317019,
-    0.317,
-    0.307305
+    0.0818398,
+    0.0817714,
+    0.0815673
    ],
-   "pos_total_95_mm": 0.795063
+   "pos_total_95_mm": 0.214121
   }
  },
  "drift": {
-  "growth_mm_at_530_for_40k": 0.50032,
-  "growth_mm_full_length_for_75k": 1.9116,
-  "longeron_bend_deg": 0.089582,
-  "gradient_k": 5.0,
-  "mast_bend_deg": 0.0220405,
-  "total_deg": 0.0922535
+  "growth_mm": 0.19352,
+  "body_bend_deg": 0.0538247,
+  "post_tilt_deg": 0.0185925,
+  "total_deg": 0.0569454
+ },
+ "remount": {
+  "yaw_deg": 0.238732,
+  "pitch_deg": 0.0962954,
+  "roll_deg": 0.143239,
+  "shift_mm": 0.5,
+  "lateral_at_100m_m": 0.416669,
+  "height_at_50m_m": 0.0840337
  },
  "reprojection_px": {
   "C0": {
    "as assembled": {
-    "5": 6.84321,
-    "10": 6.84284,
-    "20": 6.84275,
-    "50": 6.84272,
-    "100": 6.84272,
-    "200": 6.84272
+    "5": 6.43264,
+    "10": 6.4326,
+    "20": 6.43259,
+    "50": 6.43259,
+    "100": 6.43259,
+    "200": 6.43259
    },
    "calibrated": {
     "5": 1.23734,
@@ -400,23 +360,23 @@
     "100": 0.814894,
     "200": 0.813893
    },
-   "calibrated, then sun on the kit": {
-    "5": 1.94755,
-    "10": 1.77047,
-    "20": 1.72336,
-    "50": 1.70994,
-    "100": 1.70801,
-    "200": 1.70753
+   "calibrated, pod hot": {
+    "5": 1.54623,
+    "10": 1.31834,
+    "20": 1.25491,
+    "50": 1.23657,
+    "100": 1.23393,
+    "200": 1.23327
    }
   },
   "C1": {
    "as assembled": {
-    "5": 26.2989,
-    "10": 26.2974,
-    "20": 26.2971,
-    "50": 26.297,
-    "100": 26.297,
-    "200": 26.297
+    "5": 24.721,
+    "10": 24.7209,
+    "20": 24.7208,
+    "50": 24.7208,
+    "100": 24.7208,
+    "200": 24.7208
    },
    "calibrated": {
     "5": 4.75516,
@@ -426,23 +386,23 @@
     "100": 3.13168,
     "200": 3.12784
    },
-   "calibrated, then sun on the kit": {
-    "5": 7.48453,
-    "10": 6.80401,
-    "20": 6.62297,
-    "50": 6.57138,
-    "100": 6.56398,
-    "200": 6.56213
+   "calibrated, pod hot": {
+    "5": 5.94226,
+    "10": 5.06645,
+    "20": 4.82271,
+    "50": 4.75222,
+    "100": 4.74207,
+    "200": 4.73952
    }
   },
   "C2": {
    "as assembled": {
-    "5": 6.84321,
-    "10": 6.84284,
-    "20": 6.84275,
-    "50": 6.84272,
-    "100": 6.84272,
-    "200": 6.84272
+    "5": 6.43264,
+    "10": 6.4326,
+    "20": 6.43259,
+    "50": 6.43259,
+    "100": 6.43259,
+    "200": 6.43259
    },
    "calibrated": {
     "5": 1.23734,
@@ -452,23 +412,23 @@
     "100": 0.814894,
     "200": 0.813893
    },
-   "calibrated, then sun on the kit": {
-    "5": 1.94755,
-    "10": 1.77047,
-    "20": 1.72336,
-    "50": 1.70994,
-    "100": 1.70801,
-    "200": 1.70753
+   "calibrated, pod hot": {
+    "5": 1.54623,
+    "10": 1.31834,
+    "20": 1.25491,
+    "50": 1.23657,
+    "100": 1.23393,
+    "200": 1.23327
    }
   },
   "C3": {
    "as assembled": {
-    "5": 6.84321,
-    "10": 6.84284,
-    "20": 6.84275,
-    "50": 6.84272,
-    "100": 6.84272,
-    "200": 6.84272
+    "5": 6.43264,
+    "10": 6.4326,
+    "20": 6.43259,
+    "50": 6.43259,
+    "100": 6.43259,
+    "200": 6.43259
    },
    "calibrated": {
     "5": 1.23734,
@@ -478,75 +438,49 @@
     "100": 0.814894,
     "200": 0.813893
    },
-   "calibrated, then sun on the kit": {
-    "5": 1.94755,
-    "10": 1.77047,
-    "20": 1.72336,
-    "50": 1.70994,
-    "100": 1.70801,
-    "200": 1.70753
+   "calibrated, pod hot": {
+    "5": 1.54623,
+    "10": 1.31834,
+    "20": 1.25491,
+    "50": 1.23657,
+    "100": 1.23393,
+    "200": 1.23327
    }
   },
   "C4": {
    "as assembled": {
-    "5": 12.2053,
-    "10": 12.2047,
-    "20": 12.2045,
-    "50": 12.2045,
-    "100": 12.2045,
-    "200": 12.2045
+    "5": 6.43264,
+    "10": 6.4326,
+    "20": 6.43259,
+    "50": 6.43259,
+    "100": 6.43259,
+    "200": 6.43259
    },
    "calibrated": {
-    "5": 2.20688,
-    "10": 1.67234,
-    "20": 1.50941,
-    "50": 1.46054,
-    "100": 1.45342,
-    "200": 1.45163
+    "5": 1.23734,
+    "10": 0.937636,
+    "20": 0.846286,
+    "50": 0.818883,
+    "100": 0.814894,
+    "200": 0.813893
    },
-   "calibrated, then sun on the kit": {
-    "5": 3.47358,
-    "10": 3.15775,
-    "20": 3.07373,
-    "50": 3.04979,
-    "100": 3.04635,
-    "200": 3.04549
+   "calibrated, pod hot": {
+    "5": 1.54623,
+    "10": 1.31834,
+    "20": 1.25491,
+    "50": 1.23657,
+    "100": 1.23393,
+    "200": 1.23327
    }
   },
   "C5": {
    "as assembled": {
-    "5": 12.2053,
-    "10": 12.2047,
-    "20": 12.2045,
-    "50": 12.2045,
-    "100": 12.2045,
-    "200": 12.2045
-   },
-   "calibrated": {
-    "5": 2.20688,
-    "10": 1.67234,
-    "20": 1.50941,
-    "50": 1.46054,
-    "100": 1.45342,
-    "200": 1.45163
-   },
-   "calibrated, then sun on the kit": {
-    "5": 3.47358,
-    "10": 3.15775,
-    "20": 3.07373,
-    "50": 3.04979,
-    "100": 3.04635,
-    "200": 3.04549
-   }
-  },
-  "C6": {
-   "as assembled": {
-    "5": 26.2989,
-    "10": 26.2974,
-    "20": 26.2971,
-    "50": 26.297,
-    "100": 26.297,
-    "200": 26.297
+    "5": 24.721,
+    "10": 24.7209,
+    "20": 24.7208,
+    "50": 24.7208,
+    "100": 24.7208,
+    "200": 24.7208
    },
    "calibrated": {
     "5": 4.75516,
@@ -556,27 +490,29 @@
     "100": 3.13168,
     "200": 3.12784
    },
-   "calibrated, then sun on the kit": {
-    "5": 7.48453,
-    "10": 6.80401,
-    "20": 6.62297,
-    "50": 6.57138,
-    "100": 6.56398,
-    "200": 6.56213
+   "calibrated, pod hot": {
+    "5": 5.94226,
+    "10": 5.06645,
+    "20": 4.82271,
+    "50": 4.75222,
+    "100": 4.74207,
+    "200": 4.73952
    }
   }
  },
- "px_per_deg": {
-  "C0": 16.2712,
-  "C1": 62.5311,
-  "C2": 16.2712,
-  "C3": 16.2712,
-  "C4": 29.0208,
-  "C5": 29.0208,
-  "C6": 62.5311
+ "parallax": {
+  "camera_to_lidar_mm": {
+   "C0": 265.635,
+   "C1": 265.635,
+   "C2": 258.747,
+   "C3": 258.747,
+   "C4": 267.107,
+   "C5": 267.107
+  },
+  "angle_at_5m_deg": 3.06082
  },
  "lidar_imu_effect_m_at_100m": {
-  "as_assembled": 0.406362,
+  "as_assembled": 0.519596,
   "calibrated": 0.0872665
  },
  "assumptions": {
@@ -585,127 +521,104 @@
    "pos_mm": 5.0
   },
   "gyro": {
-   "bias": 0.5,
    "resid": 5.0,
    "arw": 0.025
   },
+  "start_heading_deg": 0.1,
   "wheel_scale": 0.003,
-  "gradient_k": 5.0,
+  "velocity_rms_m_s": 0.03,
+  "gradient_body_k": 20.0,
+  "gradient_posts_k": 5.0,
   "camera_axis_deg": 0.5,
+  "seat_mm": 0.5,
+  "pad_mm": 0.3,
   "samples": 200000,
   "chain_lidar": [
-   [
-    "lidar base on its adapter plate",
-    [
+   {
+    "step": "lidar base on the plate",
+    "act_length_mm": [
      70,
      70,
      70
     ],
-    0.05
-   ],
-   [
-    "mast top flange against mast foot",
-    [
-     100,
-     100,
-     100
+    "tolerance_mm": 0.05
+   },
+   {
+    "step": "post length",
+    "act_length_mm": [
+     75.0,
+     40,
+     null
     ],
-    0.1
-   ],
-   [
-    "mast foot on the bridge plate, 2 dowels",
-    [
-     140,
-     140,
-     140
+    "tolerance_mm": 0.05
+   },
+   {
+    "step": "holes for the posts in plate and lid",
+    "act_length_mm": [
+     null,
+     null,
+     85.0
     ],
-    0.05
-   ],
-   [
-    "bridge plate on the box posts",
-    [
-     362,
-     156,
-     362
-    ],
-    0.2
-   ],
-   [
-    "box brackets on the cross members",
-    [
+    "tolerance_mm": 0.1
+   },
+   {
+    "step": "lid on the body",
+    "act_length_mm": [
      260,
-     392,
-     392
+     300,
+     300
     ],
-    0.3
-   ]
+    "tolerance_mm": 0.1
+   }
   ],
   "chain_camera": [
-   [
-    "bolted frame, squareness and twist",
-    [
-     760,
-     760,
-     760
-    ],
-    0.5
-   ],
-   [
-    "camera bracket on the frame",
-    [
+   {
+    "step": "camera seat in the body",
+    "act_length_mm": [
      40,
      40,
      40
     ],
-    0.15
-   ],
-   [
-    "camera body in its bracket",
-    [
+    "tolerance_mm": 0.1
+   },
+   {
+    "step": "camera in its holder",
+    "act_length_mm": [
      20,
      20,
      20
     ],
-    0.1
-   ]
+    "tolerance_mm": 0.1
+   }
   ],
   "chain_imu": [
-   [
-    "IMU package on RK-NAV",
-    [
-     12,
-     12,
-     12
+   {
+    "step": "IMU package on RK-NAV",
+    "act_length_mm": [
+     3,
+     2.5,
+     3
     ],
-    0.05
-   ],
-   [
-    "RK-NAV board on its bosses",
-    [
+    "tolerance_mm": 0.015
+   },
+   {
+    "step": "RK-NAV on its standoffs",
+    "act_length_mm": [
      50,
      50,
      50
     ],
-    0.1
-   ],
-   [
-    "mast boss to lidar plate",
-    [
-     60,
-     60,
-     60
-    ],
-    0.1
-   ],
-   [
-    "lidar base on its adapter plate",
-    [
+    "tolerance_mm": 0.1
+   },
+   {
+    "step": "lidar base on the plate",
+    "act_length_mm": [
      70,
      70,
      70
     ],
-    0.05
-   ]
+    "tolerance_mm": 0.05
+   }
   ]
  }
 }

@@ -100,6 +100,54 @@ def text(s, x, y):
             f'\t\t\t(justify left bottom)\n\t\t)\n\t\t(uuid "{c.uid("text" + s)}")\n\t)\n')
 
 
+def field(b, name):
+    m = re.search(r'\(property "%s" "((?:[^"\\]|\\.)*)"' % re.escape(name), b)
+    return m.group(1) if m else None
+
+
+LIBRARY, CHANGED = {}, {}         # symbols for the project library, references changed by PARTS
+
+
+def new_parts(t):
+    """ECO-13 to ECO-17: another order code, same footprint, same nets. Works on the units of a part one by one."""
+    lib_at = '\n\t(lib_symbols\n'
+    old_ids = set()
+    for s, e, b in list(blocks(t, 'symbol')):
+        ref, mpn = ref_of(b), field(b, 'MPN')
+        hit = c.new_part(ref, mpn)
+        if not hit:
+            continue
+        eco, _, _, new, note = hit
+        n = b
+        old_id = re.search(r'\(lib_id "([^"]*)"\)', b).group(1)
+        new_id = f'{c.NAME}:{new["Value"]}' if new.get('lib') else new.get('lib_id', old_id)
+        n = n.replace(f'(lib_id "{old_id}")', f'(lib_id "{new_id}")', 1)
+        for k, v in new.items():
+            if k not in ('lib', 'lib_id'):
+                n = prop(n, k, v)
+        assert t.count(b) == 1 and n != b, ref
+        t = t.replace(b, n, 1)
+        CHANGED[ref] = (eco, note)
+        if new_id == old_id:
+            continue
+        old_ids.add(old_id)
+        if f'\n\t\t(symbol "{new_id}"' not in t:            # copy of the old symbol under the new name
+            i = t.index(f'\t\t(symbol "{old_id}"')
+            ls = t[i:t.index('\n\t\t)', i) + 5].replace(old_id, new_id).replace(f'(symbol "{old_id.split(":")[1]}_', f'(symbol "{new_id.split(":")[1]}_')
+            for k, v in new.items():
+                if k not in ('lib', 'lib_id'):
+                    ls = prop(ls, k, v)
+            j = t.index(lib_at) + len(lib_at)
+            t = t[:j] + ls + t[j:]
+            if new.get('lib'):
+                LIBRARY[new_id] = re.sub(r'(?m)^\t', '', ls).replace(f'"{new_id}"', f'"{new_id.split(":")[1]}"', 1)
+    for old_id in sorted(old_ids):                              # library symbols without a user on this sheet
+        if f'(lib_id "{old_id}")' not in t:
+            i = t.index(f'\t\t(symbol "{old_id}"')
+            t = t[:i] + t[t.index('\n\t\t)', i) + 5:]
+    return t
+
+
 def som_power(t):
     """ECO-09, automatic start: new values, R308 fitted and its upper pin moved from PWR_BTN to +5V_AON. See DESIGN.md 5.2."""
     # library symbols that the sheet does not hold yet, taken from another upstream sheet
@@ -134,7 +182,8 @@ def som_power(t):
     return insert(t, text('RK-CAR ECO-05: SW2 and R307 are not fitted. The board starts when VCC is applied.\n'
                           'ECO-09: R288, R308, C251 and C226 changed. R308 empties C251 while U72 waits, so that\n'
                           'every return of the supply gives a full button press for U70.\n'
-                          'ECO-10: BT1 is not fitted, its temperature range is too small.', 15.24, 20.32))
+                          'ECO-10: BT1 is not fitted, its temperature range is too small.\n'
+                          'ECO-13: R24 is 2k2. VIN_PWR_ON is 0.14 V when U74 holds it low.', 15.24, 22.6))
 
 
 def move(b, old, at, ref):
@@ -247,6 +296,7 @@ def main():
                     n = prop(n, k, v.replace(c.J1_OLD, c.J1_NEW).replace('2034560003', '2034560008'))
                 t = t.replace(b, n, 1)
                 done.add('J1')
+        t = new_parts(t)
         if name == 'dcdc':
             t = dcdc(t)
         elif name == 'expansion_connector':
@@ -263,19 +313,29 @@ def main():
     want = set(c.DNP) | set(c.FIT) | {'J1'}
     assert done == want, want - done
     assert logos == 15, logos
+    for _, old, refs, *_ in c.PARTS:
+        assert set(refs or []) <= set(CHANGED), (old, set(refs) - set(CHANGED))
+    json.dump(CHANGED, open(os.path.join(c.WORK, 'parts.json'), 'w'), indent=0)
 
     # project file and design rules
     p = open(os.path.join(c.UPSTREAM, c.UP_NAME + '.kicad_pro'), encoding='utf-8').read()
     p = p.replace(c.UP_NAME, c.NAME)
+    rules = json.loads(p)['board']['design_settings']['rules']
+    old, new = f'{c.DRILL_OLD}', f'{c.DRILL_NEW}'
+    for a, b in ([(f'"{k}": {rules[k]}', f'"{k}": {v}') for k, v in c.RULES.items()]          # ECO-12
+                 + [(f'"via_drill": {old}', f'"via_drill": {new}'), (f'"diameter": 0.45,\n          "drill": {old}', f'"diameter": 0.45,\n          "drill": {new}')]):
+        assert p.count(a) == 1, a
+        p = p.replace(a, b)
     json.loads(p)
     open(os.path.join(out, c.NAME + '.kicad_pro'), 'w', encoding='utf-8').write(p)
-    shutil.copyfile(os.path.join(c.UPSTREAM, c.UP_NAME + '.kicad_dru'), os.path.join(out, c.NAME + '.kicad_dru'))
+    d = open(os.path.join(c.UPSTREAM, c.UP_NAME + '.kicad_dru'), encoding='utf-8').read()
+    open(os.path.join(out, c.NAME + '.kicad_dru'), 'w', encoding='utf-8').write(d.rstrip('\n') + '\n' + c.HOLE_RULE)
     shutil.copyfile(os.path.join(c.UPSTREAM, 'LICENSE'), os.path.join(out, 'LICENSE'))
 
     # small project library for the added capacitor
     open(os.path.join(out, 'lib', 'rk-car.kicad_sym'), 'w', encoding='utf-8').write(
         '(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "kicad_symbol_editor")\n\t(generator_version "10.0")\n'
-        + lib_symbol(c.CAP['symbol']) + '\n)\n')
+        + lib_symbol(c.CAP['symbol']) + '\n' + ''.join(LIBRARY[k] for k in sorted(LIBRARY)) + ')\n')
     fp = open(os.path.join(c.HWCOMP, 'kicad-footprints/c-pol-panasonic-g-d10mm-h10-2mm/C_Pol_Panasonic-G-D10mm-H10.2mm.kicad_mod'), encoding='utf-8').read()
     nm = c.CAP['footprint'].split(':')[1]
     fp = fp.replace('C_Pol_Panasonic-G-D10mm-H10.2mm', nm)
@@ -288,7 +348,7 @@ def main():
         '(fp_lib_table\n\t(version 7)\n\t(lib (name "rk-car") (type "KiCad") (uri "${KIPRJMOD}/lib/rk-car.pretty") (options "") (descr "Parts added by RK-CAR"))\n)\n')
     open(os.path.join(out, 'sym-lib-table'), 'w').write(
         '(sym_lib_table\n\t(version 7)\n\t(lib (name "rk-car") (type "KiCad") (uri "${KIPRJMOD}/lib/rk-car.kicad_sym") (options "") (descr "Parts added by RK-CAR"))\n)\n')
-    print('schematic written,', len(done), 'parts changed,', logos, 'logo pictures removed')
+    print('schematic written,', len(done), 'parts changed,', len(CHANGED), 'parts with another order code or value,', logos, 'logo pictures removed')
 
 
 if __name__ == '__main__':

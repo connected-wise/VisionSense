@@ -26,7 +26,7 @@ SHEETS = ['csi', 'dcdc', 'expansion_connector', 'm2', 'peripherals', 'power', 'r
 
 TITLE = 'RK-CAR compute carrier for Jetson T4000/T5000'
 REV = 'A'
-DATE = '2026-12-23'
+DATE = '2026-12-25'
 COMPANY = 'VisionSense RK1'
 COMMENTS = {1: 'Derived from Antmicro jetson-agx-thor-baseboard 1.1.3, Apache-2.0',
             2: 'Upstream design Copyright (c) 2025-2026 Antmicro, see LICENSE and NOTICE',
@@ -55,6 +55,48 @@ START = {'R288': {'lib_id': 'antmicroResistors0402:R_100k_0402', 'Value': 'R_100
          'R308': {'lib_id': 'antmicroResistors0402:R_10k_0402', 'Value': 'R_10k_0402', 'MPN': 'CR0402-FX-1002GLF', 'Val': '10k',
                   'Description': 'SMD Chip Resistor, 10 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose'},
          'C251': CAP_4U7, 'C226': CAP_4U7}
+
+# parts with another order code (ECO-13 to ECO-17). One entry: change, order code upstream, references (None: every other part with that
+# code), new fields, text for the BOM. The first entry that fits a part wins. "lib" puts a copy of the symbol into the project library.
+
+
+def _cap(name, mpn, val, uf, volt, diel, size, tol):
+    metric = {'0402': '1005', '0603': '1608', '0805': '2012'}[size]
+    return {'lib': True, 'Value': name, 'MPN': mpn, 'Manufacturer': 'Murata', 'Val': val, 'Voltage': volt + 'V', 'Dielectric': diel,
+            'Datasheet': f'https://www.murata.com/products/productdetail?partno={mpn[:-1]}%23',
+            'Description': f'SMD Multilayer Ceramic Capacitor, {uf} µF, {volt} V, {size} [{metric} Metric], ± {tol}%, {diel}, GRM Series'}
+
+
+VCC_CAPS = [f'C{n}' for n in (28, 29, 42, 43, 45, 46, 241, 242, 267, 268, 269, 270, 271, 273, 274, 275, 276, 277, 308, 309, 370, 371, 372, 373)]
+CAP_22U_5V = [f'C{n}' for n in (7, 19, 20, 21, 22, 23, 24, 31, 32, 35, 62, 63, 66, 69, 72, 76)]       # 22 uF 0603 on +5V, +5V_SOM, +5V_AON, 5V_OUT
+CAP_10U_5V = [f'C{n}' for n in (3, 4, 12, 13, 14, 15, 16, 25, 139, 147, 231)]                          # 10 uF 0402 on +5V, +5V_SOM
+CAP_VDRV = [f'C{n}' for n in (55, 56, 218, 245, 280, 376)]                                              # driver supply of the SiC437, 5.25 V
+WARM = 'ECO-16 order code, warmer range'
+PARTS = [
+    ('ECO-13', 'CR0402-FX-1002GLF', ['R24'],
+     {'lib_id': 'antmicroResistors0402:R_2k2_0402', 'Value': 'R_2k2_0402', 'MPN': 'CR0402-FX-2201GLF', 'Val': '2k2',
+      'Description': 'SMD Chip Resistor, 2.2 kohm, ± 1%, 62.5 mW, 0402 [1005 Metric], Thick Film, General Purpose'}, 'ECO-13 value, off level of VIN_PWR_ON'),
+    ('ECO-14', 'ASP-208571-01', None,
+     {'Value': 'ASP-184330-01_mounting_holes', 'MPN': 'ASP-184330-01', 'Datasheet': 'https://www.samtec.com/products/asp-184330-01',
+      'Description': 'FMC+ connector, VITA 57.4, 560 positions, lead-free solder balls'},
+     'ECO-14 order code, lead-free. Maker to confirm gender and 10 mm stack. Buy one pair with ASP-184329-01 and mate it by hand first'),
+    ('ECO-15', 'CL21A226MAYNNNE', VCC_CAPS, _cap('C_10u_35V_X6S_0805', 'GRM21BC8YA106KE11L', '10u', '10', '35', 'X6S', '0805', 10), 'ECO-15 order code, 35 V on the 23.5 V bus'),
+    ('ECO-16', 'CL21A226MAYNNNE', None, _cap('C_22u_25V_X6S_0805', 'GRM21BC81E226ME44L', '22u', '22', '25', 'X6S', '0805', 20), WARM),
+    ('ECO-16', 'GRM155R61H104KE14D', None, _cap('C_100n_50V_X7R_0402', 'GRM155R71H104KE14D', '100n', '0.1', '50', 'X7R', '0402', 10), WARM),
+    ('ECO-16', 'CL10A226MO7JZNC', CAP_22U_5V, _cap('C_22u_10V_X6S_0603', 'GRM188C81A226ME01D', '22u', '22', '10', 'X6S', '0603', 20), WARM + ', 10 V on the 5 V rails'),
+    ('ECO-16', 'CL10A226MO7JZNC', None, _cap('C_22u_6.3V_X6S_0603', 'GRM188C80J226ME15D', '22u', '22', '6.3', 'X6S', '0603', 20), WARM),
+    ('ECO-16', 'CC0402MRX5R5BB106', CAP_10U_5V, _cap('C_10u_10V_X5R_0402', 'GRM155R61A106ME11D', '10u', '10', '10', 'X5R', '0402', 20), 'ECO-16 order code, 10 V on the 5 V rails'),
+    ('ECO-16', 'CC0402MRX5R5BB106', None, _cap('C_10u_6.3V_X6S_0402', 'GRM155C80J106ME11D', '10u', '10', '6.3', 'X6S', '0402', 20), WARM),
+    ('ECO-16', 'GRM155C61E475ME15J', CAP_VDRV, _cap('C_4u7_10V_X7T_0402', 'GRM155D71A475ME15J', '4u7', '4.7', '10', 'X7T', '0402', 20), WARM),
+    ('ECO-16', 'LTC6994CDCB-1#TRMPBF', None,
+     {'Value': 'LTC6994HDCB-1_DFN', 'MPN': 'LTC6994HDCB-1#TRMPBF', 'Description': 'Programmable delay block, H grade, -40 to 125 °C'}, WARM),
+    ('ECO-17', 'C1608X5R1V475M080AC', None, {'Value': 'C_4u7_35V_X5R_0603', 'Voltage': '35V', 'Dielectric': 'X5R'}, 'ECO-17 value text, same order code'),
+]
+
+
+def new_part(ref, mpn):
+    """entry of PARTS for a part of the upstream schematic, or None"""
+    return next((e for e in PARTS if e[1] == mpn and (e[2] is None or ref in e[2])), None)
 
 # ----------------------------------------------------------------- fitted / not fitted
 FMC_LINKS = ['R247', 'R248', 'R249', 'R320']            # not fitted upstream, fitted on RK-CAR
@@ -95,7 +137,26 @@ KEEP_OUT = {'M.2 2280 in J13': (117.46, 93.56, 197.67, 115.72), 'M.2 2242 in J14
 
 # ----------------------------------------------------------------- board changes, mm, KiCad board coordinates
 VIA = (0.6, 0.3)            # added power vias: pad, drill
-SIGNAL_VIA = (0.45, 0.1)    # added signal vias, same as every upstream signal via
+SIGNAL_VIA = (0.45, 0.2)    # added signal vias, same as every other signal via
+# ECO-12: every 0.10 mm hole of the upstream board becomes a 0.20 mm tool, filled and capped. Pads, tracks and planes stay as they are.
+DRILL_OLD, DRILL_NEW = 0.1, 0.2
+RULES = {'min_through_hole_diameter': 0.2, 'min_hole_clearance': 0.17, 'min_hole_to_hole': 0.29}     # was 0.1, 0.22, 0.25
+# only the 0.20 mm holes use the smaller distance, all larger holes keep the upstream value. A new zone fill then gives the same copper.
+HOLE_RULE = '''
+#-------------- larger holes keep the upstream clearance (RK-CAR ECO-12) --------------
+
+(rule "pad_holes_above_0.20_mm"
+	(condition "A.Type == 'Pad' && A.Hole_Size_X > 0.25mm")
+	(constraint hole_clearance (min 0.22mm))
+)
+(rule "via_holes_above_0.20_mm"
+	(condition "A.Type == 'Via' && A.Hole > 0.25mm")
+	(constraint hole_clearance (min 0.22mm))
+)
+'''
+# ECO-18: In5 and In6 share one core, both get 18 um. The board file and the job file ask for controlled impedance.
+COPPER = {'In6.Cu': (0.035, 0.018)}
+THICKNESS = (1.711, 1.694)
 VIAS = {'SYS_VIN_HV': [(x, y) for y in (105.65, 106.4, 107.15) for x in (162.05, 162.8, 163.55, 164.3)],
         'GND': [(162.0, 123.6), (162.9, 123.6), (163.8, 123.6), (164.7, 123.6), (165.6, 123.6), (162.6, 127.2), (163.35, 127.2), (164.1, 127.2),
                 (185.2, 118.3), (185.2, 119.1), (185.2, 119.9), (186.3, 123.0),

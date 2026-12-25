@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 power board: heartbeat, power limit, orderly stop
+# Starts early, because RK-PWR restarts a carrier that stays silent for 180 s.
+After=dev-rk_pwr_uart.device nvpmodel.service
+Wants=dev-rk_pwr_uart.device
+
+[Service]
+ExecStart=/usr/lib/rk1/rk1-powerd
+Restart=always
+RestartSec=1
+TimeoutStopSec=5
+OOMScoreAdjust=-900
+
+[Install]
+WantedBy=multi-user.target

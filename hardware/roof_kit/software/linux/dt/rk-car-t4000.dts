@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* RK-CAR with a Jetson T4000 module (P3834-0000). */
+#include "tegra264-p4071-0000+p3834-0000-nv.dts"
+#include "rk-car.dtsi"
+
+/ {
+	model = "RK1 roof kit, RK-CAR with Jetson T4000";
+	compatible = "rk1,rk-car-t4000", "rk1,rk-car",
+		     "nvidia,p4071-0000+p3834-0000", "nvidia,p3834-0000",
+		     "nvidia,tegra264";
+};

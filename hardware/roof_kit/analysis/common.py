@@ -16,9 +16,6 @@ RES = HERE / 'results'
 FIG.mkdir(exist_ok=True)
 RES.mkdir(exist_ok=True)
 
-G = 9.80665
-SIGMA = 5.670374e-8
-
 # Categorical colours in fixed order, plus text and chrome colours.
 BLUE, ORANGE, AQUA, YELLOW, PINK, GREEN, VIOLET, RED = (
     '#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647')
@@ -42,12 +39,6 @@ plt.rcParams.update({
 def load_spec():
     with open(ROOT / 'spec' / 'spec.yaml') as f:
         return yaml.safe_load(f)
-
-
-def kit_height(spec):
-    """Height of the kit origin (crossbar top) above the ground, m."""
-    v = spec['frame']['reference_vehicle']
-    return (v['height_roof'] + v['crossbar_top_above_roof']) / 1000.0
 
 
 def clean(o):
@@ -90,7 +81,3 @@ def refline(ax, value, label, axis='y', where=0.01, ha='left', va='bottom', colo
     else:
         ax.axvline(value, color=color, lw=1.4, ls=(0, (6, 4)), zorder=1.5)
         ax.text(value, where, label, transform=ax.get_xaxis_transform(), ha=ha, va=va, fontsize=9, color=INK2, **kw)
-
-
-def endlabel(ax, x, y, text, dx=5, dy=0, **kw):
-    ax.annotate(text, (x, y), xytext=(dx, dy), textcoords='offset points', va='center', fontsize=9.5, color=INK, **kw)

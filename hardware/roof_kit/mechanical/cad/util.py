@@ -1,6 +1,6 @@
 """Small CadQuery helpers and the part register."""
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import cadquery as cq
 import numpy as np
@@ -12,7 +12,7 @@ import params as P
 @dataclass
 class Part:
     name: str                 # node name, unique
-    group: str                # skin, frame, box, boards, sensors, mounts, crossbars
+    group: str                # skin, box, boards, sensors, mounts, rails, cabling, crossbars
     shape: object
     color: str
     mat: str = 'none'
@@ -112,6 +112,13 @@ def my(shape):
 def mx(shape):
     s = shape.val() if isinstance(shape, cq.Workplane) else shape
     return s.mirror('YZ')
+
+
+def pipe(pts, r, tan=None):
+    """Round cable through the given points."""
+    path = cq.Workplane('XY').spline([cq.Vector(*p) for p in pts], tangents=tan)
+    d = path.val().tangentAt(0)
+    return cq.Workplane(cq.Plane(origin=tuple(pts[0]), normal=d.toTuple())).circle(r).sweep(path)
 
 
 def fuse(items):

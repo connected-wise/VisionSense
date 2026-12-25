@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 I210 clock from the PPS of RK-NAV
+After=sys-subsystem-net-devices-sens0.device systemd-networkd.service
+Wants=sys-subsystem-net-devices-sens0.device
+Before=rk1-time-ready.service
+
+[Service]
+ExecStart=/usr/sbin/ts2phc -f /etc/linuxptp/ts2phc-rk1.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

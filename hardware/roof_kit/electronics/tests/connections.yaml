@@ -1,0 +1,751 @@
+# Connections of the pod, pin by pin, for system_netlist.py. Run: python3 system_netlist.py
+# Written on 2026-12-25 from spec/spec.yaml, mechanical/cable/README.md and the KiCad files of the boards.
+#
+# net_a and net_b hold the net names of the boards on that day. The test compares them with the files, so a changed board shows up here.
+# kind: power, gnd, shield, diff, single, od (open drain or I2C, needs a pull-up), contact (relay or switch), rf, slow (control lines of the SFP cage,
+# checked in the board audit), nc (open on purpose)
+# dir: a>b or b>a is the way of the current (power) or of the signal. io goes both ways.
+# max_a: highest continuous current of this one contact. Power pins carry the electronic limit of the output, not the typical load.
+# An end with "part" instead of "board" is not in a KiCad file. The test cannot check it.
+# Sources in "from": FILE = file of this repository, EX = search excerpt or distributor page, MEM = from memory, EST = estimate.
+
+boards:
+  RK-CAR: {pcb: rk-car/rk-car.kicad_pcb, sch: rk-car/rk-car.kicad_sch}
+  RK-NET: {pcb: rk-net/rk-net.kicad_pcb, sch: rk-net/rk-net.kicad_sch}
+  RK-CAM4-A: {pcb: rk-cam4/rk-cam4.kicad_pcb, sch: rk-cam4/rk-cam4.kicad_sch}
+  RK-CAM4-B: {pcb: rk-cam4/rk-cam4.kicad_pcb, sch: rk-cam4/rk-cam4.kicad_sch}
+  RK-PWR: {pcb: rk-pwr/rk-pwr.kicad_pcb, sch: rk-pwr/rk-pwr.kicad_sch}
+  RK-NAV: {pcb: rk-nav/rk-nav.kicad_pcb, sch: rk-nav/rk-nav.kicad_sch}
+
+# Supply nets. v = nominal voltage, group = what must be running for this supply to be up.
+rails:
+  RK-PWR:
+    VBAT_RAW: {v: 12, group: battery}
+    VCAR: {v: 23.5, group: carrier output}
+    +V_CAM0: {v: 12, group: camera output 0}
+    +V_CAM1: {v: 12, group: camera output 1}
+    +V_LIDAR0: {v: 23.5, group: lidar output}
+    +V_RADAR0: {v: 23.5, group: radar output 0}
+    +V_RADAR1: {v: 23.5, group: radar output 1}
+    +V_RADAR2: {v: 23.5, group: radar output 2}
+    +V_RADAR3: {v: 23.5, group: radar output 3}
+    +V_RADAR4: {v: 23.5, group: radar output 4}
+    +V_FAN0: {v: 23.5, group: fan output 0}
+    +V_FAN1: {v: 23.5, group: fan output 1}
+    VSTBY: {v: 5, group: standby}
+    +3V3: {v: 3.3, group: standby}
+    +3V3S: {v: 3.3, group: main bus}
+    +5VSB: {v: 5, group: standby}
+  RK-CAR:
+    VCC_IN: {v: 23.5, group: carrier output}
+    +12V: {v: 12, group: carrier rails}
+    +5V: {v: 5, group: carrier rails}
+    +3V3: {v: 3.3, group: carrier rails}
+    +1V8: {v: 1.8, group: carrier rails}
+    /Expansion connector/+12V_FMC: {v: 12, group: carrier rails}
+    /Expansion connector/+3V3_FMC: {v: 3.3, group: carrier rails}
+    '/Expansion connector/+V_{ADJ}': {v: 1.8, group: carrier rails}
+    /CSI/CSIA_3V3: {v: 3.3, group: camera cable switch A}
+    /CSI/CSIA_5V: {v: 5, group: camera cable switch A}
+    /CSI/CSIB_3V3: {v: 3.3, group: camera cable switch B}
+    /CSI/CSIB_5V: {v: 5, group: camera cable switch B}
+    /Peripherals/FAN_VDD: {v: 12, group: carrier rails}
+    /USB Debug, PD/USBC0_VBUS: {v: 5, group: computer in the car}
+  RK-NET:
+    +12V_FMC: {v: 12, group: carrier rails}
+    +12V_NAV: {v: 12, group: carrier rails}
+    +3V3: {v: 3.3, group: carrier rails}
+    +5V: {v: 5, group: carrier rails}
+    V_ADJ: {v: 1.8, group: carrier rails}
+  RK-NAV:
+    +12V: {v: 12, group: carrier rails}
+    +3V3D: {v: 3.3, group: carrier rails}
+  RK-CAM4-A: &cam_rails
+    /Connectors/DC_UNFUSED: {v: 12, group: camera output}
+    +12V: {v: 12, group: camera output}
+    +1V8: {v: 1.8, group: camera output}
+    /Connectors/FFC_3V3: {v: 3.3, group: camera cable switch}
+    /Connectors/FFC_5V: {v: 5, group: camera cable switch}
+  RK-CAM4-B: *cam_rails
+
+# Connectors on the boards. rated_a = one contact with all contacts loaded, at 70 C air. takes = cable part that fits. key = parts with the
+# same key accept each other's plug. from says where rating and mate come from.
+connector_parts:
+  39-30-1060: {family: Mini-Fit Jr, gender: pins, way: 6, plating: tin, rated_a: 6.5, takes: [39-01-2060], key: MFJ-2x3, from: EX and MEM}
+  '50362462': {family: Mini-Fit Jr, gender: pins, way: 6, plating: tin, rated_a: 6.5, takes: [39-01-2060], key: MFJ-2x3, from: FILE and MEM}
+  105313-1102: {family: Nano-Fit, gender: pins, way: 2, plating: tin, rated_a: 4.5, takes: [105307-1202], key: NF-1x2, from: EX and MEM}
+  105430-1202: {family: Nano-Fit, gender: pins, way: 2, plating: gold, rated_a: 4.5, takes: [105307-1202], key: NF-1x2, from: EX and MEM}
+  105314-1104: {family: Nano-Fit, gender: pins, way: 4, plating: tin, rated_a: 4.0, takes: [105308-1204], key: NF-2x2, from: EX and MEM}
+  105314-1110: {family: Nano-Fit, gender: pins, way: 10, plating: tin, rated_a: 3.0, takes: [105308-1210], key: NF-2x5, from: EX and MEM}
+  105310-1110: {family: Nano-Fit, gender: pins, way: 10, plating: tin, rated_a: 3.0, takes: [105308-1210], key: NF-2x5, from: EX and MEM}
+  43045-0800: {family: Micro-Fit 3.0, gender: pins, way: 8, plating: tin, rated_a: 3.5, takes: [43025-0800], key: MF-2x4, from: EX and MEM}
+  43045-0200: {family: Micro-Fit 3.0, gender: pins, way: 2, plating: tin, rated_a: 5.0, takes: [43025-0200], key: MF-2x1, from: EX and MEM}
+  SM04B-SRSS-TB(LF)(SN): {family: JST SH, gender: pins, way: 4, plating: tin, rated_a: 0.7, takes: [SHR-04V-S], key: SH-4, from: MEM}
+  BM04B-SRSS-TB(LF)(SN): {family: JST SH, gender: pins, way: 4, plating: tin, rated_a: 0.7, takes: [SHR-04V-S], key: SH-4, from: MEM}
+  '0533980471': {family: PicoBlade, gender: pins, way: 4, plating: tin, rated_a: 0.8, takes: [51021-0400], key: PB-4, from: MEM}
+  '68715014522': {family: FFC 0.5 mm, gender: socket, way: 50, plating: open, rated_a: 0.35, takes: ['687750050002'], key: FFC-50, from: FILE and MEM}
+  ASP-208571-01: {family: SEARAY VITA 57.4, gender: pins, way: 560, plating: gold, rated_a: 1.3, takes: [ASP-184329-01], key: FMC+, from: 'FILE: pad pattern and 3D model show terminals. EX: table of the maker lists it as mezzanine terminal for 10 mm, one distributor says socket'}
+  ASP-184329-01: {family: SEARAY VITA 57.4, gender: socket, way: 560, plating: gold, rated_a: 1.3, takes: [ASP-208571-01], key: FMC+, from: 'EX: drawing title says SEAF socket array'}
+  '09452812561': {family: ix Industrial type A, gender: socket, way: 10, plating: gold, rated_a: 1.0, takes: [09 45 181 2580], key: IX-A, from: EX}
+  7-2287906-0: {family: FAKRA code Z, gender: pins, way: 1, plating: gold, rated_a: 0.8, takes: [FAKRA jack code Z], key: FAKRA-Z, from: EX}
+  '132134': {family: SMA, gender: socket, way: 1, plating: gold, rated_a: 0.5, takes: [SMA plug], key: SMA, from: MEM}
+  7466005R: {family: M5 stud, gender: stud, way: 1, plating: tin, rated_a: 70, takes: [M5 ring lug], key: M5, from: FILE}
+  KUSBX-SL2-CS1N24-B-TR: {family: USB-C, gender: socket, way: 24, plating: gold, rated_a: 1.25, takes: [USB-C plug], key: USB-C, from: FILE}
+  UE763GA202600T: {family: SFP+, gender: socket, way: 20, plating: gold, rated_a: 0.5, takes: [SFP+ module], key: SFP, from: FILE}
+
+# Connectors on the boards that the kit leaves empty, with the reason.
+not_connected:
+  RK-CAR: {J1: module socket. Checked in the board audit, J3: USB-C port not used, J4: Tag-Connect for service, J5: USB-C port not used, J6: USB-C port not used, J8: second FMC power plug of the upstream board. Not used, J9: USB-C port not used, J13: NVMe drive, J14: M.2 key E not used, J16: Qwiic I2C not used, J17: Qwiic I2C not used, J19: cage of J12, J20: Tag-Connect for service, J21: not fitted}
+  RK-NET: {J3: not fitted, J4: not fitted, J5: not fitted}
+  RK-CAM4-A: {}
+  RK-CAM4-B: {J4: spare camera input, J5: spare camera input}
+  RK-PWR: {J6: not fitted, J7: not fitted, J13: SWD for service}
+  RK-NAV: {J4: SWD for service}
+
+connections:
+  - id: W1a
+    what: 'battery plus, 2 x 8 AWG from contacts L1 and L2'
+    a: {board: RK-PWR, ref: J1}
+    b: {part: 'pod connector'}
+    harness_plug_a: 'M5 ring lug'
+    wiring: straight
+    pins:
+      - {a: '1', b: 'L1+L2', signal: 'BAT+', kind: power, v: 12, dir: b>a, max_a: 33.6, net_a: VBAT_RAW}
+
+  - id: W1b
+    what: 'battery minus, 2 x 8 AWG from contacts L3 and L4'
+    a: {board: RK-PWR, ref: J101}
+    b: {part: 'pod connector'}
+    harness_plug_a: 'M5 ring lug'
+    wiring: straight
+    pins:
+      - {a: '1', b: 'L3+L4', signal: BAT-, kind: gnd, max_a: 33.6, net_a: GND}
+
+  - id: W2
+    what: '10GBASE-T patch lead to the SFP+ module'
+    a: {board: RK-CAR, ref: J12}
+    b: {part: 'SFP+ module with RJ45, then pod connector L5'}
+    harness_plug_a: 'SFP+ module'
+    wiring: table
+    pins:
+      - {a: '1', b: VEE, signal: GND, kind: gnd, net_a: GND}
+      - {a: '10', b: VEE, signal: GND, kind: gnd, net_a: GND}
+      - {a: '11', b: VEE, signal: GND, kind: gnd, net_a: GND}
+      - {a: '14', b: VEE, signal: GND, kind: gnd, net_a: GND}
+      - {a: '17', b: VEE, signal: GND, kind: gnd, net_a: GND}
+      - {a: '20', b: VEE, signal: GND, kind: gnd, net_a: GND}
+      - {a: '12', b: RD-, signal: SFI_RX_N, kind: diff, pair: SFI_RX, dir: b>a, net_a: /SFP/SFI_CONN_RX_N}
+      - {a: '13', b: 'RD+', signal: SFI_RX_P, kind: diff, pair: SFI_RX, dir: b>a, net_a: /SFP/SFI_CONN_RX_P}
+      - {a: '15', b: VCCR, signal: '+3V3', kind: power, v: 3.3, dir: a>b, max_a: 0.45, net_a: '+3V3'}
+      - {a: '16', b: VCCT, signal: '+3V3', kind: power, v: 3.3, dir: a>b, max_a: 0.45, net_a: '+3V3'}
+      - {a: '18', b: 'TD+', signal: SFI_TX_P, kind: diff, pair: SFI_TX, dir: a>b, net_a: /SFP/SFI_CONN_TX_P}
+      - {a: '19', b: TD-, signal: SFI_TX_N, kind: diff, pair: SFI_TX, dir: a>b, net_a: /SFP/SFI_CONN_TX_N}
+      - {a: '2', b: TX_FAULT, signal: TX_FAULT, kind: slow, dir: io, net_a: 'Net-(J12-TX_{FAULT})'}
+      - {a: '3', b: TX_DISABLE, signal: TX_DISABLE, kind: slow, dir: io, net_a: 'Net-(J12-TX_{DISABLE})'}
+      - {a: '4', b: SDA, signal: SDA, kind: slow, dir: io, net_a: /SFP/SDA_SFP}
+      - {a: '5', b: SCL, signal: SCL, kind: slow, dir: io, net_a: /SFP/SCL_SFP}
+      - {a: '6', b: MOD_ABS, signal: MOD_ABS, kind: slow, dir: io, net_a: /SFP/SFP_MOD_ABS}
+      - {a: '7', b: RS0, signal: RS0, kind: slow, dir: io, net_a: Net-(J12-RS0)}
+      - {a: '8', b: RX_LOS, signal: RX_LOS, kind: slow, dir: io, net_a: 'Net-(J12-RX_{LOS})'}
+      - {a: '9', b: RS1, signal: RS1, kind: slow, dir: io, net_a: Net-(J12-RS1)}
+
+  - id: W3a
+    what: 'control wires'
+    a: {board: RK-PWR, ref: J11}
+    b: {part: 'pod connector'}
+    harness_plug_a: 43025-0800
+    wiring: table
+    pins:
+      - {a: '1', b: S9, signal: VSTBY, kind: power, v: 5, dir: a>b, max_a: 0.5, net_a: VSTBY, note: 'No wire in the car. The cavity gets a sealing plug'}
+      - {a: '2', b: 'S3+S8', signal: GND, kind: gnd, max_a: 0.5, net_a: GND}
+      - {a: '3', b: S1, signal: SVC_CAN_P, kind: diff, pair: SVC_CAN, dir: io, net_a: SVC_CAN_H}
+      - {a: '4', b: S2, signal: SVC_CAN_N, kind: diff, pair: SVC_CAN, dir: io, net_a: SVC_CAN_L}
+      - {a: '5', b: S4, signal: ESTOP_OUT, kind: contact, v: 5, dir: a>b, net_a: ESTOP_OUT}
+      - {a: '6', b: S5, signal: ESTOP_RET, kind: contact, v: 5, dir: b>a, net_a: ESTOP_RET}
+      - {a: '7', b: S7, signal: PWR_EN, kind: contact, v: 5, dir: b>a, net_a: PWR_EN_J, note: 'to ground = off'}
+      - {a: '8', b: S6, signal: IGN_SENSE, kind: single, v: 12, dir: b>a, net_a: IGN_J}
+
+  - id: W3b
+    what: 'motion permitted contact'
+    a: {board: RK-PWR, ref: J14}
+    b: {part: 'pod connector'}
+    harness_plug_a: 43025-0200
+    wiring: table
+    pins:
+      - {a: '1', b: S10, signal: MOTION_A, kind: contact, v: 60, dir: io, net_a: MOTION_A}
+      - {a: '2', b: S11, signal: MOTION_B, kind: contact, v: 60, dir: io, net_a: MOTION_B}
+
+  - id: W4
+    what: 'console USB 2.0'
+    a: {board: RK-CAR, ref: J7}
+    b: {part: 'pod connector'}
+    harness_plug_a: 'USB-C plug'
+    wiring: table
+    pins:
+      - {a: A4, b: S12, signal: VBUS, kind: power, v: 5, dir: b>a, max_a: 0.1, net_a: '/USB Debug, PD/USBC0_VBUS'}
+      - {a: B9, b: S12, signal: VBUS, kind: power, v: 5, dir: b>a, max_a: 0.1, net_a: '/USB Debug, PD/USBC0_VBUS'}
+      - {a: A6, b: S14, signal: USB_P, kind: diff, pair: USB, dir: io, net_a: '/USB Debug, PD/USBC0_D_P'}
+      - {a: A7, b: S13, signal: USB_N, kind: diff, pair: USB, dir: io, net_a: '/USB Debug, PD/USBC0_D_N'}
+      - {a: A1, b: S15, signal: GND, kind: gnd, max_a: 0.1, net_a: GND}
+
+  - id: W5
+    what: '23.5 V bus to the carrier, 6 x 16 AWG'
+    a: {board: RK-PWR, ref: J2}
+    b: {board: RK-CAR, ref: J2}
+    harness_plug_a: 39-01-2060
+    harness_plug_b: 39-01-2060
+    wiring: straight
+    fault_a: '27.5 A limit of U14, 9.2 A in each contact'
+    pins:
+      - {a: '1', b: '1', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 3.67, net_a: VCAR, net_b: VCC_IN}
+      - {a: '2', b: '2', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 3.67, net_a: VCAR, net_b: VCC_IN}
+      - {a: '3', b: '3', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 3.67, net_a: VCAR, net_b: VCC_IN}
+      - {a: '4', b: '4', signal: GND, kind: gnd, max_a: 3.67, net_a: GND, net_b: GND}
+      - {a: '5', b: '5', signal: GND, kind: gnd, max_a: 3.67, net_a: GND, net_b: GND}
+      - {a: '6', b: '6', signal: GND, kind: gnd, max_a: 3.67, net_a: GND, net_b: GND}
+
+  - id: W6a
+    what: '12 V to RK-CAM4 A'
+    a: {board: RK-PWR, ref: J3}
+    b: {board: RK-CAM4-A, ref: J1}
+    harness_plug_a: 105307-1202
+    harness_plug_b: 105307-1202
+    wiring: straight
+    pins:
+      - {a: '1', b: '1', signal: '+12V_CAM', kind: power, v: 12, dir: a>b, max_a: 2.64, net_a: '+V_CAM0', net_b: /Connectors/DC_UNFUSED}
+      - {a: '2', b: '2', signal: GND, kind: gnd, max_a: 2.64, net_a: GND, net_b: GND}
+
+  - id: W6b
+    what: '12 V to RK-CAM4 B'
+    a: {board: RK-PWR, ref: J4}
+    b: {board: RK-CAM4-B, ref: J1}
+    harness_plug_a: 105307-1202
+    harness_plug_b: 105307-1202
+    wiring: straight
+    pins:
+      - {a: '1', b: '1', signal: '+12V_CAM', kind: power, v: 12, dir: a>b, max_a: 2.64, net_a: '+V_CAM1', net_b: /Connectors/DC_UNFUSED}
+      - {a: '2', b: '2', signal: GND, kind: gnd, max_a: 2.64, net_a: GND, net_b: GND}
+
+  - id: W7
+    what: 'lidar supply'
+    a: {board: RK-PWR, ref: J5}
+    b: {part: 'lidar L0'}
+    harness_plug_a: 105307-1202
+    wiring: table
+    open: 'pins of the lidar cable from the maker'
+    pins:
+      - {a: '1', b: 'supply +', signal: '+V_LIDAR', kind: power, v: 23.5, dir: a>b, max_a: 2.14, net_a: '+V_LIDAR0'}
+      - {a: '2', b: 'supply -', signal: GND, kind: gnd, max_a: 2.14, net_a: GND}
+
+  - id: W8
+    what: 'lidar data, 1000BASE-T'
+    a: {board: RK-NET, ref: J2}
+    b: {part: 'lidar L0'}
+    harness_plug_a: '09 45 181 2580'
+    wiring: table
+    open: 'pins of the lidar cable from the maker'
+    pins:
+      - {a: '1', b: 'DA+', signal: ETH_A_P, kind: diff, pair: ETH_A, dir: io, net_a: L2A_P}
+      - {a: '2', b: DA-, signal: ETH_A_N, kind: diff, pair: ETH_A, dir: io, net_a: L2A_N}
+      - {a: '3', b: screen, signal: CHASSIS, kind: shield, net_a: CHASSIS}
+      - {a: '4', b: 'DC+', signal: ETH_C_P, kind: diff, pair: ETH_C, dir: io, net_a: L2C_P}
+      - {a: '5', b: DC-, signal: ETH_C_N, kind: diff, pair: ETH_C, dir: io, net_a: L2C_N}
+      - {a: '6', b: 'DB+', signal: ETH_B_P, kind: diff, pair: ETH_B, dir: io, net_a: L2B_P}
+      - {a: '7', b: DB-, signal: ETH_B_N, kind: diff, pair: ETH_B, dir: io, net_a: L2B_N}
+      - {a: '8', b: screen, signal: CHASSIS, kind: shield, net_a: CHASSIS}
+      - {a: '9', b: 'DD+', signal: ETH_D_P, kind: diff, pair: ETH_D, dir: io, net_a: L2D_P}
+      - {a: '10', b: DD-, signal: ETH_D_N, kind: diff, pair: ETH_D, dir: io, net_a: L2D_N}
+
+  - id: W9p
+    what: 'radar supplies, five pairs'
+    a: {board: RK-PWR, ref: J8}
+    b: {part: 'radars R0 to R4'}
+    harness_plug_a: 105308-1210
+    wiring: table
+    open: 'pins of the radar plug from the radar manual'
+    pins:
+      - {a: '1', b: 'R0 supply +', signal: '+V_RADAR0', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_RADAR0'}
+      - {a: '2', b: 'R1 supply +', signal: '+V_RADAR1', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_RADAR1'}
+      - {a: '3', b: 'R2 supply +', signal: '+V_RADAR2', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_RADAR2'}
+      - {a: '4', b: 'R3 supply +', signal: '+V_RADAR3', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_RADAR3'}
+      - {a: '5', b: 'R4 supply +', signal: '+V_RADAR4', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_RADAR4'}
+      - {a: '6', b: 'R0 supply -', signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+      - {a: '7', b: 'R1 supply -', signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+      - {a: '8', b: 'R2 supply -', signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+      - {a: '9', b: 'R3 supply -', signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+      - {a: '10', b: 'R4 supply -', signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+
+  - id: W9c
+    what: 'radar CAN FD, five pairs'
+    a: {board: RK-NET, ref: J6}
+    b: {part: 'radars R0 to R4'}
+    harness_plug_a: 105308-1210
+    wiring: table
+    open: 'pins of the radar plug from the radar manual'
+    pins:
+      - {a: '1', b: 'R0 CANH', signal: CAN_R0_P, kind: diff, pair: CAN_R0, dir: io, net_a: RADAR0_CANH}
+      - {a: '2', b: 'R1 CANH', signal: CAN_R1_P, kind: diff, pair: CAN_R1, dir: io, net_a: RADAR1_CANH}
+      - {a: '3', b: 'R2 CANH', signal: CAN_R2_P, kind: diff, pair: CAN_R2, dir: io, net_a: RADAR2_CANH}
+      - {a: '4', b: 'R3 CANH', signal: CAN_R3_P, kind: diff, pair: CAN_R3, dir: io, net_a: RADAR3_CANH}
+      - {a: '5', b: 'R4 CANH', signal: CAN_R4_P, kind: diff, pair: CAN_R4, dir: io, net_a: RADAR4_CANH}
+      - {a: '6', b: 'R0 CANL', signal: CAN_R0_N, kind: diff, pair: CAN_R0, dir: io, net_a: RADAR0_CANL}
+      - {a: '7', b: 'R1 CANL', signal: CAN_R1_N, kind: diff, pair: CAN_R1, dir: io, net_a: RADAR1_CANL}
+      - {a: '8', b: 'R2 CANL', signal: CAN_R2_N, kind: diff, pair: CAN_R2, dir: io, net_a: RADAR2_CANL}
+      - {a: '9', b: 'R3 CANL', signal: CAN_R3_N, kind: diff, pair: CAN_R3, dir: io, net_a: RADAR3_CANL}
+      - {a: '10', b: 'R4 CANL', signal: CAN_R4_N, kind: diff, pair: CAN_R4, dir: io, net_a: RADAR4_CANL}
+
+  - id: W10a
+    what: 'left fan'
+    a: {board: RK-PWR, ref: J9}
+    b: {part: 'fan 9WPA0824P4G001'}
+    harness_plug_a: 105308-1204
+    wiring: table
+    open: 'wire colours of the fan MEM'
+    pins:
+      - {a: '1', b: black, signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+      - {a: '2', b: red, signal: '+V_FAN', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_FAN0'}
+      - {a: '3', b: yellow, signal: TACH, kind: od, v: 3.3, dir: b>a, net_a: TACH0_J}
+      - {a: '4', b: brown, signal: PWM, kind: od, v: 5, dir: a>b, net_a: PWM0_J, note: 'open drain. The fan must have the pull-up'}
+
+  - id: W10b
+    what: 'right fan'
+    a: {board: RK-PWR, ref: J10}
+    b: {part: 'fan 9WPA0824P4G001'}
+    harness_plug_a: 105308-1204
+    wiring: table
+    open: 'wire colours of the fan MEM'
+    pins:
+      - {a: '1', b: black, signal: GND, kind: gnd, max_a: 1.09, net_a: GND}
+      - {a: '2', b: red, signal: '+V_FAN', kind: power, v: 23.5, dir: a>b, max_a: 1.09, net_a: '+V_FAN1'}
+      - {a: '3', b: yellow, signal: TACH, kind: od, v: 3.3, dir: b>a, net_a: TACH1_J}
+      - {a: '4', b: brown, signal: PWM, kind: od, v: 5, dir: a>b, net_a: PWM1_J, note: 'open drain. The fan must have the pull-up'}
+
+  - id: W11
+    what: 'RK-NAV, supply and RS-422'
+    a: {board: RK-NET, ref: J7}
+    b: {board: RK-NAV, ref: J1}
+    harness_plug_a: 105308-1210
+    harness_plug_b: 105308-1210
+    wiring: straight
+    twisted_pairs: [[3, 4], [5, 6], [7, 8], [9, 10]]
+    pins:
+      - {a: '1', b: '1', signal: '+12V_NAV', kind: power, v: 12, dir: a>b, max_a: 0.29, net_a: '+12V_NAV', net_b: '+12V'}
+      - {a: '2', b: '2', signal: GND, kind: gnd, max_a: 0.29, net_a: GND, net_b: GND}
+      - {a: '3', b: '3', signal: NAV_TX_P, kind: diff, pair: NAV_TX, dir: b>a, net_a: NAV_TX_P, net_b: TX_P}
+      - {a: '4', b: '4', signal: NAV_TX_N, kind: diff, pair: NAV_TX, dir: b>a, net_a: NAV_TX_N, net_b: TX_N}
+      - {a: '5', b: '5', signal: NAV_RX_P, kind: diff, pair: NAV_RX, dir: a>b, net_a: NAV_RX_P, net_b: RX_P}
+      - {a: '6', b: '6', signal: NAV_RX_N, kind: diff, pair: NAV_RX, dir: a>b, net_a: NAV_RX_N, net_b: RX_N}
+      - {a: '7', b: '7', signal: PPS_P, kind: diff, pair: PPS, dir: b>a, net_a: NAV_PPS_P, net_b: PPS_P}
+      - {a: '8', b: '8', signal: PPS_N, kind: diff, pair: PPS, dir: b>a, net_a: NAV_PPS_N, net_b: PPS_N}
+      - {a: '9', b: '9', signal: FSYNC_P, kind: diff, pair: FSYNC, dir: b>a, net_a: NAV_FSYNC_P, net_b: FSYNC_P}
+      - {a: '10', b: '10', signal: FSYNC_N, kind: diff, pair: FSYNC, dir: b>a, net_a: NAV_FSYNC_N, net_b: FSYNC_N}
+
+  - id: W12a
+    what: 'camera trigger to RK-CAM4 A'
+    a: {board: RK-NET, ref: J8}
+    b: {board: RK-CAM4-A, ref: J7}
+    harness_plug_a: SHR-04V-S
+    harness_plug_b: SHR-04V-S
+    wiring: straight
+    pins:
+      - {a: '1', b: '1', signal: FSYNC, kind: single, v: 3.3, dir: a>b, net_a: FSYNC_A, net_b: /Connectors/FSYNC_IN}
+      - {a: '2', b: '2', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '3', b: '3', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '4', b: '4', signal: open, kind: nc, net_a: unconnected-(J8-Pin_4-Pad4), net_b: unconnected-(J7-Pad4)}
+
+  - id: W12b
+    what: 'camera trigger to RK-CAM4 B'
+    a: {board: RK-NET, ref: J9}
+    b: {board: RK-CAM4-B, ref: J7}
+    harness_plug_a: SHR-04V-S
+    harness_plug_b: SHR-04V-S
+    wiring: straight
+    pins:
+      - {a: '1', b: '1', signal: FSYNC, kind: single, v: 3.3, dir: a>b, net_a: FSYNC_B, net_b: /Connectors/FSYNC_IN}
+      - {a: '2', b: '2', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '3', b: '3', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '4', b: '4', signal: open, kind: nc, net_a: unconnected-(J9-Pin_4-Pad4), net_b: unconnected-(J7-Pad4)}
+
+  - id: W13
+    what: 'service UART, RK-PWR to the module'
+    a: {board: RK-PWR, ref: J12}
+    b: {board: RK-NET, ref: J12}
+    harness_plug_a: SHR-04V-S
+    harness_plug_b: SHR-04V-S
+    wiring: straight
+    pins:
+      - {a: '1', b: '1', signal: open, kind: nc, net_a: UART_3V3, net_b: SVC_3V3, note: 'no wire. 3.3 V on RK-PWR through 100 ohm, open on RK-NET (R120 not fitted)'}
+      - {a: '2', b: '2', signal: SUP_TX, kind: single, v: 3.3, dir: a>b, net_a: UART_TX_J, net_b: SUP_TX_3V3}
+      - {a: '3', b: '3', signal: SUP_RX, kind: single, v: 3.3, dir: b>a, net_a: UART_RX_J, net_b: SUP_RX_3V3}
+      - {a: '4', b: '4', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+
+  - id: W14a
+    what: 'camera data, 50 way flat cable to RK-CAM4 A'
+    a: {board: RK-CAM4-A, ref: J6}
+    b: {board: RK-CAR, ref: J11}
+    harness_plug_a: '687750050002'
+    harness_plug_b: '687750050002'
+    wiring: straight
+    geometry: {type: ffc, contacts: opposite, length_mm: 50}
+    pins:
+      - {a: '1', b: '1', signal: CSI0_D3_N, kind: diff, pair: CSI0_D3, dir: a>b, net_a: /Connectors/CSI0.D3_N, net_b: /CSI/CAM0.CSI3_D1-}
+      - {a: '2', b: '2', signal: CSI0_D3_P, kind: diff, pair: CSI0_D3, dir: a>b, net_a: /Connectors/CSI0.D3_P, net_b: '/CSI/CAM0.CSI3_D1+'}
+      - {a: '3', b: '3', signal: CSI0_D2_N, kind: diff, pair: CSI0_D2, dir: a>b, net_a: /Connectors/CSI0.D2_N, net_b: /CSI/CAM0.CSI3_D0-}
+      - {a: '4', b: '4', signal: CSI0_D2_P, kind: diff, pair: CSI0_D2, dir: a>b, net_a: /Connectors/CSI0.D2_P, net_b: '/CSI/CAM0.CSI3_D0+'}
+      - {a: '5', b: '5', signal: CSI0_D1_N, kind: diff, pair: CSI0_D1, dir: a>b, net_a: /Connectors/CSI0.D1_N, net_b: /CSI/CAM0.CSI2_D1-}
+      - {a: '6', b: '6', signal: CSI0_D1_P, kind: diff, pair: CSI0_D1, dir: a>b, net_a: /Connectors/CSI0.D1_P, net_b: '/CSI/CAM0.CSI2_D1+'}
+      - {a: '7', b: '7', signal: CSI0_D0_N, kind: diff, pair: CSI0_D0, dir: a>b, net_a: /Connectors/CSI0.D0_N, net_b: /CSI/CAM0.CSI2_D0-}
+      - {a: '8', b: '8', signal: CSI0_D0_P, kind: diff, pair: CSI0_D0, dir: a>b, net_a: /Connectors/CSI0.D0_P, net_b: '/CSI/CAM0.CSI2_D0+'}
+      - {a: '9', b: '9', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '10', b: '10', signal: CSI0_CLK_N, kind: diff, pair: CSI0_CLK, dir: a>b, net_a: /Connectors/CSI0.CLK_N, net_b: /CSI/CAM0.CSI2_CLK-}
+      - {a: '11', b: '11', signal: CSI0_CLK_P, kind: diff, pair: CSI0_CLK, dir: a>b, net_a: /Connectors/CSI0.CLK_P, net_b: '/CSI/CAM0.CSI2_CLK+'}
+      - {a: '12', b: '12', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '13', b: '13', signal: open, kind: nc, net_a: unconnected-(J6-Pad13), net_b: unconnected-(J11-Pad13)}
+      - {a: '14', b: '14', signal: open, kind: nc, net_a: unconnected-(J6-Pad14), net_b: unconnected-(J11-Pad14)}
+      - {a: '15', b: '15', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '16', b: '16', signal: open, kind: nc, net_a: unconnected-(J6-Pad16), net_b: unconnected-(J11-Pad16)}
+      - {a: '17', b: '17', signal: open, kind: nc, net_a: unconnected-(J6-Pad17), net_b: unconnected-(J11-Pad17)}
+      - {a: '18', b: '18', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '19', b: '19', signal: CSI1_D3_N, kind: diff, pair: CSI1_D3, dir: a>b, net_a: /Connectors/CSI1.D3_N, net_b: /CSI/CAM1.CSI1_D1-}
+      - {a: '20', b: '20', signal: CSI1_D3_P, kind: diff, pair: CSI1_D3, dir: a>b, net_a: /Connectors/CSI1.D3_P, net_b: '/CSI/CAM1.CSI1_D1+'}
+      - {a: '21', b: '21', signal: CSI1_D2_N, kind: diff, pair: CSI1_D2, dir: a>b, net_a: /Connectors/CSI1.D2_N, net_b: /CSI/CAM1.CSI1_D0-}
+      - {a: '22', b: '22', signal: CSI1_D2_P, kind: diff, pair: CSI1_D2, dir: a>b, net_a: /Connectors/CSI1.D2_P, net_b: '/CSI/CAM1.CSI1_D0+'}
+      - {a: '23', b: '23', signal: CSI1_D1_N, kind: diff, pair: CSI1_D1, dir: a>b, net_a: /Connectors/CSI1.D1_N, net_b: /CSI/CAM1.CSI0_D1-}
+      - {a: '24', b: '24', signal: CSI1_D1_P, kind: diff, pair: CSI1_D1, dir: a>b, net_a: /Connectors/CSI1.D1_P, net_b: '/CSI/CAM1.CSI0_D1+'}
+      - {a: '25', b: '25', signal: CSI1_D0_N, kind: diff, pair: CSI1_D0, dir: a>b, net_a: /Connectors/CSI1.D0_N, net_b: /CSI/CAM1.CSI0_D0-}
+      - {a: '26', b: '26', signal: CSI1_D0_P, kind: diff, pair: CSI1_D0, dir: a>b, net_a: /Connectors/CSI1.D0_P, net_b: '/CSI/CAM1.CSI0_D0+'}
+      - {a: '27', b: '27', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '28', b: '28', signal: CSI1_CLK_N, kind: diff, pair: CSI1_CLK, dir: a>b, net_a: /Connectors/CSI1.CLK_N, net_b: /CSI/CAM1.CSI0_CLK-}
+      - {a: '29', b: '29', signal: CSI1_CLK_P, kind: diff, pair: CSI1_CLK, dir: a>b, net_a: /Connectors/CSI1.CLK_P, net_b: '/CSI/CAM1.CSI0_CLK+'}
+      - {a: '30', b: '30', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '31', b: '31', signal: open, kind: nc, net_a: unconnected-(J6-Pad31), net_b: unconnected-(J11-Pad31)}
+      - {a: '32', b: '32', signal: TRIG0, kind: single, v: 3.3, dir: b>a, net_a: Net-(J6-Pad32), net_b: /CSI/VSYNC_CAM0_3V3}
+      - {a: '33', b: '33', signal: open, kind: nc, net_a: unconnected-(J6-Pad33), net_b: unconnected-(J11-Pad33)}
+      - {a: '34', b: '34', signal: open, kind: nc, net_a: Net-(J6-Pad34), net_b: /CSI/VSYNC_CAM1_3V3, note: 'TRIG1 of RK-CAR stops at R10, not fitted. The trigger comes over W12'}
+      - {a: '35', b: '35', signal: open, kind: nc, net_a: unconnected-(J6-Pad35), net_b: unconnected-(J11-Pad35)}
+      - {a: '36', b: '36', signal: open, kind: nc, net_a: unconnected-(J6-Pad36), net_b: unconnected-(J11-Pad36)}
+      - {a: '37', b: '37', signal: open, kind: nc, net_a: unconnected-(J6-Pad37), net_b: unconnected-(J11-Pad37)}
+      - {a: '38', b: '38', signal: open, kind: nc, net_a: unconnected-(J6-Pad38), net_b: unconnected-(J11-Pad38)}
+      - {a: '39', b: '39', signal: I2C_SDA, kind: od, v: 3.3, dir: io, net_a: /Connectors/SDA_CAM0, net_b: Net-(J11-Pad39)}
+      - {a: '40', b: '40', signal: I2C_SCL, kind: od, v: 3.3, dir: b>a, net_a: /Connectors/SCL_CAM0, net_b: Net-(J11-Pad40)}
+      - {a: '41', b: '41', signal: open, kind: nc, net_a: /Connectors/SDA_CAM1, net_b: Net-(J11-Pad41), note: 'second I2C stops at R12, not fitted'}
+      - {a: '42', b: '42', signal: open, kind: nc, net_a: /Connectors/SCL_CAM1, net_b: Net-(J11-Pad42), note: 'second I2C stops at R14, not fitted'}
+      - {a: '43', b: '43', signal: open, kind: nc, net_a: unconnected-(J6-Pad43), net_b: unconnected-(J11-Pad43)}
+      - {a: '44', b: '44', signal: open, kind: nc, net_a: unconnected-(J6-Pad44), net_b: unconnected-(J11-Pad44)}
+      - {a: '45', b: '45', signal: open, kind: nc, net_a: unconnected-(J6-Pad45), net_b: unconnected-(J11-Pad45)}
+      - {a: '46', b: '46', signal: open, kind: nc, net_a: unconnected-(J6-Pad46), net_b: unconnected-(J11-Pad46)}
+      - {a: '47', b: '47', signal: FFC_3V3, kind: power, v: 3.3, dir: b>a, max_a: 0.2, net_a: /Connectors/FFC_3V3, net_b: /CSI/CSIA_3V3}
+      - {a: '48', b: '48', signal: FFC_3V3, kind: power, v: 3.3, dir: b>a, max_a: 0.2, net_a: /Connectors/FFC_3V3, net_b: /CSI/CSIA_3V3}
+      - {a: '49', b: '49', signal: FFC_5V, kind: power, v: 5, dir: b>a, max_a: 0.1, net_a: /Connectors/FFC_5V, net_b: /CSI/CSIA_5V}
+      - {a: '50', b: '50', signal: FFC_5V, kind: power, v: 5, dir: b>a, max_a: 0.1, net_a: /Connectors/FFC_5V, net_b: /CSI/CSIA_5V}
+
+  - id: W14b
+    what: 'camera data, 50 way flat cable to RK-CAM4 B'
+    a: {board: RK-CAM4-B, ref: J6}
+    b: {board: RK-CAR, ref: J10}
+    harness_plug_a: '687750050002'
+    harness_plug_b: '687750050002'
+    wiring: straight
+    geometry: {type: ffc, contacts: opposite, length_mm: 50}
+    pins:
+      - {a: '1', b: '1', signal: CSI0_D3_N, kind: diff, pair: CSI0_D3, dir: a>b, net_a: /Connectors/CSI0.D3_N, net_b: /CSI/CAM2.CSI5_D1-}
+      - {a: '2', b: '2', signal: CSI0_D3_P, kind: diff, pair: CSI0_D3, dir: a>b, net_a: /Connectors/CSI0.D3_P, net_b: '/CSI/CAM2.CSI5_D1+'}
+      - {a: '3', b: '3', signal: CSI0_D2_N, kind: diff, pair: CSI0_D2, dir: a>b, net_a: /Connectors/CSI0.D2_N, net_b: /CSI/CAM2.CSI5_D0-}
+      - {a: '4', b: '4', signal: CSI0_D2_P, kind: diff, pair: CSI0_D2, dir: a>b, net_a: /Connectors/CSI0.D2_P, net_b: '/CSI/CAM2.CSI5_D0+'}
+      - {a: '5', b: '5', signal: CSI0_D1_N, kind: diff, pair: CSI0_D1, dir: a>b, net_a: /Connectors/CSI0.D1_N, net_b: /CSI/CAM2.CSI4_D1-}
+      - {a: '6', b: '6', signal: CSI0_D1_P, kind: diff, pair: CSI0_D1, dir: a>b, net_a: /Connectors/CSI0.D1_P, net_b: '/CSI/CAM2.CSI4_D1+'}
+      - {a: '7', b: '7', signal: CSI0_D0_N, kind: diff, pair: CSI0_D0, dir: a>b, net_a: /Connectors/CSI0.D0_N, net_b: /CSI/CAM2.CSI4_D0-}
+      - {a: '8', b: '8', signal: CSI0_D0_P, kind: diff, pair: CSI0_D0, dir: a>b, net_a: /Connectors/CSI0.D0_P, net_b: '/CSI/CAM2.CSI4_D0+'}
+      - {a: '9', b: '9', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '10', b: '10', signal: CSI0_CLK_N, kind: diff, pair: CSI0_CLK, dir: a>b, net_a: /Connectors/CSI0.CLK_N, net_b: /CSI/CAM2.CSI4_CLK-}
+      - {a: '11', b: '11', signal: CSI0_CLK_P, kind: diff, pair: CSI0_CLK, dir: a>b, net_a: /Connectors/CSI0.CLK_P, net_b: '/CSI/CAM2.CSI4_CLK+'}
+      - {a: '12', b: '12', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '13', b: '13', signal: open, kind: nc, net_a: unconnected-(J6-Pad13), net_b: unconnected-(J10-Pad13)}
+      - {a: '14', b: '14', signal: open, kind: nc, net_a: unconnected-(J6-Pad14), net_b: unconnected-(J10-Pad14)}
+      - {a: '15', b: '15', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '16', b: '16', signal: open, kind: nc, net_a: unconnected-(J6-Pad16), net_b: unconnected-(J10-Pad16)}
+      - {a: '17', b: '17', signal: open, kind: nc, net_a: unconnected-(J6-Pad17), net_b: unconnected-(J10-Pad17)}
+      - {a: '18', b: '18', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '19', b: '19', signal: CSI1_D3_N, kind: diff, pair: CSI1_D3, dir: a>b, net_a: /Connectors/CSI1.D3_N, net_b: /CSI/CAM3.CSI7_D1-}
+      - {a: '20', b: '20', signal: CSI1_D3_P, kind: diff, pair: CSI1_D3, dir: a>b, net_a: /Connectors/CSI1.D3_P, net_b: '/CSI/CAM3.CSI7_D1+'}
+      - {a: '21', b: '21', signal: CSI1_D2_N, kind: diff, pair: CSI1_D2, dir: a>b, net_a: /Connectors/CSI1.D2_N, net_b: /CSI/CAM3.CSI7_D0-}
+      - {a: '22', b: '22', signal: CSI1_D2_P, kind: diff, pair: CSI1_D2, dir: a>b, net_a: /Connectors/CSI1.D2_P, net_b: '/CSI/CAM3.CSI7_D0+'}
+      - {a: '23', b: '23', signal: CSI1_D1_N, kind: diff, pair: CSI1_D1, dir: a>b, net_a: /Connectors/CSI1.D1_N, net_b: /CSI/CAM3.CSI6_D1-}
+      - {a: '24', b: '24', signal: CSI1_D1_P, kind: diff, pair: CSI1_D1, dir: a>b, net_a: /Connectors/CSI1.D1_P, net_b: '/CSI/CAM3.CSI6_D1+'}
+      - {a: '25', b: '25', signal: CSI1_D0_N, kind: diff, pair: CSI1_D0, dir: a>b, net_a: /Connectors/CSI1.D0_N, net_b: /CSI/CAM3.CSI6_D0-}
+      - {a: '26', b: '26', signal: CSI1_D0_P, kind: diff, pair: CSI1_D0, dir: a>b, net_a: /Connectors/CSI1.D0_P, net_b: '/CSI/CAM3.CSI6_D0+'}
+      - {a: '27', b: '27', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '28', b: '28', signal: CSI1_CLK_N, kind: diff, pair: CSI1_CLK, dir: a>b, net_a: /Connectors/CSI1.CLK_N, net_b: /CSI/CAM3.CSI6_CLK-}
+      - {a: '29', b: '29', signal: CSI1_CLK_P, kind: diff, pair: CSI1_CLK, dir: a>b, net_a: /Connectors/CSI1.CLK_P, net_b: '/CSI/CAM3.CSI6_CLK+'}
+      - {a: '30', b: '30', signal: GND, kind: gnd, net_a: GND, net_b: GND}
+      - {a: '31', b: '31', signal: open, kind: nc, net_a: unconnected-(J6-Pad31), net_b: unconnected-(J10-Pad31)}
+      - {a: '32', b: '32', signal: TRIG0, kind: single, v: 3.3, dir: b>a, net_a: Net-(J6-Pad32), net_b: /CSI/VSYNC_CAM2_3V3}
+      - {a: '33', b: '33', signal: open, kind: nc, net_a: unconnected-(J6-Pad33), net_b: unconnected-(J10-Pad33)}
+      - {a: '34', b: '34', signal: open, kind: nc, net_a: Net-(J6-Pad34), net_b: /CSI/VSYNC_CAM3_3V3, note: 'TRIG1 of RK-CAR stops at R10, not fitted. The trigger comes over W12'}
+      - {a: '35', b: '35', signal: open, kind: nc, net_a: unconnected-(J6-Pad35), net_b: unconnected-(J10-Pad35)}
+      - {a: '36', b: '36', signal: open, kind: nc, net_a: unconnected-(J6-Pad36), net_b: unconnected-(J10-Pad36)}
+      - {a: '37', b: '37', signal: open, kind: nc, net_a: unconnected-(J6-Pad37), net_b: unconnected-(J10-Pad37)}
+      - {a: '38', b: '38', signal: open, kind: nc, net_a: unconnected-(J6-Pad38), net_b: unconnected-(J10-Pad38)}
+      - {a: '39', b: '39', signal: I2C_SDA, kind: od, v: 3.3, dir: io, net_a: /Connectors/SDA_CAM0, net_b: Net-(J10-Pad39)}
+      - {a: '40', b: '40', signal: I2C_SCL, kind: od, v: 3.3, dir: b>a, net_a: /Connectors/SCL_CAM0, net_b: Net-(J10-Pad40)}
+      - {a: '41', b: '41', signal: open, kind: nc, net_a: /Connectors/SDA_CAM1, net_b: Net-(J10-Pad41), note: 'second I2C stops at R12, not fitted'}
+      - {a: '42', b: '42', signal: open, kind: nc, net_a: /Connectors/SCL_CAM1, net_b: Net-(J10-Pad42), note: 'second I2C stops at R14, not fitted'}
+      - {a: '43', b: '43', signal: open, kind: nc, net_a: unconnected-(J6-Pad43), net_b: unconnected-(J10-Pad43)}
+      - {a: '44', b: '44', signal: open, kind: nc, net_a: unconnected-(J6-Pad44), net_b: unconnected-(J10-Pad44)}
+      - {a: '45', b: '45', signal: open, kind: nc, net_a: unconnected-(J6-Pad45), net_b: unconnected-(J10-Pad45)}
+      - {a: '46', b: '46', signal: open, kind: nc, net_a: unconnected-(J6-Pad46), net_b: unconnected-(J10-Pad46)}
+      - {a: '47', b: '47', signal: FFC_3V3, kind: power, v: 3.3, dir: b>a, max_a: 0.2, net_a: /Connectors/FFC_3V3, net_b: /CSI/CSIB_3V3}
+      - {a: '48', b: '48', signal: FFC_3V3, kind: power, v: 3.3, dir: b>a, max_a: 0.2, net_a: /Connectors/FFC_3V3, net_b: /CSI/CSIB_3V3}
+      - {a: '49', b: '49', signal: FFC_5V, kind: power, v: 5, dir: b>a, max_a: 0.1, net_a: /Connectors/FFC_5V, net_b: /CSI/CSIB_5V}
+      - {a: '50', b: '50', signal: FFC_5V, kind: power, v: 5, dir: b>a, max_a: 0.1, net_a: /Connectors/FFC_5V, net_b: /CSI/CSIB_5V}
+
+  - id: W15.0
+    what: 'coax to camera C0'
+    a: {board: RK-CAM4-A, ref: J2}
+    b: {part: 'camera C0'}
+    harness_plug_a: 'FAKRA jack code Z'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GMSL_C0, kind: rf, v: 12, dir: io, max_a: 0.6, net_a: /Connectors/PoCA}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.6, net_a: GND}
+
+  - id: W15.1
+    what: 'coax to camera C1'
+    a: {board: RK-CAM4-A, ref: J3}
+    b: {part: 'camera C1'}
+    harness_plug_a: 'FAKRA jack code Z'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GMSL_C1, kind: rf, v: 12, dir: io, max_a: 0.6, net_a: /Connectors/PoCB}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.6, net_a: GND}
+
+  - id: W15.2
+    what: 'coax to camera C2'
+    a: {board: RK-CAM4-A, ref: J4}
+    b: {part: 'camera C2'}
+    harness_plug_a: 'FAKRA jack code Z'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GMSL_C2, kind: rf, v: 12, dir: io, max_a: 0.6, net_a: /Connectors/PoCC}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.6, net_a: GND}
+
+  - id: W15.3
+    what: 'coax to camera C3'
+    a: {board: RK-CAM4-A, ref: J5}
+    b: {part: 'camera C3'}
+    harness_plug_a: 'FAKRA jack code Z'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GMSL_C3, kind: rf, v: 12, dir: io, max_a: 0.6, net_a: /Connectors/PoCD}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.6, net_a: GND}
+
+  - id: W15.4
+    what: 'coax to camera C4'
+    a: {board: RK-CAM4-B, ref: J2}
+    b: {part: 'camera C4'}
+    harness_plug_a: 'FAKRA jack code Z'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GMSL_C4, kind: rf, v: 12, dir: io, max_a: 0.6, net_a: /Connectors/PoCA}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.6, net_a: GND}
+
+  - id: W15.5
+    what: 'coax to camera C5'
+    a: {board: RK-CAM4-B, ref: J3}
+    b: {part: 'camera C5'}
+    harness_plug_a: 'FAKRA jack code Z'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GMSL_C5, kind: rf, v: 12, dir: io, max_a: 0.6, net_a: /Connectors/PoCB}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.6, net_a: GND}
+
+  - id: W16a
+    what: 'antenna A0, main'
+    a: {board: RK-NAV, ref: J2}
+    b: {part: 'antenna A0'}
+    harness_plug_a: 'SMA plug'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GNSS, kind: rf, v: 3.3, dir: io, max_a: 0.05, net_a: RF_MAIN}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.05, net_a: GND}
+
+  - id: W16b
+    what: 'antenna A1, heading'
+    a: {board: RK-NAV, ref: J3}
+    b: {part: 'antenna A1'}
+    harness_plug_a: 'SMA plug'
+    wiring: table
+    pins:
+      - {a: '1', b: centre, signal: GNSS, kind: rf, v: 3.3, dir: io, max_a: 0.05, net_a: RF_HEAD}
+      - {a: '2', b: screen, signal: GND, kind: gnd, max_a: 0.05, net_a: GND}
+
+  - id: W17
+    what: 'inside fan'
+    a: {board: RK-CAR, ref: J15}
+    b: {part: 'fan 9GA0612P6G001'}
+    harness_plug_a: 51021-0400
+    wiring: table
+    open: 'wire colours of the fan MEM'
+    pins:
+      - {a: '1', b: black, signal: GND, kind: gnd, max_a: 0.26, net_a: GND}
+      - {a: '2', b: red, signal: FAN_VDD, kind: power, v: 12, dir: a>b, max_a: 0.26, net_a: /Peripherals/FAN_VDD}
+      - {a: '3', b: yellow, signal: TACH, kind: od, v: 5, dir: b>a, net_a: /Peripherals/FAN_TACH_5V, note: 'pull-up inside the level shifter U51'}
+      - {a: '4', b: brown, signal: PWM, kind: od, v: 5, dir: a>b, net_a: /Peripherals/FAN_PWM_5V, note: 'pull-up inside the level shifter U51'}
+
+  - id: FMC
+    what: 'board stack, 10 mm'
+    a: {board: RK-NET, ref: J1}
+    b: {board: RK-CAR, ref: J18}
+    wiring: straight
+    geometry: {type: stack}
+    rest: 'every other pin is ground on both boards or open on RK-NET'
+    pins:
+      - {a: C35, b: C35, signal: '+12V_FMC', kind: power, v: 12, dir: b>a, max_a: 0.16, net_a: '+12V_FMC', net_b: '/Expansion connector/+12V_FMC'}
+      - {a: C37, b: C37, signal: '+12V_FMC', kind: power, v: 12, dir: b>a, max_a: 0.16, net_a: '+12V_FMC', net_b: '/Expansion connector/+12V_FMC'}
+      - {a: L36, b: L36, signal: '+12V_FMC', kind: power, v: 12, dir: b>a, max_a: 0.16, net_a: '+12V_FMC', net_b: '/Expansion connector/+12V_FMC'}
+      - {a: L37, b: L37, signal: '+12V_FMC', kind: power, v: 12, dir: b>a, max_a: 0.16, net_a: '+12V_FMC', net_b: '/Expansion connector/+12V_FMC'}
+      - {a: L40, b: L40, signal: '+12V_FMC', kind: power, v: 12, dir: b>a, max_a: 0.16, net_a: '+12V_FMC', net_b: '/Expansion connector/+12V_FMC'}
+      - {a: E39, b: E39, signal: V_ADJ, kind: power, v: 1.8, dir: b>a, max_a: 0.05, net_a: V_ADJ, net_b: '/Expansion connector/+V_{ADJ}'}
+      - {a: F40, b: F40, signal: V_ADJ, kind: power, v: 1.8, dir: b>a, max_a: 0.05, net_a: V_ADJ, net_b: '/Expansion connector/+V_{ADJ}'}
+      - {a: G39, b: G39, signal: V_ADJ, kind: power, v: 1.8, dir: b>a, max_a: 0.05, net_a: V_ADJ, net_b: '/Expansion connector/+V_{ADJ}'}
+      - {a: H40, b: H40, signal: V_ADJ, kind: power, v: 1.8, dir: b>a, max_a: 0.05, net_a: V_ADJ, net_b: '/Expansion connector/+V_{ADJ}'}
+      - {a: Z28, b: Z28, signal: PCIE_TX_N, kind: diff, pair: PCIE_TX, dir: a>b, net_a: PCIE_TXC_N, net_b: '/Expansion connector/PER0_C2_P'}
+      - {a: Z29, b: Z29, signal: PCIE_TX_P, kind: diff, pair: PCIE_TX, dir: a>b, net_a: PCIE_TXC_P, net_b: '/Expansion connector/PER0_C2_N'}
+      - {a: Z32, b: Z32, signal: PCIE_CLK_N, kind: diff, pair: PCIE_CLK, dir: b>a, net_a: PCIE_CLK_N, net_b: '/Expansion connector/PCIe_{C2x1}.CLK-'}
+      - {a: Z33, b: Z33, signal: PCIE_CLK_P, kind: diff, pair: PCIE_CLK, dir: b>a, net_a: PCIE_CLK_P, net_b: '/Expansion connector/PCIe_{C2x1}.CLK+'}
+      - {a: Z36, b: Z36, signal: PCIE_RX_N, kind: diff, pair: PCIE_RX, dir: b>a, net_a: PCIE_RX_N, net_b: '/Expansion connector/PET0_C2_N'}
+      - {a: Z37, b: Z37, signal: PCIE_RX_P, kind: diff, pair: PCIE_RX, dir: b>a, net_a: PCIE_RX_P, net_b: '/Expansion connector/PET0_C2_P'}
+      - {a: C14, b: C14, signal: PCIE_RST, kind: single, v: 3.3, dir: b>a, net_a: PCIE_RST_N, net_b: '/Expansion connector/PCIe_{C2x1}.~{RST}'}
+      - {a: C15, b: C15, signal: PCIE_CLKREQ, kind: od, v: 3.3, dir: a>b, net_a: PCIE_CLKREQ_N, net_b: '/Expansion connector/PCIe_{C2x1}.~{CLKREQ}', note: 'pulled low on RK-NET, the clock always runs'}
+      - {a: G18, b: G18, signal: SPI1_CS0, kind: single, v: 1.8, dir: b>a, net_a: SPI1_CS0_1V8, net_b: '/Expansion connector/SPI1.~{CS0}'}
+      - {a: G19, b: G19, signal: SPI1_CS1, kind: single, v: 1.8, dir: b>a, net_a: SPI1_CS1_1V8, net_b: '/Expansion connector/SPI1.~{CS1}'}
+      - {a: G21, b: G21, signal: SPI1_MISO, kind: single, v: 1.8, dir: a>b, net_a: SPI1_MISO_1V8, net_b: '/Expansion connector/SPI1.MISO'}
+      - {a: G22, b: G22, signal: SPI1_MOSI, kind: single, v: 1.8, dir: b>a, net_a: SPI1_MOSI_1V8, net_b: '/Expansion connector/SPI1.MOSI'}
+      - {a: G24, b: G24, signal: SPI1_SCK, kind: single, v: 1.8, dir: b>a, net_a: SPI1_SCK_1V8, net_b: '/Expansion connector/SPI1.SCK'}
+      - {a: G25, b: G25, signal: SPI2_CS0, kind: single, v: 1.8, dir: b>a, net_a: SPI2_CS0_1V8, net_b: '/Expansion connector/SPI2.~{CS0}'}
+      - {a: G27, b: G27, signal: SPI2_SCK, kind: single, v: 1.8, dir: b>a, net_a: SPI2_SCK_1V8, net_b: '/Expansion connector/SPI2.SCK'}
+      - {a: G28, b: G28, signal: SPI2_MISO, kind: single, v: 1.8, dir: a>b, net_a: SPI2_MISO_1V8, net_b: '/Expansion connector/SPI2.MISO'}
+      - {a: G30, b: G30, signal: SPI2_MOSI, kind: single, v: 1.8, dir: b>a, net_a: SPI2_MOSI_1V8, net_b: '/Expansion connector/SPI2.MOSI'}
+      - {a: G31, b: G31, signal: SPI3_CS0, kind: single, v: 1.8, dir: b>a, net_a: SPI3_CS0_1V8, net_b: '/Expansion connector/SPI3.~{CS0}'}
+      - {a: H31, b: H31, signal: SPI3_CS1, kind: single, v: 1.8, dir: b>a, net_a: SPI3_CS1_1V8, net_b: '/Expansion connector/SPI3.~{CS1}'}
+      - {a: H29, b: H29, signal: SPI3_SCK, kind: single, v: 1.8, dir: b>a, net_a: SPI3_SCK_1V8, net_b: '/Expansion connector/SPI3.SCK'}
+      - {a: H28, b: H28, signal: SPI3_MOSI, kind: single, v: 1.8, dir: b>a, net_a: SPI3_MOSI_1V8, net_b: '/Expansion connector/SPI3.MOSI'}
+      - {a: H32, b: H32, signal: SPI3_MISO, kind: single, v: 1.8, dir: a>b, net_a: SPI3_MISO_1V8, net_b: '/Expansion connector/SPI3.MISO'}
+      - {a: H25, b: H25, signal: CAN_INT0, kind: single, v: 1.8, dir: a>b, net_a: CAN_INT0_1V8, net_b: '/Expansion connector/GPIO.18'}
+      - {a: H26, b: H26, signal: CAN_INT1, kind: single, v: 1.8, dir: a>b, net_a: CAN_INT1_1V8, net_b: '/Expansion connector/GPIO.20'}
+      - {a: C26, b: C26, signal: CAN_INT2, kind: single, v: 1.8, dir: a>b, net_a: CAN_INT2_1V8, net_b: '/Expansion connector/GPIO.21'}
+      - {a: C27, b: C27, signal: CAN_INT3, kind: single, v: 1.8, dir: a>b, net_a: CAN_INT3_1V8, net_b: '/Expansion connector/GPIO.27'}
+      - {a: G16, b: G16, signal: CAN_INT4, kind: single, v: 1.8, dir: a>b, net_a: CAN_INT4_1V8, net_b: '/Expansion connector/I2S3.SDIN'}
+      - {a: G12, b: G12, signal: SW_RST, kind: single, v: 1.8, dir: b>a, net_a: SW_RST_1V8, net_b: '/Expansion connector/I2S3.CLK'}
+      - {a: G15, b: G15, signal: SW_INT, kind: single, v: 1.8, dir: a>b, net_a: SW_INT_1V8, net_b: '/Expansion connector/I2S3.SDOUT'}
+      - {a: G13, b: G13, signal: PPS, kind: single, v: 1.8, dir: a>b, net_a: PPS_1V8, net_b: '/Expansion connector/I2S3.FS'}
+      - {a: H13, b: H13, signal: PPS_CAN2_DIN, kind: single, v: 1.8, dir: a>b, net_a: PPS_H13_1V8, net_b: '/Expansion connector/CAN2.DIN'}
+      - {a: D11, b: D11, signal: UART2_TX, kind: single, v: 1.8, dir: b>a, net_a: UART2_TX_1V8, net_b: '/Expansion connector/UART2.TX'}
+      - {a: D12, b: D12, signal: UART2_RX, kind: single, v: 1.8, dir: a>b, net_a: UART2_RX_1V8, net_b: '/Expansion connector/UART2.RX'}
+      - {a: D17, b: D17, signal: UART5_TX, kind: single, v: 1.8, dir: b>a, net_a: UART5_TX_1V8, net_b: '/Expansion connector/UART5.TX'}
+      - {a: D18, b: D18, signal: UART5_RX, kind: single, v: 1.8, dir: a>b, net_a: UART5_RX_1V8, net_b: '/Expansion connector/UART5.RX'}
+      - {a: F1, b: F1, signal: PG_M2C, kind: od, v: 1.8, dir: a>b, net_a: PG_M2C, net_b: '/Expansion connector/FMC_PG_M2C'}
+      - {a: D23, b: D23, signal: I2C7_SDA, kind: od, v: 1.8, dir: io, net_a: I2C7_SDA_1V8, net_b: '/Expansion connector/I2C7.SDA'}
+      - {a: D24, b: D24, signal: I2C7_SCL, kind: od, v: 1.8, dir: b>a, net_a: I2C7_SCL_1V8, net_b: '/Expansion connector/I2C7.SCL'}
+      - {a: Z1, b: Z1, signal: CARD_PRESENT, kind: gnd, net_a: GND, net_b: '/Expansion connector/FMC_PRESENT'}
+      - {a: H2, b: H2, signal: CARD_PRESENT, kind: gnd, net_a: GND, net_b: Net-(J18-PadH02)}
+      - {a: C39, b: C39, signal: open, kind: nc, net_a: FMC_3V3_UNUSED, net_b: '/Expansion connector/+3V3_FMC', note: '3.3 V, not used on RK-NET'}
+      - {a: D36, b: D36, signal: open, kind: nc, net_a: FMC_3V3_UNUSED, net_b: '/Expansion connector/+3V3_FMC', note: '3.3 V, not used on RK-NET'}
+      - {a: D38, b: D38, signal: open, kind: nc, net_a: FMC_3V3_UNUSED, net_b: '/Expansion connector/+3V3_FMC', note: '3.3 V, not used on RK-NET'}
+      - {a: D40, b: D40, signal: open, kind: nc, net_a: FMC_3V3_UNUSED, net_b: '/Expansion connector/+3V3_FMC', note: '3.3 V, not used on RK-NET'}
+      - {a: J39, b: J39, signal: open, kind: nc, net_a: FMC_VIO_B_UNUSED, net_b: Net-(J18-PadJ39)}
+      - {a: K40, b: K40, signal: open, kind: nc, net_a: FMC_VIO_B_UNUSED, net_b: Net-(J18-PadK40)}
+
+# Chips at the ends of the signals. Role of each pin, seen from the chip: out, in, io, od, contact, out+, out-, in+, in-, io+, io-.
+# Pin numbers from memory of the data sheets (MEM), or from the symbol where the file has one. through = pins joined by the logic of the chip.
+# fn = text that the pin name in the file must contain. group = the supply group of the chip, see rails. off_safe = its pins may be driven while it
+# has no supply (partial power-down or fail-safe inputs, all MEM).
+chips:
+  RK-CAR:
+    J1:
+      part: Jetson T4000 or T5000 on the module socket
+      group: carrier rails
+      off_safe: false       # NVIDIA does not allow driven pins on a module without supply (MEM)
+      from: pin names of the upstream symbol
+      pins: {C58: out, C56: in, J58: out, H58: in, D10: out, E11: in, E27: od, E26: od, D61: od, E60: od, J4: in, H16: out, H17: in, G18: in, F58: in, G19: in, J18: in, H5: in, K6: in, J5: in,
+        E55: out, B56: out, J57: out, D55: out, A56: in, D60: out, E61: out, F60: out, D62: in, C57: out, E56: out, F55: out, G56: out, D56: in, K21: out+, K20: out-, B21: in+, B20: in-, E15: out+, E14: out-,
+        B54: out, A54: out, C4: out, D5: out, B43: in+, B42: in-, A41: in+, A42: in-, C42: in+, C41: in-, E45: in+, E44: in-, G44: in+, G45: in-, F43: in+, F42: in-, E42: in+, E41: in-, E39: in+, E38: in-, G41: in+, G42: in-, J41: in+, J42: in-,
+        F48: in+, F49: in-, G48: in+, G47: in-, E47: in+, E48: in-, D42: in+, D43: in-, D46: in+, D45: in-, J44: in+, J45: in-, K44: in+, K43: in-, H46: in+, H45: in-, A44: in+, A45: in-, C47: in+, C48: in-}
+      fn: {C58: UART2_TX, C56: UART2_RX, J58: UART5_TX, H58: UART5_RX, D10: PEX_C2_RST, E11: PEX_C2_CLKREQ, E27: I2C7_CLK, E26: I2C7_DAT, D61: I2C4_CLK, E60: I2C4_DAT, H16: GPIO61, H17: GPIO62, G18: GPIO57, F58: CAN2_DIN, A56: SPI1_MISO, D55: SPI1_MOSI, J57: SPI1_CLK, D62: SPI2_MISO, F60: SPI2_MOSI, E61: SPI2_CLK, D56: SPI3_MISO, G56: SPI3_MOSI, F55: SPI3_CLK,
+        K21: UPHY_TX4_P, K20: UPHY_TX4_N, B21: UPHY_RX4_P, B20: UPHY_RX4_N}
+    U48: {part: NTS0102 level shifter, from: symbol, group: carrier rails, off_safe: true, pins: {8: out, 5: in}, through: [[5, 8]]}
+    U49: {part: NTS0102 level shifter, from: symbol, group: carrier rails, off_safe: true, pins: {8: out, 5: in}, through: [[5, 8]]}
+    U43: {part: PI4MSD5V9548 I2C switch, from: symbol, group: carrier rails, off_safe: true, pins: {20: od, 19: od, 1: od, 2: od, 5: od, 6: od}, through: [[20, 1], [19, 2], [20, 5], [19, 6]]}
+    U34: {part: FT230X, from: symbol, group: computer in the car, off_safe: true, pins: {6: io+, 7: io-}}
+    U51: {part: NTS0102 level shifter, from: symbol, group: carrier rails, off_safe: true, pins: {8: out, 1: in}}
+  RK-NET:
+    U1: {part: I210-IT, from: MEM, group: carrier rails, off_safe: false, pins: {17: in, 20: out-, 21: out+, 23: in-, 24: in+, 25: in-, 26: in+, 63: in}}
+    U2: {part: KSZ9567S, from: MEM, group: carrier rails, off_safe: false, pins: {94: od, 98: od, 101: od}}
+    U5: {part: TPS62130 power good, from: MEM, group: carrier rails, off_safe: false, pins: {4: od}}
+    U9: {part: PCA9306, from: MEM, group: carrier rails, off_safe: true, pins: {3: od, 4: od, 5: od, 6: od}, through: [[3, 6], [4, 5]]}
+    U10: &can {part: MCP251863, from: MEM, group: carrier rails, off_safe: false, pins: {3: out, 16: io-, 17: io+, 22: in, 23: in, 24: out, 25: in}, through: [[25, 17], [25, 24], [22, 24], [23, 17], [3, 17]]}
+    U11: *can
+    U12: *can
+    U13: *can
+    U14: *can
+    U20: {part: AT24CS02, from: MEM, group: carrier rails, off_safe: false, pins: {1: od, 3: od}}
+    U21: &txu3 {part: TXU0304, from: MEM, group: carrier rails, off_safe: true, pins: {2: in, 3: in, 4: in, 5: out, 10: in, 11: out, 12: out, 13: out}, through: [[2, 13], [3, 12], [4, 11], [10, 5]]}
+    U22: *txu3
+    U23: *txu3
+    U24: *txu3
+    U25: *txu3
+    U26: {part: TXU0204, from: MEM, group: carrier rails, off_safe: true, pins: {2: in, 3: in, 4: out, 5: out, 10: in, 11: in, 12: out, 13: out}, through: [[2, 13], [3, 12], [11, 4], [10, 5]]}
+    U27: {part: SN74LVC1T45 with DIR high (A to B), from: MEM, group: carrier rails, off_safe: true, pins: {3: in, 4: out}, through: [[3, 4]], strap: {5: +3V3}}
+    U28: {part: AM26LV32E, from: MEM, group: carrier rails, off_safe: true, pins: {1: in-, 2: in+, 3: out, 5: out, 6: in+, 7: in-, 9: in-, 10: in+, 11: out}, through: [[2, 3], [1, 3], [6, 5], [7, 5], [10, 11], [9, 11]], strap: {4: +3V3}}
+    U29: {part: THVD1450 as transmitter, from: MEM, group: carrier rails, off_safe: true, pins: {4: in, 6: out+, 7: out-}, through: [[4, 6], [4, 7]], strap: {2: +3V3, 3: +3V3}}
+    U30: {part: 74LVC2G34, from: MEM, group: carrier rails, off_safe: true, pins: {1: in, 3: in, 4: out, 6: out}, through: [[1, 6], [3, 4]]}
+    Q1: {part: BSS138, from: MEM, group: carrier rails, off_safe: false, pins: {1: in}}
+    T1: {part: gigabit transformer, from: board document, pins: {}}
+  RK-NAV:
+    U6: {part: STM32G474, from: MEM, group: carrier rails, off_safe: false, pins: {10: out, 31: out, 32: in}}
+    U9: {part: 74LVC1G157, from: MEM, group: carrier rails, off_safe: true, pins: {4: out}}
+    U10: {part: THVD1451, from: MEM, group: carrier rails, off_safe: true, pins: {2: out, 3: in, 5: out+, 6: out-, 7: in-, 8: in+}, through: [[3, 5], [3, 6], [8, 2], [7, 2]]}
+    U11: {part: THVD1450 as transmitter, from: MEM, group: carrier rails, off_safe: true, pins: {4: in, 6: out+, 7: out-}, through: [[4, 6], [4, 7]], strap: {2: +3V3D, 3: +3V3D}}
+    U12: {part: THVD1450 as transmitter, from: MEM, group: carrier rails, off_safe: true, pins: {4: in, 6: out+, 7: out-}, through: [[4, 6], [4, 7]], strap: {2: +3V3D, 3: +3V3D}}
+  RK-PWR:
+    U33: {part: STM32G474, from: MEM, group: standby, off_safe: false, pins: {22: in, 31: out, 32: in, 39: od, 40: in, 44: od, 41: out, 42: out}}
+    U34: {part: TCAN3413, from: MEM, group: standby, off_safe: true, pins: {6: io-, 7: io+}}
+    U35: {part: CPC1017N, from: MEM, group: standby, off_safe: true, pins: {3: contact, 4: contact}}
+    Q21: {part: BSS138, from: MEM, group: standby, off_safe: true, pins: {1: in, 3: od}, through: [[1, 3]]}
+    Q22: {part: BSS138, from: MEM, group: standby, off_safe: true, pins: {1: in, 3: od}, through: [[1, 3]]}
+  RK-CAM4-A: &cam_chips
+    U1: {part: SN74LV1T125, from: symbol, group: camera output, off_safe: true, pins: {2: in, 4: out}, through: [[2, 4]]}
+    U2: {part: SN74LV1T125, from: symbol, group: camera output, off_safe: true, pins: {2: in, 4: out}, through: [[2, 4]]}
+    U7: {part: MAX96724, from: symbol, group: camera output, off_safe: false, pins: {1: in, 2: in, 3: in, 12: in, 28: od, 29: od, 31: out+, 32: out-, 35: out+, 36: out-, 37: out+, 38: out-, 39: out+, 40: out-, 41: out+, 42: out-, 43: out+, 44: out-, 45: out+, 46: out-, 47: out+, 48: out-, 49: out+, 50: out-, 53: out+, 54: out-},
+      fn: {39: CKA_P, 31: DA0_P, 35: DA1_P, 37: DA2_P, 41: DA3_P, 45: CKB_P, 43: DB0_P, 47: DB1_P, 49: DB2_P, 53: DB3_P}}
+    U8: {part: NTS0102, from: symbol, group: camera output, off_safe: true, pins: {1: od, 4: od, 5: od, 8: od}, through: [[8, 5], [1, 4]]}
+    U9: {part: MAX20087, from: MEM, group: camera cable switch, off_safe: false, pins: {13: od, 14: od}}
+  RK-CAM4-B: *cam_chips
+
+# Paths from chip to chip. Steps are joined by copper and cables, or by one chip through its logic.
+paths:
+  - {name: GNSS and IMU data to the module, steps: [RK-NAV.U6.31, RK-NAV.U10.3, RK-NAV.U10.5, RK-NET.U28.2, RK-NET.U28.3, RK-NET.U26.11, RK-NET.U26.4, RK-CAR.J1.C56]}
+  - {name: commands to RK-NAV, steps: [RK-CAR.J1.C58, RK-NET.U26.2, RK-NET.U26.13, RK-NET.U29.4, RK-NET.U29.6, RK-NAV.U10.8, RK-NAV.U10.2, RK-NAV.U6.32]}
+  - {name: PPS to the network clock, steps: [RK-NAV.U9.4, RK-NAV.U11.4, RK-NAV.U11.6, RK-NET.U28.6, RK-NET.U28.5, RK-NET.U1.63]}
+  - {name: PPS to the module, steps: [RK-NAV.U9.4, RK-NAV.U11.4, RK-NAV.U11.6, RK-NET.U28.6, RK-NET.U28.5, RK-NET.U27.3, RK-NET.U27.4, RK-CAR.J1.G18]}
+  - {name: PPS to CAN2_DIN, steps: [RK-NET.U27.3, RK-NET.U27.4, RK-CAR.J1.F58]}
+  - {name: camera trigger A, steps: [RK-NAV.U6.10, RK-NAV.U12.4, RK-NAV.U12.6, RK-NET.U28.10, RK-NET.U28.11, RK-NET.U30.1, RK-NET.U30.6, RK-CAM4-A.U2.2, RK-CAM4-A.U2.4, RK-CAM4-A.U7.3]}
+  - {name: camera trigger B, steps: [RK-NAV.U6.10, RK-NAV.U12.4, RK-NAV.U12.6, RK-NET.U28.10, RK-NET.U28.11, RK-NET.U30.3, RK-NET.U30.4, RK-CAM4-B.U2.2, RK-CAM4-B.U2.4, RK-CAM4-B.U7.3]}
+  - {name: supervisor to the module, steps: [RK-PWR.U33.31, RK-NET.U26.10, RK-NET.U26.5, RK-CAR.J1.H58]}
+  - {name: module to the supervisor, steps: [RK-CAR.J1.J58, RK-NET.U26.3, RK-NET.U26.12, RK-PWR.U33.32]}
+  - {name: camera I2C A to the deserializer, steps: [RK-CAR.J1.E60, RK-CAR.U43.20, RK-CAR.U43.1, RK-CAM4-A.U8.8, RK-CAM4-A.U8.5, RK-CAM4-A.U7.28]}
+  - {name: camera I2C B to the deserializer, steps: [RK-CAR.J1.E60, RK-CAR.U43.20, RK-CAR.U43.5, RK-CAM4-B.U8.8, RK-CAM4-B.U8.5, RK-CAM4-B.U7.28]}
+  - {name: camera I2C clock A, steps: [RK-CAR.J1.D61, RK-CAR.U43.19, RK-CAR.U43.2, RK-CAM4-A.U8.1, RK-CAM4-A.U8.4, RK-CAM4-A.U7.29]}
+  - {name: camera I2C clock B, steps: [RK-CAR.J1.D61, RK-CAR.U43.19, RK-CAR.U43.6, RK-CAM4-B.U8.1, RK-CAM4-B.U8.4, RK-CAM4-B.U7.29]}
+
+# spec/spec.yaml, interfaces.radar_spi: the test follows chip select and interrupt of each radar from the module to the CAN pins of the plug.
+radar_spi: {board: RK-NET, controllers: [U10, U11, U12, U13, U14], cs_pin: 25, int_pin: 3, canh_pin: 17, canl_pin: 16, plug: J6, supply_plug: J8, supply_board: RK-PWR}
+
+# I2C buses. Each segment lists the chips that answer on it when the switch is set to this segment. strap = net or ground that sets the address.
+i2c:
+  - {name: I2C7 of the module, segment: RK-NET, chips: [{at: RK-NET.U2.98, addr: [0x5F], from: board document}, {at: RK-NET.U20.3, addr: [0x50, 0x58], strap: {}, from: MEM}]}
+  - {name: I2C4 of the module and camera side A, segment: channel 0, chips: [{at: RK-CAR.U43.20, addr: [0x70], strap: {18: GND, 23: GND, 22: GND}}, {at: RK-CAM4-A.U7.28, addr: [0x27], from: board document}, {at: RK-CAM4-A.U9.13, addr: [0x28], from: board document}, {at: cameras C0 to C3 and their serializers, addr: [0x41, 0x42, 0x43, 0x44, 0x11, 0x12, 0x13, 0x14, 0x61, 0x62, 0x63, 0x64], from: board document}]}
+  - {name: I2C4 of the module and camera side B, segment: channel 2, chips: [{at: RK-CAR.U43.20, addr: [0x70], strap: {18: GND, 23: GND, 22: GND}}, {at: RK-CAM4-B.U7.28, addr: [0x27], from: board document}, {at: RK-CAM4-B.U9.13, addr: [0x28], from: board document}, {at: cameras C4 and C5 and their serializers, addr: [0x45, 0x46, 0x15, 0x16, 0x65, 0x66], from: board document}]}
+  - {name: own bus of RK-PWR, segment: RK-PWR, chips: [{at: RK-PWR.U28.23, addr: [0x20], strap: {21: GND}, from: MEM}, {at: RK-PWR.U29.23, addr: [0x21], strap: {21: +3V3}, from: MEM}, {at: RK-PWR.U30.15, addr: [0x22], strap: {1: GND, 2: +3V3, 3: GND}, from: MEM}]}
+
+# Placement of boards that a flat cable joins, from spec/spec.yaml board_layout_in_carrier_coords. The test reads the values there.

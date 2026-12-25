@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += rk_gmsl.o
+rk_gmsl-y := rk_gmsl_main.o rk_gmsl_core.o
+
+# Needs the headers of the vendor's out-of-tree modules.
+ifneq ($(NV_OOT),)
+obj-m += rk_isx031.o
+CFLAGS_rk_isx031.o := -I$(NV_CONFTEST) -I$(NV_OOT)/include
+endif

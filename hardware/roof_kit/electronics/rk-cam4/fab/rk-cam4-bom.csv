@@ -1,10 +1,10 @@
 Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
-1,5,C1 C17 C18 C61 C62,C_10u_25V_0603,C1608X5R1E106M080AC,TDK,C_0603_1608Metric,"SMD Multilayer Ceramic Capacitor, 10 µF, 25 V, 0603 [1608 Metric], ± 20%, X5R, C",yes
-2,29,C2 C3 C4 C6 C7 C8 C9 C19 C20 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C39 C40 C41 C45 C46 C47 C52 C53 C63 C69,C_100n_0402,GRM155R61H104KE14D,Murata,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X5R, GRM Series",yes
+1,5,C1 C17 C18 C61 C62,C_10u_25V_X6S_0603,06033W106MAT2A,KYOCERA AVX,C_0603_1608Metric,"SMD Multilayer Ceramic Capacitor, 10 µF, 25 V, 0603 [1608 Metric], ± 20%, X6S",yes
+2,29,C2 C3 C4 C6 C7 C8 C9 C19 C20 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C39 C40 C41 C45 C46 C47 C52 C53 C63 C69,C_100n_50V_X7R_0402,GRM155R71H104KE14D,Murata,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 0.1 µF, 50 V, 0402 [1005 Metric], ± 10%, X7R",yes
 3,3,C5 C58 C68,C_1u_0402,C1005X6S1A105K050BC,TDK,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 1 µF, 10 V, 0402 [1005 Metric], ± 10%, X6S, C",yes
 4,10,C10 C11 C12 C13 C42 C43 C48 C49 C50 C51,C_10n_0402,GRM155R71H103KA88D,Murata,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 10000 pF, 50 V, 0402 [1005 Metric], ± 10%, X7R, GRM Series",yes
-5,4,C21 C22 C24 C25,C_22u_0402,GRM158R60J226ME01D,Murata,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 22 uF, 4 V, 0402 [1005 Metric], X6S",yes
-6,6,C36 C37 C38 C44 C54 C55,C_10u_0402,CC0402MRX5R5BB106,YAGEO,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X5R, CC Series",yes
+5,4,C21 C22 C24 C25,C_22u_4V_X6S_0402,GRM158C80G226ME01D,Murata,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 22 µF, 4 V, 0402 [1005 Metric], ± 20%, X6S",yes
+6,6,C36 C37 C38 C44 C54 C55,C_10u_6.3V_X6S_0402,GRM155C80J106ME11D,Murata,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 10 µF, 6.3 V, 0402 [1005 Metric], ± 20%, X6S",yes
 7,2,C56 C57,C_33p_0402,04025A330FAT2A,KYOCERA AVX,C_0402_1005Metric,"SMD Multilayer Ceramic Capacitor, 33 pF, 50 V, 0402 [1005 Metric], ± 5%, C0G / NP0, MC",yes
 8,4,C64 C65 C66 C67,C_1u_100V_X7T_0603,GRM188D72A105KE01J,Murata,C_0603_1608Metric,"SMD Multilayer Ceramic Capacitor, 1uF, 100V, 0603, ±10%, X7T",yes
 9,1,D1,SMF4L15A,SMF4L15A,Littelfuse,SOD-123FL,"Unidirectional TVS, 30 kV,  SOD-123FL, 15 V, 600 pF",yes
@@ -14,13 +14,13 @@ Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
 13,4,D21 D22 D23 D24,"PMEG3010CEJ,115","PMEG3010CEJ,115",Nexperia,D_SOD-323F,"Schottky Rectifier, 30 V, 1 A, Single, SOD-323F, 2 Pins, 520 mV",yes
 14,1,F1,F_4A_1206,0466004.NR,Littelfuse,F_1206_3216Metric,"Fuse, Surface Mount, 4 A, Very Fast Acting, 32 V, 32 V, 1206 (3216 Metric), 466",yes
 15,4,H1 H2 H3 H4,Spacer_Drill3.7mm_H6mm_9774060151R,9774060151R,Würth Elektronik,Spacer_Drill3.7mm_H6mm_9774060151R,"Spacer, SMT, Non Stop, Steel, Swage Round, 5.1 mm x 6 mm, M2.5 Thread, WA-SMSI Series",no
-16,1,J1,Molex_Nano-Fit_1x2_SMD_1054301202,105430-1202,Molex,Conn_Molex_Nano-Fit_1x2_SMD_1054301202,"Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit",yes
+16,1,J1,Molex_Nano-Fit_1x2_SMD_1054301102,105430-1102,Molex,Conn_Molex_Nano-Fit_1x2_SMD_1054301202,"Pin Header, Pitch 2.5 mm, 1 Row, 2 Contacts, Nano-Fit, right angle, SMT, tin",yes
 17,4,J2 J3 J4 J5,Conn_FAKRA_7-2287906-0,7-2287906-0,TE Connectivity,Conn_FAKRA_7-2287906-0,"FAKRA, 1 POS, ASSY EDGE MOUNT, 12OCLOCK",yes
 18,1,J6,Conn_FFC_WE_68715014522,68715014522,Würth Elektronik,Conn_FFC_WE_68715014x22,FFC connector,yes
 19,1,J7,JST_SH_1x4_SM04B-SRSS-TB-LF-SN,SM04B-SRSS-TB(LF)(SN),JST Automotive Connectors,Conn_JST_SH_1x4_SM04B-SRSS-TB-LF-SN,"Pin Header, Right Angle, Wire-to-Board, 1 mm, 1 Rows, 4 Contacts, Surface Mount Right Angle, SH",yes
-20,4,L1 L2 L3 L4,L_22u_1.12A_Coilcraft-MSS6132T,MSS6132T-223,Coilcraft,L_Coilcraft-MSS6132T,"Power inductor, 22 uH, shielded, MSS6132T series, PoC filter",yes
-21,4,L5 L6 L7 L8,L_6u8_1A_Coilcraft-1210POC,1210POC-682,Coilcraft,L_Coilcraft-1210POC,"Power over coax inductor, 6.8 uH, 1210POC series",yes
-22,8,L9 L10 L11 L12 L13 L14 L15 L16,L_470n_1A_Coilcraft-PFL1609,PFL1609-471,Coilcraft,L_Coilcraft-PFL1609,"Power inductor, 0.47 uH, 0603, PFL1609 series, PoC filter",yes
+20,4,L1 L2 L3 L4,L_22u_1.12A_Coilcraft-MSS6132T,MSS6132T-223MLC,Coilcraft,L_Coilcraft-MSS6132T,"Power inductor, 22 uH, shielded, MSS6132T series, PoC filter",yes
+21,4,L5 L6 L7 L8,L_6u8_1A_Coilcraft-1210POC,1210POC-682MRC,Coilcraft,L_Coilcraft-1210POC,"Power over coax inductor, 6.8 uH, 1210POC series",yes
+22,8,L9 L10 L11 L12 L13 L14 L15 L16,L_470n_1A_Coilcraft-PFL1609,PFL1609-471MEW,Coilcraft,L_Coilcraft-PFL1609,"Power inductor, 0.47 uH, 0603, PFL1609 series, PoC filter",yes
 23,2,L18 L19,L_1u_2.6A_0806,SRP2010-1R0M,Bourns,L_0806_2016Metric,"Wirewound Inductor, 1 µH, 0.072 ohm, 2.6 A, SRP2010",yes
 24,1,Q2,SQS401EN-T1_BE3,SQS401EN-T1_BE3,Vishay,Vishay_PowerPAK_1212-8_Single,"MOSFET, P Channel, 40 V, 16A, 0.047 ohm, PowerPAK 1212-8, Surface Mount",yes
 25,1,Q3,DZDH0401DW,DZDH0401DW,Diodes Incorporated,SOT-363,OR Controller N+1 ORing Controller P-Channel 1:1 SOT-363,yes

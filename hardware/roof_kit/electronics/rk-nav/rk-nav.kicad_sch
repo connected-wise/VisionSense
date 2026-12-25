@@ -4,7 +4,7 @@
 	(generator_version "10.0")
 	(uuid "e12514e8-3eca-5421-8287-0399cb44ba23")
 	(paper "A3")
-	(title_block (title "RK-NAV GNSS heading, IMU and time base") (date "2026-12-23") (rev "A") (company "VisionSense RK1") (comment 1 "Dual antenna GNSS, IMU, PPS and 30 Hz camera trigger with an RS-422 link to RK-NET") (comment 2 "Unprototyped engineering release. See docs for open items."))
+	(title_block (title "RK-NAV GNSS heading, IMU and time base") (date "2026-12-25") (rev "A") (company "VisionSense RK1") (comment 1 "Dual antenna GNSS, IMU, PPS and 30 Hz camera trigger with an RS-422 link to RK-NET") (comment 2 "Unprototyped engineering release. See docs for open items."))
 	(lib_symbols
 
 	)
@@ -27,7 +27,7 @@
 		(property "Sheetfile" "rk-nav-03-microcontroller.kicad_sch" (at 193.04 69.18 0) (effects (font (size 1.1 1.1)) (justify left top)))
 		(instances (project "rk-nav" (path "/e12514e8-3eca-5421-8287-0399cb44ba23" (page "4"))))
 	)
-	(text "36 parts\nSTM32G474CET6. TIM2 captures GNSS PPS and IMU data-ready\nand makes FSYNC and the hold-over PPS on one 32-bit time\nbase." (exclude_from_sim no) (at 195.04 46.18 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "0027b9d5-9d4b-5927-ba4a-e95bab522be8"))
+	(text "36 parts\nSTM32G474CET3. TIM2 captures GNSS PPS and IMU data-ready\nand makes FSYNC and the hold-over PPS on one 32-bit time\nbase." (exclude_from_sim no) (at 195.04 46.18 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "26e866ff-7c37-5f51-a4be-40ed4c267892"))
 	(sheet (at 20.32 81.28) (size 76.2 25.4) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.15) (type solid)) (fill (color 0 0 0 0)) (uuid "65acd5d5-256c-5ae9-9f90-3f7128ff3f6e")
 		(property "Sheetname" "IMU and temperature" (at 20.32 80.58 0) (effects (font (size 1.8 1.8)) (justify left bottom)))
 		(property "Sheetfile" "rk-nav-04-imu_and_temperature.kicad_sch" (at 20.32 107.28 0) (effects (font (size 1.1 1.1)) (justify left top)))

@@ -12,7 +12,7 @@ import sys
 
 import pcbnew
 
-from ecn import ADDED, CHANNELS, COMPANY, DATE, NAME, NEW_DNP, ORIGIN, REMOVED_REFS, REV, TITLE, uid
+from ecn import ADDED, CHANNELS, COMPANY, DATE, FINISH, NAME, NEW_DNP, ORIGIN, REMOVED_REFS, REV, TITLE, uid
 
 pcbnew.SwigPyIterator.next = pcbnew.SwigPyIterator.__next__
 F, I1, I2, B = pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu
@@ -549,6 +549,9 @@ def main():
     b.BuildConnectivity()
     filler.Fill(b.Zones())
     pcbnew.SaveBoard(dst, b)
+    t = open(dst, encoding='utf-8').read()                      # surface finish, upstream leaves it open
+    assert t.count('(copper_finish "None")') == 1
+    open(dst, 'w', encoding='utf-8').write(t.replace('(copper_finish "None")', f'(copper_finish "{FINISH}")'))
     print(f'added {e.made} tracks and vias; {len(list(b.GetFootprints()))} footprints; {os.path.getsize(dst) / 1e6:.2f} MB')
 
 
