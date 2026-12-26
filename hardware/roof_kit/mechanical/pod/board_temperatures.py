@@ -60,7 +60,7 @@ def phase(p_bus, vin):
 def losses(module='T5000', vin=13.5):
     """Losses per part: watt, footprint mm x mm, resistance from the hot spot to the copper below K/W, free surface cm2. Resistances are A, unless noted."""
     t5 = module == 'T5000'
-    p = phase(265.0 if t5 else 223.0, vin)          # W on the main bus, analysis/results/power.json, worst case
+    p = phase(265.0 if t5 else 223.0, vin)          # W on the main bus, worst case. A little above the 256 / 214 W of analysis/results/power.json
     i2 = p['i_in'] ** 2
     fet = 3.0
     d = {'rk-car': {

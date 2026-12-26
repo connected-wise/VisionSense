@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* What the board asks of the module because of heat and fans: PWR_LIMIT, the reaction to its own thermistors and the orderly stop when
-   both fans stand still. Temperatures in 0.01 C, power in 0.1 W, speed in cm/s. Sources: mechanical/pod/cooling.md and AGENT_NOTES.md. */
+   both fans stand still. Temperatures in 0.01 C, power in 0.1 W, speed in cm/s. Source: mechanical/pod/cooling.md. */
 #ifndef LIMITS_H
 #define LIMITS_H
 #include "fans.h"

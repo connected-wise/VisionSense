@@ -49,6 +49,7 @@ Needed besides the list in [../README.md](../README.md): the Python package `cry
 - The carrier stays off for at least 10 s. The time that has passed is in the record as well, so a restart in between makes the pause neither shorter nor much longer.
 - An output that was locked after too many trips stays locked over a restart of the microcontroller. FAULT_CLEAR with all bits, CHANNEL_SET with ON or CLEAR_TRIP, or a new start of the kit frees it.
 - After three over-voltage events the kit stays off until FAULT_CLEAR comes from the service bus or the battery is disconnected. The count goes back to zero after one hour of running without one.
+- Three restarts of the bus after a fault lock the kit in the same way. A bus that was lost while the battery was too low or too high counts apart, and ten of these in a row lock it. Both counts go back to zero after 10 minutes of good running.
 - The watchdog of 500 ms is served only from the control tick, and only while the main loop has checked in within 2 s.
 - SUP_OK is on only without a service hold, with a closed or never connected stop loop, no fault at all, a module that reports ready and asks for it, and a heartbeat within 3.5 s. It is off during every restart and update.
 - The contact on J14 needs SUP_OK and a closed stop loop, the hardware sees to that. The bit MOTION_PERMITTED is calculated from both, so it is 0 on a kit without a stop switch. No input reads the contact itself.
@@ -215,6 +216,7 @@ Times are counted instructions with 2 clock cycles each, not measurements.
 - The first CAN frame that wakes a sleeping board is lost. Send the request twice.
 - A kit without ignition wire that was switched off by the module starts again with PWR_EN, with a new connection of the battery or from the service bus.
 - After the battery is connected the module gets its supply after 10 s. The board cannot know how long it was off. A restart of the microcontroller in this time does not change that.
+- **Fans in the cold.** Both main fans rest until the module is above 5 °C and stop again below 0 °C. If the module says nothing, the warmest own sensor counts, and without any sensor the fans run. While they rest the module gets 90 W at most. The fans are rated from -20 °C (EX). Nothing in the program prevents a start below that, so do not start the kit there.
 - There is no sensor for the outside temperature. The power limit uses the chip temperature minus 8 K as the air at the board. That is an estimate.
 - Numbers marked "proposed" in `pwr.h`, `limits.h` and `fans.h` have no source in a document.
 

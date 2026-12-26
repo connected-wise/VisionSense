@@ -536,13 +536,12 @@ The earlier list is done: the pod CAD has the connector at its new place, RK-PWR
 
 | No. | Finding | Basis | Proposal |
 |---|---|---|---|
-| 1 | The design file of RK-NAV asks for straight SMA plugs and no right angle plugs. Only the angled plug of 13 mm fits below the lidar plate | [RK-NAV](../../electronics/rk-nav/DESIGN.md), pod CAD | Change the text of the board file |
-| 2 | RK-PWR J2 stands 0.4 mm in front of a post of RK-CAR. The middle contacts stay empty. 5.5 A for each of the four contacts at 11 A is accepted | CAD, plug size EST | Measure the plug. All six wires need another plug on RK-PWR |
-| 3 | The battery cable is limited to 6.0 m. A battery in the engine bay is not reached on the reference vehicle | section 5 | Decide: other way through the car, or a second battery in the trunk |
-| 4 | The screens of W9c and W11 have no point at RK-NET | board files, CAD | A screw on a post of RK-NET with a ring lug, or a clip on the floor below J6 |
-| 5 | The coax of C3 passes the inside fan at 1.6 mm (gap of straight lines) | CAD | Tie it to the board side of its way, or move the way |
-| 6 | Order codes are open for the glands, the plugs of the fans, the lidar cable, the radar cables, the antenna plug, the sealed car plugs | this file | Choose with samples in hand |
-| 7 | The loop of 150 mm in W7, W8 and W11 above the lid is not drawn in the CAD | pod CAD | Tie it to the posts of the rear antenna plate. Try it with the first dome |
+| 1 | RK-PWR J2 stands 0.4 mm in front of a post of RK-CAR. The middle contacts stay empty. 5.5 A for each of the four contacts at 11 A is accepted | CAD, plug size EST | Measure the plug. All six wires need another plug on RK-PWR |
+| 2 | The battery cable is limited to 6.0 m. A battery in the engine bay is not reached on the reference vehicle | section 5 | Decide: other way through the car, or a second battery in the trunk |
+| 3 | The screens of W9c and W11 have no point at RK-NET | board files, CAD | A screw on a post of RK-NET with a ring lug, or a clip on the floor below J6 |
+| 4 | The coax of C3 passes the inside fan at 1.6 mm (gap of straight lines) | CAD | Tie it to the board side of its way, or move the way |
+| 5 | Order codes are open for the glands, the plugs of the fans, the lidar cable, the radar cables, the antenna plug, the sealed car plugs | this file | Choose with samples in hand |
+| 6 | The loop of 150 mm in W7, W8 and W11 above the lid is not drawn in the CAD | pod CAD | Tie it to the posts of the rear antenna plate. Try it with the first dome |
 
 ## 9. Not done
 

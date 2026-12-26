@@ -26,7 +26,7 @@
 #define T_CHANNEL 50u             /* between two channels */
 #define T_BUS_LOW 20u
 #define T_CAR_OVER 100u
-#define T_LOW_CURRENT 3000u       /* software-integration.md 7.5 */
+#define T_LOW_CURRENT 3000u       /* docs/software-integration.md, section 3 */
 #define T_NO_LOAD 5000u           /* proposed */
 #define T_GAP 10u                 /* cameras off, then carrier off, then converters off. Proposed */
 #define T_DISCHARGE 60000u        /* longest wait for an empty bus. Proposed */

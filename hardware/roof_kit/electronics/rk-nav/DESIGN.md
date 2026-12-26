@@ -1,6 +1,6 @@
 # RK-NAV design
 
-RK-NAV is the position, motion and time board of the RK1 roof kit. It sits in the neck of the pod, below the lidar. It carries a dual antenna GNSS receiver, an IMU, and a microcontroller that turns the GNSS second pulse into the camera trigger.
+RK-NAV is the position, motion and time board of the RK1 roof kit. It sits in the neck of the pod, in a sealed cup below the lidar plate. It carries a dual antenna GNSS receiver, an IMU, and a microcontroller that turns the GNSS second pulse into the camera trigger.
 
 | Item | Value |
 |---|---|
@@ -41,10 +41,10 @@ Check every EX and MEM value against the full datasheet before ordering. Section
 | Dual antenna heading, two SMA connectors, 50 ohm | spec.yaml `gnss_coax` | J2 main, J3 heading. About 46 ohm as drawn (CALC). Ordered as 50 ohm, the board maker tunes the width, see section 5 |
 | 12 V in, below 0.3 A | Task | 0.163 A typical, 0.290 A with all peaks added (CALC) |
 | J1 pinout | spec.yaml `interfaces.nav` | Met, checked by script |
-| 30 Hz camera trigger locked to PPS | spec.yaml `time_sync` | Hardware is there. Firmware is not written |
-| Ambient -25 to 50 °C | spec.yaml | Main parts rated -40 to 85 °C or wider. The temperature in the pod neck is not calculated yet, see section 7 |
-| Fits the pod neck, cables leave downwards | [pod.py](../../mechanical/pod/pod.py) | Met, checked by script with a 10 mm cover and assumed plug lengths |
-| 2 W power budget | spec.yaml | 1.96 W typical. The peak of 3.48 W is above it |
+| 30 Hz camera trigger locked to PPS | spec.yaml `time_sync` | Hardware is there. The [firmware](../../firmware/rk-nav/README.md) does it in simulation and in an emulator, never on a board |
+| Ambient -20 to 45 °C at full power, to 55 °C with less | spec.yaml | Main parts rated -40 to 85 °C or wider. Receiver 73 to 75 °C at 45 °C ambient and 78 to 80 °C at 50 °C (CALC), see section 7 |
+| Fits the cup in the pod neck, cables leave downwards | [top.py](../../mechanical/pod/top.py) | Met in the CAD with a 10 mm cover and **angled** antenna plugs of 13 mm at most, see section 6 |
+| Power in the budget: 1.96 W typical, 3.48 W peak | spec.yaml | Same values (CALC) |
 
 ## 2. Block diagram
 
@@ -234,7 +234,7 @@ Pin 1 has a square pad and a "1" on both sides of the board. From below, the pin
 
 - **Order.** The receiver's default is the main antenna behind the heading antenna, in line with the vehicle (RG 1.7). With this order the heading needs no offset. The underside is marked REAR ANTENNA at J2 and FRONT ANTENNA at J3. Swapping the cables turns the heading by 180 degrees.
 - **Spacing.** The antennas are 236 mm apart. The product brief gives 0.15 degrees RMS at 1 m. Scaled with the distance this is **0.64 degrees RMS** under open sky (CALC). Expect more in the pod.
-- **Plug.** Straight SMA plug on 50 ohm coax. The ANN-MB2-00 is listed with an SMA connector on 5 m of cable (EX). The room check assumes 9.6 mm for the jack, 20 mm for the plug and 15 mm for the cable bend. Do not use right angle plugs, they hit each other or the posts.
+- **Plug.** Angled SMA plug, at most 13 mm high above the jack, on 50 ohm coax. The type is not chosen yet. A straight plug does not fit: it needs 44.6 mm below the board (jack 9.6, plug 20, bend of the cable 15, all assumed), and the cup has 31.4 mm. In the CAD both plugs point to the rear and do not touch each other. The ANN-MB2-00 is listed with an SMA connector on 5 m of cable (EX): order a short version or cut the cable and fit the angled plug.
 - The jacks are 11.8 mm apart. Nuts of 9.2 mm over the corners have 2.6 mm between them. Use a slim 8 mm spanner before the board is mounted.
 
 ### J4, SWD
@@ -300,10 +300,10 @@ The RS-422 tracks are 13 to 28 mm long on the board. That is short against their
 
 - Antenna inputs and receiver are at the front (top of the image). The converter is on the other side of the board, 33 mm from the centre of the receiver.
 - Both antenna tracks are 8.65 mm long with ground vias on both sides and a wall of vias between the inputs.
-- **Connectors point down.** The neck has 18 mm above the board and 54 mm between the board and the fins ([pod.py](../../mechanical/pod/pod.py), read on 2026-12-25). J1 with its plug takes 21.3 mm (EX) and leaves 33 mm for wires. The antenna plugs leave 9.8 mm. The pod model still changes, so run the check script again after each change.
+- **Connectors point down.** There are 18 mm between the board and the lidar plate above it and 31.4 mm between the board and the bottom of the cup ([top.py](../../mechanical/pod/top.py)). J1 with its plug takes 21.3 mm (EX) and leaves 10 mm for its wires. Jack and angled antenna plug take 22.6 mm and leave about 9 mm. The cables leave the cup through three glands in its sides.
 - **Shielding.** The antennas are about 120 mm from the board, closer than the 1 m at which the manual asks for a shielded box (HM 5.4.4). All converters, the crystal and the microcontroller are on top, under the cover. The ground plane In1 covers the whole board and closes the box from below.
 - Converter, crystal and antenna nets have no track on the underside (checked by script). The IMU clock is on the top side. FSYNC, the PPS nets and the IMU data lines still run on the underside for 7 to 23 mm each, with ground beside them.
-- The IMU centre is at (30.0, 33.0) mm, 3 mm from the board centre. The CAD puts this point on the lidar axis. **Do not move it** without changing `NAV_IMU` in `mechanical/cad/params.py`.
+- The IMU centre is at (30.0, 33.0) mm, 3 mm from the board centre. The CAD puts this point on the lidar axis. **Do not move it** without changing `imu_at` of RK-NAV in [spec.yaml](../../spec/spec.yaml).
 - The IMU is 33 mm or more from every screw hole. It is 17 mm or more from U1, L2 and U3, and 10 mm from U2 (0.09 W).
 - The IMU is only about 4 mm from the edge of the receiver, which gives off 0.79 W, and about 5 mm from the microcontroller package. Both are steady loads, so expect a slow bias change in the first minutes, not noise. This is the price of a 60 mm board with the IMU on the lidar axis.
 - The hot loop of the converter (C2, C3, U1) is on one layer. C2 sits 1.9 mm from U1.
@@ -313,7 +313,7 @@ The RS-422 tracks are 13 to 28 mm long on the board. That is short against their
 - Ground vias every 4 mm join the four layers. The ground strip has one every 3 mm.
 - **All vias are filled and capped** (order notes in section 5). 93 vias with a 0.25 mm drill open into solder pads of 57 parts, three of them into pads of the IMU U7. Without the filling the solder of such a small pad can run into the hole and leave the joint open.
 
-**Isolation slot around the IMU.** There is no slot in revision A. A U-shaped slot lowers the stress that reaches the IMU when the screws are tightened or the board warms up. It also makes the IMU part of a flexible tongue that can resonate, and it cuts the ground under the SPI lines. For a board this small, screwed to four posts, this design relies on distance from the screws and on a bias estimate at start. If the bench test in step 11 shows a bias change after tightening, add a slot 1.0 mm wide on three sides of a 10 x 10 mm area, with the opening towards the microcontroller, and measure the resonance.
+**Isolation slot around the IMU.** There is no slot in revision A. A U-shaped slot lowers the stress that reaches the IMU when the screws are tightened or the board warms up. It also makes the IMU part of a flexible tongue that can resonate, and it cuts the ground under the SPI lines. For a board this small, held by four screws, this design relies on distance from the screws and on a bias estimate at start. If the bench test in step 11 shows a bias change after tightening, add a slot 1.0 mm wide on three sides of a 10 x 10 mm area, with the opening towards the microcontroller, and measure the resonance.
 
 Track widths against IPC-2221 for 20 °C rise (CALC, from the finished board file):
 
@@ -358,20 +358,23 @@ Assumed: converter efficiency 85 %, 0.4 V lost in the input diode and fuse. The 
 | U2 | 0.09 W | 0.11 W |
 | D2 | 0.07 W | 0.12 W |
 
-With an assumed 60 °C/W, U3 is 23 °C above the board at peak. With an assumed 230 °C/W, U2 is 26 °C above it. With an assumed 100 °C/W, U1 is 51 °C above it. At 75 °C this gives 126 °C for U1 at peak, against a limit of 150 °C (MEM).
+With an assumed 60 °C/W, U3 is 23 °C above the board at peak. With an assumed 230 °C/W, U2 is 26 °C above it. With an assumed 100 °C/W, U1 is 51 °C above it. The hottest place of the board is 87 °C at 50 °C ambient (table below). That gives 138 °C for U1 at peak, against a limit of 150 °C (MEM).
 
-**Temperature in the pod neck is open.** No analysis gives the air or board temperature under the cover. The junction values above use 75 °C, a value from the older mast design. Neighbouring values from the [pod cooling estimate](../../mechanical/pod/cooling.md), at 50 °C ambient in the sun:
+**Temperature in the pod.** Values of the [pod cooling estimate](../../mechanical/pod/cooling.md) in the sun, for T4000 / T5000 (CALC, never measured):
 
-| Place | Estimate |
-|---|---:|
-| Dome | 59 °C, 72 °C when dirty |
-| Lidar housing, 22 W, plate with 300 cm² in the open air | 75 to 76 °C |
-| Lidar housing, 22 W, 12 mm posts only | 86 to 88 °C |
+| Place | 45 °C ambient | 50 °C ambient | Limit |
+|---|---:|---:|---:|
+| Air around the board, in the model | 56 / 56 °C | 60 / 61 °C | |
+| Lidar housing, on the plate above the board | 70 / 72 °C | 75 / 77 °C | 85 °C (EX) |
+| Receiver U4 | 73 / 75 °C | 78 / 80 °C | 85 °C |
+| Hottest place of the board | 80 / 82 °C | 85 / 87 °C | |
 
-- The receiver is rated to 85 °C ambient. The microcontroller and the ceramic capacitors go to 125 °C. With the open air plate there may be about 10 °C left, less the rise from the board's own 2 W under a closed cover. Without that plate the limit is probably passed. Calculate this before release.
+- **U4 needs the gap pad P13** between receiver, cover and lidar plate. Without it U4 passes 85 °C as soon as the air at the board has 62 °C (CALC).
+- The crystal Y1 and the fuse F1 limit the board to 74 °C air, with pad ([board temperatures](../../mechanical/pod/board-temperatures.md)). The microcontroller and the ceramic capacitors go to 125 °C.
+- The host switches the lidar to standby when U8 reads more than 82 °C and off above 85 °C, because the lidar is the larger heat source at the plate.
 - F1 loses hold current with heat: about 0.7 A at 70 °C and 0.50 to 0.60 A at 85 °C (EX, two copies of the maker's table for this family). The peak input current is 0.290 A, so there is margin.
 
-The board loses heat through the four posts and the ground strip into the cover. Do not press a pad on the board below the IMU.
+The board loses heat through pad P13, the four screw places and the ground strip into the cover and the lidar plate. Do not press a pad on the board below the IMU.
 
 ## 8. Test points
 
@@ -399,23 +402,24 @@ The board loses heat through the four posts and the ground strip into the cover.
 
 - All surface mount parts are on the top side. One reflow pass. J1, J2 and J3 are fitted from below and soldered on the top side.
 - U4 is MSL 3. If it has been open too long, bake it for 6 hours at 125 °C (HM 6.4).
-- Do not put a heat sink on U4 (HM).
+- The manual says not to put a heat sink on U4 (HM). Pad P13 presses softly on it and carries its heat to the cover. Ask the maker if that is allowed before you order (section 14, item 9).
 - Use no-clean solder paste and do not wash the board. Water, solvents or ultrasound void the receiver warranty (HM 6.7.3). Ultrasound can also break the IMU (MEM).
 - Hand solder J1, J2 and J3 after reflow.
 - Fit the SMA jacks flat against the underside before soldering.
 - Keep solder, flux and coating off the bare ground strips.
-- Connect J1, J2 and J3 before the board is screwed to its posts. They cannot be reached afterwards.
+- Connect J1, J2 and J3 before the board is screwed below the lidar plate and the cup goes on. They cannot be reached afterwards.
 - The cover hides J4, JP1, the LEDs and the test points. Load the boot loader and do the bring-up before the cover goes on.
-- Do not use conformal coating on or near U4. It voids the warranty (HM 6.7.4). Keep it off U7 too, because it adds stress. The pod has to keep water away. The dome is not part of the sealed box, so the neck needs its own protection against water and condensation.
-- Tighten the M3 screws crosswise with 0.5 Nm (assumed value for aluminium with 9 mm thread).
+- Do not use conformal coating on or near U4. It voids the warranty (HM 6.7.4). Keep it off U7 too, because it adds stress. The pod has to keep water away: the board sits in the cup RK1-107 with a cord seal and glands, and the cup breathes through a membrane. It is not tested, and condensation is still possible.
+- Four screws M3 x 20 go from below through the board and the cover into the lidar plate. Tighten them crosswise with 0.8 Nm and thread lock, as in the [parts list](../../mechanical/pod/parts.csv).
 - Every fitted line of the BOM has an order code. The codes of resistors and capacitors come from [passives.csv](../tools/kigen/passives.csv). The [README](../tools/README.md) says how each code was found and lists second sources. All ceramic capacitors are made for 125 °C. C3 and C4 are up to 1.8 mm high (EX). Codes with the mark "rule" in the table were not looked up. Check the stock and the life cycle of all codes before the order.
 
 ### Metal cover
 
 | Item | Requirement |
 |---|---|
-| Shape | Box open at the bottom, 59.6 x 59.6 mm outside, 10 mm high, 1.5 mm wall, as drawn in `nav_cover()` of pod.py |
-| Material | Aluminium or brass. The manual warns against iron based cans near the receiver (HM 5.4.1) |
+| Shape | Box open at the bottom, 59.6 x 59.6 mm outside, 10 mm high, 1.5 mm wall, four spacers for the screws, as drawn in `nav_cover()` of [top.py](../../mechanical/pod/top.py). Part RK1-108 |
+| Block over U4 | Ends 3.4 ±0.1 mm above the rim, for pad P13, 1.0 mm pressed |
+| Material | Aluminium EN AW-6061 in the CAD. The manual warns against iron based cans near the receiver (HM 5.4.1) |
 | Contact | Conductive gasket, about 1 mm wide, on four bare gold strips of 55.6 x 1.2 mm, centred 0.9 mm from each edge |
 | Surface | Bare or chromate converted where it touches the gasket. Paint and anodising insulate |
 | Inner height | 8.5 mm. The tallest parts are J4 and the solder ends of J1. Measure them on the first board |
@@ -443,17 +447,17 @@ You need a supply with current limit, a multimeter, an oscilloscope with two cha
 7. **Microcontroller.** Connect SWD. Read the device ID. Load a test program that starts the crystal and gives the 170 MHz clock divided by 1000 on FSYNC. Expect 170.000 kHz ±10 ppm. A larger error means wrong load capacitors.
 8. **Receiver.** Raise the current limit to 0.35 A. Send `getReceiverCapabilities` on COM1 at 115200 baud, the default rate (RG 1.2.1), and expect a reply. Send the commands from section 12.3. Connect both antennas under open sky. Total input current is about 0.16 A. FIX lights in about one minute.
 9. **Antenna supply.** Measure the centre pin of a SMA adapter against its shell. J2 and J3 must be used from below. Expect a little less than TP4, at least 3.0 V, with an antenna connected. The drop inside the module is not known.
-10. **Heading.** Put the antennas 236 mm apart as in the pod, J2 at the rear, J3 at the front. Compare the reported heading with a known line. Expect about 0.64 degrees RMS under open sky (scaled from 0.15 degrees at 1 m). If it is off by 180 degrees, J2 and J3 are swapped. If it is off by 90 degrees, an old attitude offset is stored in the receiver.
+10. **Heading.** Put the antennas 236 mm apart as in the pod, J2 at the rear, J3 at the front. Compare the reported heading with a known line. Expect about 0.64 degrees RMS under open sky (scaled from 0.15 degrees at 1 m). Then repeat it in the pod with the lidar in place, because the lidar hides 11.9 % of the sky above 10 degrees from each antenna. If it is off by 180 degrees, J2 and J3 are swapped. If it is off by 90 degrees, an old attitude offset is stored in the receiver.
 11. **IMU.** Read the WHO_AM_I register and compare it with the datasheet. At rest the length of the acceleration vector is 9.81 m/s2 within 1 %. Record the gyroscope bias, tighten the four screws, and record it again. Then turn the board by hand around each axis and check the signs against section 12.4.
 12. **PPS and FSYNC.** Trigger the scope on TP7. TP8 must show 30 pulses per second. The first edge must be within 100 ns of the PPS edge once the firmware is locked. Read the event time from the receiver and compare it with the plan.
 13. **Holdover.** Remove both antennas. The SYN LED must change and PPS must continue on TP7 without a missing or double pulse. Connect the antennas again and check that the time returns without a jump larger than the limit set in firmware.
 14. **Cable link.** With 110 ohm across pins 3 and 4, 7 and 8, 9 and 10, the difference voltage must be at least 1.5 V. Then connect RK-NET and run the link at 921600 baud for one hour. No CRC errors are allowed.
-15. **Hot test.** Run the board with its cover at 75 °C air for two hours with 12.0 V. F1 must not trip. Record TP2, TP4 and the receiver temperature. Repeat at the neck temperature once it is known.
+15. **Hot test.** Run the board with its cover, pad P13 and a metal plate as in the pod at 75 °C air for two hours with 12.0 V. Without pad and plate U4 passes its limit. F1 must not trip. Record TP2, TP4 and the receiver temperature. The model expects 61 °C air at 50 °C ambient, so this is the hard case.
 16. **Interference in the closed pod.** Record C/N0 of all satellites and the receiver spectrum with the pod closed and all kit boards, cameras, radars and the lidar running. Compare with the same antennas 1 m away from the pod. Repeat with the RK-NAV cover removed. No limit is set yet. Look first at multiples of 1.2 MHz and at 1190 MHz, the seventh harmonic of 170 MHz.
 
 ## 12. Firmware interface
 
-No firmware exists yet. The protocol is defined in [software-integration.md, section 7](../../docs/software-integration.md): 921600 baud, 8N1, COBS frames with CRC-32. RK-NAV loads the link by 14.1 kB/s, 15 % of its capacity (calculated there).
+The program is in [firmware/rk-nav](../../firmware/rk-nav/README.md). It ran in a simulation and in an emulator, never on a board. The messages are in [PROTOCOL.md](../../firmware/protocol/PROTOCOL.md): 921600 baud, 8N1, COBS frames with CRC-32. RK-NAV loads the link to 15 % of its capacity, 25 % with raw GNSS data (CALC).
 
 ### 12.1 Pin map
 
@@ -513,7 +517,7 @@ Command names were read in RG. The values need a check on a real receiver.
 | `setFrontendMode, DualAnt` | Two antennas. Takes effect after a reset |
 | `setGNSSAttitude, MultiAntenna` | Heading from the two antennas |
 | `setAttitudeOffset, 0, 0` | Main antenna behind the heading antenna, the default (RG 1.7). Send it anyway to clear an old value |
-| `setPPSParameters, sec1, Low2High, 0, GPS, 60, 100` | 1 Hz pulse, 100 ms wide, stops after 60 s without time. The width must match `ts2phc.pulsewidth` in software-integration.md |
+| `setPPSParameters, sec1, Low2High, 0, GPS, 60, 100` | 1 Hz pulse, 100 ms wide, stops after 60 s without time. The width must match `ts2phc.pulsewidth` in [ts2phc-rk1.conf](../../software/linux/host/root/etc/linuxptp/ts2phc-rk1.conf) |
 | `setEventParameters, EventA, Low2High` | Stamp the rising edge of FSYNC |
 | `setEventParameters, EventB, Low2High` | Stamp the holdover PPS |
 | `setCOMSettings, COM1, baud921600` | Faster data |
@@ -544,7 +548,7 @@ Copied from [build-report.json](build-report.json) after the final build on 2026
 
 **Changes on 2026-12-25.** The board was built again from the stored tracks. A script compared the new board file with the one before: all tracks, vias, pads, parts, positions and nets are the same. New are the mark for filled and capped vias, J1, F1, C3, C4, U6 and the order codes of the passive parts.
 
-[check_rk_nav.py](check_rk_nav.py) on the same board file: all 36 checks PASS. It covers the J1 pinout and order code against RK-NET, termination, room in the pod neck, cover strips, nets on the underside, size, holes, receiver pads, voltage limits, crystal, antenna impedance, input current, track widths and antenna track length. [order_notes.py](../rk-net/order_notes.py): PASS, the order notes agree with the drill file, the job file, the board file and section 5. [fab_check.py](../tests/fab_check.py) for all boards: the gerbers and drill files match the board file, no error in BOM and placement.
+[check_rk_nav.py](check_rk_nav.py) on the same board file: all 36 checks PASS. It covers the J1 pinout and order code against RK-NET, termination, room down to the bottom of the cup, cover strips, nets on the underside, size, holes, receiver pads, voltage limits, crystal, antenna impedance, input current, track widths and antenna track length. [order_notes.py](../rk-net/order_notes.py): PASS, the order notes agree with the drill file, the job file, the board file and section 5. [fab_check.py](../tests/fab_check.py) for all boards: the gerbers and drill files match the board file, no error in BOM and placement.
 
 The tracks of the autorouter are stored in [rk-nav.ses](rk-nav.ses). With `--reuse-route` the build takes them from there, so every build gives the same board. Without it the autorouter makes a new route, and a new route can need small corrections before DRC is clean. After a change of parts, nets or positions build without `--reuse-route` and copy the new session `b.ses` from the work folder of the build to `rk-nav.ses`.
 
@@ -571,13 +575,13 @@ PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
 | 6 | F1: hold current at 85 °C in the present datasheet of the 1812L110/33MR | 0.50 A or more against a peak of 0.29 A, but read in excerpts only |
 | 7 | J1 105310-2210 and its plug 105308-2210: compare holes, peg, key, gold plating and mated height in the Molex drawings (section 4, J1) | The hole pattern of the natural part is not confirmed. Tin and gold must not be mixed |
 | 8 | Impedance: let the manufacturer confirm the stack-up and tune the two antenna tracks to 50 ohm | About 46 ohm as drawn (CALC) |
-| 9 | Temperature of the board in the pod neck, under the cover | Not calculated. The lidar plate above it may reach 75 °C or more, the receiver limit is 85 °C |
+| 9 | Ask Septentrio if a soft gap pad may press on U4 (P13, 1.0 mm, 3 W/mK), and measure U4 in the closed pod | The manual says no heat sink. Without the pad U4 passes 85 °C at 62 °C air. With it 5 to 7 K are left at 50 °C ambient, the model is no more exact than that |
 | 10 | Antenna gain, cable loss and connector type of the ANN-MB2-00 | Values come from excerpts. The 5 m cables are far too long for the pod: coil them or shorten them and check the 35 dB limit |
 | 11 | IMU drift is not in the spec. Decide if holdover without GNSS needs a better IMU | The kit research named the SCH16T-K01 |
-| 12 | RK-NAV budget in the spec is 2 W. The peak is 3.48 W | RK-NET must supply 0.3 A |
-| 13 | Firmware, boot loader and board test program | Not written |
+| 12 | Peak of 3.48 W at the cable | RK-NET must supply 0.3 A |
+| 13 | Firmware and boot loader on a real board | They ran in a simulation and an emulator only |
 | 14 | EMC and ESD tests | Not done |
 | 15 | Interference from the kit into the antennas | They are 120 mm from this board and close to the other boards. The cover helps, the loss is unknown until step 16 |
 | 16 | Metal cover: gasket, clamping force, height of J4 and of the J1 solder ends | Not designed in detail |
-| 17 | SMA jack 132134 and straight plug: real lengths, spanner access | 9.6 mm and 20 mm are not from a drawing that was opened |
+| 17 | Angled SMA plug, 13 mm high at most, for the cable of the antenna. Real height of the jack 132134, spanner access | The type is not chosen. 9.6 mm for the jack is not from a drawing that was opened |
 | 18 | Heading accuracy of 0.64 degrees RMS or worse | The spec gives no limit. Decide if it is enough |

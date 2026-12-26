@@ -11,7 +11,7 @@
 # can:     for down messages. always: accepted from the service CAN bus at any time. service: only in service mode. never: only from the UART
 version: 1
 start_note: >-
-  Started from software-integration.md, section 7. The boards decide where they differ from it, see "Changes" below.
+  Started from an early draft. The boards decide where they differ from it, see "changes" below.
 
 frame:
   header: 12        # type u8, version and flags u8, seq u16, time u64

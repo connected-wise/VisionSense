@@ -230,7 +230,7 @@ Defaults are starting values, not measured. Those with a source name it in the t
 | 0x012e | GAIN_PHASE_B | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
 | 0x012f | GAIN_BATTERY | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
 
-## Changes against the draft in software-integration.md
+## Changes against the first draft
 
 - GNSS_HEADING: roll is now pitch. The antennas are in line with the vehicle (rk-nav/DESIGN.md, 12.3), so the receiver cannot give roll.
 - INFO has the new field schema at the end. HEARTBEAT, FW_STATUS and SERVICE are new.

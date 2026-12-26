@@ -232,7 +232,7 @@ power:
     radar: 23
     cameras: 14.4                 # six cameras
     camera_boards: 3.4            # own draw of both RK-CAM4, 0.14 A each at 12 V, from the camera bus
-    fans: 17.3                    # two fans at 24 V. The inside fan on J15 of RK-CAR has no line here: 3 W in the budget of RK-CAR, 6.72 W at most (EX). A new line also needs one in analysis/power.py
+    fans: 17.3                    # two fans at 24 V. The inside fan on J15 of RK-CAR has no line here, 6.72 W at most (EX). analysis/power.py adds it. A line here must be named inside_fan
     supervisor_and_cabin: 2       # EST, also covers the optional cabin unit
   options_w: {window_heater_each: 3}      # EST, not part of budget_w
   efficiency: {main_converter: 0.94, module_buck: 0.95, carrier_rails: 0.90, camera_buck: 0.93}      # carrier_rails: everything on RK-CAR beside the module supply, EST
@@ -301,8 +301,8 @@ loads:
 
 thermal:                          # design E of mechanical/pod/cooling.md
   heatsink: {base: [242, 221.6, 10], centre: [1, 18], fin_height: 36, fin_thickness: 1.6, fin_pitch: 5.0, material: 6063}      # fins stand on the lid, the module sits below
-  module_c_at_stress_case: {T4000: 70, T5000: 75}      # plate temperature, CALC, error about 5 K
-  fans: {qty: 2, model: Sanyo Denki 9WPA0824P4G001, size: [80, 80, 25], centre: [-192.5, 40.3, 99], v: 24, supply_v: [21.6, 26.4], power_w: 8.64, sealing: IP68, rated_c: [-20, 70], mass_kg: 0.145, note: 'second fan at -y. Below -20 C firmware keeps them off. Rated range EX'}
+  module_c_at_stress_case: {T4000: 70, T5000: 76}      # plate temperature, CALC, error about 4 K
+  fans: {qty: 2, model: Sanyo Denki 9WPA0824P4G001, size: [80, 80, 25], centre: [-192.5, 40.3, 99], v: 24, supply_v: [21.6, 26.4], power_w: 8.64, sealing: IP68, rated_c: [-20, 70], mass_kg: 0.145, note: 'second fan at -y. They start when the module passes 5 C and rest again below 0 C. Rated range EX'}
   air_flow_m3h: 80                # both fans, CALC, error about 20 percent
   module_limit_one_fan_w: {T4000: 86, T5000: 115}
   both_fans_stopped: orderly shutdown when the car stands

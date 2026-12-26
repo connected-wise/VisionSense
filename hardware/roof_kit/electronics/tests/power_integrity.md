@@ -18,7 +18,7 @@ No supply net has a break, a missing connection or a neck that gets too hot. No 
 1. **rk-pwr, battery current (PI-1), corrected.** The sense taps of R201 sat in the copper beside the pads. The reading was 4 % high. In revision B they leave from the inner corners of the pads. Now it is 0.1 % high, and the firmware can use the 0.750 mΩ of the parts list. Each board still needs a calibration.
 2. **rk-pwr and rk-net, single vias (PI-3), corrected.** Every sensor and fan output that changes the layer now does it through two vias, and so does the switch node of the core converter U5 on rk-net. One bad via no longer takes a sensor out.
 3. **rk-pwr, tightest copper (PI-4), text corrected.** The copper is unchanged. See [The tight spots of rk-pwr](#the-tight-spots-of-rk-pwr).
-4. **Pod temperature report (PI-2), open.** The copper loss is not in the board losses of [board-temperatures.md](../../mechanical/pod/board-temperatures.md): 2.1 W on rk-pwr at 9.5 V and 300 W, and at most 1.7 W on rk-car. Add it there.
+4. **Pod temperature report (PI-2), open.** The copper loss is not in the board losses of [board-temperatures.md](../../mechanical/pod/board-temperatures.md): 2.1 W on rk-pwr at 9.5 V and 300 W, and at most 1.7 W on rk-car. That page names it now, but its temperatures are still without it.
 5. **T5000, open.** If the current limit of U11 is 20 % low, the 330 W peak pulls the module supply to 13.8 V, and to 13.1 V if the three 1000 µF capacitors are 20 % low too. Power good falls at 14.31 V. Better copper does not help. Do the load step of the bring-up, step 7 of section 14 of the [rk-car file](../rk-car/DESIGN.md), on every T5000 board.
 
 ## How to run it

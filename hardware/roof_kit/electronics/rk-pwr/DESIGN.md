@@ -93,7 +93,7 @@ J1 (battery) and J101 (ground) are Wuerth 7466005R M5 press-on SMT studs, rated 
 - The minus wires go to the battery post, never to a body point far from the plus wires.
 - The fuse sits within 0.2 m of the battery: **40 A for the T4000 kit, 50 A for the T5000 kit**.
 - Keep both minus contacts of the pod connector. J11 pin 2 is tied to the ground plane without a fuse. If both minus contacts open, the supply current looks for a way through that pin, the service cable and the screens. So use an isolated USB adapter on the service port, and measure the resistance of the minus path at every service.
-- The housing of the pod is supply ground. The eight mounting holes of this board tie the ground plane to it. So the housing must be insulated from the roof and from every other metal part of the car. Swapped battery wires would put the housing at battery plus. A second path from the housing to the car body would then be a short circuit. Two checks before each start: the polarity at the pod plug with a meter, and the resistance from the housing to the roof with the kit unplugged.
+- The housing of the pod is supply ground. The eight mounting holes of this board tie the ground plane to it. So the housing must be insulated from the roof and from every other metal part of the car. Swapped battery wires would put the housing at battery plus. A second path from the housing to the car body would then be a short circuit. Two checks with a meter: the polarity at the pod plug, before the first plug on each car and after work on the cable or the battery. The resistance from the housing to the car, at each lift, with the cable unplugged ([installation guide](../../docs/installation-guide.md)).
 
 Why the loop matters: a converter with constant output power is a negative resistance at its input. With too much inductance in the cable the input filter starts to swing. `sim/run_sims.py` runs the converter model at constant load, pushes it by 20 W for 1 ms and looks at VIN_PWR.
 
@@ -114,7 +114,7 @@ With 4 µH and 20 mOhm the 1 ms module peak of a T4000 and of a T5000 also rides
 | T5000, 130 W module | 263 W | 29.5 A | 20.3 A | 59 % of 50 A |
 | Board limit | 300 W | 33.6 A | 23.1 A | 67 % of 50 A |
 
-The loads are the budget of the first, larger roof unit (CALC). The budget of the compact pod in spec.yaml gives 205 W for the T4000 and 247 W for the T5000, so the pod draws less.
+The loads are the budget of the first, larger roof unit (CALC). The budget of the compact pod ([power analysis](../../analysis/README.md)) gives 214 W for the T4000 and 256 W for the T5000 with the inside fan at full speed, so the pod draws less.
 
 **Transients.** D101 (SMCJ120A) and D102 (SMCJ18A) sit back to back. The 120 V stand-off is above the 101 V load dump, so the TVS does not conduct in Test A and does not have to absorb its energy. The 18 V part gives the negative side its own limit, above -14 V reverse battery.
 
