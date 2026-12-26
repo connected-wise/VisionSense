@@ -10,6 +10,7 @@ import studio as st
 FRONT, GROUND = 2350.0, -1765.0      # front bumper x, ground z in the kit frame
 CONCEPT = '/home/user/khronosgroup/gltf-sample-assets/Models/CarConcept/glTF/CarConcept.gltf'
 AX_F, AX_R, R_T = 880.0, 3690.0, 368.0
+ROOF_RAIL, RAIL_Y = [(1872, 1530), (1925, 1612), (2060, 1650), (2350, 1668), (2900, 1662), (3400, 1626), (3700, 1590), (3790, 1560)], 578      # s, z
 
 # station s (from the front bumper): half widths and heights for the ring points
 # s, [ (y, z) x 11 ] from bottom centre round the side to the top centre
@@ -256,16 +257,30 @@ def build(paint='7F8B95', level=4, detail=True):
             o = bpy.context.object; o.name = 'car_mirror_arm'; o.scale = (.05, .12, .03); o.data.materials.append(trim)
         # roof rails
         for sg in (1, -1):
-            pts = [(1980, 1614), (2060, 1650), (2350, 1668), (2900, 1662), (3400, 1626), (3700, 1590), (3790, 1560)]
+            pts = ROOF_RAIL
             cu = bpy.data.curves.new('rail', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .015; cu.bevel_resolution = 6
             sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
             for bp, (s, z) in zip(sp.bezier_points, pts):
-                x, zz = P(s, z); bp.co = (x * st.M, sg * .578, (zz - 8) * st.M); bp.handle_left_type = bp.handle_right_type = 'AUTO'
+                x, zz = P(s, z); bp.co = (x * st.M, sg * RAIL_Y * st.M, (zz - 8) * st.M); bp.handle_left_type = bp.handle_right_type = 'AUTO'
             o = bpy.data.objects.new('car_rail', cu); bpy.context.collection.objects.link(o); cu.materials.append(trim)
     for o in [body] + patches:
         smooth_by_angle(o, 32)
     wheels()
     return body
+
+
+def towers(xs, z_bar=-30.0):
+    """Feet of the crossbars on the roof rails. xs: middle of each crossbar, z_bar: its underside."""
+    m = st.mat('car_tower', (.02, .021, .023), rough=.45)
+    for x in xs:
+        s = FRONT - x
+        (s0, z0), (s1, z1) = next((a, b) for a, b in zip(ROOF_RAIL, ROOF_RAIL[1:]) if a[0] <= s <= b[0])
+        z = GROUND + z0 + (z1 - z0) * (s - s0) / (s1 - s0) - 8
+        side = [(x - 34, z_bar + 14), (x + 34, z_bar + 14), (x + 46, z - 4), (x + 40, z - 22), (x - 40, z - 22), (x - 46, z - 4)]
+        for sg in (1, -1):
+            o = st.prism('car_tower', st.round_poly(side, 9), sg * RAIL_Y - 27, sg * RAIL_Y + 27, 'y')
+            o.data.materials.append(m)
+            b = o.modifiers.new('b', 'BEVEL'); b.width, b.segments, b.limit_method = .006, 3, 'ANGLE'
 
 
 if __name__ == '__main__':
@@ -283,5 +298,5 @@ if __name__ == '__main__':
         st.camera((0, -12, -.4), (0, 0, -.9), 80)
     else:
         st.camera((-6.6, -5.6, 1.3), (-.1, 0, -.95), 52)
-    p = f'/tmp/claude-0/s/060783376391/scratchpad/renders/car_{v}.png'
+    p = sys.argv[2] if len(sys.argv) > 2 else f'car_{v}.png'
     st.render(p); st.backdrop(p, p)

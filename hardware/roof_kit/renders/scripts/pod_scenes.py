@@ -79,6 +79,8 @@ else:
     import car
     bpy.context.scene.view_settings.exposure = -.1
     car.build()
+    bars = [sc.box([ob]) for n, ob in o.items() if n.lower().startswith('crossbar')]
+    car.towers([(lo.x + hi.x) / 2 * 1000 for lo, hi in bars], min(lo.z for lo, hi in bars) * 1000)
     dz = float(os.environ.get('POD_DZ', '0'))
     st.world('EEF3F7', 'C3CBD2', 1.0)
     st.floor(car.GROUND / 1000, color='D9DEE2')
