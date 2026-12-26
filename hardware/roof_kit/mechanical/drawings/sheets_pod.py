@@ -13,7 +13,7 @@ import pod as POD
 import top as W
 from dims import A, B, CAM, CONN, COVER, FAN_Y, FAN_Z, LIDAR_Z, NECK_Z, POSTS, RAD, RAIL, WALL, Z0, ZD, ZF, ZL, ZR, ZS
 
-INNER = r'rk_(car|net|pwr|cam4).*|jetson.*|pad_.*|gel_.*|ffc_.*|coax_.*|fan_inside.*|cam_shelf.*|tie_base.*|camera_c\d_foam|fan_inserts|fan_(left|right)_rotor|window_glue_.*|ground_stud|pod_lid_seal|.*_parts_.*'
+INNER = r'rk_(car|net|pwr|cam4).*|jetson.*|pad_.*|gel_.*|ffc_.*|coax_.*|fan_inside.*|cam_shelf.*|tie_base.*|camera_c\d_(spring|baffle)|camera_pins|rk_net_pin|fan_inserts|fan_(left|right)_rotor|window_glue_.*|ground_stud|pod_lid_seal|.*_parts_.*'
 SP = P.SPEC
 
 
@@ -96,13 +96,12 @@ def general(d):
     s.view_label(344, 168, 'Seen from the rear', 'Crossbars and cable cut short')
     # notes
     cb = SP['crossbars']
-    fit = 2 * (RAIL['l'] / 2 - 30)
     s.notes(24, 56, 118, [
-        f'Drawn for a crossbar spacing of {num(P.SPREAD)} mm. Specification: {cb["spread_min"]} to {cb["spread_max"]} mm. The rail is drilled for one spacing. A clamp foot lies fully below the rail up to {num(fit)} mm.',
+        f'Drawn for a crossbar spacing of {num(P.SPREAD)} mm. Specification: {cb["spread_min"]} to {cb["spread_max"]} mm. The clamps slide on the rail, no hole is drilled for the spacing.',
         'Origin of all positions: top of the crossbars, below the lidar axis, midway between the crossbars.',
         f'Lowest point of the pod off the rails: the lugs of the housing, z {num(low, 1)}. The height of 42 mm is its underside. Room below z = 0: the T-bolts reach {num(-d["t_bolt_0"].BoundingBox().zmin, 1)} mm into the slot of the bar.'], size=2.75)
     s.table(146, 55, [('Mass and size', 40), ('Value', 34)], [
-        ('Pod', f'{m:.2f} kg, limit {SP["mass"]["pod_limit_kg"]} kg'), ('Rails on the car', f'{mr:.2f} kg'), ('Centre of mass, pod', f'{num(c[0], 1)}, {num(c[1], 1)}, {num(c[2], 1)}'),
+        ('Pod', f'{m:.2f} kg, target {SP["mass"]["pod_limit_kg"]} kg'), ('Rails on the car', f'{mr:.2f} kg'), ('Centre of mass, pod', f'{num(c[0], 1)}, {num(c[1], 1)}, {num(c[2], 1)}'),
         ('Height, limit', f'{num(top_z, 1)}, {SP["envelope"]["limits"]["height_above_crossbar"]}'), ('Length x width, limit', f'{num(2 * A)} x {num(2 * B)}')], 2.7)
     return s
 
@@ -436,11 +435,11 @@ def explode(d):
     k = 1 / 6
     O = (0, 0, 0)
     lid = min((q[0] for q in next(h for h in POD.hardware.all_screws() if h.use == 'lid').at), key=lambda q: q[0] + q[1])
-    c = (0, 0, 0)
+    c, sn = (0, 0, 0), screw_no(d)
     stack(s, d, 74, 275, [
-        ([('pod_dome_cap_.*', (0, 0, 48)), ('pod_dome_screws', (0, 0, 22)), ('pod_dome', O)], [('114', 'pod_dome_cap_2', c, 'L'), ('523', 'pod_dome_screws', (-.95, .5, -.3), 'L'), ('110', 'pod_dome', (.25, -.75, .4), 'R')]),
+        ([('pod_dome_cap_.*', (0, 0, 48)), ('pod_dome_screws', (0, 0, 22)), ('pod_dome', O)], [('114', 'pod_dome_cap_2', c, 'L'), (sn['pod_dome_screws'], 'pod_dome_screws', (-.95, .5, -.3), 'L'), ('110', 'pod_dome', (.25, -.75, .4), 'R')]),
         ([('lidar_(base|window|cap)', O)], [('301', 'lidar_window', (.3, -.3, 0), 'R')]),
-        ([('lidar_plate_screws', (0, 0, 26)), ('lidar_plate', O)], [('522', 'lidar_plate_screws', (-1, -1, .5), 'L'), ('105', 'lidar_plate', (.6, -.6, 0), 'R')]),
+        ([('lidar_plate_screws', (0, 0, 26)), ('lidar_plate', O)], [(sn['lidar_plate_screws'], 'lidar_plate_screws', (-1, -1, .5), 'L'), ('105', 'lidar_plate', (.6, -.6, 0), 'R')]),
         ([('rk_nav_cover', (0, 0, 28)), ('rk_nav|rk_nav_parts_.*|nav_sma_plugs', O), ('rk_nav_housing|rk_nav_gland_.*', (0, 0, -34))], [('108', 'rk_nav_cover', (.2, -.5, 1), 'R'), ('405', 'rk_nav', (.9, -.3, 1), 'R'), ('107', 'rk_nav_housing', (.6, -1, 0), 'R'), ('313', 'rk_nav_gland_0', c, 'L')]),
         ([('gnss_a[01]', (0, 0, 24)), ('gnss_plate_[a-z0-9]*|gnss_tape_.*', O), ('gnss_post_.*', (0, 0, -26)), ('pod_dome_post_.*', (0, 0, -26))], [('307', 'gnss_a0', (-.4, -.4, .9), 'L'), ('106', 'gnss_plate_a0', (-.3, -1, 0), 'L'), ('113', 'gnss_post_7', c, 'R'), ('109', 'pod_dome_post_3', c, 'R')]),
         ([('pod_seam', O), ('pod_seam_mesh.*', (0, 0, 14))], [('115', 'pod_seam', (0, -1, 0), 'L'), ('111', 'pod_seam_mesh', (1, -.3, .5), 'R')]),
@@ -448,14 +447,14 @@ def explode(d):
     stack(s, d, 180, 275, [
         ([('pod_lid_plugs', (0, 0, 24)), ('pod_lid_cover|pod_lid_side_.*', O)], [('134', 'pod_lid_plugs', (-1, -.4, 0), 'L'), ('103', 'pod_lid_cover', (.3, -.5, 1), 'R')]),
         ([('lidar_post_.*', (0, 0, 30)), ('pod_lid_spacer_.*', (0, 0, 18)), ('pod_lid_screws', (0, 0, 30)), ('pod_lid|pod_fins|pod_lid_gland_.*', O), ('pod_lid_seal', (0, 0, -60))],
-         [('104', 'lidar_post_1', (0, 0, .5), 'R'), ('112', 'pod_lid_spacer_7', (0, 0, .3), 'R'), ('510', 'pod_lid_screws', (*lid[:2], lid[2] + 38, 0), 'L'), ('102', 'pod_lid', (.94, -.3, 1), 'R'), ('314', 'pod_lid_gland_0', c, 'L'), ('140', 'pod_lid_seal', (.95, -.2, 0), 'R')]),
+         [('104', 'lidar_post_1', (0, 0, .5), 'R'), ('112', 'pod_lid_spacer_7', (0, 0, .3), 'R'), (sn['pod_lid_screws'], 'pod_lid_screws', (*lid[:2], lid[2] + 38, 0), 'L'), ('102', 'pod_lid', (.94, -.3, 1), 'R'), ('314', 'pod_lid_gland_0', c, 'L'), ('140', 'pod_lid_seal', (.95, -.2, 0), 'R')]),
         ([('rk_cam4_.*', (0, 0, 22)), ('cam_shelf_[ab]', O)], [('404', 'rk_cam4_b', (.6, -.8, 1), 'R'), ('132', 'cam_shelf_b', (.9, -.5, 0), 'R'), ('131', 'cam_shelf_a', (-1, 0, 0), 'L')]),
         ([('rk_car|rk_car_parts_.*|jetson.*', O), ('rk_car_spacers', (0, 0, -16)), ('fan_inside', (30, -30, -16))], [('401', 'jetson_module', (0, -.5, 1), 'R'), ('309', 'fan_inside', (.6, -.9, 0), 'R'), ('330', 'rk_car_spacers', (-1, -1, -.5), 'L')]),
         ([('rk_net|rk_net_parts_.*', (0, 20, 14)), ('rk_pwr|rk_pwr_parts_.*', (0, -20, 0))], [('402', 'rk_net', (.8, -.4, 1), 'R'), ('403', 'rk_pwr', (.3, -1, 0), 'L')]),
     ], k, 8)
     out = lambda q, r: (r * math.cos(math.radians(P.SENS[q]['rpy'][2])), r * math.sin(math.radians(P.SENS[q]['rpy'][2])), 0)
     cam = lambda q: (0, 0, 140)
-    parts = [(f'pod_lid_cap(_seal)?_{q.lower()}', (0, 0, 230)) for q in CAM] + [(f'camera_{q.lower()}(_lens|_holder|_plug)?', cam(q)) for q in CAM] + [(f'(window|bezel)_{q.lower()}', out(q, 45)) for q in CAM]
+    parts = [(f'pod_lid_cap(_seal)?_{q.lower()}', (0, 0, 230)) for q in CAM] + [(f'camera_{q.lower()}(_lens|_holder|_plug|_spring|_baffle)?', cam(q)) for q in CAM] + [(f'window(_print)?_{q.lower()}', out(q, 45)) for q in CAM]
     parts += [(f'radar_(carrier_|pad_)?{q.lower()}(_housing|_plug)?', out(q, 85)) for q in RAD]
     parts += [('pod_body|pod_shoe.*', O), ('fan_shroud', (-45, 0, 0)), ('fan_(left|right)(_rotor)?', (-90, 0, 0)), ('rear_grille', (-130, 0, 0)), ('connector_gasket', (0, -22, 0)), ('connector', (0, -45, 0)), ('cable_plug', (0, -95, 0))]
     stack(s, d, 316, 275, [
@@ -480,7 +479,7 @@ def drawn_on():
     """Part number -> drawing with its dimensions, or in brackets the drawing that only shows it with its item number."""
     t = {}
     for dr, ns in (('(09)', '116 117 118 119 121 122 123 134 303 305 313 314 330 319 321'), ('(02)', '111 115 128 129 140 143 145 201 301 302 307 308 309 322 324 325 331 401 402 403 404 405'), ('03', '101'), ('04', '102'), ('05', '110 114'),
-                   ('06', '104 105 107 109 112 113 133'), ('07', '201 202 203L 203R 204 205L 205R 206 207L 207R 208 209 210L 210R 211L 211R 212 214 215 216 217 218 219 221 138 139'), ('(07)', '220 222 223'),
+                   ('06', '104 105 107 109 112 113 133'), ('07', '224 225 226 228 201 202 203L 203R 204 205L 205R 206 207L 207R 208 209 210L 210R 211L 211R 212 214 215 216 217 218 219 221 138 139'), ('(07)', '220 222 223 227 338'),
                    ('08', '103 106 108 126 127 131 132'), ('10', '310 311 312'), ('(10)', '144')):
         t.update({n: dr for n in ns.split()})
     return t
@@ -500,19 +499,24 @@ def step_of(d):
     return t
 
 
+def screws_of():
+    return POD.hardware.all_screws() + POD.hardware.kit_screws()
+
+
 def screw_no(d):
-    return {q.name: next((n for n, r in d.rows.items() if r[1].startswith(f'Screw: {q.use};')), '') for q in POD.hardware.all_screws()}
+    return {q.name: next((n for n, r in d.rows.items() if r[1].startswith(f'Screw: {q.use};')), '') for q in screws_of()}
 
 
 def parts_list(d):
     s = sheet(9, 'Parts list', 2, 3, 'none', 'RK1-000 pod with rails')
     dr, st, sn = drawn_on(), step_of(d), screw_no(d)
-    sc = {sn[q.name]: q for q in POD.hardware.all_screws()}
+    no_step = {sn[q.name] for q in POD.hardware.kit_screws()}
+    sc = {sn[q.name]: q for q in screws_of()}
     rows = []
-    for n, r in d.rows.items():
+    for n, r in sorted(d.rows.items()):
         q = sc.get(n)
         name = r[1] if q is None else f'{q.order}, {q.use}'
-        rows.append((n, name, r[2], q.stage if q else st.get(n, ''), dr.get(n, '')))
+        rows.append((n, name, r[2], '' if n in no_step else q.stage if q else st.get(n, ''), dr.get(n, '')))
     cols = [('RK1-', 11.5), ('Name', 84), ('Qty', 8.5, 'c'), ('Step', 9, 'c'), ('Sheet', 11, 'c')]
     # blocks of the same height, the last one ends above the title block
     size, rh = 2.55, 2.55 * 1.52
@@ -534,17 +538,19 @@ def parts_list(d):
 
 
 ADVICE = {
-    0: 'Set the distance of the rails with the rear tie before the feet are tightened. See RK1-DR-07.',
-    2: 'Plugs of RK-PWR go in before step 4.',
+    0: 'Set the rails with the rear tie and the gauge 224, then tighten the clamps. See RK1-DR-07.',
+    2: 'Lead the cables 324, 325 and the power wires of the lidar through the loose glands of the lid before their lower plugs are fitted. J5 of RK-PWR and all its other plugs go in now.',
+    3: 'The three outer screws stay loose, so that RK-NET can follow the plug of RK-CAR.',
+    4: 'Plug the flat cables into the underside of RK-CAR first. Mate RK-CAR with RK-NET, tighten RK-CAR, then the screws of RK-NET.',
     5: 'Heat gel comes in step 10, not here.',
     8: 'Bend radius of a coax 30 mm or more.',
     9: 'Seat on the dowel pin, tighten, then no force on the lens.',
-    10: 'Measure the gel gap first, see RK1-DR-02. Clean land and cord. Tighten crosswise, again after 24 h.',
+    10: 'Measure the gel gap in every unit, above 1.5 mm use shim plate 150. Clean land and cord. Pull the cables up while the lid goes down. Tighten crosswise, again after 24 h. Leave 150 mm of cable above the lid.',
     12: 'Seats of the four lidar posts clean and dry, no paste.',
     15: 'The lidar plate (105) lies on the bench for this step.',
     16: 'Do not touch the lidar window.',
     17: 'Snug only: the plastic creeps.',
-    18: 'Two persons. Hooks in front first, lower the rear until the catch snaps, then close both levers. Sling around the rear crossbar.',
+    18: 'Two persons and a hoist or a third person. Hooks in front first, lower the rear until the catch snaps, then close both levers. Sling around the rear crossbar.',
 }
 
 
@@ -578,8 +584,7 @@ def order(d):
         s.warn.append(f'{len(rows)} steps do not fit')
     at = lambda n: min((k for k, v in st.items() if n in v), default=99)
     known = []
-    if min(at('324'), at('325')) > at('102'):
-        known.append(f'Error in this order: the cables 324 and 325 stand in step {at("324")}, but their inner plugs lie below the lid of step {at("102")}. Lead them through the glands of the lid first and plug them in with the lid held above the housing. Plug J5 of RK-PWR before step {at("401")}.')
+    known.append(f'The cables 324 and 325 stand in step {at("324")}, where their upper plugs go in. They hang in the loose glands of the lid from step 2 on, their lower plugs go in with steps 2 and 3.')
     if at('323') > at('401'):
         known.append(f'Error in this order: the flat cables 323 stand in step {at("323")}, but their sockets are on the underside of RK-CAR. Plug them into RK-CAR before step {at("401")}.')
     s.notes(217, y - 4, 188, [
@@ -613,7 +618,7 @@ def md_table(path, first):
 
 
 def cutout(d):
-    s = sheet(10, 'Connector, cut-out in the housing', 1, 2, '2:1 and 1:1', 'RK1-101, 144, 310, 311, 524')
+    s = sheet(10, 'Connector, cut-out in the housing', 1, 2, '2:1 and 1:1', 'RK1-101, 144, 310, 311, 525')
     C = _cable()
     b = d['pod_body']
     x, y, z = C.CONN['x'], C.CONN['y'], C.CONN['z']
@@ -663,14 +668,15 @@ def cutout(d):
     tipc = lambda n, *q: tip(section_poly(u, d[n], (x, 0, 0)), u.p(*q))
     s.view_label(326, 281, 'Section with connector and plug, 1:1', f'x = {num(x)}, seen from the front')
     callouts(s, 'top', 264, [('311', tipc('cable_plug', x, y - 30, z + 20)), ('310', tipc('connector', x, y - 1.8, z + 20)), ('144', tipc('connector_gasket', x, y - .3, z + 21)), ('101', tipc('pod_body', x, y + 2, z + 23)), ('102', tipc('pod_lid', x, y + 50, 101))], 250, 400, 9)
-    y1 = parts_short(s, d, 24, 125, 178, ['101', '144', '310', '311', '524'])
+    no = screw_no(d)['connector_screws']
+    y1 = parts_short(s, d, 24, 125, 178, ['101', '144', '310', '311', no])
     rows = [('Face around the hole, 46 x 46', ('flat', '0.1', '', 'Ra 1.6'), 'The gasket is 0.64 mm thick and must close all round. No coating here: the screen of the cable is earthed through this face.'),
             ('Centre of the hole to the underside and to the middle of the housing', '±0.2', 'Room for the plug and the contacts.'),
             ('Four threads to the hole', ('pos', 'Ø0.2', ''), 'The holes in the flange have 0.4 mm of play.')]
     tight(s, 242, 168, 166, rows)
     n = [f'The hole of {num(2 * r)} is a proposal: larger than the rear thread M37 of the receptacle and smaller than the bore of the gasket of {num(C.BORE_GASKET)}. The maker drawing was not read. Check hole, screws and free length with it before the housing is made.',
          f'Dimensions of the flange and of the gasket: dealer and maker listings. Free space of {num(kl)} mm behind the wall, plug with angled backshell {num(C.OUT)} mm long: estimates.',
-         'Screws RK1-524: 0.8 Nm, thread lock. The heads leave 0.2 mm to a coupling nut of Ø48 (calculated). No wider washers. Try it with the real plug.',
+         f'Screws RK1-{no}: 0.8 Nm, thread lock. The heads leave 0.2 mm to a coupling nut of Ø48 (calculated). No wider washers. Try it with the real plug.',
          f'Behind the four threads {back:.1f} mm of metal is left to the dry space. The 3D file has flat hole bottoms: use a drill with a flat end and check the depth.']
     bad = [q for q, _ in next(h for h in POD.hardware.all_screws() if h.use == 'lid').at if abs(q[0] - x) < r and q[1] < y + 12]
     for q in bad:

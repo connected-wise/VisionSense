@@ -66,10 +66,15 @@ def tie_bases():
     return comp([rbx(x - 7, x + 7, y - 5, y + 5, ZF + 5, ZF + 10, 1.5).cut(bx(x - 8, x + 8, y - 2, y + 2, ZF + 7.5, ZF + 9)).cut(cyl((x, y, ZF), (0, 0, 1), 3.1, 20).intersect(bx(-A, A, -B, B, ZF + 6.5, 90))).cut(cyl((x, y, ZF), (0, 0, 1), 1.6, 20)) for x, y in Q.BASES])
 
 
+def net_pin():
+    """Stud M2.5 x 10 in the floor boss of RK-NET that lies below RK-CAR. It stands in the hole of the board, no screw is needed there."""
+    return cyl((*Q.NET_PIN, Q.NET_Z - 7.8), (0, 0, 1), 1.02, 10)
+
+
 def pwr_post():
-    """Hexagon spacer M3 x 25 with stud in place of the screw of RK-PWR that lies below the land of the lid. A spanner turns it above the parts of the board."""
+    """Hexagon spacer M3 x 20 with stud in place of the screw of RK-PWR that lies below the land of the lid. A spanner turns it above the parts of the board."""
     p = Q.PWR_POST
-    return wp(hexa((*p, P.PWR_TOP), (0, 0, 1), 5.5, 25).val()).cut(cyl((*p, P.PWR_TOP + 26), (0, 0, -1), CORE['M3'] / 2, 9)).union(cyl((*p, P.PWR_TOP - 6), (0, 0, 1), CORE['M3'] / 2 - .03, 6.5))
+    return wp(hexa((*p, P.PWR_TOP), (0, 0, 1), 5.5, 20).val()).cut(cyl((*p, P.PWR_TOP + 21), (0, 0, -1), CORE['M3'] / 2, 9)).union(cyl((*p, P.PWR_TOP - 6), (0, 0, 1), CORE['M3'] / 2 - .03, 6.5))
 
 
 def ground_stud():

@@ -5,7 +5,7 @@ import cadquery as cq
 import numpy as np
 
 from dims import *
-from util import REG, add, at, bx, comp, cyl, fuse, hexa, pipe, poly, poly_xz, put, rbx, wp      # noqa: F401, also for the part modules
+from util import REG, add, at, bx, comp, cyl, fuse, hexa, pipe, poly, poly_xz, poly_yz, put, rbx, wp      # noqa: F401, also for the part modules
 
 
 def _circle(a, b, c):

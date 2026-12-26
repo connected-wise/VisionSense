@@ -221,12 +221,13 @@ The table is calculated with the textbook formula for long parallel round wires,
 | Below the pod corner | -160, -250, 14 | none. The cable must be lower than z 42 from x -120 on, or it stands in front of radar R4 |
 | Beside the lever | -262, -208, 10.5 | none |
 | **Clamp A** | -322, -179.5, 13.5 | Cushioned clamp for 21 mm on the outer side of the rail, one M5 in a rivet nut. **Takes all pull.** Stays on the car |
-| Over the rear crossbar | -390, -179.5, 13.5 | none |
+| Beside the clamp of the rear crossbar | -390, -179.5, 13.5 | none, the rivet nut there is covered |
 | **Clamp B** | -458, -179.5, 13.5 | second clamp on the same rail |
 | Roof | -548 to -1150, z -66 to -72 | three flat clips with tape, 250 mm apart |
 | Rear edge of the roof | about -1210, -520 | flat section 45 x 7 mm, 0.6 m long, cables side by side. **The four battery wires lie side by side in the order + - + -** |
 | Tailgate | lower corner of the opening | through the seal where it is widest, then a drip loop before the split |
 
+- The table is for crossbars 760 mm apart. Each rail has three rivet nuts at x -322, -390 and -458. Use the two that stay free beside the clamp of the rear crossbar: at 600 mm -390 and -458, at 760 mm -322 and -458, at 940 mm -322 and -390. The first one behind the pod is clamp A.
 - Between plug and clamp A leave 40 mm of slack. The plug then comes off by hand and the pod lifts off without tools at the cable.
 - Without the pod the plug gets its cap and hangs in a clip on the rail.
 - Put a wear sleeve on the cable where it passes the edge of the roof and the tailgate (proposal, no part chosen).
@@ -261,41 +262,41 @@ Radar R4 measures ±7.5 degrees up and down in its main modes and ±14 degrees a
 
 ## 6. Wiring inside the pod
 
-The way is measured between the plugs on points in the CAD frame. The cut length adds 5 % for curves and 40 mm to work with, rounded up to 10 mm. "Smallest gap" is the distance from the surface of the cable to the next part, without the first and last piece at the plugs. The points are in `W` in [cable.py](cable.py). Where the pod CAD draws a cable, its way and this way are the same line (compared by `cable.py --cad`). The gap is measured with straight lines between the points. Real wires are softer and lie on walls.
+The way is measured between the plugs on points in the CAD frame. The cut length adds 5 % for curves and 40 mm to work with, rounded up to 10 mm. "Smallest gap" is the distance from the surface of the cable to the next part, without the first and last piece at the plugs. The points are in `W` in [cable.py](cable.py). Where the pod CAD draws a cable, its way and this way are the same line (compared by `cable.py --cad`). The gap is measured with straight lines between the points. Real wires are softer and lie on walls. W7, W8 and W11 are 150 mm longer than the way needs, see the row on the lid harness.
 
 <!-- begin wires -->
 | ID | From | To | Wires | Plug at the start | Plug at the end | Way in the CAD (mm) | Cut length (mm) | Smallest gap (mm) |
 |---|---|---|---|---|---|---|---|---|
 | W1a | Connector L1, L2 | RK-PWR J1 (battery +) | 2 x 8 AWG | pin 10-497448-075, two | two ring lugs 8 AWG, M5 | 78 | 130 | 3.8 to rk_pwr_parts_steel |
 | W1b | Connector L3, L4 | RK-PWR J101 (battery -) | 2 x 8 AWG | pin 10-497448-075, two | two ring lugs 8 AWG, M5 | 86 | 140 | 3.8 to rk_pwr_parts_steel |
-| W2 | Connector L5 | RJ45 of the SFP+ module in RK-CAR J12 | 4 pairs 26 AWG, S/FTP | pin 21-032904-051 | shielded RJ45 plug, Cat 6A | 100 | 300 | 19.2 to ground_stud |
+| W2 | Connector L5 | RJ45 of the SFP+ module in RK-CAR J12 | 4 pairs 26 AWG, S/FTP | pin 21-032904-051 | shielded RJ45 plug, Cat 6A | 100 | 300 | 14.0 to ground_stud |
 | W3a | Connector S1 to S9 | RK-PWR J11 | 8 x 22 AWG, S1 and S2 as twisted pair with screen | pins size 22D | 43025-0800 with 43030-0007 | 64 | 110 | 8.3 to rk_pwr_parts_black |
 | W3b | Connector S10, S11 | RK-PWR J14 | 2 x 22 AWG, twisted | pins size 22D | 43025-0200 with 43030-0007 | 111 | 160 | 8.1 to rk_car_parts_black |
-| W4 | Connector S12 to S16 | RK-CAR J7 (console) | USB 2.0 cable, 28/24 AWG, screened | pins size 22D | USB-C plug, moulded | 168 | 220 | 17.8 to pod_body |
+| W4 | Connector S12 to S16 | RK-CAR J7 (console) | USB 2.0 cable, 28/24 AWG, screened | pins size 22D | USB-C plug, moulded | 168 | 220 | 17.1 to ground_stud |
 | W5 | RK-PWR J2 | RK-CAR J2 | 4 x 16 AWG, contacts 2 and 5 stay empty | 39-01-2060 with 45750-3111 | 39-01-2060 with 45750-3111 | 285 | 340 | 0.5 to pod_body |
 | W6a | RK-PWR J3 | RK-CAM4-A J1 | 2 x 20 AWG, twisted | 105307-1202 with 105300-2100 | 105307-1202 with 105300-2100 | 196 | 250 | 3.0 to pod_body |
 | W6b | RK-PWR J4 | RK-CAM4-B J1 | 2 x 20 AWG, twisted | 105307-1202 with 105300-2100 | 105307-1202 with 105300-2100 | 265 | 320 | 1.0 to pod_body |
-| W7 | RK-PWR J5 | Lidar L0, power | 2 x 20 AWG in the lidar cable | 105308-1204 with 105300-2100 | plug of the lidar cable | 452 | 520 | 1.8 to pod_body |
-| W8 | RK-NET J2 | Lidar L0, data | 4 pairs, screened, in the lidar cable | ix type A plug 90 degrees, 09451812580XL, soldered | plug of the lidar cable | 372 | 440 | 4.0 to pod_lid |
+| W7 | RK-PWR J5 | Lidar L0, power | 2 x 20 AWG in the lidar cable | 105308-1204 with 105300-2100 | plug of the lidar cable | 452 | 670 | 1.8 to pod_body |
+| W8 | RK-NET J2 | Lidar L0, data | 4 pairs, screened, in the lidar cable | ix type A plug 90 degrees, 09451812580XL, soldered | plug of the lidar cable | 372 | 590 | 4.0 to pod_lid |
 | W9p | RK-PWR J8 | Radar branch point | 10 x 22 AWG, five twisted pairs | 105308-1212 with 105300-2100 | branch | 102 | 150 | 4.3 to rk_pwr_parts_black |
 | W9c | RK-NET J6 | Radar branch point | 5 pairs 24 AWG 120 ohm, screened | 105308-1210 with 105300-1100 | branch | 18 | 60 | 4.5 to pod_lid |
-| W9.0 | Radar branch point | Radar R0 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, MX series | 292 | 350 | 4.8 to pod_lid |
-| W9.1 | Radar branch point | Radar R1 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 269 | 330 | 3.2 to radar_carrier_r1 |
-| W9.2 | Radar branch point | Radar R2 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 498 | 570 | 3.2 to radar_carrier_r2 |
-| W9.3 | Radar branch point | Radar R3 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 125 | 180 | 3.2 to radar_carrier_r3 |
-| W9.4 | Radar branch point | Radar R4 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 366 | 430 | 1.7 to rk_pwr_parts_steel |
-| W10a | RK-PWR J9 | Plug of the left fan | 4 x 24 AWG, both fans in one jacket of at most 8 mm in the gland | 105308-1204 with 105300-1100 | sealed M8 plug, 4 ways, code open | 145 | 200 | 1.8 to pod_body |
+| W9.0 | Radar branch point | Radar R0 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, MX series | 363 | 430 | 4.8 to pod_lid |
+| W9.1 | Radar branch point | Radar R1 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 326 | 390 | 2.7 to pod_body |
+| W9.2 | Radar branch point | Radar R2 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 555 | 630 | 2.7 to pod_body |
+| W9.3 | Radar branch point | Radar R3 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 181 | 230 | 2.7 to pod_body |
+| W9.4 | Radar branch point | Radar R4 | 1 power pair, 1 CAN pair | branch | 8 way radar plug, TE | 422 | 490 | 1.7 to rk_pwr_parts_steel |
+| W10a | RK-PWR J9 | Plug of the left fan | 4 x 24 AWG, both fans in one jacket of at most 8 mm in the gland | 105308-1204 with 105300-1100 | sealed M8 plug, 4 ways, code open | 145 | 200 | 1.2 to pod_body |
 | W10b | RK-PWR J10 | Plug of the right fan | 4 x 24 AWG, both fans in one jacket of at most 8 mm in the gland | 105308-1204 with 105300-1100 | sealed M8 plug, 4 ways, code open | 214 | 270 | 0.8 to rk_pwr_parts_black |
-| W11 | RK-NET J7 | RK-NAV J1 | 5 pairs 24 to 26 AWG, screened, 6.5 mm outside at most | 105308-2210 with 105300-1200, gold | 105308-2210 with 105300-1200, gold | 332 | 390 | 1.4 to pod_lid |
+| W11 | RK-NET J7 | RK-NAV J1 | 5 pairs 24 to 26 AWG, screened, 6.5 mm outside at most | 105308-2210 with 105300-1200, gold | 105308-2210 with 105300-1200, gold | 332 | 540 | 1.4 to pod_lid |
 | W12a | RK-NET J8 | RK-CAM4-A J7 | 1 pair 28 AWG, screened | SHR-04V-S with SSH-003T-P0.2-H | SHR-04V-S with SSH-003T-P0.2-H | 163 | 220 | 8.0 to rk_car |
 | W12b | RK-NET J9 | RK-CAM4-B J7 | 1 pair 28 AWG, screened | SHR-04V-S with SSH-003T-P0.2-H | SHR-04V-S with SSH-003T-P0.2-H | 347 | 410 | 3.8 to jetson_module |
 | W13 | RK-PWR J12 | RK-NET J12 | 3 x 28 AWG | SHR-04V-S with SSH-003T-P0.2-H | SHR-04V-S with SSH-003T-P0.2-H | 166 | 220 | 1.4 to rk_pwr_parts_grey |
-| W15.0 | RK-CAM4-A J2 | Camera C0 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 197 | 250 | 7.5 to pod_body |
-| W15.1 | RK-CAM4-A J3 | Camera C1 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 346 | 410 | 8.3 to fan_inside |
+| W15.0 | RK-CAM4-A J2 | Camera C0 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 201 | 260 | 10.3 to pod_body |
+| W15.1 | RK-CAM4-A J3 | Camera C1 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 355 | 420 | 2.8 to pod_body |
 | W15.2 | RK-CAM4-A J4 | Camera C2 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 93 | 140 | 5.3 to pod_body |
-| W15.3 | RK-CAM4-A J5 | Camera C3 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 388 | 450 | 1.6 to fan_inside |
-| W15.4 | RK-CAM4-B J2 | Camera C4 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 519 | 590 | 4.2 to pod_body |
-| W15.5 | RK-CAM4-B J3 | Camera C5 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 332 | 390 | 6.0 to rk_car_parts_black |
+| W15.3 | RK-CAM4-A J5 | Camera C3 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 390 | 450 | 1.6 to fan_inside |
+| W15.4 | RK-CAM4-B J2 | Camera C4 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 547 | 620 | 3.8 to pod_body |
+| W15.5 | RK-CAM4-B J3 | Camera C5 | coax 50 ohm | FAKRA jack code Z | FAKRA jack code Z, angled | 336 | 400 | 3.3 to rk_pwr_parts_steel |
 | W16a | RK-NAV J2 (main) | Antenna A0, rear | antenna cable, 50 ohm | SMA plug | fixed to the antenna | 100 | 150 | 3.3 to nav_sma_plugs |
 | W16b | RK-NAV J3 (heading) | Antenna A1, front | antenna cable, 50 ohm | SMA plug | fixed to the antenna | 76 | 130 | 5.1 to nav_sma_plugs |
 | W17 | RK-CAR J15 | Inside fan 9GT0612P4G001, 60 x 60 x 25 mm | 4 x 26 AWG, leads of the fan | 51021-0400 with 50079-8000 | wired to the fan | 176 | 230 | 4.1 to jetson_module |
@@ -308,16 +309,17 @@ W14 is missing above on purpose: the two flat cables from RK-CAM4 J6 to RK-CAR J
 | W1 | Two lugs on each stud, one above and one below. The lug may be 14 mm wide at most, the studs are 17.5 mm apart. TE 160013 is 11.9 mm wide (EX). Hold the wires with a clamp 30 mm before the studs. The solder joint must not carry the cable. 2.2 Nm (EX) |
 | W2 | 300 mm for a 100 mm way. The rest lies as one loop of 30 mm radius in the free space at x -40 to 60, y -190 to -130 |
 | W3, W4, W12 | Screen on one side only: at the connector for W3 and W4, at contact 3 of RK-NET for W12 |
-| W5 | **Four wires, not six.** Since RK-PWR stands 8 mm further to the right, a post of RK-CAR stands in front of contacts 2 and 5 of RK-PWR J2, 0.4 mm behind the plug (CAD, plug size EST). A wire there would rub on the post at 23.5 V. Contacts 1, 3, 4 and 6 get wires. At the 11 A limit of RK-PWR each contact carries 5.5 A. The contact is rated for 13 A at most ([EX](https://www.farnell.com/datasheets/2696785.pdf), derating sheet not read). In a short circuit of 27.5 A it is 13.8 A for a short time. Plug it in before RK-CAR goes in. No wire may pass below C405 to C407 of RK-CAR (x -25 to -36, y -11 to -24). **Measure the real plug at the post before the wires are cut** |
+| W5 | **Four wires, not six.** Since RK-PWR stands 8 mm further to the right, a post of RK-CAR stands in front of contacts 2 and 5 of RK-PWR J2, 0.4 mm behind the plug (CAD, plug size EST). A wire there would rub on the post at 23.5 V. Contacts 1, 3, 4 and 6 get wires. At the 11 A limit of RK-PWR each contact carries 5.5 A. The contact is rated for 13 A at most ([EX](https://www.farnell.com/datasheets/2696785.pdf), derating sheet not read). In a short circuit of 27.5 A it is 13.8 A for a short time. Plug it in before RK-CAR goes in. No wire may pass below C405 to C407 of RK-CAR (x -25 to -36, y -11 to -24). **Measure the real plug at the post before the wires are cut.** The post cannot give way: it holds RK-CAR with a screw M2. At the smallest useful diameter of 4.4 mm it would leave 1.8 mm behind the plug, not enough to bend a 2.4 mm wire |
 | W6 | Contact 1 is +12 V, contact 2 is ground. This is the other way round than on W7 and W10 |
 | W7 and W8 | One cable of the lidar maker with a bayonet plug. In the box it divides into two wires and an ix plug. Order the version with open ends. Code open. **W7: contact 1 is ground, contact 2 is +23.5 V, 3 and 4 stay empty.** Measure the voltage at the open end of the cable before the lidar is plugged in. The wires of W8 are soldered into the ix plug, there is no crimp contact |
-| W9 | One harness: two plugs on the boards, five branches. In each branch one power pair and one CAN pair with its screen. **120 ohm at the radar end.** Radar pins differ between sources. Read them in the radar manual. Contacts 11 and 12 of the 2 x 6 plug are spare grounds without a wire |
+| **W7, W8 and W11, the lid harness** | The three pass the glands of the lid. **Lead them through the loose glands before their lower plugs are fitted**, on the bench. During the assembly the lid lies beside the housing on the left. J5 of RK-PWR goes in before RK-CAR, J2 and J7 of RK-NET after RK-NET. When the lid goes down, pull the cables up through the loose glands, then tighten the gland nuts from above. The 150 mm of extra length lie as a loop above the lid. To lift the lid, loosen the gland nuts first and push the cables down |
+| W9 | One harness: two plugs on the boards, five branches. In each branch one power pair and one CAN pair with its screen. **120 ohm at the radar end.** Radar pins differ between sources. Read them in the radar manual. Contacts 11 and 12 of the 2 x 6 plug are spare grounds without a wire. **Behind the gland the sheath ends.** Close its end tight, for example with glue lined shrink tube, or water runs through the cable into the box. Four single wires, 4 mm as a bundle, go on to the plug with a bend radius of 6 mm. The CAD keeps 40 mm of slack there, so that a radar comes out before its plug is opened. In the table the gap of W9.0 to W9.4 is counted with 6.5 mm for the whole way |
 | W10 | Both cables go through **one** M16 gland. Put the eight wires into one jacket of at most 8 mm there, or take an insert with two holes (open). Outside each fan has a sealed plug, code open. Fan leads: black ground, red supply, yellow tacho, brown PWM (EX for this family, MEM for the large fans, check at the fan) |
 | W11 | Pairs 3/4, 5/6, 7/8, 9/10. **Gold contacts and the natural coloured plug on both ends.** The header is gold. Gold and tin must not be mixed, and the black plug of W9c does not fit. 6.5 mm outside at most, it passes a M12 gland |
-| W9c and W11, screens | RK-NET J6 and J7 have no contact for a screen. The only place in the CAD is the earth stud at x -45, y -178, about 300 mm away. That is long for a screen. **Open: a nearer point at RK-NET** |
+| W9c and W11, screens | RK-NET J6 and J7 have no contact for a screen. The only place in the CAD is the earth stud at x -45, y -172, about 300 mm away. That is long for a screen. **Open: a nearer point at RK-NET** |
 | W12, W13 | W12: contact 1 signal, 2 ground, 3 screen at RK-NET only, 4 empty. W13: contacts 2, 3 and 4. Contact 1 has 3.3 V standby on RK-PWR and gets no wire |
 | W15 | No joint in a coax. Bend radius 30 mm or more. The jack at the camera is the angled type |
-| W16 | The antennas come with 5 m of cable. Order a short version or cut the cable and fit a new SMA plug. Straight or angled plug: open, row 7 in section 8 |
+| W16 | The antennas come with 5 m of cable. Order a short version or cut the cable and fit a new SMA plug. **Take the angled plug, at most 13 mm high above the jack.** A straight plug needs 44.6 mm below RK-NAV (jack 9.6, plug 20, bend of the cable 15, EST), the cup has 31.4 mm |
 | W17 | Fan 9GT0612P4G001, 60 x 60 x 25 mm, 12 V, 6.72 W, 0.56 A at most, PWM and tacho ([EX](https://uk.rs-online.com/web/p/axial-fans/1854529)). RK-PWR has no free fan output, so it runs from the fan connector of RK-CAR. Its 12 V rail is made for 2 A, RK-NET and RK-NAV take about 0.8 A of it (CALC in RK-CAR), so 0.56 A fits. Leads AWG 26 (EX), so the contact is 50079-8000 for 26 to 28 AWG and not 50058-8000 for 28 to 32 AWG ([EX](https://uk.rs-online.com/web/p/crimp-contacts/6706423)) |
 
 ### Contact by contact
@@ -488,15 +490,15 @@ The gold plating of 105300-1200 and -2200 comes from a [maker drawing in an exce
 | Item | Value | Source |
 |---|---|---|
 | Middle of the hole | x -80, y -200, z 70, axis along y | chosen |
-| Hole | Ø 40.0 +0.2, right through | proposal. Above the M37 rear thread and below the 40.64 bore of the gasket (EX) |
-| Screws | 4 x M3 x 10, A4-70, in blind threads 6.5 deep | proposal. The flange holes are made for 3.5 mm screws, gasket holes 3.86 (EX). The heads leave 0.2 mm to a coupling nut of Ø 48 (CALC), so no washers wider than the heads. Try it with the real plug |
+| Hole | Ø 40.2 ±0.1, right through | proposal. Above the M37 rear thread and below the 40.64 bore of the gasket (EX) |
+| Screws | 4 x M3 x 10, A4-70, in blind threads. Core hole 8.5 deep, 3 mm of metal behind it, flat bottom or a tip of at most 1 mm | proposal. The flange holes are made for 3.5 mm screws, gasket holes 3.86 (EX). The heads leave 0.2 mm to a coupling nut of Ø 48 (CALC), so no washers. Try it with the real plug |
 | Screw square | 38.10 x 38.10 | EX |
-| Bosses inside | 4 x Ø 9, 4 mm high | CALC, 2.5 mm below the lid |
+| Bosses inside | 4 x Ø 9, 7.5 mm high, they end 11.5 mm behind the outer face | CALC, 2.5 mm below the lid |
 | Wall | 4 mm, flange outside | from pod.py |
 | Flange | 46.02 x 46.02 | EX |
 | Gasket | 0.64 mm, between flange and wall | EX |
 | Face | flat within 0.1, Ra 1.6, bare metal inside 46 x 46 | proposal |
-| Torque | 0.8 Nm with thread lock | RK1-524 in [parts.csv](../pod/parts.csv). Check against the gasket and the maker drawing |
+| Torque | 0.8 Nm with thread lock | RK1-525 in [parts.csv](../pod/parts.csv). Check against the gasket and the maker drawing |
 | Free space inside | Ø 46 x 65 mm from the inner face, y -196 to -131 | EST. The pod CAD keeps it free |
 | Free space outside | Ø 60 x 80 mm for plug, backshell and fingers | EST |
 
@@ -534,13 +536,13 @@ The earlier list is done: the pod CAD has the connector at its new place, RK-PWR
 
 | No. | Finding | Basis | Proposal |
 |---|---|---|---|
-| 1 | `spec.yaml` has the new place of the connector now (x -80, y -200, z 70). `dims.py` still lists `interfaces.vehicle.pos` as a value that differs | spec, dims.py | Take the line out of `PENDING` with the next CAD step |
-| 2 | RK-PWR J2 stands 0.4 mm in front of a post of RK-CAR. The middle contacts stay empty | CAD, plug size EST | Measure the plug. If all six wires are wanted, the post must move or RK-PWR needs another plug there |
+| 1 | The design file of RK-NAV asks for straight SMA plugs and no right angle plugs. Only the angled plug of 13 mm fits below the lidar plate | [RK-NAV](../../electronics/rk-nav/DESIGN.md), pod CAD | Change the text of the board file |
+| 2 | RK-PWR J2 stands 0.4 mm in front of a post of RK-CAR. The middle contacts stay empty. 5.5 A for each of the four contacts at 11 A is accepted | CAD, plug size EST | Measure the plug. All six wires need another plug on RK-PWR |
 | 3 | The battery cable is limited to 6.0 m. A battery in the engine bay is not reached on the reference vehicle | section 5 | Decide: other way through the car, or a second battery in the trunk |
 | 4 | The screens of W9c and W11 have no point at RK-NET | board files, CAD | A screw on a post of RK-NET with a ring lug, or a clip on the floor below J6 |
 | 5 | The coax of C3 passes the inside fan at 1.6 mm (gap of straight lines) | CAD | Tie it to the board side of its way, or move the way |
 | 6 | Order codes are open for the glands, the plugs of the fans, the lidar cable, the radar cables, the antenna plug, the sealed car plugs | this file | Choose with samples in hand |
-| 7 | The SMA jacks of RK-NAV: the CAD has angled plugs of 13 mm height. The design file of RK-NAV says straight plugs and no right angle plugs | [RK-NAV](../../electronics/rk-nav/DESIGN.md), pod CAD | One of the two must change. There is no room for a straight plug below the lidar plate if the CAD is right |
+| 7 | The loop of 150 mm in W7, W8 and W11 above the lid is not drawn in the CAD | pod CAD | Tie it to the posts of the rear antenna plate. Try it with the first dome |
 
 ## 9. Not done
 

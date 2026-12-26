@@ -67,10 +67,12 @@ class Data:
 
     def __init__(self):
         import catalog
+        import pod
         self.parts = model()
+        self.kit = {p.name: p for p in pod.kit_parts()}            # gauge and carrying grips, not on the car
         self.made = {r[0]: r for r in catalog.MADE}
         self.bought = {r[0]: r for r in catalog.BOUGHT}
-        self.rows = {r[0].removeprefix('RK1-'): [v.replace(' um', ' µm') if isinstance(v, str) else v for v in r] for r in catalog.rows(list(self.parts.values()))}
+        self.rows = {r[0].removeprefix('RK1-'): [v.replace(' um', ' µm') if isinstance(v, str) else v for v in r] for r in catalog.rows([*self.parts.values(), *self.kit.values()])}
         self.step = {re.match(r'RK1-(\w+)-', p.name)[1]: p.name for p in sorted((MECH / 'pod' / 'step').glob('RK1-*.step'))}
 
     def __getitem__(self, n):

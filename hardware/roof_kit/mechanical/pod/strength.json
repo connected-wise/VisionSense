@@ -1,12 +1,12 @@
 {
  "status": "estimate by hand formulas, a beam model and block models of single places. Nothing was built or tested",
  "check": {
-  "sag_hand_mm": 0.06057,
-  "sag_model_mm": 0.06084,
+  "sag_hand_mm": 0.06414,
+  "sag_model_mm": 0.0644,
   "psd_rms_m_s2": 27.09
  },
  "assumptions": {
-  "pod_design_kg": 17.0,
+  "pod_design_kg": 18.0,
   "cd": 0.8,
   "cl": 0.4,
   "cs": 1.0,
@@ -48,24 +48,24 @@
   "seal_n_per_mm": 3.0
  },
  "cad": {
-  "pod_kg": 15.52,
-  "rails_kg": 3.362,
+  "pod_kg": 17.1,
+  "rails_kg": 5.106,
   "cg": [
-   0.0003353,
-   0.003765,
-   0.1065
+   0.002631,
+   0.003083,
+   0.1059
   ],
   "inertia": [
-   0.1995,
-   0.2654,
-   0.3869
+   0.2301,
+   0.2861,
+   0.4317
   ],
-  "front_m2": 0.07181,
-  "front_z": 0.1284,
-  "side_m2": 0.07307,
-  "side_z": 0.1297,
-  "plan_m2": 0.1563,
-  "plan_z": -0.0004886
+  "front_m2": 0.07404,
+  "front_z": 0.1258,
+  "side_m2": 0.07453,
+  "side_z": 0.1282,
+  "plan_m2": 0.157,
+  "plan_z": -0.00172
  },
  "contact_points_m": {
   "hook": [
@@ -96,127 +96,127 @@
  "wind": {
   "130 km/h": {
    "q_pa": 1150.0,
-   "drag_n": 66.08,
-   "lift_n": 71.92,
+   "drag_n": 68.13,
+   "lift_n": 72.23,
    "side_n": 0.0
   },
   "130 km/h, head gust": {
    "q_pa": 2777.0,
-   "drag_n": 159.5,
-   "lift_n": 173.6,
+   "drag_n": 164.5,
+   "lift_n": 174.4,
    "side_n": 0.0
   },
   "130 km/h, side gust": {
    "q_pa": 1503.0,
-   "drag_n": 86.34,
-   "lift_n": 93.98,
-   "side_n": 109.8
+   "drag_n": 89.02,
+   "lift_n": 94.38,
+   "side_n": 112.0
   },
   "160 km/h": {
    "q_pa": 1742.0,
-   "drag_n": 100.1,
-   "lift_n": 108.9,
+   "drag_n": 103.2,
+   "lift_n": 109.4,
    "side_n": 0.0
   },
   "160 km/h, head gust": {
    "q_pa": 3663.0,
-   "drag_n": 210.4,
-   "lift_n": 229.1,
+   "drag_n": 217.0,
+   "lift_n": 230.0,
    "side_n": 0.0
   },
   "160 km/h, side gust": {
    "q_pa": 2095.0,
-   "drag_n": 120.4,
-   "lift_n": 131.0,
-   "side_n": 153.1
+   "drag_n": 124.1,
+   "lift_n": 131.6,
+   "side_n": 156.1
   },
   "160 km/h, head gust, high coefficients": {
    "q_pa": 3663.0,
-   "drag_n": 315.7,
-   "lift_n": 458.1,
+   "drag_n": 325.5,
+   "lift_n": 460.1,
    "side_n": 0.0
   }
  },
  "modes": {
   "600 mm": {
    "rigid bars": {
-    "first_hz": 70.58,
-    "vertical_hz": 88.65,
-    "lateral_hz": 70.58,
-    "fore_aft_hz": 113.5
+    "first_hz": 68.35,
+    "vertical_hz": 86.37,
+    "lateral_hz": 68.35,
+    "fore_aft_hz": 110.4
    },
    "wing bars": {
-    "first_hz": 19.05,
-    "vertical_hz": 19.05,
-    "lateral_hz": 51.99,
-    "fore_aft_hz": 72.56
+    "first_hz": 18.6,
+    "vertical_hz": 18.6,
+    "lateral_hz": 50.25,
+    "fore_aft_hz": 70.98
    }
   },
   "760 mm": {
    "rigid bars": {
-    "first_hz": 45.49,
-    "vertical_hz": 57.64,
-    "lateral_hz": 45.49,
-    "fore_aft_hz": 108.3
+    "first_hz": 44.05,
+    "vertical_hz": 56.13,
+    "lateral_hz": 44.05,
+    "fore_aft_hz": 105.4
    },
    "wing bars": {
-    "first_hz": 18.17,
-    "vertical_hz": 18.17,
-    "lateral_hz": 39.2,
-    "fore_aft_hz": 72.53
+    "first_hz": 17.74,
+    "vertical_hz": 17.74,
+    "lateral_hz": 37.91,
+    "fore_aft_hz": 71.01
    }
   },
   "900 mm": {
    "rigid bars": {
-    "first_hz": 33.38,
-    "vertical_hz": 42.29,
-    "lateral_hz": 33.38,
-    "fore_aft_hz": 103.5
+    "first_hz": 32.32,
+    "vertical_hz": 41.19,
+    "lateral_hz": 32.32,
+    "fore_aft_hz": 100.9
    },
    "wing bars": {
-    "first_hz": 17.36,
-    "vertical_hz": 17.36,
-    "lateral_hz": 30.65,
-    "fore_aft_hz": 72.48
+    "first_hz": 16.95,
+    "vertical_hz": 16.95,
+    "lateral_hz": 29.65,
+    "fore_aft_hz": 71.02
    }
   },
   "940 mm": {
    "rigid bars": {
-    "first_hz": 30.87,
-    "vertical_hz": 39.11,
-    "lateral_hz": 30.87,
-    "fore_aft_hz": 102.0
+    "first_hz": 29.9,
+    "vertical_hz": 38.09,
+    "lateral_hz": 29.9,
+    "fore_aft_hz": 99.52
    },
    "wing bars": {
-    "first_hz": 17.11,
-    "vertical_hz": 17.11,
-    "lateral_hz": 28.67,
-    "fore_aft_hz": 72.47
+    "first_hz": 16.7,
+    "vertical_hz": 16.7,
+    "lateral_hz": 27.75,
+    "fore_aft_hz": 71.03
    }
   },
   "40 x 40 x 3 tube, 760 mm": {
    "rigid bars": {
-    "first_hz": 45.49,
-    "vertical_hz": 57.64,
-    "lateral_hz": 45.49,
-    "fore_aft_hz": 108.3
+    "first_hz": 44.05,
+    "vertical_hz": 56.13,
+    "lateral_hz": 44.05,
+    "fore_aft_hz": 105.4
    },
    "wing bars": {
-    "first_hz": 18.17,
-    "vertical_hz": 18.17,
-    "lateral_hz": 39.2,
-    "fore_aft_hz": 72.53
+    "first_hz": 17.74,
+    "vertical_hz": 17.74,
+    "lateral_hz": 37.91,
+    "fore_aft_hz": 71.01
    }
   }
  },
  "mode_sensitivity_760mm_vertical_hz": {
-  "pod 15.5 kg": 18.88,
+  "pod 17 kg": 18.17,
   "pod 19 kg": 17.33,
-  "soft bar, 25,000 mm4": 14.94,
-  "stiff bar, 60,000 mm4": 21.33,
-  "soft corners, 1 kN/mm": 17.76
+  "soft bar, 25,000 mm4": 14.58,
+  "stiff bar, 60,000 mm4": 20.82,
+  "soft corners, 1 kN/mm": 17.33
  },
- "bar_i_for_required_mode_mm4": 29430.0,
+ "bar_i_for_required_mode_mm4": 31160.0,
  "road_response_by_mode_hz": {
   "12": {
    "pull_up_g": 3.57,
@@ -277,144 +277,144 @@
    "one_open_hook_n": 0.0,
    "one_open_lever_n": 0.0,
    "both_open_pod_stays": true,
-   "net_up_n": -166.7,
-   "forward_n": 133.4,
+   "net_up_n": -176.5,
+   "forward_n": 141.2,
    "sideways_n": 0.0
   },
   "acceleration 0.5 g, 130 km/h, head gust": {
    "group": "service",
-   "hook_n": 56.77,
+   "hook_n": 52.24,
    "lever_n": 0.0,
-   "one_open_hook_n": 56.77,
+   "one_open_hook_n": 52.24,
    "one_open_lever_n": 0.0,
    "both_open_pod_stays": true,
-   "net_up_n": 6.937,
-   "forward_n": -242.9,
+   "net_up_n": -2.13,
+   "forward_n": -252.7,
    "sideways_n": 0.0
   },
   "lateral 0.5 g, 130 km/h, side gust": {
    "group": "service",
-   "hook_n": 40.66,
-   "lever_n": 23.39,
-   "one_open_hook_n": 44.94,
-   "one_open_lever_n": 23.39,
+   "hook_n": 36.36,
+   "lever_n": 20.26,
+   "one_open_hook_n": 36.7,
+   "one_open_lever_n": 20.26,
    "both_open_pod_stays": true,
-   "net_up_n": -72.73,
-   "forward_n": -86.34,
-   "sideways_n": 193.2
+   "net_up_n": -82.14,
+   "forward_n": -89.02,
+   "sideways_n": 200.3
   },
   "160 km/h, head gust": {
    "group": "service",
-   "hook_n": 78.06,
-   "lever_n": 16.07,
-   "one_open_hook_n": 78.06,
-   "one_open_lever_n": 28.35,
+   "hook_n": 72.82,
+   "lever_n": 11.72,
+   "one_open_hook_n": 72.82,
+   "one_open_lever_n": 20.02,
    "both_open_pod_stays": false,
-   "net_up_n": 62.35,
-   "forward_n": -210.4,
+   "net_up_n": 53.52,
+   "forward_n": -217.0,
    "sideways_n": 0.0
   },
   "160 km/h, head gust, high coefficients": {
    "group": "service",
-   "hook_n": 185.5,
-   "lever_n": 98.05,
-   "one_open_hook_n": 264.4,
-   "one_open_lever_n": 194.9,
+   "hook_n": 180.8,
+   "lever_n": 94.1,
+   "one_open_hook_n": 253.1,
+   "one_open_lever_n": 187.3,
    "both_open_pod_stays": false,
-   "net_up_n": 291.4,
-   "forward_n": -315.7,
+   "net_up_n": 283.6,
+   "forward_n": -325.5,
    "sideways_n": 0.0
   },
   "pothole rebound 3.6 g": {
    "group": "service",
-   "hook_n": 136.2,
-   "lever_n": 150.5,
-   "one_open_hook_n": 389.6,
-   "one_open_lever_n": 295.7,
+   "hook_n": 145.5,
+   "lever_n": 156.5,
+   "one_open_hook_n": 409.9,
+   "one_open_lever_n": 309.1,
    "both_open_pod_stays": false,
-   "net_up_n": 428.5,
+   "net_up_n": 453.7,
    "forward_n": 0.0,
    "sideways_n": 0.0
   },
   "braking, lateral, pothole, 160 km/h, side gust": {
    "group": "service",
-   "hook_n": 225.0,
-   "lever_n": 265.6,
-   "one_open_hook_n": 630.4,
-   "one_open_lever_n": 409.2,
+   "hook_n": 234.4,
+   "lever_n": 273.5,
+   "one_open_hook_n": 653.3,
+   "one_open_lever_n": 424.8,
    "both_open_pod_stays": false,
-   "net_up_n": 559.5,
-   "forward_n": 13.01,
-   "sideways_n": 236.4
+   "net_up_n": 585.3,
+   "forward_n": 17.12,
+   "sideways_n": 244.4
   },
   "acceleration, pothole, 160 km/h, head gust, high coefficients": {
    "group": "service",
-   "hook_n": 377.7,
-   "lever_n": 288.7,
-   "one_open_hook_n": 789.1,
-   "one_open_lever_n": 575.4,
+   "hook_n": 388.3,
+   "lever_n": 294.9,
+   "one_open_hook_n": 811.0,
+   "one_open_lever_n": 589.4,
    "both_open_pod_stays": false,
-   "net_up_n": 886.6,
-   "forward_n": -399.0,
+   "net_up_n": 913.8,
+   "forward_n": -413.7,
    "sideways_n": 0.0
   },
   "city crash forward, 15 g": {
    "group": "crash",
    "hook_n": 0.0,
-   "lever_n": 247.9,
+   "lever_n": 260.2,
    "one_open_hook_n": 0.0,
-   "one_open_lever_n": 492.5,
+   "one_open_lever_n": 517.5,
    "both_open_pod_stays": false,
-   "net_up_n": -166.7,
-   "forward_n": 2501.0,
+   "net_up_n": -176.5,
+   "forward_n": 2648.0,
    "sideways_n": 0.0
   },
   "hit from behind, 15 g": {
    "group": "crash",
-   "hook_n": 236.7,
+   "hook_n": 247.0,
    "lever_n": 0.0,
-   "one_open_hook_n": 236.7,
+   "one_open_hook_n": 247.0,
    "one_open_lever_n": 0.0,
    "both_open_pod_stays": true,
-   "net_up_n": -166.7,
-   "forward_n": -2501.0,
+   "net_up_n": -176.5,
+   "forward_n": -2648.0,
    "sideways_n": 0.0
   },
   "fixture: vibration up, 3 sigma, 15 g": {
    "group": "fixture",
-   "hook_n": 754.2,
-   "lever_n": 833.6,
-   "one_open_hook_n": 2158.0,
-   "one_open_lever_n": 1637.0,
+   "hook_n": 805.8,
+   "lever_n": 866.6,
+   "one_open_hook_n": 2270.0,
+   "one_open_lever_n": 1712.0,
    "both_open_pod_stays": false,
-   "net_up_n": 2373.0,
+   "net_up_n": 2513.0,
    "forward_n": 0.0,
    "sideways_n": 0.0
   },
   "fixture: shock up, 84 g": {
    "group": "fixture",
-   "hook_n": 4408.0,
-   "lever_n": 4872.0,
-   "one_open_hook_n": 12610.0,
-   "one_open_lever_n": 9571.0,
+   "hook_n": 4710.0,
+   "lever_n": 5066.0,
+   "one_open_hook_n": 13270.0,
+   "one_open_lever_n": 10000.0,
    "both_open_pod_stays": false,
-   "net_up_n": 13870.0,
+   "net_up_n": 14690.0,
    "forward_n": 0.0,
    "sideways_n": 0.0
   },
   "fixture: shock sideways, 84 g": {
    "group": "fixture",
-   "hook_n": 1963.0,
-   "lever_n": 2766.0,
-   "one_open_hook_n": 5716.0,
-   "one_open_lever_n": 2766.0,
+   "hook_n": 2059.0,
+   "lever_n": 2903.0,
+   "one_open_hook_n": 5999.0,
+   "one_open_lever_n": 2903.0,
    "both_open_pod_stays": false,
-   "net_up_n": -166.7,
+   "net_up_n": -176.5,
    "forward_n": 0.0,
-   "sideways_n": 14040.0
+   "sideways_n": 14860.0
   }
  },
- "crash_per_side_n": 1625.0,
+ "crash_per_side_n": 1721.0,
  "levers": {
   "preload_each_n": 1200.0,
   "forward_needed_n": 833.3,
@@ -422,151 +422,151 @@
   "from_vertical_deg": 35.0,
   "preload_down_n": 1200.0,
   "preload_forward_n": 840.2,
-  "pull_in_driving_n": 288.7,
-  "pull_in_driving_other_lever_open_n": 575.4,
-  "margin_of_preload": 2.086,
-  "needed_capacity_n": 2107.0
+  "pull_in_driving_n": 294.9,
+  "pull_in_driving_other_lever_open_n": 589.4,
+  "margin_of_preload": 2.036,
+  "needed_capacity_n": 2159.0
  },
  "lift_off_kmh": {
-  "lift 0.4, no gust": 189.1,
-  "lift 0.4, gust 20 m/s": 117.1,
-  "lift 0.8, gust 20 m/s": 61.72
+  "lift 0.4, no gust": 198.1,
+  "lift 0.4, gust 20 m/s": 126.1,
+  "lift 0.8, gust 20 m/s": 68.06
  },
  "both_levers_open_gap_mm": {
-  "no wind": 5.689,
-  "130 km/h": 16.87,
-  "130 km/h, head gust": 29.63
+  "no wind": 6.564,
+  "130 km/h": 16.54,
+  "130 km/h, head gust": 29.17
  },
  "rear_catch": {
-  "service_n": 577.3,
-  "design_n": 1732.0
+  "service_n": 589.9,
+  "design_n": 1770.0
  },
  "rail_stress": {
   "600 mm": {
    "1 g": {
-    "rail_mpa": 2.486,
-    "safety": 96.55,
-    "bar_mpa": 7.364,
-    "sag_mm": 0.695
+    "rail_mpa": 2.608,
+    "safety": 92.01,
+    "bar_mpa": 7.757,
+    "sag_mm": 0.7283
    },
    "pothole, 3.6 g down": {
-    "rail_mpa": 11.42,
-    "safety": 21.02,
-    "bar_mpa": 33.83,
-    "sag_mm": 3.193
+    "rail_mpa": 11.98,
+    "safety": 20.03,
+    "bar_mpa": 35.64,
+    "sag_mm": 3.346
    },
    "braking, lateral, pothole, 130 km/h, side gust": {
-    "rail_mpa": 12.23,
-    "safety": 19.62,
-    "bar_mpa": 33.53,
-    "sag_mm": 2.874
+    "rail_mpa": 12.93,
+    "safety": 18.56,
+    "bar_mpa": 35.44,
+    "sag_mm": 3.026
    },
    "crash, 15 g": {
-    "rail_mpa": 11.27,
-    "safety": 21.3,
-    "bar_mpa": 55.09,
-    "sag_mm": 0.6563
+    "rail_mpa": 11.86,
+    "safety": 20.24,
+    "bar_mpa": 57.89,
+    "sag_mm": 0.7046
    }
   },
   "760 mm": {
    "1 g": {
-    "rail_mpa": 2.913,
-    "safety": 82.39,
-    "bar_mpa": 7.348,
-    "sag_mm": 0.767
+    "rail_mpa": 3.056,
+    "safety": 78.53,
+    "bar_mpa": 7.73,
+    "sag_mm": 0.8041
    },
    "pothole, 3.6 g down": {
-    "rail_mpa": 13.38,
-    "safety": 17.93,
-    "bar_mpa": 33.75,
-    "sag_mm": 3.524
+    "rail_mpa": 14.04,
+    "safety": 17.1,
+    "bar_mpa": 35.51,
+    "sag_mm": 3.694
    },
    "braking, lateral, pothole, 130 km/h, side gust": {
-    "rail_mpa": 15.33,
-    "safety": 15.66,
-    "bar_mpa": 33.39,
-    "sag_mm": 3.17
+    "rail_mpa": 16.16,
+    "safety": 14.85,
+    "bar_mpa": 35.25,
+    "sag_mm": 3.338
    },
    "crash, 15 g": {
-    "rail_mpa": 12.16,
-    "safety": 19.73,
-    "bar_mpa": 49.65,
-    "sag_mm": 0.7035
+    "rail_mpa": 12.8,
+    "safety": 18.75,
+    "bar_mpa": 52.15,
+    "sag_mm": 0.7487
    }
   },
   "900 mm": {
    "1 g": {
-    "rail_mpa": 3.327,
-    "safety": 72.14,
-    "bar_mpa": 7.342,
-    "sag_mm": 0.843
+    "rail_mpa": 3.489,
+    "safety": 68.79,
+    "bar_mpa": 7.717,
+    "sag_mm": 0.8839
    },
    "pothole, 3.6 g down": {
-    "rail_mpa": 15.28,
-    "safety": 15.71,
-    "bar_mpa": 33.73,
-    "sag_mm": 3.872
+    "rail_mpa": 16.03,
+    "safety": 14.97,
+    "bar_mpa": 35.45,
+    "sag_mm": 4.061
    },
    "braking, lateral, pothole, 130 km/h, side gust": {
-    "rail_mpa": 18.2,
-    "safety": 13.19,
-    "bar_mpa": 33.33,
-    "sag_mm": 3.482
+    "rail_mpa": 19.15,
+    "safety": 12.53,
+    "bar_mpa": 35.15,
+    "sag_mm": 3.668
    },
    "crash, 15 g": {
-    "rail_mpa": 12.74,
-    "safety": 18.84,
-    "bar_mpa": 46.49,
-    "sag_mm": 0.7576
+    "rail_mpa": 13.4,
+    "safety": 17.91,
+    "bar_mpa": 48.82,
+    "sag_mm": 0.8029
    }
   },
   "940 mm": {
    "1 g": {
-    "rail_mpa": 3.46,
-    "safety": 69.37,
-    "bar_mpa": 7.341,
-    "sag_mm": 0.8688
+    "rail_mpa": 3.628,
+    "safety": 66.15,
+    "bar_mpa": 7.715,
+    "sag_mm": 0.9111
    },
    "pothole, 3.6 g down": {
-    "rail_mpa": 15.89,
-    "safety": 15.1,
-    "bar_mpa": 33.72,
-    "sag_mm": 3.991
+    "rail_mpa": 16.67,
+    "safety": 14.4,
+    "bar_mpa": 35.44,
+    "sag_mm": 4.185
    },
    "braking, lateral, pothole, 130 km/h, side gust": {
-    "rail_mpa": 19.08,
-    "safety": 12.58,
-    "bar_mpa": 33.32,
-    "sag_mm": 3.588
+    "rail_mpa": 20.07,
+    "safety": 11.96,
+    "bar_mpa": 35.13,
+    "sag_mm": 3.78
    },
    "crash, 15 g": {
-    "rail_mpa": 12.91,
-    "safety": 18.59,
-    "bar_mpa": 45.77,
-    "sag_mm": 0.7772
+    "rail_mpa": 13.58,
+    "safety": 17.67,
+    "bar_mpa": 48.06,
+    "sag_mm": 0.8229
    }
   }
  },
  "pod_tilt_deg": {
   "acceleration 0.5 g, 130 km/h, head gust": {
-   "pitch": 0.03202,
-   "roll": 0.001408
+   "pitch": 0.03318,
+   "roll": 0.001157
   },
   "braking 0.8 g": {
-   "pitch": 0.01498,
-   "roll": 1.277e-05
+   "pitch": 0.01575,
+   "roll": 1.107e-05
   },
   "lateral 0.5 g, 130 km/h, side gust": {
-   "pitch": 0.01226,
-   "roll": 0.03738
+   "pitch": 0.01263,
+   "roll": 0.03835
   }
  },
  "rail_twist": {
   "hook_mm": 38.0,
   "lever_mm": 33.0,
-  "moment_nm": 29.99,
-  "shear_mpa": 3.651,
-  "angle_mrad": 1.521
+  "moment_nm": 30.82,
+  "shear_mpa": 3.752,
+  "angle_mrad": 1.564
  },
  "hook_block": {
   "preload": {
@@ -576,10 +576,10 @@
    "wall_safety": 5.176
   },
   "preload plus one lever open": {
-   "bolt_n": 813.7,
-   "bolt_safety": 11.12,
-   "wall_mpa": 76.85,
-   "wall_safety": 3.123
+   "bolt_n": 822.7,
+   "bolt_safety": 10.99,
+   "wall_mpa": 77.7,
+   "wall_safety": 3.089
   }
  },
  "lever_block": {
@@ -590,10 +590,10 @@
    "wall_safety": 4.49
   },
   "three times the pull with the other lever open": {
-   "bolt_n": 814.2,
-   "bolt_safety": 11.11,
-   "wall_mpa": 76.9,
-   "wall_safety": 3.121
+   "bolt_n": 834.0,
+   "bolt_safety": 10.85,
+   "wall_mpa": 78.77,
+   "wall_safety": 3.047
   }
  },
  "lever_pin": {
@@ -603,8 +603,8 @@
     "safety_10_9": 3.382
    },
    "three times the pull with the other lever open": {
-    "mpa": 382.8,
-    "safety_10_9": 2.351
+    "mpa": 392.1,
+    "safety_10_9": 2.295
    }
   },
   "pin 10.0 mm": {
@@ -613,83 +613,148 @@
     "safety_10_9": 4.64
    },
    "three times the pull with the other lever open": {
-    "mpa": 279.0,
-    "safety_10_9": 3.225
+    "mpa": 285.8,
+    "safety_10_9": 3.149
    }
   }
  },
  "rail_clamp": {
-  "moving_mass_kg": 21.26,
+  "moving_mass_kg": 23.31,
   "demand_n": {
-   "driving, sideways": 295.7,
-   "driving, along the car": 499.0,
-   "crash": 3128.0
+   "driving, sideways": 316.5,
+   "driving, along the car": 535.7,
+   "crash": 3428.0
   },
   "8 bolts at 4 Nm": {
    "preload_n": 2500.0,
    "slot_lip_mpa": 85.23,
    "slip_safety": {
-    "driving, sideways": 12.93,
-    "driving, along the car": 7.66,
-    "crash": 1.222
+    "driving, sideways": 12.06,
+    "driving, along the car": 7.126,
+    "crash": 1.113
    }
   },
   "8 bolts at 6 Nm": {
    "preload_n": 3750.0,
    "slot_lip_mpa": 127.8,
    "slip_safety": {
-    "driving, sideways": 19.69,
-    "driving, along the car": 11.67,
-    "crash": 1.862
+    "driving, sideways": 18.38,
+    "driving, along the car": 10.86,
+    "crash": 1.697
+   }
+  },
+  "clamp over the rail": {
+   "4 Nm": {
+    "flange_bending_mpa": 121.9,
+    "web_and_roof_mpa": 132.3,
+    "safety": 1.814,
+    "rail_roof_mpa": 20.83
+   },
+   "6 Nm": {
+    "flange_bending_mpa": 182.8,
+    "web_and_roof_mpa": 198.4,
+    "safety": 1.209,
+    "rail_roof_mpa": 31.25
    }
   }
  },
  "lidar": {
-  "along_hz": 226.1,
-  "sideways_hz": 234.9,
-  "vertical_hz": 702.6,
-  "plate_and_nav_kg": 0.4399,
+  "along_hz": 213.7,
+  "sideways_hz": 222.7,
+  "vertical_hz": 661.4,
+  "plate_and_nav_kg": 0.5898,
   "posts_kg": 0.1577,
-  "tilt_wind_and_braking_deg": 0.003289,
+  "tilt_wind_and_braking_deg": 0.003294,
   "vibration 3 sigma along": {
-   "g": 12.01,
-   "mpa": 9.642,
-   "safety": 24.89
+   "g": 12.13,
+   "mpa": 11.0,
+   "safety": 21.83
   },
   "shock along": {
-   "g": 75.73,
-   "mpa": 60.79,
-   "safety": 3.948
+   "g": 77.39,
+   "mpa": 70.13,
+   "safety": 3.422
   },
   "vibration 3 sigma sideways": {
-   "g": 11.93,
-   "mpa": 8.955,
-   "safety": 26.8
+   "g": 12.04,
+   "mpa": 10.1,
+   "safety": 23.75
   },
   "shock sideways": {
-   "g": 74.52,
-   "mpa": 55.94,
-   "safety": 4.29
+   "g": 76.18,
+   "mpa": 63.91,
+   "safety": 3.755
   },
   "foot": {
-   "pull_n": 1274.0,
-   "bending_nm": 13.11
+   "pull_n": 1458.0,
+   "bending_nm": 15.13
   },
-  "crash_moment_nm": 20.18
+  "crash_moment_nm": 22.61
  },
  "sling": {
-  "steady_n": 687.2,
-  "slack 20 mm": {
-   "peak_n": 3480.0,
-   "safety": 5.746
+  "steady_n": 690.1,
+  "crossbars 600 mm apart": {
+   "free_mm": 50.63,
+   "loop_mm": 195.4,
+   "k_n_per_m": 1340000.0,
+   "slack 0 mm": {
+    "peak_n": 1380.0,
+    "safety": 14.49
+   },
+   "slack 5 mm": {
+    "peak_n": 3809.0,
+    "safety": 5.251
+   },
+   "slack 10 mm": {
+    "peak_n": 5046.0,
+    "safety": 3.964
+   },
+   "slack 20 mm": {
+    "peak_n": 6811.0,
+    "safety": 2.936
+   }
   },
-  "slack 50 mm": {
-   "peak_n": 5023.0,
-   "safety": 3.982
+  "crossbars 760 mm apart": {
+   "free_mm": 129.0,
+   "loop_mm": 195.4,
+   "k_n_per_m": 749600.0,
+   "slack 0 mm": {
+    "peak_n": 1380.0,
+    "safety": 14.49
+   },
+   "slack 5 mm": {
+    "peak_n": 3067.0,
+    "safety": 6.521
+   },
+   "slack 10 mm": {
+    "peak_n": 3980.0,
+    "safety": 5.025
+   },
+   "slack 20 mm": {
+    "peak_n": 5291.0,
+    "safety": 3.78
+   }
   },
-  "slack 100 mm": {
-   "peak_n": 6780.0,
-   "safety": 2.95
+  "crossbars 940 mm apart": {
+   "free_mm": 218.6,
+   "loop_mm": 195.4,
+   "k_n_per_m": 498500.0,
+   "slack 0 mm": {
+    "peak_n": 1380.0,
+    "safety": 14.49
+   },
+   "slack 5 mm": {
+    "peak_n": 2669.0,
+    "safety": 7.493
+   },
+   "slack 10 mm": {
+    "peak_n": 3402.0,
+    "safety": 5.878
+   },
+   "slack 20 mm": {
+    "peak_n": 4463.0,
+    "safety": 4.481
+   }
   }
  },
  "sling_lug": {
@@ -711,26 +776,37 @@
    29.0
   ],
   "t": 12.0,
-  "pull_n": 3500.0,
-  "bearing_mpa": 29.17,
-  "tear_out_mpa": 18.23,
-  "root_bending_along_mpa": 39.5,
-  "root_bending_sideways_mpa": 78.99,
-  "beside_hole_mpa": 29.17,
-  "below_hole_mpa": 52.5,
-  "safety": 3.038
+  "pull_n": 6811.0,
+  "bearing_mpa": 56.76,
+  "tear_out_mpa": 35.48,
+  "root_bending_along_mpa": 76.87,
+  "root_bending_sideways_mpa": 153.7,
+  "beside_hole_mpa": 56.76,
+  "below_hole_mpa": 102.2,
+  "safety": 1.561
+ },
+ "lifting": {
+  "each_side_n": 229.5,
+  "screw_pull_n": 650.2,
+  "plate_bending_mpa": 70.22,
+  "plate_yield_mpa": 240.0,
+  "handle_bending_mpa": 9.469,
+  "shackle_hole_each_n": 229.5,
+  "shackle_hole_mpa": 4.172,
+  "screw_safety": 24.99,
+  "plate_safety": 3.418
  },
  "lid_screws": {
-  "edge_length_mm": 1493.0,
-  "area_m2": 0.1106,
-  "spacing_mm": 67.85,
+  "edge_length_mm": 2085.0,
+  "area_m2": 0.1033,
+  "spacing_mm": 94.8,
   "demand_n": {
-   "seal_n": 4478.0,
-   "pressure_no_vent_n": 4898.0,
-   "shock_n": 5975.0,
+   "seal_n": 6256.0,
+   "pressure_no_vent_n": 4573.0,
+   "shock_n": 5721.0,
    "gel_n": 60.0
   },
-  "moving_with_the_lid_kg": 7.236,
+  "moving_with_the_lid_kg": 6.929,
   "pressure_kpa": {
    "hot": 22.47,
    "hot_at_2000_m": 44.27
@@ -740,16 +816,16 @@
    "torque_nm": 2.0,
    "preload_each_n": 2500.0,
    "preload_stress_share": 0.6328,
-   "load_each_n": 477.9,
-   "clamp_safety": 5.232
+   "load_each_n": 547.2,
+   "clamp_safety": 4.569
   },
   "without_vent": {
    "count": 22,
    "torque_nm": 2.0,
    "preload_each_n": 2500.0,
    "preload_stress_share": 0.6328,
-   "load_each_n": 700.5,
-   "clamp_safety": 3.569
+   "load_each_n": 755.0,
+   "clamp_safety": 3.311
   },
   "plate_bulge_without_vent_mm": 0.3255
  },
@@ -777,23 +853,23 @@
  },
  "dome_screws": {
   "demand_n": {
-   "suction_n": 458.1,
-   "with_pothole_n": 472.3,
-   "fixture_shock_n": 465.3,
-   "design_n": 1417.0
+   "suction_n": 460.1,
+   "with_pothole_n": 473.3,
+   "fixture_shock_n": 432.9,
+   "design_n": 1420.0
   },
-  "per_screw_design_n": 230.3,
-  "per_screw_shock_n": 75.61,
+  "per_screw_design_n": 230.7,
+  "per_screw_shock_n": 70.34,
   "washer_mm": 12.0,
-  "bearing_mpa": 2.577,
-  "shear_through_dome_mpa": 2.036,
+  "bearing_mpa": 2.583,
+  "shear_through_dome_mpa": 2.04,
   "asa_hot_yield_mpa": 22.5,
   "heat_growth_mm": 0.864
  },
  "insulation": {
   "cam_contact": {
    "preload": {
-    "nose 5 mm, aluminium on aluminium, as drawn": {
+    "nose 5 mm, aluminium on aluminium, without the cap": {
      "mpa": 507.8,
      "yields_below_the_surface_at_mpa": 400.8,
      "safety": 0.7892
@@ -810,20 +886,20 @@
     }
    },
    "other lever open": {
-    "nose 5 mm, aluminium on aluminium, as drawn": {
-     "mpa": 617.7,
+    "nose 5 mm, aluminium on aluminium, without the cap": {
+     "mpa": 620.1,
      "yields_below_the_surface_at_mpa": 400.8,
-     "safety": 0.6488
+     "safety": 0.6463
     },
     "nose 16 mm, aluminium on aluminium": {
-     "mpa": 345.3,
+     "mpa": 346.7,
      "yields_below_the_surface_at_mpa": 400.8,
-     "safety": 1.161
+     "safety": 1.156
     },
     "nose 5 mm, steel on steel cap, yield 1,000 MPa": {
-     "mpa": 1041.0,
+     "mpa": 1045.0,
      "yields_below_the_surface_at_mpa": 1670.0,
-     "safety": 1.605
+     "safety": 1.598
     }
    }
   },
@@ -833,26 +909,26 @@
     "safety": 6.803
    },
    "other lever open": {
-    "mpa": 52.2,
-    "safety": 4.598
+    "mpa": 52.61,
+    "safety": 4.562
    }
   },
   "foot_height_at_the_leg_mm": 15.07,
   "pressure": {
    "hook, tapered face, preload and one lever open": {
-    "load_n": 1989.0,
+    "load_n": 2011.0,
     "area_mm2": 538.3,
-    "mpa": 3.695
+    "mpa": 3.736
    },
    "hook, flat stop, crash": {
-    "load_n": 1625.0,
+    "load_n": 1721.0,
     "area_mm2": 275.6,
-    "mpa": 5.898
+    "mpa": 6.245
    },
    "rear stop, hit from behind": {
-    "load_n": 1625.0,
+    "load_n": 1721.0,
     "area_mm2": 429.0,
-    "mpa": 3.789
+    "mpa": 4.012
    },
    "toe shoe below the steel cap, preload": {
     "load_n": 1465.0,
@@ -860,24 +936,24 @@
     "mpa": 17.44
    },
    "toe shoe below the steel cap, other lever open": {
-    "load_n": 2167.0,
+    "load_n": 2184.0,
     "area_mm2": 84.0,
-    "mpa": 25.8
+    "mpa": 26.01
    },
    "rear catch, design load": {
-    "load_n": 1732.0,
+    "load_n": 1770.0,
     "area_mm2": 121.0,
-    "mpa": 14.31
+    "mpa": 14.63
    }
   },
   "plastic below the clamp feet": {
    "4 Nm": {
     "washer_mpa": 9.978,
-    "slip_safety_in_the_crash": 0.9025
+    "slip_safety_in_the_crash": 0.8218
    },
    "6 Nm": {
     "washer_mpa": 14.97,
-    "slip_safety_in_the_crash": 1.382
+    "slip_safety_in_the_crash": 1.259
    }
   }
  },
@@ -1442,399 +1518,320 @@
   }
  },
  "roof": {
-  "pod_cad_kg": 15.52,
-  "pod_design_kg": 17.0,
-  "rails_and_fixing_kg": 4.262,
-  "on_the_crossbars_kg": 21.26,
+  "pod_cad_kg": 17.1,
+  "pod_design_kg": 18.0,
+  "rails_and_fixing_kg": 5.306,
+  "on_the_crossbars_kg": 23.31,
   "rack_kg": 8.0,
   "cable_kg": 0.6,
-  "on_the_roof_kg": 29.86,
+  "on_the_roof_kg": 31.91,
   "left_kg": {
-   "34 kg limit": 4.138,
-   "50 kg limit": 20.14,
-   "68 kg limit": 38.14,
-   "75 kg limit": 45.14
+   "34 kg limit": 2.094,
+   "50 kg limit": 18.09,
+   "68 kg limit": 36.09,
+   "75 kg limit": 43.09
   },
   "rail_reach_mm": 940.0
  },
  "blocks": {
-  "front lug as drawn, 12 mm, sharp corners": {
-   "preload and one lever open, 1989 N": {
-    "peak_mpa": 126.2,
+  "front lug, left, 26 mm wide": {
+   "preload and one lever open, 2011 N": {
+    "peak_mpa": 105.3,
     "at_mm": [
      179.5,
-     94.5,
-     41.5
+     79.5,
+     40.5
     ],
-    "upper_mpa": 83.96,
-    "safety": 2.859
+    "upper_mpa": 81.05,
+    "safety": 2.961
    },
-   "fixture shock up, 4408 N": {
-    "peak_mpa": 279.6,
+   "fixture shock up, 4710 N": {
+    "peak_mpa": 246.5,
     "at_mm": [
      179.5,
-     94.5,
-     41.5
+     79.5,
+     40.5
     ],
-    "upper_mpa": 186.1,
-    "safety": 1.29
+    "upper_mpa": 189.8,
+    "safety": 1.264
    },
-   "crash, 1625 N on the tip": {
-    "peak_mpa": 91.04,
+   "crash, 1721 N on the tip": {
+    "peak_mpa": 69.8,
     "at_mm": [
-     168.5,
-     94.5,
-     41.5
+     179.5,
+     78.5,
+     40.5
     ],
-    "upper_mpa": 59.61,
-    "safety": 4.026
+    "upper_mpa": 58.23,
+    "safety": 4.122
    }
   },
-  "front lug, proposal": {
-   "preload and one lever open, 1989 N": {
-    "peak_mpa": 87.85,
+  "front lug, right, 24 mm wide": {
+   "preload and one lever open, 2011 N": {
+    "peak_mpa": 110.6,
     "at_mm": [
      179.5,
-     94.5,
+     79.5,
      40.5
     ],
-    "upper_mpa": 67.12,
-    "safety": 3.575
+    "upper_mpa": 86.43,
+    "safety": 2.777
    },
-   "fixture shock up, 4408 N": {
-    "peak_mpa": 194.7,
+   "fixture shock up, 4710 N": {
+    "peak_mpa": 259.1,
     "at_mm": [
      179.5,
-     94.5,
+     79.5,
      40.5
     ],
-    "upper_mpa": 148.8,
-    "safety": 1.613
+    "upper_mpa": 202.4,
+    "safety": 1.186
    },
-   "crash, 1625 N on the tip": {
-    "peak_mpa": 56.84,
+   "crash, 1721 N on the tip": {
+    "peak_mpa": 73.65,
     "at_mm": [
      179.5,
-     94.5,
+     78.5,
      40.5
     ],
-    "upper_mpa": 42.61,
-    "safety": 5.633
+    "upper_mpa": 62.24,
+    "safety": 3.856
    }
   },
-  "rear toe as drawn, leg 10 x 14 mm": {
+  "rear toe with its shoe": {
    "preload, 1465 N along the lever": {
     "leg": {
-     "peak_mpa": 225.5,
+     "peak_mpa": 56.73,
      "at_mm": [
-      -161.2,
-      146.8,
+      -165.8,
+      143.8,
       41.25
      ],
-     "upper_mpa": 180.1,
-     "safety": 1.332
+     "upper_mpa": 43.51,
+     "safety": 5.516
     },
     "body_above": {
-     "peak_mpa": 147.1,
+     "peak_mpa": 45.07,
      "at_mm": [
-      -162.8,
-      148.2,
-      42.75
+      -132.8,
+      169.2,
+      53.25
      ],
-     "upper_mpa": 87.19,
-     "safety": 2.753
+     "upper_mpa": 26.22,
+     "safety": 9.155
     }
    },
-   "preload and other lever open, 2167 N along the lever": {
+   "preload and other lever open, 2184 N along the lever": {
     "leg": {
-     "peak_mpa": 333.6,
+     "peak_mpa": 84.59,
      "at_mm": [
-      -161.2,
-      146.8,
+      -165.8,
+      143.8,
       41.25
      ],
-     "upper_mpa": 266.5,
-     "safety": 0.9005
+     "upper_mpa": 64.88,
+     "safety": 3.699
     },
     "body_above": {
-     "peak_mpa": 217.6,
+     "peak_mpa": 67.21,
      "at_mm": [
-      -162.8,
-      148.2,
-      42.75
+      -132.8,
+      169.2,
+      53.25
      ],
-     "upper_mpa": 129.0,
-     "safety": 1.861
+     "upper_mpa": 39.09,
+     "safety": 6.139
     }
    },
-   "fixture shock up, 5948 N along the lever": {
+   "fixture shock up, 6184 N along the lever": {
     "leg": {
-     "peak_mpa": 915.6,
+     "peak_mpa": 239.5,
      "at_mm": [
-      -161.2,
-      146.8,
+      -165.8,
+      143.8,
       41.25
      ],
-     "upper_mpa": 731.4,
-     "safety": 0.3281
+     "upper_mpa": 183.7,
+     "safety": 1.307
     },
     "body_above": {
-     "peak_mpa": 597.3,
+     "peak_mpa": 190.3,
      "at_mm": [
-      -162.8,
-      148.2,
-      42.75
+      -132.8,
+      169.2,
+      53.25
      ],
-     "upper_mpa": 354.0,
-     "safety": 0.678
+     "upper_mpa": 110.7,
+     "safety": 2.169
     }
    },
    "pushed up from below, 1 kN": {
-    "peak_mpa": 56.25,
+    "peak_mpa": 17.26,
     "at_mm": [
-     -161.2,
-     146.8,
-     41.25
+     -132.8,
+     169.2,
+     53.25
     ],
-    "upper_mpa": 30.51,
-    "safety": 7.867,
-    "deflection_mm": 0.04548
-   }
-  },
-  "rear toe, proposal": {
-   "preload, 1465 N along the lever": {
-    "leg": {
-     "peak_mpa": 81.36,
-     "at_mm": [
-      -165.8,
-      143.8,
-      41.25
-     ],
-     "upper_mpa": 60.95,
-     "safety": 3.938
-    },
-    "body_above": {
-     "peak_mpa": 56.57,
-     "at_mm": [
-      -167.2,
-      143.8,
-      42.75
-     ],
-     "upper_mpa": 35.75,
-     "safety": 6.713
-    }
-   },
-   "preload and other lever open, 2167 N along the lever": {
-    "leg": {
-     "peak_mpa": 120.4,
-     "at_mm": [
-      -165.8,
-      143.8,
-      41.25
-     ],
-     "upper_mpa": 90.17,
-     "safety": 2.662
-    },
-    "body_above": {
-     "peak_mpa": 83.69,
-     "at_mm": [
-      -167.2,
-      143.8,
-      42.75
-     ],
-     "upper_mpa": 52.89,
-     "safety": 4.537
-    }
-   },
-   "fixture shock up, 5948 N along the lever": {
-    "leg": {
-     "peak_mpa": 330.3,
-     "at_mm": [
-      -165.8,
-      143.8,
-      41.25
-     ],
-     "upper_mpa": 247.5,
-     "safety": 0.9698
-    },
-    "body_above": {
-     "peak_mpa": 229.7,
-     "at_mm": [
-      -167.2,
-      143.8,
-      42.75
-     ],
-     "upper_mpa": 145.2,
-     "safety": 1.653
-    }
-   },
-   "pushed up from below, 1 kN": {
-    "peak_mpa": 18.76,
-    "at_mm": [
-     -134.2,
-     191.8,
-     54.75
-    ],
-    "upper_mpa": 14.85,
-    "safety": 16.16,
-    "deflection_mm": 0.02044
+    "upper_mpa": 9.116,
+    "safety": 26.33,
+    "deflection_mm": 0.00991
    }
   },
   "rear stop lug": {
-   "hit from behind, 1625 N": {
-    "peak_mpa": 45.93,
+   "hit from behind, 1721 N": {
+    "peak_mpa": 42.51,
     "at_mm": [
      -185.5,
-     94.5,
+     69.5,
      41.5
     ],
-    "upper_mpa": 30.35,
-    "safety": 7.908
+    "upper_mpa": 30.18,
+    "safety": 7.953
    }
   },
   "wall at the car connector, 200 N on the cable": {
    "up or down": {
-    "peak_mpa": 24.73,
+    "peak_mpa": 20.82,
     "at_mm": [
-     -101.5,
-     -195.5,
-     85.5
+     -61.5,
+     -189.5,
+     46.5
     ],
-    "upper_mpa": 18.14,
-    "safety": 13.23,
-    "wall_moves_mm": 0.06583
+    "upper_mpa": 6.91,
+    "safety": 34.73,
+    "wall_moves_mm": 0.004356
    },
    "fore or aft": {
-    "peak_mpa": 29.61,
+    "peak_mpa": 22.53,
     "at_mm": [
-     -98.5,
-     -192.5,
+     -61.5,
+     -189.5,
      46.5
     ],
-    "upper_mpa": 17.97,
-    "safety": 13.35,
-    "wall_moves_mm": 0.02475
+    "upper_mpa": 7.001,
+    "safety": 34.28,
+    "wall_moves_mm": 0.005482
    },
    "straight out": {
-    "peak_mpa": 9.653,
+    "peak_mpa": 5.382,
     "at_mm": [
-     -98.5,
-     -192.5,
+     -61.5,
+     -189.5,
      46.5
     ],
-    "upper_mpa": 4.689,
-    "safety": 51.18,
-    "wall_moves_mm": 0.01773
+    "upper_mpa": 1.681,
+    "safety": 142.8,
+    "wall_moves_mm": 0.001344
    },
    "screw_pull_n": 260.0,
-   "hole_edge_to_boss_mm": 2.441
+   "hole_edge_to_boss_mm": 2.341
   }
  },
  "drop_100_mm": {
-  "energy_j": 16.67,
-  "toe_stiffness_n_per_m": 48930000.0,
+  "energy_j": 17.65,
+  "toe_stiffness_n_per_m": 100900000.0,
   "flat, all on the two toes": {
-   "force_per_toe_n": 28560.0,
-   "g": 342.6,
-   "toe_mpa": 424.3,
-   "safety": 0.5657
+   "force_per_toe_n": 42200.0,
+   "g": 478.2,
+   "toe_mpa": 384.7,
+   "safety": 0.6238
   },
   "on one toe": {
-   "force_per_toe_n": 40390.0,
-   "g": 242.3,
-   "toe_mpa": 600.0,
-   "safety": 0.4
+   "force_per_toe_n": 59690.0,
+   "g": 338.1,
+   "toe_mpa": 544.1,
+   "safety": 0.4411
   },
-  "height_that_reaches_yield_mm": 32.0,
+  "height_that_reaches_yield_mm": 38.92,
   "travel for 50 g mm": 4.0,
   "travel for 100 g mm": 2.0
  },
  "dome": {
   "as drawn, 192 mm free": {
    "lift, net coefficient 2 over the front 70 mm": {
-    "edge_mm": 0.6219,
-    "edge_up_mm": 0.58,
+    "edge_mm": 0.3415,
+    "edge_up_mm": 0.3244,
     "at_mm": [
-     196.2,
-     90.75,
-     167.6
+     199.2,
+     93.75,
+     158.6
     ],
-    "upper_mpa": 4.051,
-    "safety_cold": 11.11
+    "upper_mpa": 2.568,
+    "safety_cold": 17.52
    },
    "ram pressure on the front, coefficient 1": {
-    "edge_mm": 0.1282,
-    "edge_up_mm": 0.1032,
+    "edge_mm": 0.1218,
+    "edge_up_mm": 0.08939,
     "at_mm": [
-     196.2,
-     90.75,
-     167.6
+     206.8,
+     87.75,
+     158.6
     ],
-    "upper_mpa": 0.3167
+    "upper_mpa": 0.3633
    },
    "frequency_hz": {
-    "along": 473.1,
-    "up": 361.6
+    "along": 643.2,
+    "up": 295.0
    },
    "divergence": {
-    "q_pa": 120600.0,
-    "safety_on_pressure": 32.93,
-    "hot_half_stiffness": 16.46
+    "q_pa": 215700.0,
+    "safety_on_pressure": 58.88,
+    "hot_half_stiffness": 29.44
    },
    "reduced_speed": {
     "air_m_s": 77.33,
-    "value": 3.565,
-    "hot": 5.041
+    "value": 4.37,
+    "hot": 6.179
    },
    "screw_nodes": [
-    80,
-    72
+    81,
+    96
    ]
   },
   "with a ninth screw at y = 0": {
    "lift, net coefficient 2 over the front 70 mm": {
-    "edge_mm": 0.03161,
-    "edge_up_mm": 0.02955,
+    "edge_mm": 0.02493,
+    "edge_up_mm": 0.02255,
     "at_mm": [
      196.2,
-     90.75,
-     167.6
+     2.25,
+     173.6
     ],
-    "upper_mpa": 1.958,
-    "safety_cold": 22.98
+    "upper_mpa": 1.28,
+    "safety_cold": 35.14
    },
    "ram pressure on the front, coefficient 1": {
-    "edge_mm": 0.02956,
-    "edge_up_mm": 0.0199,
+    "edge_mm": 0.01651,
+    "edge_up_mm": 0.01044,
     "at_mm": [
-     205.2,
-     95.25,
-     164.6
+     206.8,
+     0.75,
+     158.6
     ],
-    "upper_mpa": 0.2189
+    "upper_mpa": 0.1815
    },
    "frequency_hz": {
-    "along": 844.9,
-    "up": 421.3
+    "along": 984.5,
+    "up": 299.2
    },
    "divergence": {
-    "q_pa": 2367000.0,
-    "safety_on_pressure": 646.3,
-    "hot_half_stiffness": 323.2
+    "q_pa": 3103000.0,
+    "safety_on_pressure": 847.0,
+    "hot_half_stiffness": 423.5
    },
    "reduced_speed": {
     "air_m_s": 77.33,
-    "value": 3.059,
-    "hot": 4.326
+    "value": 4.308,
+    "hot": 6.092
    },
    "screw_nodes": [
-    80,
-    72,
-    89
+    81,
+    96,
+    87
    ]
   }
  },
- "run_seconds": 578.8,
+ "run_seconds": 908.1,
  "corner_forces": {
   "braking 0.8 g": {
    "group": "service",
@@ -1843,63 +1840,63 @@
   },
   "acceleration 0.5 g, 130 km/h, head gust": {
    "group": "service",
-   "hook_n": 56.77,
+   "hook_n": 52.24,
    "lever_n": 0.0
   },
   "lateral 0.5 g, 130 km/h, side gust": {
    "group": "service",
-   "hook_n": 40.66,
-   "lever_n": 23.39
+   "hook_n": 36.36,
+   "lever_n": 20.26
   },
   "160 km/h, head gust": {
    "group": "service",
-   "hook_n": 78.06,
-   "lever_n": 16.07
+   "hook_n": 72.82,
+   "lever_n": 11.72
   },
   "160 km/h, head gust, high coefficients": {
    "group": "service",
-   "hook_n": 185.5,
-   "lever_n": 98.05
+   "hook_n": 180.8,
+   "lever_n": 94.1
   },
   "pothole rebound 3.6 g": {
    "group": "service",
-   "hook_n": 136.2,
-   "lever_n": 150.5
+   "hook_n": 145.5,
+   "lever_n": 156.5
   },
   "braking, lateral, pothole, 160 km/h, side gust": {
    "group": "service",
-   "hook_n": 225.0,
-   "lever_n": 265.6
+   "hook_n": 234.4,
+   "lever_n": 273.5
   },
   "acceleration, pothole, 160 km/h, head gust, high coefficients": {
    "group": "service",
-   "hook_n": 377.7,
-   "lever_n": 288.7
+   "hook_n": 388.3,
+   "lever_n": 294.9
   },
   "city crash forward, 15 g": {
    "group": "crash",
    "hook_n": 0.0,
-   "lever_n": 247.9
+   "lever_n": 260.2
   },
   "hit from behind, 15 g": {
    "group": "crash",
-   "hook_n": 236.7,
+   "hook_n": 247.0,
    "lever_n": 0.0
   },
   "fixture: vibration up, 3 sigma, 15 g": {
    "group": "fixture",
-   "hook_n": 754.2,
-   "lever_n": 833.6
+   "hook_n": 805.8,
+   "lever_n": 866.6
   },
   "fixture: shock up, 84 g": {
    "group": "fixture",
-   "hook_n": 4408.0,
-   "lever_n": 4872.0
+   "hook_n": 4710.0,
+   "lever_n": 5066.0
   },
   "fixture: shock sideways, 84 g": {
    "group": "fixture",
-   "hook_n": 1963.0,
-   "lever_n": 2766.0
+   "hook_n": 2059.0,
+   "lever_n": 2903.0
   }
  }
 }

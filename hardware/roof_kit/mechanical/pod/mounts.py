@@ -13,54 +13,69 @@ def tilted(s, q):
     return s.rotate((0, 0, 0), (0, 1, 0), -TILT[q])
 
 
+def to_kit(q, p, d):
+    """Point and direction from the frame of a camera, with its tilt, to the kit frame."""
+    R = P.rot(P.SENS[q]['rpy'])
+    return tuple(R @ np.array(p, float) + np.array(P.SENS[q]['pos'], float)), tuple(R @ np.array(d, float))
+
+
 def holder(q):
     """RK1-116 (4 degrees), 117 (0 degrees), 118 (12 degrees): foot on the ledge of the well, tray below the camera, frame against its front face. The tilt is milled into it.
-    Its slot lies with the rear end against the pin of the ledge: push it forward, then tighten. To take it out, pull it back by 1.3 mm and lift."""
+    Its slot lies with the rear end against the pin of the ledge: push it forward, then tighten. To take it out, pull it back by 1.3 mm and lift.
+    The camera comes in from behind. Two hard faces set it: the frame in front of the housing gives yaw and pitch, the tray below it gives roll. The spring RK1-148 presses it against both."""
     w = 12.7
     z = LEDGE - P.SENS[q]['pos'][2]
-    tray = tilted(bx(-34, -13.2, -12.7, 12.7, -15.0, -12.6).union(bx(-13.8, -11.2, -12.7, 12.7, -15.0, 8.0).cut(cyl((-20, 0, 0), (1, 0, 0), 9.4, 20)))
-                  .union(bx(-34, -30, 7, 12.7, -13, -9.5)).union(bx(-34, -30, -12.7, -7, -13, -9.5)), q)      # stop behind the camera left and right
+    tray = tilted(bx(-34, -13.2, -12.7, 12.7, -15.0, -12.5).union(bx(-14.0, -11.2, -12.7, 12.7, -15.0, 12.9).cut(cyl((-20, 0, 0), (1, 0, 0), 9.4, 20))), q)
     foot = bx(FOOT_X, WELL_X[1] - .3, -w, w, z, z + 3.0).edges('>X and |Z').fillet(6.6)
     web = bx(FOOT_X, -11.3, -w + .4, w - .4, z + 2, 3.0).cut(cyl((-20, 0, 0), (1, 0, 0), 9.6, 20))
     s = foot.union(web).union(tray)
-    s = s.cut(tilted(bx(-32.9, -13.8, -12.55, 12.55, -12.6, 14), q))
+    s = s.cut(tilted(bx(-40, -14.0, -12.75, 12.75, -12.5, 14), q))      # no side walls: the front face alone gives the direction
+    s = s.cut(tilted(comp([cyl((-15, y, SPRING_Z), (1, 0, 0), CORE['M2'] / 2, 6) for y in SPRING_Y]), q))
     s = s.cut(comp([cyl((x, y, z - 1), (0, 0, 1), 1.4, 6) for x, y in Q.HOLD_X])).cut(cyl((-8.0, 0, z - 1), (0, 0, 1), 1.53, 6).union(cyl((-8.0 + BACK_OFF + .2, 0, z - 1), (0, 0, 1), 1.53, 6)).union(bx(-8.0, -8.0 + BACK_OFF + .2, -1.53, 1.53, z - 1, z + 5)))
     s = s.cut(fuse([cyl((x, y, z + 3.0), (0, 0, 1), 2.7, 20) for x, y in Q.HOLD_X]))
     return yaw(s, q)
 
 
-def foam(q):
-    """Silicone foam between camera and cap, 25 % pressed. It holds the camera in the tray."""
-    top = WELL_TOP - P.SENS[q]['pos'][2] + (1.2 if q in ('C2', 'C3') else 0)
-    s = bx(-29, -17, -9, 9, 0, top - .01).cut(tilted(bx(-60, 10, -20, 20, -40, 12.51), q))
-    return yaw(s, q)
+SPRING_Y, SPRING_Z = (10.3, -10.3), 10.4         # screws M2 of the spring in the frame of the holder, frame of the camera
+
+
+def spring(q):
+    """RK1-148: leaf spring over the camera, stainless 0.4 mm, screwed to the front of the holder. Two fingers press the camera down, two press it forward, about 15 N each way. Drawn in the pressed state."""
+    s = bx(-11.2, -10.8, -12.3, 12.3, 7.4, 13.3).cut(cyl((-20, 0, 0), (1, 0, 0), 9.9, 20)).cut(comp([cyl((-12, y, SPRING_Z), (1, 0, 0), 1.1, 3) for y in SPRING_Y]))
+    s = s.union(bx(-33.4, -10.8, -9.5, 9.5, 12.92, 13.3).cut(bx(-29, -16, -4, 4, 12, 14)))
+    s = s.union(fuse([bx(-29.5, -26.5, y - 2, y + 2, 12.51, 13.0) for y in (6.5, -6.5)]))
+    s = s.union(fuse([bx(-33.4, -33.0, y - 2, y + 2, -2.0, 13.0).union(bx(-33.2, -32.61, y - 2, y + 2, -2.0, 1.5)) for y in (7.5, -7.5)]))
+    return yaw(tilted(s, q), q)
 
 
 def baffle(q):
-    """Black foam ring on the inside of the window, round the front of the lens. It keeps light from inside off the lens and stays in place when the camera comes out."""
-    x1 = WIN['seat'] + WIN['glue']
-    return yaw(cyl((.25, 0, 0), (1, 0, 0), 11.6, x1 - .26).cut(wp(cq.Solid.makeCone(8.8, 10.8, x1, cq.Vector(.2, 0, 0), cq.Vector(1, 0, 0)))), q)
+    """Black foam ring on the barrel of the lens. It keeps light from inside off the window and comes out with the camera."""
+    return yaw(tilted(ring((-1.6, 0, 0), (1, 0, 0), 10.6, 7.62, 1.1), q), q)
+
+
+def _pane(q, x0, x1, h, r, which):
+    """Square plate in front of the lens, half width h. which 0: round the clear field, 1: round the glass."""
+    y, z = WIN_AT[q][which]
+    return bx(x0, x1, y - h, y + h, z - h, z + h).edges('|X').fillet(r)
 
 
 def window(q):
-    """RK1-119: hardened glass 31.4 x 31.4 x 2 mm, glued into the recess with a gap of 0.3 mm."""
+    """RK1-119: hardened glass 33.8 x 33.8 x 2 mm, glued into the recess with a gap of 0.3 mm. A black print on its inner face hides the glue, keeps ultraviolet light off it and limits the clear field."""
     k = WIN
     x = k['seat'] + k['glue']
-    return yaw(bx(x, x + k['t'], -k['half'] + .3, k['half'] - .3, -k['half'] + .3, k['half'] - .3).edges('|X').fillet(k['r'] - .3), q)
+    return yaw(_pane(q, x, x + k['t'], k['half'] - .3, k['r'] - .3, 1), q)
+
+
+def window_print(q):
+    k = WIN
+    x = k['seat'] + k['glue']
+    return yaw(_pane(q, x - .05, x - .002, k['half'] - .5, k['r'] - .5, 1).cut(_pane(q, x - 1, x + 1, k['clear'], 3.0, 0)), q)
 
 
 def glue(q):
     k = WIN
-    s = bx(k['seat'], k['seat'] + k['glue'], -15.2, 15.2, -15.2, 15.2).edges('|X').fillet(4.2).cut(bx(0, 9, -12.2, 12.2, -12.2, 12.2).edges('|X').fillet(3))
-    return yaw(s, q)
-
-
-def bezel(q):
-    """RK1-120: black frame over the edge of the glass. It hides the glue and keeps ultraviolet light off it."""
-    k = WIN
-    x = k['seat'] + k['glue'] + k['t']
-    s = bx(x, x + .8, -15.8, 15.8, -15.8, 15.8).edges('|X').fillet(4.8).cut(bx(0, 9, -14.5, 14.5, -14.5, 14.5).edges('|X').fillet(3.5))
-    return yaw(s, q)
+    x = k['seat'] + k['glue']
+    return yaw(_pane(q, k['seat'], x - .052, k['half'] - .5, k['r'] - .5, 1).cut(_pane(q, 0, 9, k['land'] + (-.4 if q in ('C4', 'C5') else .2), 3.0, 0)), q)
 
 
 CAP_X1 = .7                             # front end of a cap, inside the outer wall
@@ -74,7 +89,7 @@ def cap(q):
     s = s.union(prism(mouth_plan(q, -.15).difference(mouth_plan(q, -3.0)), WELL_TOP - 3.5, WELL_TOP + .5))
     s = s.cut(prism(mouth_plan(q, 1.0).difference(mouth_plan(q, -1.3)), WELL_TOP - 2.7, WELL_TOP - .7))
     if q in ('C2', 'C3'):
-        s = s.cut(prism(rnd(frame(q, -40, -12, -13.5, 13.5), convex=3.0), WELL_TOP - 4, WELL_TOP + 1.2))
+        s = s.cut(prism(rnd(frame(q, -42, -12, -13.5, 13.5), convex=3.0), WELL_TOP - 4, WELL_TOP + 2.0))
     i = dict(C0=4, C1=5, C4=6, C5=7).get(q)
     z1 = WELL_TOP + CAP_T
     if i is not None:

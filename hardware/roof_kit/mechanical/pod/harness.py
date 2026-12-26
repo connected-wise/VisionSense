@@ -2,7 +2,7 @@
 import body as Q
 import mounts as M
 import top as W
-from hold import CLAMP_X, CLAMP_Z
+from hold import CLAMP_Z, cable_clamp_x, foot_x
 from hardware import CORE
 from shape import *
 
@@ -86,13 +86,13 @@ def coax():
     return out
 
 
-WAY = {  # height of the first bend below the camera, further points
-    'C0': (80.0, [(95.5, 101, 76), (95.5, 167.16, JZ)]),
-    'C1': (76.0, [(134, -60, 75), (134, 60, 75), (91, 96, 73), (91, 155.67, JZ)]),
+WAY = {  # height of the first bend below the camera, further points. The wells open into the housing below z 85 only, so the first bend lies low
+    'C0': (69.0, [(95.0, 108, 70), (95.0, 167.16, JZ)]),
+    'C1': (70.0, [(122, -60, 75), (129, 60, 77), (91, 96, 73), (91, 155.67, JZ)]),
     'C2': (JZ, []),
-    'C3': (80.5, [(134, -98, 80.5), (134, 58, 80.5), (84.5, 83, 79), (84.5, 132.67, JZ)]),
-    'C4': (81.0, [(-112, 60, 82), (-86, -118, 82), (40, -158, 78), (112.16, -158, JZ)]),
-    'C5': (76.0, [(-112, -122, 76), (-56, -124, 76), (30, -146, 74), (100.67, -146, JZ)]),
+    'C3': (78.0, [(134, -98, 80.5), (134, 58, 80.5), (84.5, 83, 79), (84.5, 132.67, JZ)]),
+    'C4': (72.0, [(-100, 80, 76), (-86, -118, 82), (40, -158, 78), (112.16, -158, JZ)]),
+    'C5': (69.0, [(-110, -115, 74), (-56, -124, 76), (30, -146, 74), (100.67, -146, JZ)]),
 }
 
 
@@ -125,6 +125,26 @@ def ffc(which):
     s = poly_xz(pts, -13, 13)
     c = FFC[which]['c']
     return s.rotate((0, 0, 0), (0, 0, 1), 90).translate((c, 0, 0)) if which == 'A' else s.translate((0, c, 0))
+
+
+# ------------------------------------------------------------------ radars: behind the gland the sheath ends, four single wires go to the plug
+RAD_WIRE = dict(d=4.0, r=6.0)           # bundle of four wires of 1.6 mm, bend radius of the bundle
+
+
+def radar_wires(q):
+    """Points in the frame of the radar. The way over the plug, or across the pocket at the front radar, is the slack that lets a radar come out by 40 mm before its plug is opened."""
+    d, (g, *_), s = P.SENS[q]['size'][2], Q.GL[q], P.SENS[q]
+    y = 45.0 if q == 'R0' else (27.0 if q in ('R1', 'R4') else -27.0)
+    z, back = g[2] - s['pos'][2], -d - DEEP[q]
+    x = back + RAD_WIRE['r'] + (3.0 if q == 'R0' else 0.0)
+    if q == 'R0':
+        return [(x, 10.0, 0.0), (x, -5.0, 0.0), (x, -5.0, z), (x, y, z), (back - 6.0, y, z)]
+    e = math.copysign(8.0, y)
+    return [(x, e, 7.0), (x, e, 24.0), (x, y, 24.0), (x, y, z), (back - 6.0, y, z)]
+
+
+def radar_cable(q):
+    return wp(at(tube(radar_wires(q), RAD_WIRE['r'], RAD_WIRE['d']), q))
 
 
 # ------------------------------------------------------------------ above the lid
@@ -166,19 +186,23 @@ def plug():
     return s
 
 
-def cable():
+def cable(spread=None):
+    """Along the right rail and down to the roof behind the rear crossbar."""
+    e = min(-498.0, foot_x(spread)[1] - 58)
     a = np.array(BACK) - np.array((CONN[0], CONN[1] - 52, CONN[2]))
-    p = [BACK, (-160, -250, 14), (-262, -208, 10.5), (-300, -180.2, 13.2), (-322, -179.5, 13.5), (-390, -179.5, 13.5), (-458, -179.5, 13.5), (-498, -180.5, 5), (-530, -187, -20), (-548, -200, -66)]
+    p = [BACK, (-160, -250, 14), (-262, -208, 10.5), (-300, -180.2, 13.2), (-322, -179.5, 13.5), (-390, -179.5, 13.5), (-458, -179.5, 13.5)] + ([(e + 18, -179.7, 13.0)] if e < -500 else []) + [(e, -180.5, 5), (e - 32, -187, -20), (e - 50, -200, -66)]
+    if e < -500:                                         # smoother end, the drop lies further back
+        p = p[:-3] + [(e, -180.5, 6), (e - 34, -186, -18), (e - 56, -198, -62)]
     return pipe([tuple(np.array(q, float)) for q in p], 10.5, tan=[cq.Vector(*(a / np.linalg.norm(a))), cq.Vector(-.3, -.3, -1)])
 
 
 
 
-def cable_clamps():
+def cable_clamps(spread=None):
     """Sheet brackets on the outer wall of the right rail with a rubber lined clip."""
     out = []
     y0 = -(RAIL['y'] + RAIL['w'] / 2)
-    for x in CLAMP_X:
+    for x in cable_clamp_x(spread):
         s = bx(x - 10, x + 10, y0 - 1.5, y0, 6, 39).union(bx(x - 10, x + 10, y0 - 40, y0, 26.1, 27.6))
         s = s.union(ring((x - 6, -179.5, CLAMP_Z[0]), (1, 0, 0), 14.2, 12.6, 12))
         out.append(s.cut(comp([cyl((x, y0 - 3, CLAMP_Z[1]), (0, 1, 0), 2.7, 5)])))

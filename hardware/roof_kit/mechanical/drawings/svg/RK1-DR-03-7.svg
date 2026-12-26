@@ -1,0 +1,749 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>RK1-DR-03 7/7 Housing, positions of the holes</title>
+<style>
+@font-face{font-family:"Sheet";font-weight:400;src:url(data:font/woff;base64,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) format("woff")}
+@font-face{font-family:"Sheet";font-weight:600;src:url(data:font/woff;base64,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) format("woff")}
+text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</style><rect width="420" height="297" fill="#fff"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 287l390 0l0 -277l-390 0z" stroke="#111111" stroke-width="0.6"/>
+<path d="M68.75 290.5l0 -3.5M68.75 10l0 -3.5M117.5 290.5l0 -3.5M117.5 10l0 -3.5M166.25 290.5l0 -3.5M166.25 10l0 -3.5M215 290.5l0 -3.5M215 10l0 -3.5M263.75 290.5l0 -3.5M263.75 10l0 -3.5M312.5 290.5l0 -3.5M312.5 10l0 -3.5M361.25 290.5l0 -3.5M361.25 10l0 -3.5M16.5 240.83l3.5 0M410 240.83l3.5 0M16.5 194.67l3.5 0M410 194.67l3.5 0M16.5 148.5l3.5 0M410 148.5l3.5 0M16.5 102.33l3.5 0M410 102.33l3.5 0M16.5 56.17l3.5 0M410 56.17l3.5 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M225 287l185 0l0 -42l-185 0z" stroke="#111111" stroke-width="0.5" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M225 256l185 0M225 266.5l185 0M225 277l185 0M280 245l0 11M280 256l0 10.5M309 256l0 10.5M330 256l0 10.5M347 256l0 10.5M377 256l0 10.5M280 266.5l0 10.5M347 266.5l0 10.5M347 277l0 10" stroke="#111111" stroke-width="0.22"/>
+<path d="M24 17.2l39 0l0 -4.2l-39 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M24 13l39 0M24 17.2l39 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M24 21.4l39 0M24 25.6l39 0M24 29.8l39 0M24 34l39 0M24 38.2l39 0M24 42.4l39 0M24 46.6l39 0M24 50.8l39 0M24 55l39 0M24 59.2l39 0M24 63.4l39 0M24 67.6l39 0M24 71.8l39 0M24 76l39 0M24 80.2l39 0M24 84.4l39 0M24 88.6l39 0M24 92.8l39 0M24 97l39 0M24 101.2l39 0M24 105.4l39 0M24 109.6l39 0M24 113.8l39 0M24 118l39 0M24 122.2l39 0M24 126.4l39 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M24 130.6l39 0M24 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M35 13l0 117.6M49 13l0 117.6" stroke="#111111" stroke-width="0.11"/>
+<path d="M63 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M67 17.2l39 0l0 -4.2l-39 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M67 13l39 0M67 17.2l39 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M67 21.4l39 0M67 25.6l39 0M67 29.8l39 0M67 34l39 0M67 38.2l39 0M67 42.4l39 0M67 46.6l39 0M67 50.8l39 0M67 55l39 0M67 59.2l39 0M67 63.4l39 0M67 67.6l39 0M67 71.8l39 0M67 76l39 0M67 80.2l39 0M67 84.4l39 0M67 88.6l39 0M67 92.8l39 0M67 97l39 0M67 101.2l39 0M67 105.4l39 0M67 109.6l39 0M67 113.8l39 0M67 118l39 0M67 122.2l39 0M67 126.4l39 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M67 130.6l39 0M67 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M78 13l0 117.6M92 13l0 117.6" stroke="#111111" stroke-width="0.11"/>
+<path d="M106 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M110 17.2l39 0l0 -4.2l-39 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M110 13l39 0M110 17.2l39 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M110 21.4l39 0M110 25.6l39 0M110 29.8l39 0M110 34l39 0M110 38.2l39 0M110 42.4l39 0M110 46.6l39 0M110 50.8l39 0M110 55l39 0M110 59.2l39 0M110 63.4l39 0M110 67.6l39 0M110 71.8l39 0M110 76l39 0M110 80.2l39 0M110 84.4l39 0M110 88.6l39 0M110 92.8l39 0M110 97l39 0M110 101.2l39 0M110 105.4l39 0M110 109.6l39 0M110 113.8l39 0M110 118l39 0M110 122.2l39 0M110 126.4l39 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M110 130.6l39 0M110 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M121 13l0 117.6M135 13l0 117.6" stroke="#111111" stroke-width="0.11"/>
+<path d="M149 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M153 17.2l39 0l0 -4.2l-39 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M153 13l39 0M153 17.2l39 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M153 21.4l39 0M153 25.6l39 0M153 29.8l39 0M153 34l39 0M153 38.2l39 0M153 42.4l39 0M153 46.6l39 0M153 50.8l39 0M153 55l39 0M153 59.2l39 0M153 63.4l39 0M153 67.6l39 0M153 71.8l39 0M153 76l39 0M153 80.2l39 0M153 84.4l39 0M153 88.6l39 0M153 92.8l39 0M153 97l39 0M153 101.2l39 0M153 105.4l39 0M153 109.6l39 0M153 113.8l39 0M153 118l39 0M153 122.2l39 0M153 126.4l39 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M153 130.6l39 0M153 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M164 13l0 117.6M178 13l0 117.6" stroke="#111111" stroke-width="0.11"/>
+<path d="M192 13l0 117.6" stroke="#111111" stroke-width="0.3"/>
+<path d="M196 17.2l39 0l0 -4.2l-39 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M196 13l39 0M196 17.2l39 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M196 21.4l39 0M196 25.6l39 0M196 29.8l39 0M196 34l39 0M196 38.2l39 0M196 42.4l39 0M196 46.6l39 0M196 50.8l39 0M196 55l39 0M196 59.2l39 0M196 63.4l39 0M196 67.6l39 0M196 71.8l39 0M196 76l39 0M196 80.2l39 0M196 84.4l39 0M196 88.6l39 0M196 92.8l39 0M196 97l39 0M196 101.2l39 0M196 105.4l39 0M196 109.6l39 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M196 113.8l39 0M196 13l0 100.8" stroke="#111111" stroke-width="0.3"/>
+<path d="M207 13l0 100.8M221 13l0 100.8" stroke="#111111" stroke-width="0.11"/>
+<path d="M235 13l0 100.8" stroke="#111111" stroke-width="0.3"/>
+<path d="M242 23.3l165 0l0 -4.3l-165 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M242 19l165 0M242 23.3l165 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M242 27.6l165 0M242 31.9l165 0M242 36.2l165 0M242 40.5l165 0M242 44.8l165 0M242 49.1l165 0M242 53.4l165 0M242 57.7l165 0M242 62l165 0M242 66.3l165 0M242 70.6l165 0M242 74.9l165 0M242 79.2l165 0M242 83.5l165 0M242 87.8l165 0M242 92.1l165 0M242 96.4l165 0M242 100.7l165 0M242 105l165 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M242 109.3l165 0M242 19l0 90.3" stroke="#111111" stroke-width="0.3"/>
+<path d="M249 19l0 90.3M264 19l0 90.3M279 19l0 90.3M292 19l0 90.3M311 19l0 90.3M331 19l0 90.3M347 19l0 90.3" stroke="#111111" stroke-width="0.11"/>
+<path d="M407 19l0 90.3" stroke="#111111" stroke-width="0.3"/>
+<path d="M242 123.6l115 0l0 -4.3l-115 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M242 119.3l115 0M242 123.6l115 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M242 127.9l115 0M242 132.2l115 0M242 136.5l115 0M242 140.8l115 0M242 145.1l115 0M242 149.4l115 0M242 153.7l115 0M242 158l115 0M242 162.3l115 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M242 166.6l115 0M242 119.3l0 47.3" stroke="#111111" stroke-width="0.3"/>
+<path d="M255 119.3l0 47.3M287 119.3l0 47.3M319 119.3l0 47.3M337 119.3l0 47.3" stroke="#111111" stroke-width="0.11"/>
+<path d="M357 119.3l0 47.3" stroke="#111111" stroke-width="0.3"/>
+</g>
+<text x="44.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="44.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="93.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="93.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="141.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="141.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="190.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="190.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="239.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="239.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="288.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="288.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="336.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="336.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="385.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="385.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="17.6" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="412.4" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="17.6" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="412.4" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="17.6" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="412.4" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="17.6" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="412.4" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="17.6" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="412.4" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="17.6" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="412.4" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="226.2" y="247.9" font-size="2.2" fill="#7a7a7a">Project</text>
+<text x="226.2" y="253.2" font-size="3.6" fill="#111111" class="b">VisionSense RK1 roof pod</text>
+<text x="281.2" y="247.9" font-size="2.2" fill="#7a7a7a">Title</text>
+<text x="281.2" y="253.2" font-size="4.3" fill="#111111" class="b">Housing, positions of the holes</text>
+<text x="226.2" y="258.9" font-size="2.2" fill="#7a7a7a">Drawing number</text>
+<text x="226.2" y="263.6" font-size="3.2" fill="#111111" class="b">RK1-DR-03</text>
+<text x="281.2" y="258.9" font-size="2.2" fill="#7a7a7a">Sheet</text>
+<text x="281.2" y="263.6" font-size="3.2" fill="#111111">7 of 7</text>
+<text x="310.2" y="258.9" font-size="2.2" fill="#7a7a7a">Revision</text>
+<text x="310.2" y="263.6" font-size="3.2" fill="#111111">A</text>
+<text x="331.2" y="258.9" font-size="2.2" fill="#7a7a7a">Size</text>
+<text x="331.2" y="263.6" font-size="3.2" fill="#111111">A3</text>
+<text x="348.2" y="258.9" font-size="2.2" fill="#7a7a7a">Date</text>
+<text x="348.2" y="263.6" font-size="3.2" fill="#111111">2026-12-25</text>
+<text x="378.2" y="258.9" font-size="2.2" fill="#7a7a7a">Main scale</text>
+<text x="378.2" y="263.6" font-size="3.2" fill="#111111">none</text>
+<text x="226.2" y="269.4" font-size="2.2" fill="#7a7a7a">Status</text>
+<text x="226.2" y="274.1" font-size="3.4" fill="#b3261e" class="b">NOT RELEASED, NOT BUILT</text>
+<text x="281.2" y="269.4" font-size="2.2" fill="#7a7a7a">General tolerances</text>
+<text x="281.2" y="274.1" font-size="3" fill="#111111">ISO 2768-mK, dimensions in mm</text>
+<text x="348.2" y="269.4" font-size="2.2" fill="#7a7a7a">Edges</text>
+<text x="348.2" y="274.1" font-size="3" fill="#111111">broken 0.2 to 0.5, no burrs</text>
+<text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
+<text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-101</text>
+<text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model f7b03f9c</text>
+<text x="24.9" y="15.9" font-size="2.75" fill="#111111" class="b">Hole</text>
+<text x="48.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
+<text x="62.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>
+<text x="24.9" y="20.1" font-size="2.75" fill="#111111" class="b">A1</text>
+<text x="48.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">-153.4</text>
+<text x="62.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">-33.78</text>
+<text x="24.9" y="24.3" font-size="2.75" fill="#111111" class="b">A2</text>
+<text x="48.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">-153.4</text>
+<text x="62.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">23.48</text>
+<text x="24.9" y="28.5" font-size="2.75" fill="#111111" class="b">A3</text>
+<text x="48.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">-141.51</text>
+<text x="62.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">74.94</text>
+<text x="24.9" y="32.7" font-size="2.75" fill="#111111" class="b">A4</text>
+<text x="48.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">-137.35</text>
+<text x="62.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">128.64</text>
+<text x="24.9" y="36.9" font-size="2.75" fill="#111111" class="b">A5</text>
+<text x="48.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">-111.36</text>
+<text x="62.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">175.83</text>
+<text x="24.9" y="41.1" font-size="2.75" fill="#111111" class="b">A6</text>
+<text x="48.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">-61.05</text>
+<text x="62.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">189.4</text>
+<text x="24.9" y="45.3" font-size="2.75" fill="#111111" class="b">A7</text>
+<text x="48.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">-3.79</text>
+<text x="62.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">189.4</text>
+<text x="24.9" y="49.5" font-size="2.75" fill="#111111" class="b">A8</text>
+<text x="48.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">53.46</text>
+<text x="62.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">189.4</text>
+<text x="24.9" y="53.7" font-size="2.75" fill="#111111" class="b">A9</text>
+<text x="48.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">71.4</text>
+<text x="62.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">143.89</text>
+<text x="24.9" y="57.9" font-size="2.75" fill="#111111" class="b">A10</text>
+<text x="48.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">114.15</text>
+<text x="62.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">124.4</text>
+<text x="24.9" y="62.1" font-size="2.75" fill="#111111" class="b">A11</text>
+<text x="48.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">134.59</text>
+<text x="62.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">81.33</text>
+<text x="24.9" y="66.3" font-size="2.75" fill="#111111" class="b">A12</text>
+<text x="48.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">154.7</text>
+<text x="62.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">33.78</text>
+<text x="24.9" y="70.5" font-size="2.75" fill="#111111" class="b">A13</text>
+<text x="48.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">154.7</text>
+<text x="62.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">-23.48</text>
+<text x="24.9" y="74.7" font-size="2.75" fill="#111111" class="b">A14</text>
+<text x="48.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">140.4</text>
+<text x="62.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">-73.23</text>
+<text x="24.9" y="78.9" font-size="2.75" fill="#111111" class="b">A15</text>
+<text x="48.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">124.37</text>
+<text x="62.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-123.82</text>
+<text x="24.9" y="83.1" font-size="2.75" fill="#111111" class="b">A16</text>
+<text x="48.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">71.65</text>
+<text x="62.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">-133.61</text>
+<text x="24.9" y="87.3" font-size="2.75" fill="#111111" class="b">A17</text>
+<text x="48.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">63.51</text>
+<text x="62.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">-187.83</text>
+<text x="24.9" y="91.5" font-size="2.75" fill="#111111" class="b">A18</text>
+<text x="48.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">6.5</text>
+<text x="62.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">-189.4</text>
+<text x="24.9" y="95.7" font-size="2.75" fill="#111111" class="b">A19</text>
+<text x="48.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">-50.76</text>
+<text x="62.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">-189.4</text>
+<text x="24.9" y="99.9" font-size="2.75" fill="#111111" class="b">A20</text>
+<text x="48.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">-106.78</text>
+<text x="62.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">-184.93</text>
+<text x="24.9" y="104.1" font-size="2.75" fill="#111111" class="b">A21</text>
+<text x="48.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">-131.71</text>
+<text x="62.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">-137.07</text>
+<text x="24.9" y="108.3" font-size="2.75" fill="#111111" class="b">A22</text>
+<text x="48.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-134.87</text>
+<text x="62.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-82.37</text>
+<text x="24.9" y="112.5" font-size="2.75" fill="#111111" class="b">B1</text>
+<text x="48.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">33.29</text>
+<text x="62.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">-59.93</text>
+<text x="24.9" y="116.7" font-size="2.75" fill="#111111" class="b">B2</text>
+<text x="48.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">33.29</text>
+<text x="62.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">4.57</text>
+<text x="24.9" y="120.9" font-size="2.75" fill="#111111" class="b">B3</text>
+<text x="48.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">-46.71</text>
+<text x="62.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">4.57</text>
+<text x="24.9" y="125.1" font-size="2.75" fill="#111111" class="b">B4</text>
+<text x="48.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">33.29</text>
+<text x="62.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">76.57</text>
+<text x="24.9" y="129.3" font-size="2.75" fill="#111111" class="b">C1</text>
+<text x="48.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">21.7</text>
+<text x="62.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">107.7</text>
+<text x="67.9" y="15.9" font-size="2.75" fill="#111111" class="b">Hole</text>
+<text x="91.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
+<text x="105.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>
+<text x="67.9" y="20.1" font-size="2.75" fill="#111111" class="b">C2</text>
+<text x="91.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">21.7</text>
+<text x="105.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">50.3</text>
+<text x="67.9" y="24.3" font-size="2.75" fill="#111111" class="b">C3</text>
+<text x="91.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">-121.8</text>
+<text x="105.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">107.9</text>
+<text x="67.9" y="28.5" font-size="2.75" fill="#111111" class="b">C4</text>
+<text x="91.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">-121.8</text>
+<text x="105.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">50.1</text>
+<text x="67.9" y="32.7" font-size="2.75" fill="#111111" class="b">C5</text>
+<text x="91.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">-38.21</text>
+<text x="105.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">81.2</text>
+<text x="67.9" y="36.9" font-size="2.75" fill="#111111" class="b">D1</text>
+<text x="91.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">-64</text>
+<text x="105.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">33</text>
+<text x="67.9" y="41.1" font-size="2.75" fill="#111111" class="b">D2</text>
+<text x="91.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">-64.4</text>
+<text x="105.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">-12.6</text>
+<text x="67.9" y="45.3" font-size="2.75" fill="#111111" class="b">D3</text>
+<text x="91.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">-64.4</text>
+<text x="105.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">-65.4</text>
+<text x="67.9" y="49.5" font-size="2.75" fill="#111111" class="b">D4</text>
+<text x="91.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">-64</text>
+<text x="105.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">-119</text>
+<text x="67.9" y="53.7" font-size="2.75" fill="#111111" class="b">D5</text>
+<text x="91.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">-146</text>
+<text x="105.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">33</text>
+<text x="67.9" y="57.9" font-size="2.75" fill="#111111" class="b">D6</text>
+<text x="91.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">-145.9</text>
+<text x="105.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">-12.6</text>
+<text x="67.9" y="62.1" font-size="2.75" fill="#111111" class="b">D7</text>
+<text x="91.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">-145.9</text>
+<text x="105.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">-65.4</text>
+<text x="67.9" y="66.3" font-size="2.75" fill="#111111" class="b">D8</text>
+<text x="91.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">-146</text>
+<text x="105.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">-119</text>
+<text x="67.9" y="70.5" font-size="2.75" fill="#111111" class="b">E1</text>
+<text x="91.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">-26.5</text>
+<text x="105.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">124</text>
+<text x="67.9" y="74.7" font-size="2.75" fill="#111111" class="b">E2</text>
+<text x="91.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">8</text>
+<text x="105.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">117.5</text>
+<text x="67.9" y="78.9" font-size="2.75" fill="#111111" class="b">E3</text>
+<text x="91.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-12</text>
+<text x="105.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">172</text>
+<text x="67.9" y="83.1" font-size="2.75" fill="#111111" class="b">E4</text>
+<text x="91.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">8</text>
+<text x="105.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">172</text>
+<text x="67.9" y="87.3" font-size="2.75" fill="#111111" class="b">E5</text>
+<text x="91.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">56</text>
+<text x="105.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">-40</text>
+<text x="67.9" y="91.5" font-size="2.75" fill="#111111" class="b">E6</text>
+<text x="91.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">56</text>
+<text x="105.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">-64</text>
+<text x="67.9" y="95.7" font-size="2.75" fill="#111111" class="b">E7</text>
+<text x="91.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">114.5</text>
+<text x="105.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">-41</text>
+<text x="67.9" y="99.9" font-size="2.75" fill="#111111" class="b">E8</text>
+<text x="91.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">114.5</text>
+<text x="105.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">-65</text>
+<text x="67.9" y="104.1" font-size="2.75" fill="#111111" class="b">F1</text>
+<text x="91.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">140</text>
+<text x="105.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">20</text>
+<text x="67.9" y="108.3" font-size="2.75" fill="#111111" class="b">F2</text>
+<text x="91.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">140</text>
+<text x="105.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-40</text>
+<text x="67.9" y="112.5" font-size="2.75" fill="#111111" class="b">F3</text>
+<text x="91.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">110</text>
+<text x="105.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">-100</text>
+<text x="67.9" y="116.7" font-size="2.75" fill="#111111" class="b">F4</text>
+<text x="91.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">45</text>
+<text x="105.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">-110</text>
+<text x="67.9" y="120.9" font-size="2.75" fill="#111111" class="b">F5</text>
+<text x="91.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">-20</text>
+<text x="105.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">-115</text>
+<text x="67.9" y="125.1" font-size="2.75" fill="#111111" class="b">F6</text>
+<text x="91.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">-20</text>
+<text x="105.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">-174</text>
+<text x="67.9" y="129.3" font-size="2.75" fill="#111111" class="b">F7</text>
+<text x="91.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">30</text>
+<text x="105.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">-172</text>
+<text x="110.9" y="15.9" font-size="2.75" fill="#111111" class="b">Hole</text>
+<text x="134.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
+<text x="148.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>
+<text x="110.9" y="20.1" font-size="2.75" fill="#111111" class="b">F8</text>
+<text x="134.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">-90</text>
+<text x="148.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">170</text>
+<text x="110.9" y="24.3" font-size="2.75" fill="#111111" class="b">F9</text>
+<text x="134.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">45</text>
+<text x="148.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">120</text>
+<text x="110.9" y="28.5" font-size="2.75" fill="#111111" class="b">F10</text>
+<text x="134.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">55</text>
+<text x="148.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">165</text>
+<text x="110.9" y="32.7" font-size="2.75" fill="#111111" class="b">G1</text>
+<text x="134.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">109</text>
+<text x="148.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">61</text>
+<text x="110.9" y="36.9" font-size="2.75" fill="#111111" class="b">G2</text>
+<text x="134.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">109</text>
+<text x="148.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">11</text>
+<text x="110.9" y="41.1" font-size="2.75" fill="#111111" class="b">G3</text>
+<text x="134.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">59</text>
+<text x="148.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">61</text>
+<text x="110.9" y="45.3" font-size="2.75" fill="#111111" class="b">G4</text>
+<text x="134.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">59</text>
+<text x="148.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">11</text>
+<text x="110.9" y="49.5" font-size="2.75" fill="#111111" class="b">H1</text>
+<text x="134.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">144</text>
+<text x="148.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">110</text>
+<text x="110.9" y="53.7" font-size="2.75" fill="#111111" class="b">H2</text>
+<text x="134.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">144</text>
+<text x="148.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">82</text>
+<text x="110.9" y="57.9" font-size="2.75" fill="#111111" class="b">H3</text>
+<text x="134.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">201.6</text>
+<text x="148.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">110.95</text>
+<text x="110.9" y="62.1" font-size="2.75" fill="#111111" class="b">H4</text>
+<text x="134.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">201.6</text>
+<text x="148.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">81.05</text>
+<text x="110.9" y="66.3" font-size="2.75" fill="#111111" class="b">H5</text>
+<text x="134.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">144</text>
+<text x="148.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">-82</text>
+<text x="110.9" y="70.5" font-size="2.75" fill="#111111" class="b">H6</text>
+<text x="134.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">144</text>
+<text x="148.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">-110</text>
+<text x="110.9" y="74.7" font-size="2.75" fill="#111111" class="b">H7</text>
+<text x="134.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">201.6</text>
+<text x="148.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">-81.05</text>
+<text x="110.9" y="78.9" font-size="2.75" fill="#111111" class="b">H8</text>
+<text x="134.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">201.6</text>
+<text x="148.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-110.95</text>
+<text x="110.9" y="83.1" font-size="2.75" fill="#111111" class="b">H9</text>
+<text x="134.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">81</text>
+<text x="148.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">134</text>
+<text x="110.9" y="87.3" font-size="2.75" fill="#111111" class="b">H10</text>
+<text x="134.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">115</text>
+<text x="148.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">134</text>
+<text x="110.9" y="91.5" font-size="2.75" fill="#111111" class="b">H11</text>
+<text x="134.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">80.05</text>
+<text x="148.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">191.6</text>
+<text x="110.9" y="95.7" font-size="2.75" fill="#111111" class="b">H12</text>
+<text x="134.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">115.95</text>
+<text x="148.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">191.6</text>
+<text x="110.9" y="99.9" font-size="2.75" fill="#111111" class="b">H13</text>
+<text x="134.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">115</text>
+<text x="148.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">-134</text>
+<text x="110.9" y="104.1" font-size="2.75" fill="#111111" class="b">H14</text>
+<text x="134.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">81</text>
+<text x="148.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">-134</text>
+<text x="110.9" y="108.3" font-size="2.75" fill="#111111" class="b">H15</text>
+<text x="134.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">115.95</text>
+<text x="148.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-191.6</text>
+<text x="110.9" y="112.5" font-size="2.75" fill="#111111" class="b">H16</text>
+<text x="134.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">80.05</text>
+<text x="148.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">-191.6</text>
+<text x="110.9" y="116.7" font-size="2.75" fill="#111111" class="b">H17</text>
+<text x="134.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">-144</text>
+<text x="148.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">84.5</text>
+<text x="110.9" y="120.9" font-size="2.75" fill="#111111" class="b">H18</text>
+<text x="134.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">-144</text>
+<text x="148.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">110.5</text>
+<text x="110.9" y="125.1" font-size="2.75" fill="#111111" class="b">H19</text>
+<text x="134.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">-201.6</text>
+<text x="148.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">83.55</text>
+<text x="110.9" y="129.3" font-size="2.75" fill="#111111" class="b">H20</text>
+<text x="134.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">-201.6</text>
+<text x="148.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">111.45</text>
+<text x="153.9" y="15.9" font-size="2.75" fill="#111111" class="b">Hole</text>
+<text x="177.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
+<text x="191.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>
+<text x="153.9" y="20.1" font-size="2.75" fill="#111111" class="b">H21</text>
+<text x="177.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">-144</text>
+<text x="191.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">-110.5</text>
+<text x="153.9" y="24.3" font-size="2.75" fill="#111111" class="b">H22</text>
+<text x="177.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">-144</text>
+<text x="191.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">-84.5</text>
+<text x="153.9" y="28.5" font-size="2.75" fill="#111111" class="b">H23</text>
+<text x="177.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">-201.6</text>
+<text x="191.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">-111.45</text>
+<text x="153.9" y="32.7" font-size="2.75" fill="#111111" class="b">H24</text>
+<text x="177.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">-201.6</text>
+<text x="191.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">-83.55</text>
+<text x="153.9" y="36.9" font-size="2.75" fill="#111111" class="b">J1</text>
+<text x="177.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">199.2</text>
+<text x="191.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">105.8</text>
+<text x="153.9" y="41.1" font-size="2.75" fill="#111111" class="b">J2</text>
+<text x="177.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">199.2</text>
+<text x="191.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">86.2</text>
+<text x="153.9" y="45.3" font-size="2.75" fill="#111111" class="b">J3</text>
+<text x="177.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">199.2</text>
+<text x="191.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">-86.2</text>
+<text x="153.9" y="49.5" font-size="2.75" fill="#111111" class="b">J4</text>
+<text x="177.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">199.2</text>
+<text x="191.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">-105.8</text>
+<text x="153.9" y="53.7" font-size="2.75" fill="#111111" class="b">J5</text>
+<text x="177.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">88.2</text>
+<text x="191.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">189.2</text>
+<text x="153.9" y="57.9" font-size="2.75" fill="#111111" class="b">J6</text>
+<text x="177.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">107.8</text>
+<text x="191.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">189.2</text>
+<text x="153.9" y="62.1" font-size="2.75" fill="#111111" class="b">J7</text>
+<text x="177.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">107.8</text>
+<text x="191.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">-189.2</text>
+<text x="153.9" y="66.3" font-size="2.75" fill="#111111" class="b">J8</text>
+<text x="177.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">88.2</text>
+<text x="191.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">-189.2</text>
+<text x="153.9" y="70.5" font-size="2.75" fill="#111111" class="b">J9</text>
+<text x="177.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">-199.2</text>
+<text x="191.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">87.7</text>
+<text x="153.9" y="74.7" font-size="2.75" fill="#111111" class="b">J10</text>
+<text x="177.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">-199.2</text>
+<text x="191.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">107.3</text>
+<text x="153.9" y="78.9" font-size="2.75" fill="#111111" class="b">J11</text>
+<text x="177.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-199.2</text>
+<text x="191.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-107.3</text>
+<text x="153.9" y="83.1" font-size="2.75" fill="#111111" class="b">J12</text>
+<text x="177.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">-199.2</text>
+<text x="191.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">-87.7</text>
+<text x="153.9" y="87.3" font-size="2.75" fill="#111111" class="b">K1</text>
+<text x="177.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">197</text>
+<text x="191.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">96</text>
+<text x="153.9" y="91.5" font-size="2.75" fill="#111111" class="b">K2</text>
+<text x="177.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">197</text>
+<text x="191.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">-96</text>
+<text x="153.9" y="95.7" font-size="2.75" fill="#111111" class="b">K3</text>
+<text x="177.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">98</text>
+<text x="191.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">187</text>
+<text x="153.9" y="99.9" font-size="2.75" fill="#111111" class="b">K4</text>
+<text x="177.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">98</text>
+<text x="191.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">-187</text>
+<text x="153.9" y="104.1" font-size="2.75" fill="#111111" class="b">K5</text>
+<text x="177.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">-197</text>
+<text x="191.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">97.5</text>
+<text x="153.9" y="108.3" font-size="2.75" fill="#111111" class="b">K6</text>
+<text x="177.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-197</text>
+<text x="191.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-97.5</text>
+<text x="153.9" y="112.5" font-size="2.75" fill="#111111" class="b">L1</text>
+<text x="177.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">158.5</text>
+<text x="191.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">148.5</text>
+<text x="153.9" y="116.7" font-size="2.75" fill="#111111" class="b">L2</text>
+<text x="177.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">158.5</text>
+<text x="191.1" y="116.7" font-size="2.75" fill="#111111" text-anchor="end">-148.5</text>
+<text x="153.9" y="120.9" font-size="2.75" fill="#111111" class="b">L3</text>
+<text x="177.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">-158.5</text>
+<text x="191.1" y="120.9" font-size="2.75" fill="#111111" text-anchor="end">148.5</text>
+<text x="153.9" y="125.1" font-size="2.75" fill="#111111" class="b">L4</text>
+<text x="177.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">-158.5</text>
+<text x="191.1" y="125.1" font-size="2.75" fill="#111111" text-anchor="end">-148.5</text>
+<text x="153.9" y="129.3" font-size="2.75" fill="#111111" class="b">M1</text>
+<text x="177.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">200</text>
+<text x="191.1" y="129.3" font-size="2.75" fill="#111111" text-anchor="end">75.75</text>
+<text x="196.9" y="15.9" font-size="2.75" fill="#111111" class="b">Hole</text>
+<text x="220.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
+<text x="234.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>
+<text x="196.9" y="20.1" font-size="2.75" fill="#111111" class="b">M2</text>
+<text x="220.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">200</text>
+<text x="234.1" y="20.1" font-size="2.75" fill="#111111" text-anchor="end">-75.75</text>
+<text x="196.9" y="24.3" font-size="2.75" fill="#111111" class="b">N1</text>
+<text x="220.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">-45</text>
+<text x="234.1" y="24.3" font-size="2.75" fill="#111111" text-anchor="end">-172</text>
+<text x="196.9" y="28.5" font-size="2.75" fill="#111111" class="b">P1</text>
+<text x="220.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">-46.71</text>
+<text x="234.1" y="28.5" font-size="2.75" fill="#111111" text-anchor="end">-65.43</text>
+<text x="196.9" y="32.7" font-size="2.75" fill="#111111" class="b">R1</text>
+<text x="220.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">176.3</text>
+<text x="234.1" y="32.7" font-size="2.75" fill="#111111" text-anchor="end">30</text>
+<text x="196.9" y="36.9" font-size="2.75" fill="#111111" class="b">R2</text>
+<text x="220.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">176.3</text>
+<text x="234.1" y="36.9" font-size="2.75" fill="#111111" text-anchor="end">-30</text>
+<text x="196.9" y="41.1" font-size="2.75" fill="#111111" class="b">R3</text>
+<text x="220.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">133.45</text>
+<text x="234.1" y="41.1" font-size="2.75" fill="#111111" text-anchor="end">160.22</text>
+<text x="196.9" y="45.3" font-size="2.75" fill="#111111" class="b">R4</text>
+<text x="220.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">170.22</text>
+<text x="234.1" y="45.3" font-size="2.75" fill="#111111" text-anchor="end">123.45</text>
+<text x="196.9" y="49.5" font-size="2.75" fill="#111111" class="b">R5</text>
+<text x="220.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">170.22</text>
+<text x="234.1" y="49.5" font-size="2.75" fill="#111111" text-anchor="end">-123.45</text>
+<text x="196.9" y="53.7" font-size="2.75" fill="#111111" class="b">R6</text>
+<text x="220.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">133.45</text>
+<text x="234.1" y="53.7" font-size="2.75" fill="#111111" text-anchor="end">-160.22</text>
+<text x="196.9" y="57.9" font-size="2.75" fill="#111111" class="b">R7</text>
+<text x="220.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">-170.22</text>
+<text x="234.1" y="57.9" font-size="2.75" fill="#111111" text-anchor="end">123.45</text>
+<text x="196.9" y="62.1" font-size="2.75" fill="#111111" class="b">R8</text>
+<text x="220.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">-133.45</text>
+<text x="234.1" y="62.1" font-size="2.75" fill="#111111" text-anchor="end">160.22</text>
+<text x="196.9" y="66.3" font-size="2.75" fill="#111111" class="b">R9</text>
+<text x="220.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">-133.45</text>
+<text x="234.1" y="66.3" font-size="2.75" fill="#111111" text-anchor="end">-160.22</text>
+<text x="196.9" y="70.5" font-size="2.75" fill="#111111" class="b">R10</text>
+<text x="220.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">-170.22</text>
+<text x="234.1" y="70.5" font-size="2.75" fill="#111111" text-anchor="end">-123.45</text>
+<text x="196.9" y="74.7" font-size="2.75" fill="#111111" class="b">S1</text>
+<text x="220.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">-195</text>
+<text x="234.1" y="74.7" font-size="2.75" fill="#111111" text-anchor="end">52</text>
+<text x="196.9" y="78.9" font-size="2.75" fill="#111111" class="b">S2</text>
+<text x="220.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-195</text>
+<text x="234.1" y="78.9" font-size="2.75" fill="#111111" text-anchor="end">-30</text>
+<text x="196.9" y="83.1" font-size="2.75" fill="#111111" class="b">S3</text>
+<text x="220.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">170.3</text>
+<text x="234.1" y="83.1" font-size="2.75" fill="#111111" text-anchor="end">35</text>
+<text x="196.9" y="87.3" font-size="2.75" fill="#111111" class="b">S4</text>
+<text x="220.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">170.3</text>
+<text x="234.1" y="87.3" font-size="2.75" fill="#111111" text-anchor="end">-35</text>
+<text x="196.9" y="91.5" font-size="2.75" fill="#111111" class="b">S5</text>
+<text x="220.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">144.76</text>
+<text x="234.1" y="91.5" font-size="2.75" fill="#111111" text-anchor="end">146.08</text>
+<text x="196.9" y="95.7" font-size="2.75" fill="#111111" class="b">S6</text>
+<text x="220.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">132.04</text>
+<text x="234.1" y="95.7" font-size="2.75" fill="#111111" text-anchor="end">158.81</text>
+<text x="196.9" y="99.9" font-size="2.75" fill="#111111" class="b">S7</text>
+<text x="220.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">144.76</text>
+<text x="234.1" y="99.9" font-size="2.75" fill="#111111" text-anchor="end">-146.08</text>
+<text x="196.9" y="104.1" font-size="2.75" fill="#111111" class="b">S8</text>
+<text x="220.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">132.04</text>
+<text x="234.1" y="104.1" font-size="2.75" fill="#111111" text-anchor="end">-158.81</text>
+<text x="196.9" y="108.3" font-size="2.75" fill="#111111" class="b">S9</text>
+<text x="220.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">-151.13</text>
+<text x="234.1" y="108.3" font-size="2.75" fill="#111111" text-anchor="end">139.71</text>
+<text x="196.9" y="112.5" font-size="2.75" fill="#111111" class="b">S10</text>
+<text x="220.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">-151.13</text>
+<text x="234.1" y="112.5" font-size="2.75" fill="#111111" text-anchor="end">-139.71</text>
+<text x="242" y="16" font-size="3.4" fill="#111111" class="b">Threads in the sides</text>
+<text x="263.1" y="21.95" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
+<text x="278.1" y="21.95" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>
+<text x="291.1" y="21.95" font-size="2.75" fill="#111111" text-anchor="end" class="b">z</text>
+<text x="292.9" y="21.95" font-size="2.75" fill="#111111" class="b">Direction</text>
+<text x="311.9" y="21.95" font-size="2.75" fill="#111111" class="b">Size</text>
+<text x="339" y="21.95" font-size="2.75" fill="#111111" text-anchor="middle" class="b">Depth</text>
+<text x="347.9" y="21.95" font-size="2.75" fill="#111111" class="b">For</text>
+<text x="245.5" y="26.25" font-size="2.75" fill="#111111" text-anchor="middle" class="b">T</text>
+<text x="263.1" y="26.25" font-size="2.75" fill="#111111" text-anchor="end">-60.95</text>
+<text x="278.1" y="26.25" font-size="2.75" fill="#111111" text-anchor="end">-200</text>
+<text x="291.1" y="26.25" font-size="2.75" fill="#111111" text-anchor="end">89.05</text>
+<text x="292.9" y="26.25" font-size="2.75" fill="#111111">along +y</text>
+<text x="311.9" y="26.25" font-size="2.75" fill="#111111">M3</text>
+<text x="339" y="26.25" font-size="2.75" fill="#111111" text-anchor="middle">8.5</text>
+<text x="347.9" y="26.25" font-size="2.75" fill="#111111">connector</text>
+<text x="245.5" y="30.55" font-size="2.75" fill="#111111" text-anchor="middle" class="b">T</text>
+<text x="263.1" y="30.55" font-size="2.75" fill="#111111" text-anchor="end">-60.95</text>
+<text x="278.1" y="30.55" font-size="2.75" fill="#111111" text-anchor="end">-200</text>
+<text x="291.1" y="30.55" font-size="2.75" fill="#111111" text-anchor="end">50.95</text>
+<text x="292.9" y="30.55" font-size="2.75" fill="#111111">along +y</text>
+<text x="311.9" y="30.55" font-size="2.75" fill="#111111">M3</text>
+<text x="339" y="30.55" font-size="2.75" fill="#111111" text-anchor="middle">8.5</text>
+<text x="347.9" y="30.55" font-size="2.75" fill="#111111">connector</text>
+<text x="245.5" y="34.85" font-size="2.75" fill="#111111" text-anchor="middle" class="b">T</text>
+<text x="263.1" y="34.85" font-size="2.75" fill="#111111" text-anchor="end">-99.05</text>
+<text x="278.1" y="34.85" font-size="2.75" fill="#111111" text-anchor="end">-200</text>
+<text x="291.1" y="34.85" font-size="2.75" fill="#111111" text-anchor="end">89.05</text>
+<text x="292.9" y="34.85" font-size="2.75" fill="#111111">along +y</text>
+<text x="311.9" y="34.85" font-size="2.75" fill="#111111">M3</text>
+<text x="339" y="34.85" font-size="2.75" fill="#111111" text-anchor="middle">8.5</text>
+<text x="347.9" y="34.85" font-size="2.75" fill="#111111">connector</text>
+<text x="245.5" y="39.15" font-size="2.75" fill="#111111" text-anchor="middle" class="b">T</text>
+<text x="263.1" y="39.15" font-size="2.75" fill="#111111" text-anchor="end">-99.05</text>
+<text x="278.1" y="39.15" font-size="2.75" fill="#111111" text-anchor="end">-200</text>
+<text x="291.1" y="39.15" font-size="2.75" fill="#111111" text-anchor="end">50.95</text>
+<text x="292.9" y="39.15" font-size="2.75" fill="#111111">along +y</text>
+<text x="311.9" y="39.15" font-size="2.75" fill="#111111">M3</text>
+<text x="339" y="39.15" font-size="2.75" fill="#111111" text-anchor="middle">8.5</text>
+<text x="347.9" y="39.15" font-size="2.75" fill="#111111">connector</text>
+<text x="245.5" y="43.45" font-size="2.75" fill="#111111" text-anchor="middle" class="b">U</text>
+<text x="263.1" y="43.45" font-size="2.75" fill="#111111" text-anchor="end">-178</text>
+<text x="278.1" y="43.45" font-size="2.75" fill="#111111" text-anchor="end">76.3</text>
+<text x="291.1" y="43.45" font-size="2.75" fill="#111111" text-anchor="end">77</text>
+<text x="292.9" y="43.45" font-size="2.75" fill="#111111">along +x</text>
+<text x="311.9" y="43.45" font-size="2.75" fill="#111111">M4</text>
+<text x="339" y="43.45" font-size="2.75" fill="#111111" text-anchor="middle">8.9</text>
+<text x="347.9" y="43.45" font-size="2.75" fill="#111111">fan shroud, countersunk to Ø5.6</text>
+<text x="245.5" y="47.75" font-size="2.75" fill="#111111" text-anchor="middle" class="b">U</text>
+<text x="263.1" y="47.75" font-size="2.75" fill="#111111" text-anchor="end">-178</text>
+<text x="278.1" y="47.75" font-size="2.75" fill="#111111" text-anchor="end">-76.3</text>
+<text x="291.1" y="47.75" font-size="2.75" fill="#111111" text-anchor="end">77</text>
+<text x="292.9" y="47.75" font-size="2.75" fill="#111111">along +x</text>
+<text x="311.9" y="47.75" font-size="2.75" fill="#111111">M4</text>
+<text x="339" y="47.75" font-size="2.75" fill="#111111" text-anchor="middle">8.9</text>
+<text x="347.9" y="47.75" font-size="2.75" fill="#111111">fan shroud, countersunk to Ø5.6</text>
+<text x="245.5" y="52.05" font-size="2.75" fill="#111111" text-anchor="middle" class="b">U</text>
+<text x="263.1" y="52.05" font-size="2.75" fill="#111111" text-anchor="end">-178</text>
+<text x="278.1" y="52.05" font-size="2.75" fill="#111111" text-anchor="end">0</text>
+<text x="291.1" y="52.05" font-size="2.75" fill="#111111" text-anchor="end">79</text>
+<text x="292.9" y="52.05" font-size="2.75" fill="#111111">along +x</text>
+<text x="311.9" y="52.05" font-size="2.75" fill="#111111">M4</text>
+<text x="339" y="52.05" font-size="2.75" fill="#111111" text-anchor="middle">8.9</text>
+<text x="347.9" y="52.05" font-size="2.75" fill="#111111">fan shroud, countersunk to Ø5.6</text>
+<text x="245.5" y="56.35" font-size="2.75" fill="#111111" text-anchor="middle" class="b">U</text>
+<text x="263.1" y="56.35" font-size="2.75" fill="#111111" text-anchor="end">-178</text>
+<text x="278.1" y="56.35" font-size="2.75" fill="#111111" text-anchor="end">76.3</text>
+<text x="291.1" y="56.35" font-size="2.75" fill="#111111" text-anchor="end">121</text>
+<text x="292.9" y="56.35" font-size="2.75" fill="#111111">along +x</text>
+<text x="311.9" y="56.35" font-size="2.75" fill="#111111">M4</text>
+<text x="339" y="56.35" font-size="2.75" fill="#111111" text-anchor="middle">8.9</text>
+<text x="347.9" y="56.35" font-size="2.75" fill="#111111">fan shroud, countersunk to Ø5.6</text>
+<text x="245.5" y="60.65" font-size="2.75" fill="#111111" text-anchor="middle" class="b">U</text>
+<text x="263.1" y="60.65" font-size="2.75" fill="#111111" text-anchor="end">-178</text>
+<text x="278.1" y="60.65" font-size="2.75" fill="#111111" text-anchor="end">-76.3</text>
+<text x="291.1" y="60.65" font-size="2.75" fill="#111111" text-anchor="end">121</text>
+<text x="292.9" y="60.65" font-size="2.75" fill="#111111">along +x</text>
+<text x="311.9" y="60.65" font-size="2.75" fill="#111111">M4</text>
+<text x="339" y="60.65" font-size="2.75" fill="#111111" text-anchor="middle">8.9</text>
+<text x="347.9" y="60.65" font-size="2.75" fill="#111111">fan shroud, countersunk to Ø5.6</text>
+<text x="245.5" y="64.95" font-size="2.75" fill="#111111" text-anchor="middle" class="b">V</text>
+<text x="263.1" y="64.95" font-size="2.75" fill="#111111" text-anchor="end">115</text>
+<text x="278.1" y="64.95" font-size="2.75" fill="#111111" text-anchor="end">200</text>
+<text x="291.1" y="64.95" font-size="2.75" fill="#111111" text-anchor="end">80</text>
+<text x="292.9" y="64.95" font-size="2.75" fill="#111111">along -y</text>
+<text x="311.9" y="64.95" font-size="2.75" fill="#111111">M8</text>
+<text x="339" y="64.95" font-size="2.75" fill="#111111" text-anchor="middle">17</text>
+<text x="347.9" y="64.95" font-size="2.75" fill="#111111">carrying grips, blind</text>
+<text x="245.5" y="69.25" font-size="2.75" fill="#111111" text-anchor="middle" class="b">V</text>
+<text x="263.1" y="69.25" font-size="2.75" fill="#111111" text-anchor="end">-115</text>
+<text x="278.1" y="69.25" font-size="2.75" fill="#111111" text-anchor="end">200</text>
+<text x="291.1" y="69.25" font-size="2.75" fill="#111111" text-anchor="end">80</text>
+<text x="292.9" y="69.25" font-size="2.75" fill="#111111">along -y</text>
+<text x="311.9" y="69.25" font-size="2.75" fill="#111111">M8</text>
+<text x="339" y="69.25" font-size="2.75" fill="#111111" text-anchor="middle">17</text>
+<text x="347.9" y="69.25" font-size="2.75" fill="#111111">carrying grips, blind</text>
+<text x="245.5" y="73.55" font-size="2.75" fill="#111111" text-anchor="middle" class="b">V</text>
+<text x="263.1" y="73.55" font-size="2.75" fill="#111111" text-anchor="end">115</text>
+<text x="278.1" y="73.55" font-size="2.75" fill="#111111" text-anchor="end">-200</text>
+<text x="291.1" y="73.55" font-size="2.75" fill="#111111" text-anchor="end">80</text>
+<text x="292.9" y="73.55" font-size="2.75" fill="#111111">along +y</text>
+<text x="311.9" y="73.55" font-size="2.75" fill="#111111">M8</text>
+<text x="339" y="73.55" font-size="2.75" fill="#111111" text-anchor="middle">17</text>
+<text x="347.9" y="73.55" font-size="2.75" fill="#111111">carrying grips, blind</text>
+<text x="245.5" y="77.85" font-size="2.75" fill="#111111" text-anchor="middle" class="b">V</text>
+<text x="263.1" y="77.85" font-size="2.75" fill="#111111" text-anchor="end">-115</text>
+<text x="278.1" y="77.85" font-size="2.75" fill="#111111" text-anchor="end">-200</text>
+<text x="291.1" y="77.85" font-size="2.75" fill="#111111" text-anchor="end">80</text>
+<text x="292.9" y="77.85" font-size="2.75" fill="#111111">along +y</text>
+<text x="311.9" y="77.85" font-size="2.75" fill="#111111">M8</text>
+<text x="339" y="77.85" font-size="2.75" fill="#111111" text-anchor="middle">17</text>
+<text x="347.9" y="77.85" font-size="2.75" fill="#111111">carrying grips, blind</text>
+<text x="245.5" y="82.15" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="82.15" font-size="2.75" fill="#111111" text-anchor="end">165.3</text>
+<text x="278.1" y="82.15" font-size="2.75" fill="#111111" text-anchor="end">45</text>
+<text x="291.1" y="82.15" font-size="2.75" fill="#111111" text-anchor="end">72</text>
+<text x="292.9" y="82.15" font-size="2.75" fill="#111111">yaw -180°</text>
+<text x="311.9" y="82.15" font-size="2.75" fill="#111111">M12 x 1.5</text>
+<text x="339" y="82.15" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="82.15" font-size="2.75" fill="#111111">gland of radar R0</text>
+<text x="245.5" y="86.45" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="86.45" font-size="2.75" fill="#111111" text-anchor="end">127.8</text>
+<text x="278.1" y="86.45" font-size="2.75" fill="#111111" text-anchor="end">156</text>
+<text x="291.1" y="86.45" font-size="2.75" fill="#111111" text-anchor="end">58</text>
+<text x="292.9" y="86.45" font-size="2.75" fill="#111111">yaw -135°</text>
+<text x="311.9" y="86.45" font-size="2.75" fill="#111111">M12 x 1.5</text>
+<text x="339" y="86.45" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="86.45" font-size="2.75" fill="#111111">gland of radar R1</text>
+<text x="245.5" y="90.75" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="90.75" font-size="2.75" fill="#111111" text-anchor="end">127.8</text>
+<text x="278.1" y="90.75" font-size="2.75" fill="#111111" text-anchor="end">-156</text>
+<text x="291.1" y="90.75" font-size="2.75" fill="#111111" text-anchor="end">58</text>
+<text x="292.9" y="90.75" font-size="2.75" fill="#111111">yaw 135°</text>
+<text x="311.9" y="90.75" font-size="2.75" fill="#111111">M12 x 1.5</text>
+<text x="339" y="90.75" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="90.75" font-size="2.75" fill="#111111">gland of radar R2</text>
+<text x="245.5" y="95.05" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="95.05" font-size="2.75" fill="#111111" text-anchor="end">-127.8</text>
+<text x="278.1" y="95.05" font-size="2.75" fill="#111111" text-anchor="end">156</text>
+<text x="291.1" y="95.05" font-size="2.75" fill="#111111" text-anchor="end">58</text>
+<text x="292.9" y="95.05" font-size="2.75" fill="#111111">yaw -45°</text>
+<text x="311.9" y="95.05" font-size="2.75" fill="#111111">M12 x 1.5</text>
+<text x="339" y="95.05" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="95.05" font-size="2.75" fill="#111111">gland of radar R3</text>
+<text x="245.5" y="99.35" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="99.35" font-size="2.75" fill="#111111" text-anchor="end">-127.8</text>
+<text x="278.1" y="99.35" font-size="2.75" fill="#111111" text-anchor="end">-156</text>
+<text x="291.1" y="99.35" font-size="2.75" fill="#111111" text-anchor="end">58</text>
+<text x="292.9" y="99.35" font-size="2.75" fill="#111111">yaw 45°</text>
+<text x="311.9" y="99.35" font-size="2.75" fill="#111111">M12 x 1.5</text>
+<text x="339" y="99.35" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="99.35" font-size="2.75" fill="#111111">gland of radar R4</text>
+<text x="245.5" y="103.65" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="103.65" font-size="2.75" fill="#111111" text-anchor="end">-164</text>
+<text x="278.1" y="103.65" font-size="2.75" fill="#111111" text-anchor="end">50</text>
+<text x="291.1" y="103.65" font-size="2.75" fill="#111111" text-anchor="end">58</text>
+<text x="292.9" y="103.65" font-size="2.75" fill="#111111">yaw 0°</text>
+<text x="311.9" y="103.65" font-size="2.75" fill="#111111">M16 x 1.5</text>
+<text x="339" y="103.65" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="103.65" font-size="2.75" fill="#111111">gland of the fans</text>
+<text x="245.5" y="107.95" font-size="2.75" fill="#111111" text-anchor="middle" class="b">W</text>
+<text x="263.1" y="107.95" font-size="2.75" fill="#111111" text-anchor="end">-161</text>
+<text x="278.1" y="107.95" font-size="2.75" fill="#111111" text-anchor="end">122.7</text>
+<text x="291.1" y="107.95" font-size="2.75" fill="#111111" text-anchor="end">72</text>
+<text x="292.9" y="107.95" font-size="2.75" fill="#111111">yaw -45°</text>
+<text x="311.9" y="107.95" font-size="2.75" fill="#111111">M12 x 1.5</text>
+<text x="339" y="107.95" font-size="2.75" fill="#111111" text-anchor="middle">through</text>
+<text x="347.9" y="107.95" font-size="2.75" fill="#111111">pressure membrane</text>
+<text x="242" y="116.3" font-size="3.4" fill="#111111" class="b">Raised floors and bosses, heights of their tops</text>
+<text x="242.9" y="122.25" font-size="2.75" fill="#111111" class="b">Pad</text>
+<text x="255.9" y="122.25" font-size="2.75" fill="#111111" class="b">x</text>
+<text x="287.9" y="122.25" font-size="2.75" fill="#111111" class="b">y</text>
+<text x="336.1" y="122.25" font-size="2.75" fill="#111111" text-anchor="end" class="b">Top at z</text>
+<text x="356.1" y="122.25" font-size="2.75" fill="#111111" text-anchor="end" class="b">Above floor</text>
+<text x="242.9" y="126.55" font-size="2.75" fill="#111111" class="b">P10</text>
+<text x="255.9" y="126.55" font-size="2.75" fill="#111111">-145 to -65</text>
+<text x="287.9" y="126.55" font-size="2.75" fill="#111111">-73 to -13</text>
+<text x="336.1" y="126.55" font-size="2.75" fill="#111111" text-anchor="end">50</text>
+<text x="356.1" y="126.55" font-size="2.75" fill="#111111" text-anchor="end">4</text>
+<text x="242.9" y="130.85" font-size="2.75" fill="#111111" class="b">P11</text>
+<text x="255.9" y="130.85" font-size="2.75" fill="#111111">-122 to -98</text>
+<text x="287.9" y="130.85" font-size="2.75" fill="#111111">-109 to -72</text>
+<text x="336.1" y="130.85" font-size="2.75" fill="#111111" text-anchor="end">50</text>
+<text x="356.1" y="130.85" font-size="2.75" fill="#111111" text-anchor="end">4</text>
+<text x="242.9" y="135.15" font-size="2.75" fill="#111111" class="b">P12</text>
+<text x="255.9" y="135.15" font-size="2.75" fill="#111111">-103.5 to -88.5</text>
+<text x="287.9" y="135.15" font-size="2.75" fill="#111111">11 to 35</text>
+<text x="336.1" y="135.15" font-size="2.75" fill="#111111" text-anchor="end">50</text>
+<text x="356.1" y="135.15" font-size="2.75" fill="#111111" text-anchor="end">4</text>
+<text x="242.9" y="139.45" font-size="2.75" fill="#111111" class="b">P6</text>
+<text x="255.9" y="139.45" font-size="2.75" fill="#111111">-72 to -46</text>
+<text x="287.9" y="139.45" font-size="2.75" fill="#111111">55 to 81</text>
+<text x="336.1" y="139.45" font-size="2.75" fill="#111111" text-anchor="end">51</text>
+<text x="356.1" y="139.45" font-size="2.75" fill="#111111" text-anchor="end">5</text>
+<text x="242.9" y="143.75" font-size="2.75" fill="#111111" class="b">P7</text>
+<text x="255.9" y="143.75" font-size="2.75" fill="#111111">-35 to -11</text>
+<text x="287.9" y="143.75" font-size="2.75" fill="#111111">49 to 75</text>
+<text x="336.1" y="143.75" font-size="2.75" fill="#111111" text-anchor="end">51</text>
+<text x="356.1" y="143.75" font-size="2.75" fill="#111111" text-anchor="end">5</text>
+<text x="242.9" y="148.05" font-size="2.75" fill="#111111" class="b">P8</text>
+<text x="255.9" y="148.05" font-size="2.75" fill="#111111">-13 to 17.5</text>
+<text x="287.9" y="148.05" font-size="2.75" fill="#111111">93 to 110</text>
+<text x="336.1" y="148.05" font-size="2.75" fill="#111111" text-anchor="end">52</text>
+<text x="356.1" y="148.05" font-size="2.75" fill="#111111" text-anchor="end">6</text>
+<text x="242.9" y="152.35" font-size="2.75" fill="#111111" class="b">drive</text>
+<text x="255.9" y="152.35" font-size="2.75" fill="#111111">-18.5 to 3.5</text>
+<text x="287.9" y="152.35" font-size="2.75" fill="#111111">-42 to 28</text>
+<text x="336.1" y="152.35" font-size="2.75" fill="#111111" text-anchor="end">58.8</text>
+<text x="356.1" y="152.35" font-size="2.75" fill="#111111" text-anchor="end">12.8</text>
+<text x="242.9" y="156.65" font-size="2.75" fill="#111111" class="b">P1</text>
+<text x="255.9" y="156.65" font-size="2.75" fill="#111111">5 to 31</text>
+<text x="287.9" y="156.65" font-size="2.75" fill="#111111">-36 to -10</text>
+<text x="336.1" y="156.65" font-size="2.75" fill="#111111" text-anchor="end">64.1</text>
+<text x="356.1" y="156.65" font-size="2.75" fill="#111111" text-anchor="end">18.1</text>
+<text x="242.9" y="160.95" font-size="2.75" fill="#111111" class="b">P2</text>
+<text x="255.9" y="160.95" font-size="2.75" fill="#111111">-39 to -20</text>
+<text x="287.9" y="160.95" font-size="2.75" fill="#111111">-58 to -29.5</text>
+<text x="336.1" y="160.95" font-size="2.75" fill="#111111" text-anchor="end">62.6</text>
+<text x="356.1" y="160.95" font-size="2.75" fill="#111111" text-anchor="end">16.6</text>
+<text x="242.9" y="165.25" font-size="2.75" fill="#111111" class="b">P3</text>
+<text x="255.9" y="165.25" font-size="2.75" fill="#111111">-54 to -42.5</text>
+<text x="287.9" y="165.25" font-size="2.75" fill="#111111">-29.5 to -3</text>
+<text x="336.1" y="165.25" font-size="2.75" fill="#111111" text-anchor="end">63.6</text>
+<text x="356.1" y="165.25" font-size="2.75" fill="#111111" text-anchor="end">17.6</text>
+<text x="24" y="141.4" font-size="3.3" fill="#111111" class="b">Notes</text>
+<text x="24" y="146.3" font-size="2.8" fill="#111111">1</text>
+<text x="29" y="146.3" font-size="2.8" fill="#111111">x and y in mm from the kit origin: lidar axis, x to the front, y to the left. The values come from the solid.</text>
+<text x="24" y="150.78" font-size="2.8" fill="#111111">2</text>
+<text x="29" y="150.78" font-size="2.8" fill="#111111">Tops of the bosses: RK-CAR z 57.62, RK-NET z 54.02, RK-PWR z 52, camera shelves z 59.71, inside fan z 55. All within ±0.1 to each other and to datum</text>
+<text x="29" y="154.42" font-size="2.8" fill="#111111">A.</text>
+<text x="24" y="158.9" font-size="2.8" fill="#111111">3</text>
+<text x="29" y="158.9" font-size="2.8" fill="#111111">Boss below RK-CAR in front of the plug J2 of RK-PWR: two flats, see the 3D file.</text>
+</svg>

@@ -22,7 +22,7 @@ import top
 
 OUT = HERE / 'step'
 KIT_FRAME = ('101', '102', '103', '105', '110', '114')          # keep the kit frame
-NO_FILE = {'115', '124', '125', '134', '135', '136', '137', '140', '141', '142', '143', '144', '223'}      # strips, foams, prints, cords: README.md and parts.csv say enough
+NO_FILE = {'115', '124', '125', '134', '135', '136', '137', '140', '141', '142', '143', '144', '223', '225', '227'}      # strips, foams, prints, cords: README.md and parts.csv say enough
 
 
 def own_frame(p, num):
@@ -73,7 +73,7 @@ def plain_screws(s):
 
 
 # Parts with much detail and no use in the assembly file: (pattern, None = left out)
-LEFT_OUT = r'crossbar_\d|fan_(left|right)_rotor|.*_parts_black|camera_c\d_(foam|baffle)|window_glue_.*|pad_.*|fan_inserts|wordmark_.*'
+LEFT_OUT = r'crossbar_\d|fan_(left|right)_rotor|.*_parts_black|camera_c\d_(spring|baffle)|window_(glue|print)_.*|pad_.*|fan_inserts|wordmark_.*|tie_bases|ffc_[ab]|pod_seam_mesh'
 
 
 def assembly(ps, path):
@@ -84,7 +84,7 @@ def assembly(ps, path):
         pass
     parts = []
     for p in ps:
-        if re.fullmatch(LEFT_OUT, p.name):
+        if p.group == 'kit' or re.fullmatch(LEFT_OUT, p.name):
             continue
         q = Q()
         q.name, q.group, q.color, q.shape = p.name, p.group, p.color, small.get(p.name, p.shape)
@@ -93,8 +93,9 @@ def assembly(ps, path):
     return len(parts)
 
 
-def write_all(ps, whole=True):
+def write_all(ps, kit=(), whole=True):
     """Returns (file, bytes) of all files."""
+    ps = [*ps, *kit]
     OUT.mkdir(exist_ok=True)
     done = []
     for num, name, pat, *_ in catalog.MADE:

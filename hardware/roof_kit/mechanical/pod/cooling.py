@@ -61,7 +61,7 @@ A = dict(
     patm=101325.0,                                   #    air pressure, for the altitude case
     # solids
     k_lid=200.0, k_body=167.0,                       # G  W/mK, 6063-T5 and 6061-T6
-    tim=0.30, tim_gel=0.80,                          # E  C cm2/W, phase change pad under pressure, or 0.6 mm gel at 7.5 W/mK. The gap in the CAD is 0.6 mm, so gel is the design
+    tim=0.30, tim_gel=D.GEL / .75,                   # E  C cm2/W, phase change pad under pressure, or the nominal gap of the CAD filled with gel at 7.5 W/mK. The gap differs from unit to unit, so gel is the design
     h_joint=1500.0, land=6.0,                        # A  W/m2K dry anodised metal joint between lid and body, land 6 mm wide beside the seal
     # outside surfaces
     h_plate=15.0,                                    # A  W/m2K, lid plate outside the fin field
@@ -184,8 +184,10 @@ def read_geometry():
     g['HT'][g['HT'] < .004] = 0
     for h in (g['HF'], g['HT']):
         h[x < -160, :] = 0                           # fan bay
-    g['lid'] = ras(cut(lid, 2, D.ZL - 1)[0]) > .5
-    g['lid_area_m2'] = cut(lid, 2, D.ZL - 1)[1] / 1e6
+    plate = cut(lid, 2, D.ZL - 1)[0]                 # seats of the lidar posts, cable glands and screws sit in holes of the lid. They are filled with metal, so they count as lid
+    plate = shapely.union_all([shapely.Polygon(q.exterior) for q in (plate.geoms if hasattr(plate, 'geoms') else [plate])])
+    g['lid'] = ras(plate) > .5
+    g['lid_area_m2'] = plate.area / 1e6
     ol = D.outline(0)
     g['top_area_m2'], g['perimeter_m'] = ol.area / 1e6, ol.length / 1e3
     # sealed space: free height of four levels, openings between them, thickness of the floor
@@ -214,13 +216,13 @@ def read_geometry():
     # is the place of the inside fan free?
     s = IFAN['size'] / 2
     box = bx(IFAN['x'] - s, IFAN['x'] + s, IFAN['y'] - s, IFAN['y'] + s, *IFAN['z'])
-    g['inside_fan_overlap_mm3'] = {p.name: v for p in REG if p.group in ('box', 'boards', 'sensors') and not p.name.startswith('inside_fan')
+    g['inside_fan_overlap_mm3'] = {p.name: v for p in REG if p.group in ('box', 'boards', 'sensors') and not p.name.startswith('fan_inside')
                                    for v in [sum(q.Volume() for q in cq.Workplane(obj=p.shape).intersect(box).solids().vals())] if v > .1}
     g['x'], g['y'] = x / 1e3, y / 1e3
     XC, YC = np.meshgrid(x, y, indexing='ij')
     g['edge_mm'] = shapely.distance(ol.exterior, shapely.points(XC, YC))
     g['module'] = P.c2k(*P.MODULE_C)
-    g['ped'] = dict(lx=98.0, ly=84.0, h=D.ZS - P.TTP_Z - .6)
+    g['ped'] = dict(lx=98.0, ly=84.0, h=D.ZS - P.TTP_Z - D.GEL)
     fy = g['fins']['y']
     g['fin_mask'] = (XC > f['x0']) & (XC < f['x1']) & (YC > fy[0]) & (YC < fy[1])
     g['XC'], g['YC'] = XC / 1e3, YC / 1e3

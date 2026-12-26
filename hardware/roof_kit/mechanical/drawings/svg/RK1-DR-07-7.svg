@@ -1,0 +1,357 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>RK1-DR-07 7/8 Rear tie and rear catch</title>
+<style>
+@font-face{font-family:"Sheet";font-weight:400;src:url(data:font/woff;base64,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) format("woff")}
+@font-face{font-family:"Sheet";font-weight:600;src:url(data:font/woff;base64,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) format("woff")}
+text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</style><rect width="420" height="297" fill="#fff"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 287l390 0l0 -277l-390 0z" stroke="#111111" stroke-width="0.6"/>
+<path d="M68.75 290.5l0 -3.5M68.75 10l0 -3.5M117.5 290.5l0 -3.5M117.5 10l0 -3.5M166.25 290.5l0 -3.5M166.25 10l0 -3.5M215 290.5l0 -3.5M215 10l0 -3.5M263.75 290.5l0 -3.5M263.75 10l0 -3.5M312.5 290.5l0 -3.5M312.5 10l0 -3.5M361.25 290.5l0 -3.5M361.25 10l0 -3.5M16.5 240.83l3.5 0M410 240.83l3.5 0M16.5 194.67l3.5 0M410 194.67l3.5 0M16.5 148.5l3.5 0M410 148.5l3.5 0M16.5 102.33l3.5 0M410 102.33l3.5 0M16.5 56.17l3.5 0M410 56.17l3.5 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M225 287l185 0l0 -42l-185 0z" stroke="#111111" stroke-width="0.5" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M225 256l185 0M225 266.5l185 0M225 277l185 0M280 245l0 11M280 256l0 10.5M309 256l0 10.5M330 256l0 10.5M347 256l0 10.5M377 256l0 10.5M280 266.5l0 10.5M347 266.5l0 10.5M347 277l0 10" stroke="#111111" stroke-width="0.22"/>
+<path d="M116.5 58l-83.5 0M33 58l0 -30M116.5 58l0 1l-83.5 0l0 -1M223 28l-190 0M223 28l0 -1l-190 0l0 1M139.5 58l0 -13.5l-23 0l0 13.5M223 58l-83.5 0M223 58l0 1l-83.5 0l0 -1M223 58l0 -30" stroke="#111111" stroke-width="0.32"/>
+<path d="M33 59.8l0 11.4M223 59.8l0 11.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M33 70l190 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M33 70l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M223 70l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M116.5 59.8l0 5.4M139.5 59.8l0 5.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M116.5 64l23 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M116.5 64l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M139.5 64l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M223.8 59l5.4 0M223.8 27l5.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M228 59l0 -32" stroke="#111111" stroke-width="0.16"/>
+<path d="M228 59l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M228 27l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M32.2 59l-5.4 0M32.2 51l-5.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M28 59l0 -8" stroke="#111111" stroke-width="0.16"/>
+<path d="M28 59l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M28 51l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M140.3 59l8.9 0M140.3 44.5l8.9 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M148 59l0 -14.5" stroke="#111111" stroke-width="0.16"/>
+<path d="M148 59l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M148 44.5l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M116.5 89.5l-83.5 0M33 89.5l0 -13M33 89.5l0 1l83.5 0M116.5 76.5l-83.5 0M33 76.5l0 -1l83.5 0M139.5 90.5l-23 0M116.5 89.5l0 1M116.5 89.5l0 -13M116.5 76.5l0 -1M139.5 75.5l-23 0M223 89.5l0 1l-83.5 0M139.5 89.5l0 1M223 89.5l-83.5 0M139.5 89.5l0 -13M223 76.5l-83.5 0M139.5 76.5l0 -1M223 76.5l0 -1l-83.5 0M223 89.5l0 -13" stroke="#111111" stroke-width="0.32"/>
+<path d="M223.8 90.5l5.4 0M223.8 75.5l5.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M228 90.5l0 -15" stroke="#111111" stroke-width="0.16"/>
+<path d="M228 90.5l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M228 75.5l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M32.2 90.5l-5.4 0M32.2 83l-5.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M28 90.5l0 -7.5" stroke="#111111" stroke-width="0.16"/>
+<path d="M28 90.5l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M28 83l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M234 54.75l0 -19.5l1.5 -1.5l45 0l1.5 1.5l0 19.5l-1.5 1.5l-45 0zM243 48.75l-0.44 -0.03l-0.44 -0.07l-0.43 -0.13l-0.4 -0.18l-0.38 -0.23l-0.36 -0.27l-0.32 -0.31l-0.28 -0.34l-0.23 -0.38l-0.2 -0.4l-0.14 -0.42l-0.09 -0.44l-0.04 -0.44l0.01 -0.44l0.07 -0.44l0.12 -0.43l0.16 -0.41l0.22 -0.39l0.26 -0.36l0.3 -0.33l0.33 -0.29l0.37 -0.25l0.4 -0.2l0.41 -0.16l0.44 -0.1l0.44 -0.05l0.44 0l0.44 0.05l0.44 0.1l0.41 0.16l0.4 0.2l0.37 0.25l0.33 0.29l0.3 0.33l0.26 0.36l0.22 0.39l0.16 0.41l0.12 0.43l0.07 0.44l0.01 0.44l-0.04 0.44l-0.09 0.44l-0.14 0.42l-0.2 0.4l-0.23 0.38l-0.28 0.34l-0.32 0.31l-0.36 0.27l-0.38 0.23l-0.4 0.18l-0.43 0.13l-0.44 0.07zM273 48.75l-0.44 -0.03l-0.44 -0.07l-0.43 -0.13l-0.4 -0.18l-0.38 -0.23l-0.36 -0.27l-0.32 -0.31l-0.28 -0.34l-0.23 -0.38l-0.2 -0.4l-0.14 -0.42l-0.09 -0.44l-0.04 -0.44l0.01 -0.44l0.07 -0.44l0.12 -0.43l0.16 -0.41l0.22 -0.39l0.26 -0.36l0.3 -0.33l0.33 -0.29l0.37 -0.25l0.4 -0.2l0.41 -0.16l0.44 -0.1l0.44 -0.05l0.44 0l0.44 0.05l0.44 0.1l0.41 0.16l0.4 0.2l0.37 0.25l0.33 0.29l0.3 0.33l0.26 0.36l0.22 0.39l0.16 0.41l0.12 0.43l0.07 0.44l0.01 0.44l-0.04 0.44l-0.09 0.44l-0.14 0.42l-0.2 0.4l-0.23 0.38l-0.28 0.34l-0.32 0.31l-0.36 0.27l-0.38 0.23l-0.4 0.18l-0.43 0.13l-0.44 0.07z" stroke="#111111" stroke-width="0.32"/>
+<path d="M243 45.8l0 16.65M273 45.8l0 16.65" stroke="#111111" stroke-width="0.11"/>
+<path d="M243 61.25l30 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M243 61.25l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M273 61.25l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M234 45.8l0 16.65M243 45.8l0 16.65" stroke="#111111" stroke-width="0.11"/>
+<path d="M234 61.25l9 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M234 61.25l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M243 61.25l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M286 57.25l23.07 0M275.25 48l10.75 9.25" stroke="#111111" stroke-width="0.16"/>
+<path d="M275.25 48l1.5 1.79l0.49 -0.58z" fill="#111111" fill-rule="evenodd"/>
+<path d="M25 36l8 0" stroke="#b3261e" stroke-width="0.16"/>
+<path d="M33 36l-2.3 -0.38l0 0.76z" fill="#b3261e" fill-rule="evenodd"/>
+<path d="M40.5 166.25l0.02 0.34l0.06 0.33l0.09 0.32l0.13 0.31l0.16 0.3l0.19 0.27l0.23 0.25l0.25 0.23l0.27 0.19l0.3 0.16l0.31 0.13l0.32 0.09l0.33 0.06l0.34 0.02l45 0l0.34 -0.02l0.33 -0.06l0.32 -0.09l0.31 -0.13l0.3 -0.16l0.27 -0.19l0.25 -0.23l0.23 -0.25l0.19 -0.27l0.16 -0.3l0.13 -0.31l0.09 -0.32l0.06 -0.33l0.02 -0.34l0 -46.5l-0.02 -0.34l-0.06 -0.33l-0.09 -0.32l-0.13 -0.31l-0.16 -0.3l-0.19 -0.27l-0.23 -0.25l-0.25 -0.23l-0.27 -0.19l-0.3 -0.16l-0.31 -0.13l-0.32 -0.09l-0.33 -0.06l-0.34 -0.02l-33 0l-0.34 0.02l-0.33 0.06l-0.32 0.09l-0.31 0.13l-0.3 0.16l-0.27 0.19l-0.25 0.23l-0.23 0.25l-0.19 0.27l-0.16 0.3l-0.13 0.31l-0.09 0.32l-0.06 0.33l-0.02 0.34l0 19.5l-0.02 0.34l-0.06 0.33l-0.09 0.32l-0.13 0.31l-0.16 0.3l-0.19 0.27l-0.23 0.25l-0.25 0.23l-0.27 0.19l-0.3 0.16l-0.31 0.13l-0.32 0.09l-0.33 0.06l-0.34 0.02l-6 0l-0.34 0.02l-0.33 0.06l-0.32 0.09l-0.31 0.13l-0.3 0.16l-0.27 0.19l-0.25 0.23l-0.23 0.25l-0.19 0.27l-0.16 0.3l-0.13 0.31l-0.09 0.32l-0.06 0.33l-0.02 0.34zM49.5 158.3l0.57 -0.03l0.56 -0.1l0.54 -0.17l0.52 -0.23l0.49 -0.29l0.45 -0.34l0.41 -0.4l0.36 -0.44l0.3 -0.48l0.25 -0.52l0.18 -0.53l0.12 -0.56l0.05 -0.57l-0.02 -0.57l-0.08 -0.56l-0.15 -0.55l-0.22 -0.52l-0.27 -0.5l-0.33 -0.46l-0.39 -0.42l-0.43 -0.38l-0.47 -0.31l-0.51 -0.26l-0.53 -0.2l-0.55 -0.13l-0.57 -0.07l-0.56 0l-0.57 0.07l-0.55 0.13l-0.53 0.2l-0.51 0.26l-0.47 0.31l-0.43 0.38l-0.39 0.42l-0.33 0.46l-0.27 0.5l-0.22 0.52l-0.15 0.55l-0.08 0.56l-0.02 0.57l0.05 0.57l0.12 0.56l0.18 0.53l0.25 0.52l0.3 0.48l0.36 0.44l0.41 0.4l0.45 0.34l0.49 0.29l0.52 0.23l0.54 0.17l0.56 0.1zM62.25 122.45l0.71 0.04l0.69 0.12l0.68 0.19l0.65 0.27l0.62 0.35l0.58 0.4l0.52 0.48l0.48 0.52l0.4 0.58l0.35 0.62l0.27 0.65l0.19 0.68l0.12 0.69l0.04 0.71l-0.04 0.71l-0.12 0.69l-0.19 0.68l-0.27 0.65l-0.35 0.62l-0.4 0.58l-0.48 0.52l-0.52 0.48l-0.58 0.4l-0.62 0.35l-0.65 0.27l-0.68 0.19l-0.69 0.12l-0.71 0.04l-0.71 -0.04l-0.69 -0.12l-0.68 -0.19l-0.65 -0.27l-0.62 -0.35l-0.58 -0.4l-0.52 -0.48l-0.48 -0.52l-0.4 -0.58l-0.35 -0.62l-0.27 -0.65l-0.19 -0.68l-0.12 -0.69l-0.04 -0.71l0.04 -0.71l0.12 -0.69l0.19 -0.68l0.27 -0.65l0.35 -0.62l0.4 -0.58l0.48 -0.52l0.52 -0.48l0.58 -0.4l0.62 -0.35l0.65 -0.27l0.68 -0.19l0.69 -0.12zM79.5 158.3l0.57 -0.03l0.56 -0.1l0.54 -0.17l0.52 -0.23l0.49 -0.29l0.45 -0.34l0.41 -0.4l0.36 -0.44l0.3 -0.48l0.25 -0.52l0.18 -0.53l0.12 -0.56l0.05 -0.57l-0.02 -0.57l-0.08 -0.56l-0.15 -0.55l-0.22 -0.52l-0.27 -0.5l-0.33 -0.46l-0.39 -0.42l-0.43 -0.38l-0.47 -0.31l-0.51 -0.26l-0.53 -0.2l-0.55 -0.13l-0.57 -0.07l-0.56 0l-0.57 0.07l-0.55 0.13l-0.53 0.2l-0.51 0.26l-0.47 0.31l-0.43 0.38l-0.39 0.42l-0.33 0.46l-0.27 0.5l-0.22 0.52l-0.15 0.55l-0.08 0.56l-0.02 0.57l0.05 0.57l0.12 0.56l0.18 0.53l0.25 0.52l0.3 0.48l0.36 0.44l0.41 0.4l0.45 0.34l0.49 0.29l0.52 0.23l0.54 0.17l0.56 0.1zM82.5 122.45l0.71 0.04l0.69 0.12l0.68 0.19l0.65 0.27l0.62 0.35l0.58 0.4l0.52 0.48l0.48 0.52l0.4 0.58l0.35 0.62l0.27 0.65l0.19 0.68l0.12 0.69l0.04 0.71l-0.04 0.71l-0.12 0.69l-0.19 0.68l-0.27 0.65l-0.35 0.62l-0.4 0.58l-0.48 0.52l-0.52 0.48l-0.58 0.4l-0.62 0.35l-0.65 0.27l-0.68 0.19l-0.69 0.12l-0.71 0.04l-0.71 -0.04l-0.69 -0.12l-0.68 -0.19l-0.65 -0.27l-0.62 -0.35l-0.58 -0.4l-0.52 -0.48l-0.48 -0.52l-0.4 -0.58l-0.35 -0.62l-0.27 -0.65l-0.19 -0.68l-0.12 -0.69l-0.04 -0.71l0.04 -0.71l0.12 -0.69l0.19 -0.68l0.27 -0.65l0.35 -0.62l0.4 -0.58l0.48 -0.52l0.52 -0.48l0.58 -0.4l0.62 -0.35l0.65 -0.27l0.68 -0.19l0.69 -0.12z" stroke="#111111" stroke-width="0.32"/>
+<path d="M40.5 115.95l0 -5.4M91.5 115.95l0 -5.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M40.5 111.75l51 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M40.5 111.75l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M91.5 111.75l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M39.7 169.25l-10.4 0M39.7 116.75l-10.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M30.5 169.25l0 -52.5" stroke="#111111" stroke-width="0.16"/>
+<path d="M30.5 169.25l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M30.5 116.75l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M62.25 129.55l0 51.9M82.5 129.55l0 51.9" stroke="#111111" stroke-width="0.11"/>
+<path d="M62.25 180.25l20.25 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M62.25 180.25l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M82.5 180.25l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M49.5 154.3l0 21.15M79.5 154.3l0 21.15" stroke="#111111" stroke-width="0.11"/>
+<path d="M49.5 174.25l30 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M49.5 174.25l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M79.5 174.25l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M80.3 169.25l17.4 0M80.3 153.5l17.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M96.5 169.25l0 -15.75" stroke="#111111" stroke-width="0.16"/>
+<path d="M96.5 169.25l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M96.5 153.5l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M83.3 169.25l20.4 0M83.3 128.75l20.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M102.5 169.25l0 -40.5" stroke="#111111" stroke-width="0.16"/>
+<path d="M102.5 169.25l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M102.5 128.75l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M47.5 125.75l-11.36 0M56.1 127.55l-8.6 -1.8" stroke="#111111" stroke-width="0.16"/>
+<path d="M56.1 127.55l-2.17 -0.84l-0.16 0.74z" fill="#111111" fill-rule="evenodd"/>
+<path d="M166.88 162.75l-9.3 0" stroke="#111111" stroke-width="0.32"/>
+<path d="M166.88 162.75l0.8 -0.04l0.8 -0.12l0.79 -0.2l0.76 -0.27l0.73 -0.34l0.7 -0.42l0.65 -0.48l0.6 -0.55l0.54 -0.6l0.48 -0.65l0.42 -0.69l0.35 -0.73l0.27 -0.77l0.2 -0.78l0.12 -0.8l0.03 -0.81l-0.03 -0.81l-0.12 -0.8l-0.2 -0.78l-0.27 -0.77l-0.35 -0.73l-0.42 -0.69l-0.48 -0.65l-0.54 -0.6l-0.6 -0.55l-0.65 -0.48l-0.7 -0.42l-0.73 -0.34l-0.76 -0.27l-0.79 -0.2l-0.8 -0.12l-0.8 -0.04l-9.3 0l0 -18.45l9.3 0l0 -8.55l-18 0l0 43.5zM166.88 149.93l0.54 0.03l0.53 0.09l0.52 0.16l0.49 0.22l0.47 0.28l0.43 0.32l0.39 0.38l0.34 0.42l0.29 0.46l0.23 0.49l0.18 0.51l0.11 0.53l0.05 0.54l-0.02 0.55l-0.08 0.53l-0.14 0.53l-0.2 0.5l-0.27 0.47l-0.31 0.44l-0.37 0.4l-0.41 0.36l-0.45 0.3l-0.48 0.25l-0.51 0.19l-0.53 0.12l-0.53 0.07l-0.55 0l-0.53 -0.07l-0.53 -0.12l-0.51 -0.19l-0.48 -0.25l-0.45 -0.3l-0.41 -0.36l-0.37 -0.4l-0.31 -0.44l-0.27 -0.47l-0.2 -0.5l-0.14 -0.53l-0.08 -0.53l-0.02 -0.55l0.05 -0.54l0.11 -0.53l0.18 -0.51l0.23 -0.49l0.29 -0.46l0.34 -0.42l0.39 -0.38l0.43 -0.32l0.47 -0.28l0.49 -0.22l0.52 -0.16l0.53 -0.09z" stroke="#111111" stroke-width="0.32"/>
+<path d="M148.88 163.55l0 11.4M166.88 155.3l0 19.65" stroke="#111111" stroke-width="0.11"/>
+<path d="M148.88 173.75l18 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M148.88 173.75l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M166.88 173.75l-2.31 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M148.07 162.75l-5.39 0M148.07 119.25l-5.39 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M143.88 162.75l0 -43.5" stroke="#111111" stroke-width="0.16"/>
+<path d="M143.88 162.75l0.37 -2.3l-0.75 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M143.88 119.25l-0.38 2.3l0.75 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M167.68 154.5l13.64 0M167.68 127.8l13.64 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M180.12 154.5l0 -26.7" stroke="#111111" stroke-width="0.16"/>
+<path d="M180.12 154.5l0.38 -2.3l-0.75 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M180.12 127.8l-0.37 2.3l0.75 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M148.88 118.45l0 -5.4M166.88 118.45l0 -5.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M148.88 114.25l18 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M148.88 114.25l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M166.88 114.25l-2.31 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M148.88 163.55l0 5.4M157.58 163.55l0 5.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M148.88 167.75l8.7 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M148.88 167.75l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M157.58 167.75l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M157.58 167.75l6.06 0M181.12 165.75l8.26 0M170.47 157.33l10.65 8.42" stroke="#111111" stroke-width="0.16"/>
+<path d="M170.47 157.33l1.57 1.73l0.47 -0.6z" fill="#111111" fill-rule="evenodd"/>
+<path d="M174.88 118.25l-11 9.55" stroke="#b3261e" stroke-width="0.16"/>
+<path d="M163.88 127.8l1.98 -1.22l-0.5 -0.57z" fill="#b3261e" fill-rule="evenodd"/>
+<path d="M197.5 162.75l33 0l0 -43.5l-33 0z" stroke="#111111" stroke-width="0.32"/>
+<path d="M197.5 118.45l0 -5.4M230.5 118.45l0 -5.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M197.5 114.25l33 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M197.5 114.25l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M230.5 114.25l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M263.01 154.5l0 -4.5M328.98 154.5l0 -4.5" stroke="#7a7a7a" stroke-width="0.11"/>
+<path d="M330.51 154.5l4.47 0l0 -27l-4.47 0z" stroke="#111111" stroke-width="0.32"/>
+<path d="M330.51 154.5l-0.5 0l-1.03 0l-65.97 0l-5.18 0l-0.82 0l0 -4.5l0.82 0l5.18 0l65.97 0l1.03 0l0.5 0" stroke="#111111" stroke-width="0.32"/>
+<path d="M257.01 126.7l0 -5.4M334.98 126.7l0 -5.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M257.01 122.5l77.97 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M257.01 122.5l2.3 0.38l0 -0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M334.98 122.5l-2.3 -0.38l0 0.76z" fill="#111111" fill-rule="evenodd"/>
+<path d="M335.78 154.5l5.4 0M335.78 127.5l5.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M339.98 154.5l0 -27" stroke="#111111" stroke-width="0.16"/>
+<path d="M339.98 154.5l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M339.98 127.5l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M256.21 154.5l-5.4 0M256.21 150l-5.4 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M252.01 159.5l0 -14.5" stroke="#111111" stroke-width="0.16"/>
+<path d="M252.01 154.5l-0.38 2.3l0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M252.01 150l0.38 -2.3l-0.76 0z" fill="#111111" fill-rule="evenodd"/>
+<path d="M252.01 150l0 -7.36" stroke="#111111" stroke-width="0.16"/>
+<path d="M24 196.62l190 0l0 -3.62l-190 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M24 193l190 0M24 196.62l190 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M24 200.24l190 0M24 203.86l190 0M24 210.59l190 0M24 214.22l190 0M24 217.84l190 0M24 224.57l190 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M24 231.3l190 0M24 193l0 38.3" stroke="#111111" stroke-width="0.3"/>
+<path d="M37 193l0 38.3M69.58 193l0 38.3M77.58 193l0 38.3M118.31 193l0 38.3M155.77 193l0 38.3M196.5 193l0 38.3" stroke="#111111" stroke-width="0.11"/>
+<path d="M214 193l0 38.3" stroke="#111111" stroke-width="0.3"/>
+<path d="M222 214.8l186 0l0 -5.6l-186 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M222 209.2l186 0M222 214.8l186 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M284 219.7l4 0l0 -4l-4 0z" stroke="#111111" stroke-width="0.2" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M284.6 218.9l2.8 0M286 218.9l0 -2.48" stroke="#111111" stroke-width="0.22"/>
+<path d="M288 219.7l7.08 0l0 -4l-7.08 0z" stroke="#111111" stroke-width="0.2" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M222 226.87l186 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M222 235.7l186 0M222 209.2l0 26.5" stroke="#111111" stroke-width="0.3"/>
+<path d="M231 209.2l0 26.5M283.2 209.2l0 26.5M329.7 209.2l0 26.5" stroke="#111111" stroke-width="0.11"/>
+<path d="M408 209.2l0 26.5" stroke="#111111" stroke-width="0.3"/>
+<path d="M121.53 69.86l12.94 0l0 -3.12l-12.94 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M126.04 63.86l3.92 0l0 -3.12l-3.92 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M227.86 44.96l0 -3.92l-3.12 0l0 3.92l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M27.86 56.03l0 -2.06l-3.12 0l0 2.06l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M147.86 55.06l0 -6.62l-3.12 0l0 6.62l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M227.86 84.96l0 -3.92l-3.12 0l0 3.92l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M27.86 89.13l0 -4.76l-3.12 0l0 4.76l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M256.04 61.11l3.92 0l0 -3.12l-3.92 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M237.47 61.11l2.06 0l0 -3.12l-2.06 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M286.75 53.18l21.87 0l0 -3.21l-21.87 0l0 3.21z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M286.75 57.06l19.04 0l0 -3.22l-19.04 0l0 3.22z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M64.04 111.61l3.92 0l0 -3.12l-3.92 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M30.36 144.96l0 -3.92l-3.12 0l0 3.92l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M69.06 180.11l6.63 0l0 -3.12l-6.63 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M62.54 174.11l3.92 0l0 -3.12l-3.92 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M96.36 164.69l0 -6.63l-3.12 0l0 6.63l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M102.36 150.96l0 -3.92l-3.12 0l0 3.92l3.12 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M36.59 125.5l10.16 0l0 -2.93l-10.16 0l0 2.93z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M155.91 173.61l3.93 0l0 -3.12l-3.93 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M143.73 142.96l0 -3.92l-3.11 0l0 3.92l3.11 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M179.98 148.04l0 -13.78l-3.11 0l0 13.78l3.11 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M155.91 114.11l3.93 0l0 -3.12l-3.93 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M158.98 167.61l4.76 0l0 -3.12l-4.76 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M181.88 165.56l7.05 0l0 -3.22l-7.05 0l0 3.22z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M212.04 114.11l3.92 0l0 -3.12l-3.92 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M294.04 122.36l3.92 0l0 -3.12l-3.92 0l0 3.12z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M339.84 142.96l0 -3.92l-3.11 0l0 3.92l3.11 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M251.87 144.6l0 -2.06l-3.11 0l0 2.06l3.11 0z" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M21.9 36l1.3 -2.1l3.6 0l1.3 2.1l-1.3 2.1l-3.6 0z" stroke="#b3261e" stroke-width="0.2" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M171.78 118.25l1.3 -2.1l3.59 0l1.3 2.1l-1.3 2.1l-3.59 0z" stroke="#b3261e" stroke-width="0.2" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M223.4 220.83l1.3 -2.1l3.6 0l1.3 2.1l-1.3 2.1l-3.6 0z" stroke="#b3261e" stroke-width="0.2" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M223.4 231.28l1.3 -2.1l3.6 0l1.3 2.1l-1.3 2.1l-3.6 0z" stroke="#b3261e" stroke-width="0.2" fill="#ffffff" fill-rule="evenodd"/>
+</g>
+<text x="44.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="44.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="93.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="93.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="141.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="141.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="190.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="190.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="239.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="239.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="288.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="288.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="336.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="336.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="385.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="385.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="17.6" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="412.4" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="17.6" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="412.4" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="17.6" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="412.4" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="17.6" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="412.4" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="17.6" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="412.4" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="17.6" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="412.4" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="226.2" y="247.9" font-size="2.2" fill="#7a7a7a">Project</text>
+<text x="226.2" y="253.2" font-size="3.6" fill="#111111" class="b">VisionSense RK1 roof pod</text>
+<text x="281.2" y="247.9" font-size="2.2" fill="#7a7a7a">Title</text>
+<text x="281.2" y="253.2" font-size="4.3" fill="#111111" class="b">Rear tie and rear catch</text>
+<text x="226.2" y="258.9" font-size="2.2" fill="#7a7a7a">Drawing number</text>
+<text x="226.2" y="263.6" font-size="3.2" fill="#111111" class="b">RK1-DR-07</text>
+<text x="281.2" y="258.9" font-size="2.2" fill="#7a7a7a">Sheet</text>
+<text x="281.2" y="263.6" font-size="3.2" fill="#111111">7 of 8</text>
+<text x="310.2" y="258.9" font-size="2.2" fill="#7a7a7a">Revision</text>
+<text x="310.2" y="263.6" font-size="3.2" fill="#111111">A</text>
+<text x="331.2" y="258.9" font-size="2.2" fill="#7a7a7a">Size</text>
+<text x="331.2" y="263.6" font-size="3.2" fill="#111111">A3</text>
+<text x="348.2" y="258.9" font-size="2.2" fill="#7a7a7a">Date</text>
+<text x="348.2" y="263.6" font-size="3.2" fill="#111111">2026-12-25</text>
+<text x="378.2" y="258.9" font-size="2.2" fill="#7a7a7a">Main scale</text>
+<text x="378.2" y="263.6" font-size="3.2" fill="#111111">1:1 and 1.5:1</text>
+<text x="226.2" y="269.4" font-size="2.2" fill="#7a7a7a">Status</text>
+<text x="226.2" y="274.1" font-size="3.4" fill="#b3261e" class="b">NOT RELEASED, NOT BUILT</text>
+<text x="281.2" y="269.4" font-size="2.2" fill="#7a7a7a">General tolerances</text>
+<text x="281.2" y="274.1" font-size="3" fill="#111111">ISO 2768-mK, dimensions in mm</text>
+<text x="348.2" y="269.4" font-size="2.2" fill="#7a7a7a">Edges</text>
+<text x="348.2" y="274.1" font-size="3" fill="#111111">broken 0.2 to 0.5, no burrs</text>
+<text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
+<text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-214 to 219, 223</text>
+<text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model f7b03f9c</text>
+<text x="128" y="16" font-size="3.7" fill="#111111" text-anchor="middle" class="b">RK1-214, rear tie, seen from above, front of the car up, 1:1</text>
+<text x="128" y="69.2" font-size="3.1" fill="#111111" text-anchor="middle">190 ±0.1</text>
+<text x="128" y="63.2" font-size="3.1" fill="#111111" text-anchor="middle">23</text>
+<text x="227.2" y="43" font-size="3.1" fill="#111111" transform="rotate(-90 227.2 43)" text-anchor="middle">32</text>
+<text x="27.2" y="55" font-size="3.1" fill="#111111" transform="rotate(-90 27.2 55)" text-anchor="middle">8</text>
+<text x="147.2" y="51.75" font-size="3.1" fill="#111111" transform="rotate(-90 147.2 51.75)" text-anchor="middle">14.5</text>
+<text x="227.2" y="83" font-size="3.1" fill="#111111" transform="rotate(-90 227.2 83)" text-anchor="middle">15</text>
+<text x="27.2" y="86.75" font-size="3.1" fill="#111111" transform="rotate(-90 27.2 86.75)" text-anchor="middle">7.5</text>
+<text x="128" y="73.1" font-size="2.8" fill="#111111" text-anchor="middle">seen from the rear</text>
+<text x="258" y="16" font-size="3.7" fill="#111111" text-anchor="middle" class="b">Seen from the left end, 1.5:1</text>
+<text x="258" y="60.45" font-size="3.1" fill="#111111" text-anchor="middle">20</text>
+<text x="238.5" y="60.45" font-size="3.1" fill="#111111" text-anchor="middle">6</text>
+<text x="286.9" y="52.47" font-size="3.1" fill="#111111">4x M6, 20 deep</text>
+<text x="286.9" y="56.35" font-size="3.1" fill="#111111">2 at each end</text>
+<text x="25" y="36.94" font-size="2.7" fill="#b3261e" text-anchor="middle" class="b">T1</text>
+<text x="66" y="101" font-size="3.7" fill="#111111" text-anchor="middle" class="b">RK1-215, end plate, 1.5:1</text>
+<text x="66" y="105.2" font-size="2.85" fill="#111111" text-anchor="middle">seen from inside, front at right</text>
+<text x="66" y="110.95" font-size="3.1" fill="#111111" text-anchor="middle">34</text>
+<text x="29.7" y="143" font-size="3.1" fill="#111111" transform="rotate(-90 29.7 143)" text-anchor="middle">35</text>
+<text x="72.38" y="179.45" font-size="3.1" fill="#111111" text-anchor="middle">13.5</text>
+<text x="64.5" y="173.45" font-size="3.1" fill="#111111" text-anchor="middle">20</text>
+<text x="95.7" y="161.38" font-size="3.1" fill="#111111" transform="rotate(-90 95.7 161.38)" text-anchor="middle">10.5</text>
+<text x="101.7" y="149" font-size="3.1" fill="#111111" transform="rotate(-90 101.7 149)" text-anchor="middle">27</text>
+<text x="46.6" y="124.85" font-size="2.8" fill="#111111" text-anchor="end">2x Ø8.4</text>
+<text x="24" y="186.25" font-size="2.75" fill="#111111">4 mm thick. 2x Ø6.4, countersunk 90° to Ø12.4 from the rail side</text>
+<text x="24" y="190.75" font-size="2.75" fill="#111111">RK1-216: same outline, 1 mm laminate, bushes Ø8.2 / Ø6.4 in the upper holes</text>
+<text x="162" y="101" font-size="3.7" fill="#111111" text-anchor="middle" class="b">RK1-217, catch hook, 1.5:1</text>
+<text x="162" y="105.2" font-size="2.85" fill="#111111" text-anchor="middle">seen from the right, front at right</text>
+<text x="157.88" y="172.95" font-size="3.1" fill="#111111" text-anchor="middle">12</text>
+<text x="143.07" y="141" font-size="3.1" fill="#111111" transform="rotate(-90 143.07 141)" text-anchor="middle">29</text>
+<text x="179.32" y="141.15" font-size="3.1" fill="#111111" transform="rotate(-90 179.32 141.15)" text-anchor="middle">17.8 ±0.1</text>
+<text x="157.88" y="113.45" font-size="3.1" fill="#111111" text-anchor="middle">12</text>
+<text x="161.36" y="166.95" font-size="3.1" fill="#111111" text-anchor="middle">5.8</text>
+<text x="182.03" y="164.85" font-size="3.1" fill="#111111">Ø6.1</text>
+<text x="174.88" y="119.19" font-size="2.7" fill="#b3261e" text-anchor="middle" class="b">T2</text>
+<text x="214" y="113.45" font-size="3.1" fill="#111111" text-anchor="middle">22</text>
+<text x="296" y="101" font-size="3.7" fill="#111111" text-anchor="middle" class="b">RK1-218, release tab, 1.5:1</text>
+<text x="296" y="105.2" font-size="2.85" fill="#111111" text-anchor="middle">seen from the right, front at right</text>
+<text x="296" y="121.7" font-size="3.1" fill="#111111" text-anchor="middle">52</text>
+<text x="339.18" y="141" font-size="3.1" fill="#111111" transform="rotate(-90 339.18 141)" text-anchor="middle">18</text>
+<text x="251.21" y="143.57" font-size="3.1" fill="#111111" transform="rotate(-90 251.21 143.57)" text-anchor="middle">3</text>
+<text x="296" y="159.5" font-size="2.75" fill="#111111" text-anchor="middle">22 wide. Fixed to the hook with 2x M3, place free</text>
+<text x="24.9" y="195.55" font-size="2.55" fill="#111111" class="b">RK1-</text>
+<text x="37.9" y="195.55" font-size="2.55" fill="#111111" class="b">Name</text>
+<text x="73.58" y="195.55" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Qty</text>
+<text x="78.48" y="195.55" font-size="2.55" fill="#111111" class="b">Material</text>
+<text x="119.21" y="195.55" font-size="2.55" fill="#111111" class="b">Process</text>
+<text x="156.67" y="195.55" font-size="2.55" fill="#111111" class="b">Finish</text>
+<text x="213.1" y="195.55" font-size="2.55" fill="#111111" text-anchor="end" class="b">Mass each</text>
+<text x="24.9" y="199.17" font-size="2.55" fill="#111111" class="b">214</text>
+<text x="37.9" y="199.17" font-size="2.55" fill="#111111">Rear tie</text>
+<text x="73.58" y="199.17" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="78.48" y="199.17" font-size="2.55" fill="#111111">EN AW-6061-T6</text>
+<text x="119.21" y="199.17" font-size="2.55" fill="#111111">milled from bar 35 x 15 mm</text>
+<text x="156.67" y="199.17" font-size="2.55" fill="#111111">anodised 10 to 15 µm, black</text>
+<text x="213.1" y="199.17" font-size="2.55" fill="#111111" text-anchor="end">0.225 kg</text>
+<text x="24.9" y="202.79" font-size="2.55" fill="#111111" class="b">215</text>
+<text x="37.9" y="202.79" font-size="2.55" fill="#111111">End plate of the tie</text>
+<text x="73.58" y="202.79" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="78.48" y="202.79" font-size="2.55" fill="#111111">EN AW-6061-T6</text>
+<text x="119.21" y="202.79" font-size="2.55" fill="#111111">laser cut, countersunk</text>
+<text x="156.67" y="202.79" font-size="2.55" fill="#111111">anodised 10 to 15 µm, black</text>
+<text x="213.1" y="202.79" font-size="2.55" fill="#111111" text-anchor="end">8.8 g</text>
+<text x="24.9" y="206.41" font-size="2.55" fill="#111111" class="b">216</text>
+<text x="37.9" y="206.41" font-size="2.55" fill="#111111">Insulation below the end</text>
+<text x="37.9" y="209.52" font-size="2.55" fill="#111111">plate</text>
+<text x="73.58" y="206.41" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="78.48" y="206.41" font-size="2.55" fill="#111111">glass fibre laminate G10 1 mm,</text>
+<text x="78.48" y="209.52" font-size="2.55" fill="#111111">PA bushes</text>
+<text x="119.21" y="206.41" font-size="2.55" fill="#111111">cut</text>
+<text x="156.67" y="206.41" font-size="2.55" fill="#111111">none</text>
+<text x="213.1" y="206.41" font-size="2.55" fill="#111111" text-anchor="end">2.2 g</text>
+<text x="24.9" y="213.14" font-size="2.55" fill="#111111" class="b">217</text>
+<text x="37.9" y="213.14" font-size="2.55" fill="#111111">Rear catch hook</text>
+<text x="73.58" y="213.14" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="78.48" y="213.14" font-size="2.55" fill="#111111">stainless 1.4542 H900</text>
+<text x="119.21" y="213.14" font-size="2.55" fill="#111111">milled</text>
+<text x="156.67" y="213.14" font-size="2.55" fill="#111111">passivated</text>
+<text x="213.1" y="213.14" font-size="2.55" fill="#111111" text-anchor="end">42.2 g</text>
+<text x="24.9" y="216.77" font-size="2.55" fill="#111111" class="b">218</text>
+<text x="37.9" y="216.77" font-size="2.55" fill="#111111">Release tab</text>
+<text x="73.58" y="216.77" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="78.48" y="216.77" font-size="2.55" fill="#111111">stainless 1.4301 3 mm</text>
+<text x="119.21" y="216.77" font-size="2.55" fill="#111111">laser cut, bent, two M3 screws</text>
+<text x="156.67" y="216.77" font-size="2.55" fill="#111111">orange powder coat</text>
+<text x="213.1" y="216.77" font-size="2.55" fill="#111111" text-anchor="end">34.7 g</text>
+<text x="24.9" y="220.39" font-size="2.55" fill="#111111" class="b">219</text>
+<text x="37.9" y="220.39" font-size="2.55" fill="#111111">Rubber pad</text>
+<text x="73.58" y="220.39" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="78.48" y="220.39" font-size="2.55" fill="#111111">EPDM 2 mm, 70 Shore A,</text>
+<text x="78.48" y="223.5" font-size="2.55" fill="#111111">insulating</text>
+<text x="119.21" y="220.39" font-size="2.55" fill="#111111">cut, glued</text>
+<text x="156.67" y="220.39" font-size="2.55" fill="#111111">none</text>
+<text x="213.1" y="220.39" font-size="2.55" fill="#111111" text-anchor="end">4.3 g</text>
+<text x="24.9" y="227.12" font-size="2.55" fill="#111111" class="b">223</text>
+<text x="37.9" y="227.12" font-size="2.55" fill="#111111">Spring and pin of the rear</text>
+<text x="37.9" y="230.23" font-size="2.55" fill="#111111">catch</text>
+<text x="73.58" y="227.12" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="78.48" y="227.12" font-size="2.55" fill="#111111">spring steel 1.2 mm, pin 6 mm</text>
+<text x="119.21" y="227.12" font-size="2.55" fill="#111111">wound</text>
+<text x="156.67" y="227.12" font-size="2.55" fill="#111111">zinc flake</text>
+<text x="213.1" y="227.12" font-size="2.55" fill="#111111" text-anchor="end">8.5 g</text>
+<text x="222" y="183.8" font-size="3.3" fill="#111111" class="b">Notes</text>
+<text x="222" y="188.7" font-size="2.8" fill="#111111">1</text>
+<text x="227" y="188.7" font-size="2.8" fill="#111111">Rubber pads RK1-219: 32 x 28 x 2 mm on the rails, two on each rail.</text>
+<text x="222" y="193.18" font-size="2.8" fill="#111111">2</text>
+<text x="227" y="193.18" font-size="2.8" fill="#111111">Screw holes between hook 217 and tab 218: not in the 3D model yet.</text>
+<text x="222" y="197.66" font-size="2.8" fill="#111111">3</text>
+<text x="227" y="197.66" font-size="2.8" fill="#111111">3D file: all shapes without a dimension here, tolerance ±0.2 mm.</text>
+<text x="222" y="207.2" font-size="3.4" fill="#111111" class="b">Tight tolerances and why</text>
+<text x="226.5" y="212.77" font-size="2.65" fill="#111111" text-anchor="middle" class="b">Mark</text>
+<text x="231.9" y="212.77" font-size="2.65" fill="#111111" class="b">Where</text>
+<text x="284.1" y="212.77" font-size="2.65" fill="#111111" class="b">Value</text>
+<text x="330.6" y="212.77" font-size="2.65" fill="#111111" class="b">Why</text>
+<text x="226.5" y="221.67" font-size="2.4" fill="#b3261e" text-anchor="middle" class="b">T1</text>
+<text x="231.9" y="218.37" font-size="2.65" fill="#111111">Length of the tie</text>
+<text x="291.54" y="218.59" font-size="2.55" fill="#111111" text-anchor="middle">0.05</text>
+<text x="284.1" y="222.6" font-size="2.65" fill="#111111">190 ±0.1</text>
+<text x="330.6" y="218.37" font-size="2.65" fill="#111111">With the end plates of 4 mm and the laminate of 1 mm it sets</text>
+<text x="330.6" y="221.6" font-size="2.65" fill="#111111">the 200 ±0.3 mm between the rails.</text>
+<text x="226.5" y="232.12" font-size="2.4" fill="#b3261e" text-anchor="middle" class="b">T2</text>
+<text x="231.9" y="230.43" font-size="2.65" fill="#111111">Face of the hook below the nose to its</text>
+<text x="231.9" y="233.67" font-size="2.65" fill="#111111">bore</text>
+<text x="284.1" y="230.43" font-size="2.65" fill="#111111">17.8 ±0.1</text>
+<text x="330.6" y="230.43" font-size="2.65" fill="#111111">Clearance to the nose of the housing. Too short: the hook does</text>
+<text x="330.6" y="233.67" font-size="2.65" fill="#111111">not snap. Too long: the pod can lift.</text>
+</svg>

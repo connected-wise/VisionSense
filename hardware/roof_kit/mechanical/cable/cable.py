@@ -21,13 +21,13 @@ WALL = 4.0                                  # pod.py
 FLANGE = 46.02                              # square, EX
 PITCH = 38.10                               # screw square, EX
 BORE_GASKET, T_GASKET = 40.64, 0.64         # EX
-HOLE = 40.0                                 # proposal: below the gasket bore, above the M37 rear thread
+HOLE = 40.2                                 # as in the pod CAD: below the gasket bore, above the M37 rear thread
 FLANGE_T = 2.5                              # MEM
 LEN_TOTAL, LEN_FRONT = 32.94, 20.32         # receptacle, EX, column names of the table were lost: check in the drawing
 PLUG_D = 48.0                               # coupling nut, max, EX
 OUT = 80.0                                  # plug with 90 degree backshell, from the wall outward, EST
 KEEP_D, KEEP_L = 46.0, 65.0                 # space behind the inner wall face for contacts and wires, EST
-BOSS_D, BOSS_H, SCREW_DEEP = 9.0, 4.0, 6.5  # four bosses inside, blind M3
+BOSS_D, BOSS_H, SCREW_DEEP = 9.0, 7.5, 8.5  # four bosses inside, blind M3, depth of the core hole. As in the pod CAD
 EXIT = (-108.0, -255.0, 42.0)               # end of the backshell, turned 45 degrees down and to the rear, EST
 
 # ------------------------------------------------------------------ conductors, ohm per metre
@@ -120,6 +120,7 @@ def g(n, d=0.0):
 REAR = (-80, -186, 70)      # wire end of the external connector
 LID = [(-59.8, 0, 226), (-59.8, 0, 152.5), (-59.8, 75, 152.5), (-92, 147, 152.5), (-92, 147, 90)]      # lidar plug to the inside of the lid, as in mechanical/pod/harness.py
 TRUNK_R = [(-72, 119, 87)]    # branch point of the radar harness
+LID_LOOP = 150              # mm more for the three cables through the lid, service loop above the lid
 
 # id: from, to, wires, outside diameter, plug at the start, plug at the end, points. electronics/tests/system_netlist.py reads this table, keep the form of the lines
 W = {
@@ -136,23 +137,23 @@ W = {
     'W8': ('RK-NET J2', 'Lidar L0, data', '4 pairs, screened, in the lidar cable', 7, 'ix type A plug 90 degrees, 09451812580XL, soldered', 'plug of the lidar cable', [(-128, 98.5, 60.6), (-138, 102, 66), (-126, 118, 80)] + LID[::-1]),
     'W9p': ('RK-PWR J8', 'Radar branch point', '10 x 22 AWG, five twisted pairs', 8, '105308-1212 with 105300-2100', 'branch', [(-116.5, 36, 58), (-116.5, 44, 65), (-100, 80, 82)] + TRUNK_R),
     'W9c': ('RK-NET J6', 'Radar branch point', '5 pairs 24 AWG 120 ohm, screened', 9, '105308-1210 with 105300-1100', 'branch', [(-65, 105, 78)] + TRUNK_R),
-    'W9.0': ('Radar branch point', 'Radar R0', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, MX series', TRUNK_R + [(40, 108, 88), (118, 78, 86), (132, 45, 72), g('R0'), (173, 40, 76), (173, 30, 86)]),
-    'W9.1': ('Radar branch point', 'Radar R1', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(40, 112, 88), (86, 116, 78), g('R1', 34), g('R1'), g('R1', -5.5), (143.5, 147.8, 78), (150.6, 140.7, 86)]),
-    'W9.2': ('Radar branch point', 'Radar R2', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(40, 108, 88), (118, 78, 86), (134, 0, 84), (134, -95, 72), (122, -116, 60), (107, -129, 57.5), g('R2', 28), g('R2'), g('R2', -5.5), (143.5, -147.8, 78), (150.6, -140.7, 86)]),
-    'W9.3': ('Radar branch point', 'Radar R3', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(-92, 122, 72), g('R3', 34), g('R3'), g('R3', -5.5), (-143.5, 147.8, 78), (-150.6, 140.7, 86)]),
-    'W9.4': ('Radar branch point', 'Radar R4', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(-100, 80, 86), (-130, 20, 84), (-130, -70, 84), (-104, -118, 82), g('R4', 34), g('R4'), g('R4', -5.5), (-143.5, -147.8, 78), (-150.6, -140.7, 86)]),
+    'W9.0': ('Radar branch point', 'Radar R0', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, MX series', TRUNK_R + [(40, 108, 88), (118, 78, 86), (132, 45, 72), g('R0'), (174.3, 45, 72), (174.3, -5, 72), (174.3, -5, 93.5), (174.3, 10, 93.5)]),
+    'W9.1': ('Radar branch point', 'Radar R1', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(40, 112, 88), (86, 116, 78), g('R1', 34), g('R1'), (132, 160.2, 58), (132, 160.2, 117), (145.5, 146.8, 117), (145.5, 146.8, 100)]),
+    'W9.2': ('Radar branch point', 'Radar R2', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(40, 108, 88), (118, 78, 86), (134, 0, 84), (134, -95, 72), (122, -116, 60), (107, -129, 57.5), g('R2', 28), g('R2'), (132, -160.2, 58), (132, -160.2, 117), (145.5, -146.8, 117), (145.5, -146.8, 100)]),
+    'W9.3': ('Radar branch point', 'Radar R3', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(-92, 122, 72), g('R3', 34), g('R3'), (-132, 160.2, 58), (-132, 160.2, 117), (-145.5, 146.8, 117), (-145.5, 146.8, 100)]),
+    'W9.4': ('Radar branch point', 'Radar R4', '1 power pair, 1 CAN pair', 6.5, 'branch', '8 way radar plug, TE', TRUNK_R + [(-100, 80, 86), (-130, 20, 84), (-130, -70, 84), (-104, -118, 82), g('R4', 34), g('R4'), (-132, -160.2, 58), (-132, -160.2, 117), (-145.5, -146.8, 117), (-145.5, -146.8, 100)]),
     'W10a': ('RK-PWR J9', 'Plug of the left fan', '4 x 24 AWG, both fans in one jacket of at most 8 mm in the gland', 4, '105308-1204 with 105300-1100', 'sealed M8 plug, 4 ways, code open', [(-150, 3.5, 57.5), (-162, 3.5, 58), (-162, 6, 62), (-157, 9, 62.5), (-152, 11, 64.5), (-149.5, 16, 71), (-146, 34, 73), (-134, 48, 64), g('fans', 28), g('fans'), (-172, 50, 50), (-186, 48, 51), (-191, 40, 52)]),
     'W10b': ('RK-PWR J10', 'Plug of the right fan', '4 x 24 AWG, both fans in one jacket of at most 8 mm in the gland', 4, '105308-1204 with 105300-1100', 'sealed M8 plug, 4 ways, code open', [(-150, -3.5, 57.5), (-162, -3.5, 58), (-162, 0, 62), (-157, 3, 62.5), (-152.5, 4, 65), (-150.5, 8, 71), (-146, 34, 73), (-134, 48, 64), g('fans', 28), g('fans'), (-172, 50, 50), (-192, 50, 54), (-200, 42, 54), (-200, 0, 54), (-198, -11, 52)]),
     'W11': ('RK-NET J7', 'RK-NAV J1', '5 pairs 24 to 26 AWG, screened, 6.5 mm outside at most', 6.5, '105308-2210 with 105300-1200, gold', '105308-2210 with 105300-1200, gold', [(-65, 95, 78), (-66, 112, 88), (-60, 157, 92), (-60, 157, 152), (3, 76, 170), (3, 58, 176), g('cup, left'), (3, 15, 176), (-18, -11, 178), (-18, -11, 185)]),
     'W12a': ('RK-NET J8', 'RK-CAM4-A J7', '1 pair 28 AWG, screened', 3, 'SHR-04V-S with SSH-003T-P0.2-H', 'SHR-04V-S with SSH-003T-P0.2-H', [(-71, 69, 63), (-78, 80, 72), (-78, 114, 82), (-40, 118, 86), (8, 116, 84), (13.6, 101, 76), (13.6, 101, 69)]),
     'W12b': ('RK-NET J9', 'RK-CAM4-B J7', '1 pair 28 AWG, screened', 3, 'SHR-04V-S with SSH-003T-P0.2-H', 'SHR-04V-S with SSH-003T-P0.2-H', [(-61.6, 50, 63), (-62, 30, 78), (-62, -40, 86), (-58, -128, 86), (44, -126, 86), (47, -92, 84), (47, -69, 70)]),
     'W13': ('RK-PWR J12', 'RK-NET J12', '3 x 28 AWG', 3, 'SHR-04V-S with SSH-003T-P0.2-H', 'SHR-04V-S with SSH-003T-P0.2-H', [(-60, -93.5, 55.5), (-54, -93.5, 57), (-55, -90, 63), (-64, -84, 69), (-67, -10, 69.5), (-67, 15, 69.5), (-69.6, 44, 70), (-69.6, 50, 68), (-69.6, 50, 62)]),
-    'W15.0': ('RK-CAM4-A J2', 'Camera C0', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 167.2, 70.7), (95.5, 167.2, 70.7), (95.5, 101, 76), (151.4, 96, 80), (151.4, 96, 112.7)]),
-    'W15.1': ('RK-CAM4-A J3', 'Camera C1', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 155.7, 70.7), (91, 155.7, 70.7), (91, 96, 73), (134, 60, 75), (134, -60, 75), (152, -96, 76), (152, -96, 109)]),
+    'W15.0': ('RK-CAM4-A J2', 'Camera C0', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 167.2, 70.7), (95, 167.2, 70.7), (95, 108, 70), (151.4, 96, 69), (151.4, 96, 112.7)]),
+    'W15.1': ('RK-CAM4-A J3', 'Camera C1', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 155.7, 70.7), (91, 155.7, 70.7), (91, 96, 73), (129, 60, 77), (122, -60, 75), (152, -96, 70), (152, -96, 109)]),
     'W15.2': ('RK-CAM4-A J4', 'Camera C2', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 144.2, 70.7), (98, 140.9, 70.7), (98, 140.9, 120.3)]),
-    'W15.3': ('RK-CAM4-A J5', 'Camera C3', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 132.7, 70.7), (84.5, 132.7, 70.7), (84.5, 83, 79), (134, 58, 80.5), (134, -98, 80.5), (98, -140.9, 80.5), (98, -140.9, 120.3)]),
-    'W15.4': ('RK-CAM4-B J2', 'Camera C4', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(112.2, -110, 70.7), (112.2, -158, 70.7), (40, -158, 78), (-86, -118, 82), (-112, 60, 82), (-151.4, 97.5, 81), (-151.4, 97.5, 112.7)]),
-    'W15.5': ('RK-CAM4-B J3', 'Camera C5', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(100.7, -110, 70.7), (100.7, -146, 70.7), (30, -146, 74), (-56, -124, 76), (-112, -122, 76), (-152, -97.5, 76), (-152, -97.5, 109)]),
+    'W15.3': ('RK-CAM4-A J5', 'Camera C3', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(54.3, 132.7, 70.7), (84.5, 132.7, 70.7), (84.5, 83, 79), (134, 58, 80.5), (134, -98, 80.5), (98, -140.9, 78), (98, -140.9, 120.3)]),
+    'W15.4': ('RK-CAM4-B J2', 'Camera C4', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(112.2, -110, 70.7), (112.2, -158, 70.7), (40, -158, 78), (-86, -118, 82), (-100, 80, 76), (-151.4, 97.5, 72), (-151.4, 97.5, 112.7)]),
+    'W15.5': ('RK-CAM4-B J3', 'Camera C5', 'coax 50 ohm', 3.2, 'FAKRA jack code Z', 'FAKRA jack code Z, angled', [(100.7, -110, 70.7), (100.7, -146, 70.7), (30, -146, 74), (-56, -124, 76), (-110, -115, 74), (-152, -97.5, 69), (-152, -97.5, 109)]),
     'W16a': ('RK-NAV J2 (main)', 'Antenna A0, rear', 'antenna cable, 50 ohm', 3, 'SMA plug', 'fixed to the antenna', [(27.3, -14.9, 176), (10, -16, 176), g('cup, rear'), (-55, -16, 176), (-71, -16, 168)]),
     'W16b': ('RK-NAV J3 (heading)', 'Antenna A1, front', 'antenna cable, 50 ohm', 3, 'SMA plug', 'fixed to the antenna', [(27.3, -3.1, 176), (16, 6, 176), (22, 14, 176), g('cup, front'), (61, 14, 176), (71, 14, 168)]),
     'W17': ('RK-CAR J15', 'Inside fan 9GT0612P4G001, 60 x 60 x 25 mm', '4 x 26 AWG, leads of the fan', 4, '51021-0400 with 50079-8000', 'wired to the fan', [(-48, -7, 72), (-48, -9, 82), (-42, -34, 87), (-30, -37, 87), (45, -37, 87), (62, -10, 84), (66, 6, 72)]),
@@ -216,9 +217,9 @@ def length(p):
 
 
 def cut(n):
-    """Cut length: 5 % for the curves, 40 mm to work with, rounded up to 10 mm. W2 needs room for a loop."""
+    """Cut length: 5 % for the curves, 40 mm to work with, rounded up to 10 mm. W2 needs room for a loop. W7, W8 and W11 pass the lid: their plugs are fitted and plugged in with the lid beside the housing."""
     v = math.ceil((length(W[n][6]) * 1.05 + 40) / 10) * 10
-    return max(v, 300) if n == 'W2' else v
+    return max(v, 300) if n == 'W2' else v + (LID_LOOP if n in ('W7', 'W8', 'W11') else 0)
 
 
 # ------------------------------------------------------------------ cable outside the pod
@@ -310,7 +311,7 @@ def draw_cutout():
     s.dim((cx - f, cy + f), (cx + f, cy + f), f'flange {FLANGE:.2f}', 112)
     s.dim((cx + p, cy - p), (cx + p, cy + p), f'{PITCH:.2f} ±0.10', 100)
     s.line((cx - HOLE / 2 * k * _s, cy - HOLE / 2 * k * _s), (cx + HOLE / 2 * k * _s, cy + HOLE / 2 * k * _s), '#444', .9, end='y')
-    s.text(cx + 12, cy - 12, f'Ø {HOLE:.1f} +0.2', 14, b=True)
+    s.text(cx + 12, cy - 12, f'Ø {HOLE:.1f} ±0.1', 14, b=True)
     s.text(40, 676, f'Centre of the hole: x {CONN["x"]:.0f}, y {CONN["y"]:.0f}, z {CONN["z"]:.0f} in the kit frame. Four M3 threads, blind, {SCREW_DEEP} deep, in bosses Ø {BOSS_D:.0f}.', 12)
     s.text(40, 696, 'Blue: flange of the connector on the outside. Contact face for the gasket: flat within 0.1, Ra 1.6, bare metal (no anodising) for the shield contact.', 12)
     # section, outside on the left

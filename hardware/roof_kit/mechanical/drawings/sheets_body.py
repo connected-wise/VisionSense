@@ -81,13 +81,13 @@ def body_tight(d):
     tilt = math.degrees(math.atan(.05 / 25.4))
     return [
         ('Land for the lid, z 96, datum A', ('flat', '0.1', '', 'Ra 1.6, bare'), 'The cord seals on its inner edge. The outer part must touch metal, it carries the heat of lid and floor (3 K in the box, 7 K at the floor).'),
-        (f'Land to the bosses of RK-CAR, {num(ZS - Q.CAR_Z)}', '±0.1', f'Sets the {num(gel)} mm gel gap above the module. The lid must not press on the module.'),
+        (f'Land to the bosses of RK-CAR, {num(ZS - Q.CAR_Z)}', '±0.1', f'Sets the {num(gel)} mm gel gap above the module. The lid must not press on the module: measure the gap in every unit, see RK1-DR-02.'),
         ('Raised floors below the gap pads to the bosses of their board', '±0.1', 'Pads of 1 to 4 mm. A floor that is too high bends the board, one that is too low costs cooling.'),
         ('Seats of the camera holders, z 104', ('par', '0.05', 'A', 'height ±0.1'), f'0.05 over 25 mm turns a camera by {num(tilt)}°, that is {num(tilt / px[0], 0)} pixels of the wide and {num(tilt / px[1], 0)} of the long range lens. Calibration removes the rest.'),
         ('Seats of the windows', ('flat', '0.05', ''), 'Glue gap 0.3 ±0.1. An uneven gap leaks or breaks the glass.'),
-        (f'Front lugs: width {num(g["front"].ylen)}, taper {num(math.degrees(math.atan((28 - 22.6) / 20)), 0)}°, stop face', ('prof', '0.1', 'A B C', 'width 0 / -0.1'), 'Both hooks must carry at the same time. Channel in the hook 26.4 between the liners.'),
-        (f'Stop face of the front lugs to the rear face of the rear lugs, {num(g["front"].xmax - g["rear"].xmin)}', '±0.1', 'Gap behind the rear lugs 0.5 +0.3 / -0.2 when the pod is locked.'),
-        (f'Faces of the two rear toes, {num(math.degrees(PULL), 0)}° to A', ('prof', '0.1', 'A B C'), 'The cam presses here with 1200 N down. Shims in steps of 0.1 mm take up the rest, both levers must feel the same.'),
+        (f'Front lugs: width {num(g["front"].ylen)} on the left, {num(g["front"].ylen - 2 * Q.LUG_PLAY)} on the right, taper {num(math.degrees(math.atan((28 - 22.6) / 20)), 0)}°, stop face', ('prof', '0.1', 'A B C', 'width 0 / -0.1'), 'Both hooks must carry at the same time. Channel in the hook 26.4 between the liners. Only the left lug guides across the car.'),
+        (f'Stop face of the front lugs to the rear face of the rear lugs, {num(g["front"].xmax - g["rear"].xmin)}', '±0.1', 'Gap behind the rear lugs 0.5 when the pod is locked, set with shims in every unit.'),
+        (f'Faces of the two rear toes, {num(math.degrees(PULL), 0)}° to A', ('prof', '0.1', 'A B C'), 'The cam presses here with 1200 N down. Shims in steps of 0.05 mm take up the rest, both levers must have the same force.'),
         ('Face around the hole for the connector, 46 x 46', ('flat', '0.1', '', 'Ra 1.6'), 'Gasket of 0.64 mm.'),
         ('Upper opening of the six camera wells', ('prof', '0.1', 'A B C', 'Ra 1.6'), 'Radial seal: cord 1.8 mm in a gap of 1.3 mm, pressed by 28 %. 0.1 mm changes that by 6 %.'),
         ('Threads M2 for RK-CAR', ('pos', 'Ø0.1', 'A B C'), 'The screw passes a spacer with 2.05 mm bore, that is 0.05 mm of play. All other threads: position Ø0.2.')]
@@ -114,7 +114,7 @@ def body_above(d):
     x0, y0, x1, y1 = SEAT.bounds
     v.h((x0, -B, 0), (x1, -B, 0), -6, pre='opening for the lid ')
     x0, y0, x1, y1 = CAVITY.bounds
-    v.h((x0, -B, 0), (x1, -B, 0), -12.5, pre='sealed space below the land ')
+    v.h((x0, -B, 0), (x1, -B, 0), -12.5, pre='sealed space above the floor ')
     v.h((-A, -B, 0), (XR - 4, -B, 0), -19, pre='fan bay ', shift=22)
     s.view_label(142, 281, 'Seen from above, front of the car at right')
     s.leader(v.p(-A + CORNER_R * .33, -B + CH - 4, 0), (27, 78), f'8x R{num(CORNER_R)}', anchor='l')
@@ -127,7 +127,7 @@ def body_above(d):
         STEP_NOTE,
         'Datum A: land for the lid, z 96. Datum B: middle between the two outer faces 400 apart, y 0. Datum C: middle between the two outer faces 420 apart, x 0. All x, y, z on these sheets count from the kit origin.',
         'Mill the top side first, then the underside from the finished land. Ten setups, see body.py in the folder pod.',
-        f'Inner vertical corners R{num(R_CUT)} or larger, for a 12 mm cutter. The sealed space reaches 22 mm below the land and needs a T-slot cutter, 60 mm with a 16 mm neck. Through the camera wells 30 mm with a 14 mm neck. Ask the machine shop with the 3D file whether the cutters reach every corner: not shown yet.',
+        f'Inner vertical corners R{num(R_CUT)} or larger. The sealed space goes below the land in four heights, z {num(ZF)}, {num(Z_MID)}, {num(Z_SLOT)}, {num(Z_BOSS)}. cutters.py in the folder pod checks the reach: 12 mm mill, 3+2 axes, tilted up to 45°, and T-slot cutters. A rest of 7 cm³ in thin layers stays as metal, no part needs that room.',
         'Coating: hard anodised inside and outside. Mask the land for the lid, the seat of the earth stud and all threads. Powder coat only on the outer faces, not in pockets, wells and window recesses, not on the lugs.',
         'Water tightness of the sealed space: no pores or cracks in the walls. Leak test after machining is recommended, its limit is not set yet.',
         'T marks: table on sheet 2. Holes and threads: sheets 6 and 7.'])
@@ -156,7 +156,7 @@ def body_below(d):
     s.leader(v.p(k.xmin + 6, k.ymin + 6, 0), (76, 197), ['lug for the sling', f'{num(k.ylen)} wide'], anchor='l')
     s.leader(v.p(60, 0, 0), (158, 132), ['recess for the type plate', 'RK1-137, 0.3 deep'], anchor='l', head='dot')
     s.leader(v.p(20, B - 6.7, 0), (143, 72), ['drip groove 2.5 wide, 1.2 deep, open at the lugs'], anchor='l')
-    s.leader(v.p(*Q.DRAINS[8][0][:2], 0), (84, 92), ['10x drain, group S'], anchor='l')
+    s.leader(v.p(*Q.DRAINS[8][0][:2], 0), (84, 92), [f'{len(Q.DRAINS)}x drain, group S'], anchor='l')
     for m, p, q in (('T6', (190, 82), (150, 60)), ('T6', (190, -82), (150, -60)), ('T7', (-186, 82), (-130, 78)), ('T8', (-169, 153), (-120, 150)), ('T8', (-169, -153), (-120, -150))):
         s.flag_at(m, v.p(*q, 0), v.p(*p, 0))
     tight(s, 272, 284, 136, body_tight(d))
@@ -253,16 +253,20 @@ def body_sides(d):
     x2 = S['C2']['pos'][0]
     l.h((x2 + hw, B, 0), (x2 - hw, B, 0), 5)
     l.h((x2, B, 0), (0, B, 0), 11.5)
-    l.v((A, 0, zc - hw), (A, 0, zc + hw), -5)
-    l.v((A, 0, Z0), (A, 0, zc), -11.5)
+    zw = zc + WIN_AT['C2'][0][1]                        # the windows of C2 and C3 sit lower than the camera
+    l.v((A, 0, zw - hw), (A, 0, zw + hw), -5)
+    l.v((A, 0, Z0), (A, 0, zw), -11.5)
     s.view_label(318, 281, 'Seen from the left side, front at left')
-    s.leader(l.p(x2 - hw + 1, B, zc - 8), (l.p(50, 0, 0)[0], l.p(0, 0, 113)[1]), ['6x recess for a window', f'{num(2 * hw)} x {num(2 * hw)}, R{num(WIN["r"])}, seat {num(A - S["C0"]["pos"][0] - WIN["seat"], 1)} deep', f'opening {num(2 * WIN["land"])} x {num(2 * WIN["land"])}, R3'], anchor='l')
+    s.leader(l.p(Q.LIFT_X[1][0], B, Q.LIFT_X[1][1]), (l.p(-52, 0, 0)[0], l.p(0, 0, 21)[1]), ['4x M8 for the grips, group V on', 'sheet 7, 2 on each side'], anchor='r', head='dot')
+    s.leader(l.p(Q.SIDE_DRAIN[1], B, ZL + 2), (l.p(-20, 0, 0)[0], l.p(0, 0, 63)[1]), [f'{2 * len(Q.SIDE_DRAIN)}x slot 16 x 4.5, drain', 'of the lid level'], anchor='l')
+    s.leader(l.p(x2 - hw + 1, B, zw - 8), (l.p(50, 0, 0)[0], l.p(0, 0, 113)[1]), ['6x recess for a window', f'{num(2 * hw)} x {num(2 * hw)}, R{num(WIN["r"])}, seat {num(A - S["C0"]["pos"][0] - WIN["seat"], 1)} deep', f'opening {num(2 * WIN["land"])} x {num(2 * WIN["land"])}, R3'], anchor='l')
     s.flag_at('T5', (l.p(142, 0, 0)[0], l.p(0, 0, 150)[1] + 4), l.p(x2 + 13, 0, zc + 13))
     # rear
     r = View(s, 'rear', k, (108, 138), (0, 0, 42))
     r.solids(b, w=.25)
     r.h((-A, BAY, 0), (-A, -BAY, 0), 5)
-    r.h((-A, S['C4']['pos'][1], 0), (-A, S['C5']['pos'][1], 0), 11.5, pre='middle of the windows ')
+    yw = S['C4']['pos'][1] - WIN_AT['C4'][0][0]
+    r.h((-A, yw, 0), (-A, -yw, 0), 11.5, pre='middle of the windows ')
     r.v((-A, 0, Z0), (-A, 0, FAN_Z - 42), 5)
     p = Q.GL['fans'][0]
     s.leader(r.p(-A, p[1], p[2]), (r.p(0, 62, 0)[0], r.p(0, 0, -8)[1]), [f'M16 x 1.5 through, y {num(p[1])}, z {num(p[2])}'], anchor='l', head='dot')
@@ -275,7 +279,7 @@ def body_sides(d):
     q.h((x, 0, 0), (0, 0, 0), 5)
     q.h((0, 0, 0), (S['C3']['pos'][0], 0, 0), 5)
     q.v((-A, 0, Z0), (-A, 0, z), -5)
-    s.leader(q.p(x + 20.1 * .7, -B, z + 20.1 * .7), (q.p(-34, 0, 0)[0], q.p(0, 0, 104)[1]), ['Ø40.2 through', '4x M3 on a square of 38.1', 'see RK1-DR-10'], anchor='l')
+    s.leader(q.p(x + 20.1 * .7, -B, z + 20.1 * .7), (q.p(-34, 0, 0)[0], q.p(0, 0, 113)[1]), ['Ø40.2 through', '4x M3 on a square of', '38.1, see RK1-DR-10'], anchor='l')
     s.flag_at('T9', (q.p(-134, 0, 0)[0], q.p(0, 0, 150)[1] + 4), q.p(x - 21, 0, z + 14))
     s.view_label(318, 198, 'Seen from the right side, front at right')
     # corner
@@ -318,12 +322,12 @@ def body_lugs_sheet(d):
     an = math.degrees(math.atan2(up - lo, f.xmax - st.xmax))
     s.leader(v.p(192, 0, up + (lo - up) * .6), (v.p(203, 0, 0)[0] - 32, v.p(0, 0, 14)[1]), [f'{num(an, 0)}° to datum A'], anchor='l')
     s.flag_at('T6', (v.p(186, 0, 0)[0], v.p(0, 0, 37)[1]), v.p(186, 0, up + (lo - up) * .3))
-    s.view_label(86, 262, 'Front lug, 2:1', 'seen from the right side, front at right. Left and right the same')
+    s.view_label(86, 262, 'Front lug, 2:1', 'seen from the right side, front at right. Same profile left and right')
     # end view
     e = View(s, 'front', 2, (202, 205), (185, 82, 26))
     e.solids(lug, w=.35, clip=_clip(e, 62, 102, 2, Z0 + 2))
     e.h((0, f.ymin, 0), (0, f.ymax, 0), 5, tol='0 / -0.1')
-    s.text(202, e.box[1] - 6, f'left lug at y {num(f.ymin)} to {num(f.ymax)}, right lug mirrored', T_NOTE, 'c')
+    s.text(202, e.box[1] - 6, f'left lug at y {num(f.ymin)} to {num(f.ymax)}, right lug at y {num(-f.ymax + Q.LUG_PLAY)} to {num(-f.ymin - Q.LUG_PLAY)}', T_NOTE, 'c')
     s.view_label(202, 262, 'Front lug, 2:1', 'seen from the front')
     # rear lug and toe
     w = View(s, 'left', 2, (324, 205), (-168, 160, 26))
@@ -402,7 +406,7 @@ def body_holes(d):
         'Size with M: thread to ISO 965 6H, drill diameter as in the 3D file. Depth is the depth of the drilled hole, the thread ends 1.5 pitches above its bottom. Chamfer 0.3 x 45°.',
         'Position of all threads Ø0.2 to A, B, C. Group B Ø0.1, see T11 on sheet 2. Group K: reamed.',
         f'Below the threads in the floor at least 2 mm of metal must stay. The deepest holes end {num(min(h["lo"] for g, _, r in groups if g in "BCDEFGNP" for _, _, h in r) - Z0, 1)} mm above the underside. Do not drill deeper: a hole through the floor opens the sealed space.',
-        TIP + 'Where the metal below is under 2 mm, use a drill with a flat end and check the depth.',
+        TIP + 'Where the metal below is under 3 mm, use a drill with a flat end and check the depth.',
         'No oil or chips in blind holes before coating.', *_covered(groups), *(['Error in this state of the model: a hole with 0 metal below it opens into a space below. See RK1-DR-10 for the hole at the connector.'] if any(';' in r[5] for r in rows) else [])], size=2.8)
     return s
 
@@ -421,6 +425,11 @@ def _side_holes(d):
     for y, z in Q.SHROUD_X:
         m = [q for q in h if math.dist(q['c'][1:], (y, z)) < .05 and q['c'][0] < -140][0]
         rows.append(('U', n(Q.SHROUD[1]), n(y), n(z), 'along +x', thread_of(m['r']), n(m['hi'] - m['lo'], 1), 'fan shroud, countersunk to Ø5.6'))
+    for sy in (1, -1):
+        h = [q for q in holes(b, (0, 1, 0), 4) if q['c'][1] * sy > B - 25]
+        for x, z in Q.LIFT_X:
+            m = [q for q in h if math.dist((q['c'][0], q['c'][2]), (x, z)) < .05][0]
+            rows.append(('V', n(x), n(sy * B), n(z), f'along {"-" if sy > 0 else "+"}y', thread_of(m['r']), n(m['hi'] - m['lo'], 1), 'carrying grips, blind'))
     for k, (p, a, m) in [*Q.GL.items(), ('membrane', Q.VENT)]:
         r = (m - 1.5) / 2 + .1
         m_ = [q for q in holes(b, a, 9) if abs(q['r'] - r) < .02 and math.dist(np.array(q['c']) - np.array(a) * (np.array(q['c']) @ np.array(a)), np.array(p) - np.array(a) * (np.array(p) @ np.array(a))) < .1]
@@ -431,7 +440,7 @@ def _side_holes(d):
 
 
 def body_table(d):
-    s = sheet(3, 'Housing, positions of the holes', 7, 7, '', 'RK1-101')
+    s = sheet(3, 'Housing, positions of the holes', 7, 7, 'none', 'RK1-101')
     rows = [(f'{g}{i + 1}', num(x), num(y)) for g, use, row in _housing_holes(d) for i, (x, y, h) in enumerate(row)]
     n = -(-len(rows) // 5)
     cols = [('Hole', 11), ('x', 14, 'r'), ('y', 14, 'r')]
@@ -515,7 +524,7 @@ def lid_above(d):
         f'{NFIN} fins, {num(f["t"])} ±0.1 thick, {num(f["z1"] - ZL)} high, pitch {num(f["p"])}, cut with a disc cutter along x. They are left out round the posts, spacers, screws and camera wells.',
         f'Blank: at least {num(math.ceil((b.ylen + 5) / 5) * 5)} x {num(math.ceil((b.xlen + 5) / 5) * 5)} x {num(math.ceil(f["z1"] - shape_of(sh).BoundingBox().zmin + 2))} mm for this part.',
         'Black anodised, 10 to 15 µm. Bare or chromated: underside outside of the groove, counterbores of the screws, face of the pedestal.',
-        TIP + 'Where the metal below is under 2 mm, use a drill with a flat end and check the depth: a hole through the lid opens the sealed space.',
+        TIP + 'Where the metal below is under 3 mm, use a drill with a flat end and check the depth: a hole through the lid opens the sealed space.',
         'T marks: table on sheet 2.'])
     return s
 
@@ -546,7 +555,7 @@ def lid_below(d):
     s.flag('T3', *v.p(mx, my - 12, 0))
     for p, bb in zip(('P4', 'P5', 'P14'), W.LID_BOSS):
         q = v.p((bb[0] + bb[1]) / 2, (bb[2] + bb[3]) / 2, 0)
-        to = {'P4': (-88, -78), 'P5': (-30, -50), 'P14': (52, -52)}[p]
+        to = {'P4': (-88, -78), 'P5': (-30, -59), 'P14': (52, -52)}[p]
         s.leader(q, v.p(*to, 0), [f'boss for {p}, {num(bb[4])} high'] if p != 'P14' else [f'boss for P14, {num(bb[4])} high,', f'then 4 x 4 to {num(W.LID_BOSS[3][4])}'], anchor='l' if p != 'P4' else 'r', head='dot') if p != 'P4' else s.leader(q, v.p(-60, -104, 0), [f'boss for P4, {num(bb[4])} high'], anchor='l', head='dot')
     s.flag_at('T1', v.p(152, 124, 0), v.p(140, 100, 0))
     s.leader(v.p(20, -112, 0), v.p(-62, -146, 0), ['pocket 3.5 deep, saves weight', '4 places, R6'], anchor='l', head='dot')

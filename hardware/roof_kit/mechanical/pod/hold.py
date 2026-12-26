@@ -1,5 +1,6 @@
-"""What holds the pod on the car: rails, clamp feet, hooks, stops, cam levers, rear catch, sling. Left side (y > 0), the right side is the mirror image."""
-from body import SHOE, TOE_X, TOE_Y, toe_end, toe_z
+"""What holds the pod on the car: rails, clamps on the crossbars, hooks, stops, cam levers, rear catch, sling. And what belongs to the kit but not to the pod on the car: gauge and carrying grips.
+Left side (y > 0), the right side is the mirror image."""
+from body import LIFT_X, SHOE, TOE_X, TOE_Y, toe_end, toe_z
 from hardware import CORE
 from shape import *
 
@@ -7,10 +8,10 @@ Y0, Y1 = RAIL['y'] - RAIL['w'] / 2, RAIL['y'] + RAIL['w'] / 2      # side walls 
 ROWS = (9.0, 31.0)                      # height of the bolts of hook and lever
 HOOK_X = (174.0, 208.5)                 # rear pair countersunk from inside with nuts outside, front pair threaded into the hook
 STOP_X = (-218.0, -199.0)               # through the lever base and the rail into the rear stop
-FOOT_X = [sx * P.SPREAD / 2 for sx in (1, -1)]
-FOOT_B, FOOT_Z = 18.0, 22.0             # bolts that hold a pair of clamp feet on the rail
+SPREADS = tuple(float(P.SPEC['crossbars'][k]) for k in ('spread_min', 'spread_nominal', 'spread_max'))      # distance of the crossbars
+FOOT = dict(w=40.0, t=6.0, z=5.0, bolt=15.0, end=24.0, play=.3)      # clamp over the rail: width, wall, underside of the flanges, bolt and end of a flange from the side wall of the rail, play beside the rail
 TIE_B = [(-165.5, 30.0), (-152.0, 30.0)]                 # bolts of the rear tie in rivet nuts
-CLAMP_X = (-322.0, -458.0)              # cable clamps
+CLAMP_X = (-322.0, -390.0, -458.0)      # rivet nuts for the cable clamps. Two of the three are free beside the clamp of the rear crossbar
 CLAMP_Z = (13.5, 33.0)                  # middle of the cable, bolts of the clamps
 LINER = 1.0
 SLEEVE = 5.0                            # radius of the sleeves in the tube
@@ -18,7 +19,17 @@ SLEEVE = 5.0                            # radius of the sleeves in the tube
 
 def rail_holes():
     """x, z of all bolts through the rail with a sleeve."""
-    return [(x, z) for x in HOOK_X + STOP_X for z in ROWS] + [(fx + s * FOOT_B, FOOT_Z) for fx in FOOT_X for s in (1, -1)]
+    return [(x, z) for x in HOOK_X + STOP_X for z in ROWS]
+
+
+def foot_x(spread=None):
+    """Middle of the clamps along the rail. They slide on the rail and stand wherever the crossbars are."""
+    return [sx * (spread or P.SPREAD) / 2 for sx in (1, -1)]
+
+
+def cable_clamp_x(spread=None):
+    x0 = foot_x(spread)[1]
+    return [x for x in CLAMP_X if abs(x - x0) > FOOT['w'] / 2 + 13][-2:]
 
 
 def rail():
@@ -39,18 +50,21 @@ def sleeves():
     return comp([ring((x, y, z), (0, 1, 0), SLEEVE, 3.2, Y1 - y) for x, z in rail_holes()])
 
 
-def foot(x, s):
-    """RK1-202: clamp angle at a side wall of the rail for one T-bolt M8. Two bolts go through both feet and the rail."""
-    y = Y1 if s > 0 else Y0
-    q = bx(x - 30, x + 30, y, y + s * 24, 0, 5).union(bx(x - 30, x + 30, y, y + s * 4, 0, 32)).edges('|Z').fillet(1.2)
-    return q.cut(cyl((x, y + s * 14, -1), (0, 0, 1), 4.5, 8)).cut(comp([cyl((x + a, y - s, FOOT_Z), (0, s, 0), 3.2, 8) for a in (FOOT_B, -FOOT_B)]))
+def foot(x):
+    """RK1-202: clamp over the rail for two T-bolts M8. Its flanges end 5 mm above the crossbar, so all of the bolt force presses the rail on the bar. No hole in the rail: it slides to every distance of the crossbars."""
+    f, h = FOOT, RAIL['h']
+    a, b = Y0 - f['play'], Y1 + f['play']
+    prof = [(Y0 - f['end'], f['z']), (a, f['z']), (a, h), (b, h), (b, f['z']), (Y1 + f['end'], f['z']), (Y1 + f['end'], f['z'] + f['t']), (b + f['t'], f['z'] + f['t']), (b + f['t'], h + f['t']), (a - f['t'], h + f['t']), (a - f['t'], f['z'] + f['t']), (Y0 - f['end'], f['z'] + f['t'])]
+    s = poly_yz(prof, x - f['w'] / 2, x + f['w'] / 2).edges('|X and >Z').fillet(5)
+    return s.cut(comp([cyl((x, y, 0), (0, 0, 1), 4.5, 20) for y in (Y0 - f['bolt'], Y1 + f['bolt'])]))
 
 
 def t_bolt(x, s):
-    """M8 with a 60 mm long nut in the slot of the crossbar, washer and lock nut above the foot. The slot runs along y."""
-    y = (Y1 if s > 0 else Y0) + s * 14
-    q = rbx(x - 14, x + 14, y - 30, y + 30, -8.5, -3.52, 1.5).union(cyl((x, y, -5), (0, 0, 1), 3.95, 22)).union(ring((x, y, 5), (0, 0, 1), 8, 4.2, 1.6))
-    return q.union(wp(hexa((x, y, 6.6), (0, 0, 1), 13, 8).val()).cut(cyl((x, y, 0), (0, 0, 1), 3.9, 30)))
+    """M8 x 30 with a 60 mm long nut in the slot of the crossbar, washer and lock nut above the flange. The slot runs along y."""
+    y = Y1 + FOOT['bolt'] if s > 0 else Y0 - FOOT['bolt']
+    z = FOOT['z'] + FOOT['t']
+    q = rbx(x - 14, x + 14, y - 30, y + 30, -8.5, -3.52, 1.5).union(cyl((x, y, -5), (0, 0, 1), 3.95, 30)).union(ring((x, y, z), (0, 0, 1), 8, 4.2, 1.6))
+    return q.union(wp(hexa((x, y, z + 1.6), (0, 0, 1), 13, 8).val()).cut(cyl((x, y, 0), (0, 0, 1), 3.9, 40)))
 
 
 BAR = dict(half=28.0, z=16.0, a=40.0, b=15.0, slot=(11.0, 3.5), room=(15.5, 11.5))      # crossbar as in the renderings: a box and an ellipse, T-slot on top. The bar of the car decides
@@ -96,13 +110,17 @@ def hook_liner():
 
 def rear_stop():
     """RK1-205: behind the rear lug, takes a hit from behind. It is also the nut of the lever base."""
-    s = bx(-224, -187.5, 82, Y0, 3, 39).union(bx(-224, -187.5, 66, Y0, 16, 39)).edges('<X and |Y').fillet(3)
+    x1 = -186.5 - LINER - STOP_SHIM
+    s = bx(-224, x1, 82, Y0, 3, 39).union(bx(-224, x1, 66, Y0, 16, 39)).edges('<X and |Y').fillet(3)
     return s.cut(comp([cyl((x, Y0 + .01, z), (0, -1, 0), CORE['M6'] / 2, 17) for x in STOP_X for z in ROWS]))
 
 
+STOP_SHIM = .5                          # nominal shims behind the liner of a rear stop
+
+
 def stop_liner():
-    """RK1-206: 1 mm POM, 0.5 mm behind the rear lug."""
-    return bx(-187.5, -186.5, 68, 96, 21, 39)
+    """RK1-206: 1 mm POM, 0.5 mm behind the rear lug. RK1-225: shims behind it, 0 to 1 mm, chosen so that the gap is 0.5 mm in every unit."""
+    return bx(-187.5, -186.5, 68, 96, 21, 39), bx(-187.5 - STOP_SHIM, -187.5, 68, 96, 21, 39)
 
 
 # ------------------------------------------------------------------ cam lever
@@ -175,7 +193,7 @@ def lever_catch():
 
 
 def shoe():
-    """RK1-212 and 213 on the toe of the housing: 3 mm steel cap on 2 mm laminate, glued. Shims below it set the preload."""
+    """RK1-139 on 138 on the toe of the housing: 3 mm steel cap on 2 mm laminate, glued. Shims RK1-149 of 0.05, 0.1 and 0.2 mm below them set the preload."""
     p = lambda a, b: poly_xz([(TOE_X[0], toe_z(TOE_X[0], a)), (TOE_X[1], toe_z(TOE_X[1], a)), (TOE_X[1], toe_z(TOE_X[1], b)), (TOE_X[0], toe_z(TOE_X[0], b))], *TOE_Y).cut(toe_end())
     e = 1 - math.cos(math.radians(OVER))
     return p(SHOE, 3.0 + ARM_R * e), p(3.0 + ARM_R * e, ARM_R * -e + 2 * ARM_R * e)
@@ -236,9 +254,15 @@ def rail_caps():
 
 
 # ------------------------------------------------------------------ sling
-def sling():
-    """Webbing 25 mm with a snap hook in the lug and a loop round the rear crossbar. At most 20 mm slack."""
-    bar = -P.SPREAD / 2
+def sling_length(spread=None):
+    """Free way from the snap hook to the crossbar and round the bar, mm."""
+    bar = foot_x(spread)[1]
+    return math.hypot(-227.0 - bar - 25, 20.0 - 3.9), bar_profile().convex_hull.buffer(1.5).exterior.length
+
+
+def sling(spread=None):
+    """Webbing 25 mm with a snap hook in the lug and a loop round the rear crossbar. A slide buckle beside the bar takes up the slack for every distance of the bars, at most 20 mm stay."""
+    bar = foot_x(spread)[1]
     h = bar_profile().convex_hull
     loop = poly_xz([(bar + u, v) for u, v in h.buffer(2.7).exterior.coords[:-1]], -62.5, -37.5).cut(poly_xz([(bar + u, v) for u, v in h.buffer(.3).exterior.coords[:-1]], -63, -37))
     a, b = (-227.0, 20.0), (bar + 25, 3.9)
@@ -246,7 +270,43 @@ def sling():
     n = ((a[1] - b[1]) / k * 1.2, (b[0] - a[0]) / k * 1.2)
     web = poly_xz([(a[0] - n[0], a[1] - n[1]), (a[0] + n[0], a[1] + n[1]), (b[0] + n[0], b[1] + n[1]), (b[0] - n[0], b[1] - n[1])], -62.5, -37.5)
     hk = wp(cq.Solid.makeTorus(11, 3.5, cq.Vector(-204.3, -50, 26.1), cq.Vector(.27, 0, -.963))).union(rbx(-226.9, -214, -62.5, -37.5, 18.4, 25, 2, 'Z'))
-    return loop.union(web), hk
+    d = np.array((b[0] - a[0], b[1] - a[1])) / k
+    c = np.array(a) + d * min(k - 16, 34)                # buckle
+    u = d * 11
+    m = np.array((-d[1], d[0])) * 3.2
+    buckle = poly_xz([tuple(c - u - m), tuple(c + u - m), tuple(c + u + m), tuple(c - u + m)], -66, -34)
+    return loop.union(web).union(buckle), hk
+
+
+# ------------------------------------------------------------------ kit parts that do not stay on the car
+def gauge():
+    """RK1-224: setting gauge. It lies in both front hooks while the clamps are tightened: distance of the rails, both hooks at the same x. The rear tie does the same at the rear."""
+    s = bx(150, 181, -95.6, 95.6, 13, 18)
+    for sy in (1, -1):
+        s = s.union(bx(180, 199.9, sy * 68.9, sy * 95.1, 13, 18))
+    return s.edges('|Z and <X').fillet(6).cut(comp([cyl((165, y, 10), (0, 0, 1), 12, 12) for y in (40, 0, -40)]))
+
+
+GRIP_Y = B + 1.0                        # inner face of the grip plate, with 1 mm rubber below it
+
+
+def grip():
+    """RK1-226: plate 5 mm on two screws M8 in a side wall, below the window and above the connector. Two horns with holes for the shackles of a hoist, 200 mm outside of the axis, so that the slings pass the dome."""
+    pts = [(-125, 69), (-105, 69), (-105, 95.5), (72, 95.5), (78, 69), (125, 69), (125, 98), (78, 98), (78, 188), (54, 188), (54, 126), (-54, 126), (-54, 188), (-78, 188), (-78, 112), (-125, 102)]
+    s = poly_xz(pts, GRIP_Y, GRIP_Y + 5).edges('|Y').fillet(4)
+    c = [cyl((x, B - 1, z), (0, 1, 0), 4.5, 10) for x, z in LIFT_X] + [cyl((x, B - 1, 176), (0, 1, 0), 6.5, 10) for x in (66, -66)] + [cyl((x, B - 1, 111), (0, 1, 0), 3.3, 10) for x in (60, -60)]
+    return s.cut(comp(c))
+
+
+def grip_pad():
+    return comp([bx(x - 9.5, x + 9.5, B + .01, GRIP_Y, 70, 89).cut(cyl((x, B - 1, z), (0, 1, 0), 4.5, 10)) for x, z in LIFT_X])
+
+
+def grip_handle():
+    """Bow handle, 120 mm between its screws, 40 mm free behind it."""
+    y0, y1, r = GRIP_Y + 5, GRIP_Y + 5 + 46, 14.0
+    path = cq.Workplane('XY', origin=(0, 0, 111)).moveTo(-60, y0).lineTo(-60, y1 - r).radiusArc((-60 + r, y1), r).lineTo(60 - r, y1).radiusArc((60, y1 - r), r).lineTo(60, y0)
+    return cq.Workplane(cq.Plane(origin=(-60, y0, 111), normal=(0, 1, 0))).circle(6).sweep(path)
 
 
 def rivet_nuts(sy=1):

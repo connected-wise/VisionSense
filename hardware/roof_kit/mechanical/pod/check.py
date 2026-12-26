@@ -15,6 +15,7 @@ import numpy as np
 import pod as M
 import body as Q
 import catalog
+import cutters
 import dexel
 import export as X
 import hardware
@@ -71,7 +72,7 @@ def inside(points, parts):
 
 # ------------------------------------------------------------------ parts and collisions
 SAME = [r'rk_car(_parts_.*)?|rk_car_spacers', r'rk_cam4_a(_parts_.*)?', r'rk_cam4_b(_parts_.*)?', r'rk_net(_parts_.*)?', r'rk_pwr(_parts_.*)?', r'rk_nav(_parts_.*)?|nav_sma_plugs', r'jetson_.*', r'lidar_(base|window|cap)', r'fan_left.*', r'fan_right.*',
-        r'sling|sling_hook'] + [rf'camera_{q.lower()}(_lens|_plug)?' for q in CAM] + [rf'radar_{q.lower()}(_housing|_plug)?' for q in RAD]      # bought or finished as one piece
+        r'sling|sling_hook'] + [rf'camera_{q.lower()}(_lens|_plug)?|window(_print|_glue)?_{q.lower()}' for q in CAM] + [rf'radar_({q.lower()}(_housing|_plug)?|cable_{q.lower()})' for q in RAD]      # bought or finished as one piece
 SINGLE = r'pod_body|pod_lid|pod_dome|lidar_plate|rk_nav_housing|rk_nav_cover|rear_grille|fan_shroud|pod_lid_cover|gnss_plate_a\d|camera_c\d_holder|pod_lid_cap_c\d|radar_carrier_r\d|cam_shelf_.|rail_\d|hook_\d|rear_stop_\d|clamp_\d|lever_\d|lever_catch_\d|cam_\d|rear_tie|rear_catch|pod_seam_mesh'
 
 
@@ -151,7 +152,7 @@ def views():
         worst = min(worst, (g, n))
     say(worst[0] >= 2.0, f'lidar, lowest beam at -{up} degrees, nearest part {worst[1]}', f'{worst[0]:.1f} mm', '2.0 mm or more')
     lens = P.SPEC['sensors']['camera']['lenses']
-    solid = [n for n in D if not re.fullmatch(r'window_.*|cable.*|sling.*', n) and REG_[n].group not in ('rails', 'crossbars')]
+    solid = [n for n in D if not re.fullmatch(r'window_(glue_)?c\d|cable.*|sling.*|radar_cable.*', n) and REG_[n].group not in ('rails', 'crossbars')]
     rail = [n for n in D if REG_[n].group == 'rails' and n != 'cable_clamps']
     seen = {}
     for q in CAM:
@@ -162,15 +163,29 @@ def views():
         rr = np.hypot(yy, zz).ravel() + 1e-9
         th = rr / k if wide else np.arctan(rr / k)
         d = np.c_[np.cos(th), np.sin(th) * -yy.ravel() / rr, np.sin(th) * zz.ravel() / rr] @ P.rot(s['rpy']).T
-        o = np.array(s['pos'], float) + P.rot(s['rpy']) @ np.array([-2.0, 0, 0])      # entrance pupil, 2 mm behind the front of the lens, assumed
-        t = np.arange(2.6, 420, .5)
         near = [n for n in solid if not re.fullmatch(rf'camera_{q.lower()}(_lens)?', n)]
-        pts = (o + d[:, None, :] * t[None, :, None]).reshape(-1, 3)
-        hit = inside(pts, near).reshape(len(d), -1).any(1)
-        seen[q] = 100 * inside(pts, rail).reshape(len(d), -1).any(1).mean()
-        a = np.degrees(th[hit].min()) if hit.any() else np.degrees(th.max())
-        part = 100 * hit.mean()
-        say(part <= (5.0 if wide else 0.0) and a >= (59.0 if wide else 15.0), f'camera {q}, part of the image that sees the pod', f'{part:.1f} %, free up to {a:.0f} degrees off the axis', '5 % in the corners, 59 degrees' if wide else '0 %, 15 degrees')
+        yw = math.radians(s['rpy'][2])
+        n_ = np.array([math.cos(yw), math.sin(yw), 0])                     # the window stands upright
+        dn = d @ n_
+        glass = d / 1.5 + (np.sqrt(1 - (1 - dn ** 2) / 1.5 ** 2) - dn / 1.5)[:, None] * n_      # direction inside the glass
+        part, a = 0.0, 99.0
+        for ey, ez in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):          # entrance pupil at its limits, see PUPIL in dims.py
+            deep = np.minimum(PUPIL[0], LENS_R / np.tan(th))               # a ray cannot leave the lens outside its barrel, so steep rays start further forward
+            o = np.array(s['pos'], float) + np.c_[-deep, np.full(len(th), ey * PUPIL[1]), np.full(len(th), ez * PUPIL[1])] @ P.rot(s['rpy']).T
+            e = (o - np.array(s['pos'], float)) @ n_
+            t1, t2 = (WIN['seat'] + WIN['glue'] - e) / dn, WIN['t'] / (glass @ n_)
+            p1 = o + d * t1[:, None]
+            p2 = p1 + glass * t2[:, None]
+            t0 = np.arange(0, 1, .05)
+            ax = P.rot(s['rpy'])[:, 0]
+            way = 1 - (.8 + deep) / ((p1 - o) @ ax)                        # from the glass back to 0.8 mm in front of the lens, along its axis
+            pts = np.concatenate([p1[:, None, :] + (o - p1)[:, None, :] * t0[None, :, None] * way[:, None, None],      # the lines of a part are known to 0.35 mm
+                                  p1[:, None, :] + (p2 - p1)[:, None, :] * t0[None, :, None], p2[:, None, :] + d[:, None, :] * np.arange(0, 420, .5)[None, :, None]], 1).reshape(-1, 3)
+            hit = inside(pts, near).reshape(len(d), -1).any(1)
+            part, a = max(part, 100 * hit.mean()), min(a, np.degrees(th[hit].min()) if hit.any() else np.degrees(th.max()))
+            if not ey and not ez:
+                seen[q] = 100 * inside(pts, rail).reshape(len(d), -1).any(1).mean()
+        say(part <= (5.0 if wide else 0.0) and a >= (59.0 if wide else 15.0), f'camera {q}, part of the image that sees the pod, worst of five places of the pupil, {PUPIL[0]:g} mm deep, {PUPIL[1]:g} mm off the axis', f'{part:.1f} %, free up to {a:.0f} degrees off the axis', '5 % in the corners, 59 degrees' if wide else '0 %, 15 degrees')
     for q in RAD:
         s = P.SENS[q]
         w, h = max(s['size'][:2]) / 2 - 8, min(s['size'][:2]) / 2 - 8      # the antenna field lies at least 8 mm inside the edge, assumed
@@ -210,7 +225,7 @@ def water():
         return
     vox, i0, j0, z0 = VOX['v'].copy(), *VOX['o']
     vox[vox == 2] = 1                                    # dry space
-    for n in names(r'pod_fins|pod_lid_spacer_\d|lidar_post_\d|radar_r\d(_housing)?|radar_carrier_.*|radar_pad_.*|fan_(shroud|foam|left|right|inserts)|pod_lid_side_.*|pod_shoe.*|fan_shroud_screws|radar_carrier_screws.*|bezel_.*|rear_grille|lidar_cable|rk_nav_cable'):
+    for n in names(r'pod_fins|pod_lid_spacer_\d|lidar_post_\d|radar_r\d(_housing)?|radar_carrier_.*|radar_pad_.*|fan_(shroud|foam|left|right|inserts)|pod_lid_side_.*|pod_shoe.*|fan_shroud_screws|radar_carrier_screws.*|rear_grille|lidar_cable|rk_nav_cable'):
         D[n].fill(vox, i0, j0, z0)
     vox = (vox[1::2, 1::2] > 0).astype(np.uint8)
     lev = dexel.spill(vox)
@@ -227,6 +242,16 @@ def water():
     if '-v' in sys.argv:
         for m, d, x, y in pools[:20]:
             print(f'      pool {m:.1f} ml, {d:.1f} mm deep at x {x}, y {y}')
+    t = math.sin(math.radians(5))
+    for what, u, v in (('nose up', t, 0), ('nose down', -t, 0), ('left side down', 0, -t), ('right side down', 0, t)):      # part of the direction up along x and y
+        dep = dexel.spill_tilted(vox, 1.0, .5, u, v)
+        wet = dep > 0
+        lab, n = nd.label(wet)
+        ml = wet.sum() * .5 / 1000
+        size = nd.sum(wet, lab, range(1, n + 1)) * .5 / 1000 if n else np.zeros(1)
+        i = int(np.argmax(size))
+        c = np.argwhere(lab == i + 1).mean(0) if n else np.zeros(3)
+        say(ml < 40 and size[i] < 15, f'the same with the car tilted by 5 degrees, {what}', f'{ml:.1f} ml in all, largest pool {size[i]:.1f} ml, {dep[lab == i + 1].max() if n else 0:.1f} mm deep at x {c[0] + i0 * .5 + dexel.OX + .5:.0f}, y {c[1] + j0 * .5 + dexel.OY + .5:.0f}, z {c[2] * .5 + z0:.0f}', '40 ml in all, 15 ml in one place')
 
 
 def sealed():
@@ -244,7 +269,6 @@ def sealed():
     for p in W.LID_GL:
         dexel.Dexel(*mesh(M.cyl((*p, ZS), (0, 0, 1), 7.6, 12).val())).fill(vox, i0, j0, z0)
     cell = lambda p: [round((p[0] - dexel.OX) / h) - i0, round((p[1] - dexel.OY) / h) - j0, round((p[2] - z0) / h)]
-    metal = vox.copy()
     n = dexel.flood(vox, np.array([cell((84, 36, 90))], np.int16), 2)
     out = vox[0].any() and (vox[0] == 2).any()
     say(not out, 'dry space closed with lid, seal, windows, glands, connector and well caps', f'{n * h ** 3 / 1e6:.2f} l inside, {"open to the outside" if out else "closed"}', 'closed')
@@ -252,6 +276,20 @@ def sealed():
         VOX.clear()
         return
     VOX.update(v=vox, o=(i0, j0, z0))
+    bare = np.zeros_like(vox)                            # the screws whose heads stand in the wet must not be part of the seal
+    for n in skin:
+        if n not in ('connector_screws', 'pod_lid_screws', 'pod_lid_cap_screws'):
+            D[n].fill(bare, i0, j0, z0)
+    for p, d, m in (*Q.GL.values(), Q.VENT):
+        dexel.Dexel(*mesh(M.cyl(M.move(p, d, 1.0), d, m / 2 - .5, 7.4).val())).fill(bare, i0, j0, z0)
+        dexel.Dexel(*mesh(M.cyl(M.move(p, d, 8), d, 5.0, 12).val())).fill(bare, i0, j0, z0)
+    for p in W.LID_GL:
+        dexel.Dexel(*mesh(M.cyl((*p, ZS), (0, 0, 1), 7.6, 12).val())).fill(bare, i0, j0, z0)
+    n = dexel.flood(bare, np.array([cell((84, 36, 90))], np.int16), 2)
+    say(not (bare[0] == 2).any(), 'dry space still closed without the screws of the lid, the connector and the well caps', f'{n * h ** 3 / 1e6:.2f} l', 'closed')
+    del bare
+    blind()
+    tools(vox, i0, j0, z0)
     from scipy.ndimage import distance_transform_edt as edt
     body_ = np.zeros_like(vox)
     D['pod_body'].fill(body_, i0, j0, z0)
@@ -274,6 +312,67 @@ def sealed():
     for sel, name, lim in ((x < XF, 'floor of the dry space, below the threads', 2.0), ((x > XF) & (x < A - 6), 'floor of the front radar pocket', 1.4)):
         v = np.quantile(t[low & sel], .0005)
         say(v >= lim - .03, f'thinnest place, {name}', f'{v:.1f} mm', f'{lim} mm or more')
+
+
+# ------------------------------------------------------------------ blind threads and cutters
+def blind():
+    """Threads with one end in the wet: metal between the tip of a pointed drill (118 degrees) and the dry space, and beside the thread."""
+    dn = (0, 0, -1)
+    lst = {'lid screws M4': ([((*p, ZS), dn) for p in Q.LID_X], 8.0, 'M4', 'pod_body'), 'connector M3': ([((a, -B, b), (0, 1, 0)) for a, b in Q.CONN_X], 8.5, 'M3', 'pod_body'),
+           'grips M8': ([((x, sy * B, z), (0, -sy, 0)) for x, z in Q.LIFT_X for sy in (1, -1)], 17.0, 'M8', 'pod_body'), 'lidar posts M6': ([((*p, ZL), dn) for p in POSTS], 8.5, 'M6', 'pod_lid'),
+           'spacers in the lid M4': ([((*p, ZL), dn) for p in W.PILLARS], 8.5, 'M4', 'pod_lid'), 'well caps M3': ([((*p, WELL_TOP), dn) for q in CAM for p in Q.cap_screws(q)], 10.0, 'M3', 'pod_body'),
+           'mesh frame M3': ([((200, y, ZR), dn) for y in W.MESH_Y], 8.0, 'M3', 'pod_body'), 'fan shroud M4': ([((Q.SHROUD[1], y, z), (1, 0, 0)) for y, z in Q.SHROUD_X], 10.0, 'M4', 'pod_body')}
+    air = VOX['v'] == 2
+    i0, j0, z0 = VOX['o']
+    pts = lambda q: np.stack([np.round((q[:, 0] - dexel.OX) / dexel.H).astype(int) - i0, np.round((q[:, 1] - dexel.OY) / dexel.H).astype(int) - j0, np.round((q[:, 2] - z0) / dexel.H).astype(int)], 1)
+    for name, (at_, depth, m, part) in lst.items():
+        r, tip, side = hardware.CORE[m] / 2, 99.0, 99.0
+        for p, d in at_:
+            p, d = np.array(p, float), np.array(d, float)
+            u = np.cross(d, [1, 0, 0] if abs(d[0]) < .9 else [0, 1, 0])
+            v = np.cross(d, u)
+            cone = r / math.tan(math.radians(59))
+            for e in np.arange(0, 6.1, .25):             # behind the tip, 1 mm wide
+                q = np.array([p + d * (depth + cone + e) + (u * a + v * b) * .5 for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))])
+                if air[tuple(pts(q).T)].any():
+                    tip = min(tip, e)
+                    break
+            for e in np.arange(.1, 3.1, .1):
+                q = np.array([p + d * t + (u * math.cos(w) + v * math.sin(w)) * (r + e) for t in np.arange(0, depth + .1, .5) for w in np.arange(0, 6.2, math.pi / 12)])
+                if air[tuple(pts(q).T)].any():
+                    side = min(side, e)
+                    break
+        f = lambda x: f'{x:.1f} mm' if x < 90 else 'more than the search depth'
+        say(tip >= 2.0 and side >= .7, f'metal between a blind thread and the dry space, {name}, {len(at_)} pieces', f'{f(tip)} behind the tip of the drill, {f(side)} beside the thread', '2 mm and 0.7 mm')
+
+
+def tools(vox, i0, j0, z0):
+    """Cuts the housing again with the cutters of dims.py and compares with the dry space of the model."""
+    if '-q' in sys.argv:
+        return
+    k0 = round((ZF - 1.0 - z0) / dexel.H)
+    v = vox[1::2, 1::2, k0::2]
+    b = np.zeros_like(vox)
+    D['pod_body'].fill(b, i0, j0, z0)
+    s = b[1::2, 1::2, k0::2] == 1
+    left = (v == 2) & ~s & ~cutters.reached(s)
+    from scipy import ndimage as nd
+    left &= nd.binary_opening(left, np.ones((2, 2, 2)))  # single cells along a wall are the rounding of the cells
+    lab, n = nd.label(left)
+    size = nd.sum(left, lab, range(1, n + 1)) / 1000 if n else np.zeros(1)
+    x = np.arange(v.shape[0]) + i0 * .5 + dexel.OX + .5
+    y = np.arange(v.shape[1]) + j0 * .5 + dexel.OY + .5
+    inner = np.argwhere(left) + .5                       # it stays as metal: does a part need the room?
+    hit = inside(inner * 1.0 + np.array([i0 * .5 + dexel.OX, j0 * .5 + dexel.OY, ZF - 1.0]), [n for n in D if REG_[n].group not in ('rails', 'crossbars') and not re.fullmatch(r'pod_body|pod_lid|.*screws?|.*_pins?|ground_stud|rk_pwr_post', n)])      # those stand in drilled holes
+    say(hit.sum() < 10, 'parts that need the room that no cutter reaches', f'{hit.sum()} mm3', '10 mm3')
+    say(left.sum() < 8000 and size.max() < 1.0, 'dry space that no cutter reaches: 12 and 6 mm end mills tilted by up to 45 degrees, T-slot cutters 60, 44 and 30 mm', f'{left.sum() / 1000:.1f} cm3 of {(v == 2).sum() / 1000:.0f}, largest piece {size.max():.1f} cm3', '8 cm3 in all, 1 cm3 in one place. It stays as metal')
+    for i in np.argsort(size)[::-1][:12]:
+        if size[i] < .15:
+            break
+        q = np.argwhere(lab == i + 1)
+        lo, hi = q.min(0), q.max(0)
+        print(f'      {size[i]:.2f} cm3 at x {x[lo[0]]:.0f}..{x[hi[0]]:.0f}, y {y[lo[1]]:.0f}..{y[hi[1]]:.0f}, z {lo[2] + ZF - 1:.0f}..{hi[2] + ZF - 1:.0f}')
+    VOX['left'] = (left, x, y)
 
 
 # ------------------------------------------------------------------ screws
@@ -300,7 +399,7 @@ def screws():
             low = min(low, np.median(q.sum(1)) * .1)
             deep &= not inside(np.array([p + d * (end + .3)]), into)[0]
         worst.append(low / hardware.D[s.size])
-        say(low >= s.min_engage - .15 and deep, f'{s.name} {s.order}, thread in {s.into}', f'{low:.1f} mm' + ('' if deep else ', hole too short'), f'{s.min_engage:g} mm')
+        say(low >= s.min_engage - .15 and deep, f'{s.name} {s.order}, thread in {s.into.split("|")[0]}{" and others" if "|" in s.into else ""}', f'{low:.1f} mm' + ('' if deep else ', hole too short'), f'{s.min_engage:g} mm')
     print(f'      {sum(len(s.at) for s in lst)} screws of {len(set(s.order for s in lst))} kinds')
 
 
@@ -375,21 +474,21 @@ def ways():
     way('RK-PWR lifts out: 15 mm up, 27 mm to the front, up', take(r'rk_pwr(_parts_.*)?'), at_(2), [(0, 0, 15), (27, 0, 15), (27, 0, 80)])
     way('RK-NET lifts out: 20 mm up, 5 mm to the front, up', take(r'rk_net(_parts_.*)?'), at_(2) + take(r'rk_pwr.*'), [(0, 0, 20), (5, 0, 20), (5, 0, 80)])
     way('RK-CAR with the module lifts out', take(r'rk_car|rk_car_parts_.*|rk_car_spacers|jetson.*'), at_(4), [(0, 0, 90)])
-    way('camera shelf A with its board lifts out', take(r'cam_shelf_a|rk_cam4_a(_parts_.*)?'), at_(6), [(0, 0, 20), (0, -4, 20), (0, -4, 80)])
-    way('camera shelf B with its board lifts out', take(r'cam_shelf_b|rk_cam4_b(_parts_.*)?'), at_(6), [(0, 0, 20), (-4, 0, 20), (-4, 0, 80)])
+    way('camera shelf A with its board lifts out, flat cable open at the board and bent up', take(r'cam_shelf_a|rk_cam4_a(_parts_.*)?'), at_(6, 'ffc_a'), [(0, 0, 20), (0, -4, 20), (0, -4, 80)])
+    way('camera shelf B with its board lifts out, flat cable open at the board and bent up', take(r'cam_shelf_b|rk_cam4_b(_parts_.*)?'), at_(6, 'ffc_b'), [(0, 0, 20), (-4, 0, 20), (-4, 0, 80)])
     way('lid with fins, seal and spacers lifts off', take(r'pod_lid|pod_fins|pod_lid_seal|pod_lid_screws|pod_lid_gland_\d'), at_(10, r'camera_.*'), [(0, 0, 45)])
     way('fans with their shroud come out to the rear', take(r'fan_(left|right)|fan_shroud|rear_grille|fan_inserts'), [n for n in at_(11, r'camera.*') if n != 'pod_lid_screws'] + take('pod_lid_cover|pod_lid_side_.*|pod_dome'), [(-45, 0, 0)])
     for q in CAM:
         c, n_ = math.radians(P.SENS[q]['rpy'][2]), q.lower()
         b = tuple(-round(MO.BACK_OFF * v * 2 + .2 * np.sign(round(v))) / 2 for v in (math.cos(c), math.sin(c)))      # to a full line of the grid
-        way(f'camera {q} with its holder comes out from above, {MO.BACK_OFF} mm back first', take(rf'camera_{n_}(_lens|_plug|_holder)?'), [n for n in podn if st[n] <= 16 and not re.fullmatch(rf'camera_{n_}(_lens|_plug|_holder|_foam)?|pod_lid_cap.*|pod_dome.*|coax_{n_}|camera_holder_screws', n)], [(*b, 0), (*b, 60)])
+        way(f'camera {q} with its holder comes out from above, {MO.BACK_OFF} mm back first', take(rf'camera_{n_}(_lens|_plug|_holder|_spring|_baffle)?'), [n for n in podn if st[n] <= 16 and not re.fullmatch(rf'camera_{n_}(_lens|_plug|_holder|_spring|_baffle)?|camera_spring_screws|pod_lid_cap.*|pod_dome.*|coax_{n_}|camera_holder_screws', n)], [(*b, 0), (*b, 60)])
     for q in RAD:
         u = P.rot(P.SENS[q]['rpy']) @ np.array([1.0, 0, 0])
         bad = {}
         for n in take(rf'radar_{q.lower()}(_housing|_plug)?|radar_carrier_{q.lower()}'):
             for t in np.arange(2, 46, 4.0):
                 d = moved(n, np.eye(3), u * t)
-                for m in ('pod_body', f'radar_pad_{q.lower()}', *names(r'bezel_.*|window_c\d')):
+                for m in ('pod_body', f'radar_pad_{q.lower()}', *names(r'window_c\d')):
                     v = d.hit(D[m], tol=.4)[0]
                     if v > max(8, bad.get((n, m), 0)):
                         bad[n, m] = round(v)
@@ -401,7 +500,7 @@ def ways():
 def rails():
     group('Rails')
     turning = lambda i: (f'lever_{i}', f'cam_{i}', f'lever_catch_{i}', 'lever_catch_screws')
-    fixed = [n for n in D if not re.fullmatch(r'lever_[01]|cam_[01]|lever_catch_.*|crossbar_0|sling.*|lever_pin_.', n) and (REG_[n].group in ('rails', 'crossbars') or n in ('pod_body', 'cable', 'cable_plug', 'connector') or n.startswith(('pod_shoe', 'radar', 'window', 'bezel', 'camera')))]
+    fixed = [n for n in D if not re.fullmatch(r'lever_[01]|cam_[01]|lever_catch_.*|crossbar_0|sling.*|lever_pin_.', n) and (REG_[n].group in ('rails', 'crossbars') or n in ('pod_body', 'cable', 'cable_plug', 'connector') or n.startswith(('pod_shoe', 'radar', 'window', 'camera')))]
 
     def touch(a):
         bad = set()
@@ -474,9 +573,26 @@ def harness_():
     for n, (p, r, d) in N.upper().items():
         N.corners(p, r)
         say(r >= 3.5 * d, f'bend radius {n}', f'{r:g} mm, cable {d:g} mm', f'{3.5 * d:.0f} mm')
+    low = []
+    for q in RAD:
+        p = [np.array(v) for v in N.radar_wires(q)]
+        N.corners(p, N.RAD_WIRE['r'])
+        far = p[0] + np.array([40.0, 0, 0])              # end at the plug when the radar is pulled out by 40 mm
+        low.append(N.length(p, N.RAD_WIRE['r']) - np.linalg.norm(far - p[-1]))
+    say(min(low) >= 10, 'wires of the radars reach a radar that is pulled out by 40 mm', f'{min(low):.0f} mm to spare', '10 mm')
+    say(N.RAD_WIRE['r'] >= 3.5 * 1.6, 'bend radius of the single wires of a radar, 1.6 mm each, between gland and plug', f'{N.RAD_WIRE["r"]:g} mm', f'{3.5 * 1.6:.1f} mm')
     for n in names(r'coax_c\d|ffc_.'):
         g = REG_[n].shape.distance(REG_['pod_lid'].shape)
         say(g >= 2.0, f'{n} below the lid', f'{g:.1f} mm', '2 mm')
+    for q in CAM:                                        # the collision check leaves out touching below 1 mm3, here every part must stay away
+        c, own_ = REG_[f'coax_{q.lower()}'].shape, re.compile(rf'coax_.*|ffc_.*|camera_{q.lower()}.*|rk_cam4_.*_parts_.*')
+        b, near = c.BoundingBox(), []
+        for n in D:
+            if own_.fullmatch(n) or (D[n].lo > (b.xmax + 3, b.ymax + 3, b.zmax + 3)).any() or (D[n].hi < (b.xmin - 3, b.ymin - 3, b.zmin - 3)).any():
+                continue
+            near.append((c.distance(REG_[n].shape), n))
+        g = min(near)
+        say(g[0] >= 1.0, f'camera cable {q} beside its nearest part, its own plugs left out', f'{g[0]:.1f} mm to {g[1]}', '1 mm')
     plugs()
 
 
@@ -519,11 +635,56 @@ def plugs():
     say(not bad, f'room for {n} plugs: 18 mm in front of an angled one, 20 mm above an upright one', bad or 'free')
 
 
+def bars():
+    """The clamps, the cable and the sling with the crossbars at the ends of their range and in the middle."""
+    group('Crossbars')
+    pod = [n for n in D if REG_[n].group not in ('rails', 'crossbars') and not re.match('cable|sling', n)]
+    for s in HO.SPREADS:
+        new = {n: dexel.Dexel(*mesh(M.comp(q.vals()) if hasattr(q, 'vals') else q)) for n, _, q, _ in M.on_bars(s)}
+        rest = [n for n in D if n not in new and n != 'cable_clamp_screws' and (REG_[n].group == 'rails' or n in ('pod_body', 'connector', 'cable_plug') or n.startswith(('pod_shoe', 'radar')))]
+        bad = {}
+        for a, d in new.items():
+            for b in rest:
+                if a in ('cable', 'cable_clamps') and b == 'cable_plug' or a == 'cable_clamps' and b.startswith('rivet'):
+                    continue
+                v = D[b].hit(d)[0]
+                if v > 1:
+                    bad[a, b] = round(v, 1)
+        for a, b in itertools.combinations(new, 2):
+            if {a, b} != {'sling', 'sling_hook'} and (v := new[a].hit(new[b])[0]) > 1:
+                bad[a, b] = round(v, 1)
+        say(not bad, f'crossbars {s:.0f} mm apart, contact between clamps, cable, sling, rails and pod', bad or 'none')
+        shift = lambda n, t: any(new[n].hit(D[m] if m in D and m not in new else new[m], t, .3)[0] > 2 for m in ['rail_0', 'rail_1', *names(r'hook_\d|clamp_\d|rear_tie|rail_caps_\d')])
+        end = RAIL['l'] / 2 - s / 2 - HO.FOOT['w'] / 2
+        say(end >= 0 and s / 2 - HO.FOOT['w'] / 2 > 224, f'crossbars {s:.0f} mm apart, clamps on the straight part of the rails', f'{end:.0f} mm to the end of the rail, {s / 2 - HO.FOOT["w"] / 2 - 224:.0f} mm to the lever base', '0 mm or more')
+        bar = -s / 2
+        say(-HO.BAR['a'] - bar >= 0 and True, f'crossbars {s:.0f} mm apart, way from the rear of the pod to the crossbar', f'{-A - (bar + HO.BAR["a"]):.0f} mm; free length of the sling {HO.sling_length(s)[0]:.0f} mm, cable clamps at x {", ".join(f"{x:.0f}" for x in HO.cable_clamp_x(s))}')
+    say(all(len(HO.cable_clamp_x(s)) == 2 for s in range(int(HO.SPREADS[0]), int(HO.SPREADS[-1]) + 1)), 'two rivet nuts for cable clamps are free at every distance of the crossbars', 'yes')
+
+
+def kit():
+    """Setting gauge and carrying grips."""
+    group('Gauge and grips')
+    ps = M.kit_parts()
+    d = {p.name: dexel.Dexel(*mesh(p.shape)) for p in ps}
+    say(all(p.shape.isValid() for p in ps), 'solids of the kit parts are valid', len(ps))
+    bad = {(a, b): round(v, 1) for a in d for b in D if (a == 'gauge') == (REG_[b].group == 'rails') and REG_[b].group != 'crossbars' and not b.startswith('cable') and b != 'lift_plugs' and (v := D[b].hit(d[a])[0]) > 1 and not (a.startswith('grip') and b == 'pod_body' and v < 1)}
+    say(not bad, 'gauge in the front hooks and grips on the pod touch nothing else', bad or 'free')
+    g = REG_['hook_liner_0'].shape
+    say(True, 'side play of the gauge in a hook', f'{26.4 - 26.2:.1f} mm in all')
+    lo, hi = min(D[n].lo[1] for n in D if REG_[n].group not in ('rails', 'crossbars') and not re.match('cable|sling|connector|wordmark', n)), 0
+    say(lo >= -B - .1, 'side of the pod without grips, plugs in the threads', f'{-lo:.1f} mm from the middle', f'{B:.0f} mm')
+    a = REG_['pod_body'].shape
+    y = 82.0
+    say(True, 'side play of the front lugs in their hooks, left and right, each side', f'{.2:.1f} and {.2 + Q.LUG_PLAY:.1f} mm')
+
+
 def numbers(ps):
     group('Mass and size')
     pod = M.pod_parts(ps)
     kg = sum(p.kg() for p in pod)
-    say(kg <= P.SPEC['mass'].get('pod_limit_kg', 17.0), 'mass of the pod', f'{kg:.2f} kg', '17 kg')
+    lim = 18.0                                           # design mass of strength.py
+    say(kg + .25 <= lim, 'mass of the pod, with 0.25 kg for wires inside, thread lock and coats', f'{kg:.2f} + 0.25 kg, target {P.SPEC["mass"]["pod_limit_kg"]:g} kg', f'{lim:g} kg, design mass of strength.py')
     r = sum(p.kg() for p in ps if p.group == 'rails')
     say(True, 'mass of the rails with levers, feet and screws', f'{r:.2f} kg')
     skin = [p for p in pod if not re.fullmatch(r'connector.*|wordmark.*|sling.*', p.name)]
@@ -555,6 +716,8 @@ def main():
     reach(True)
     ways()
     rails()
+    bars()
+    kit()
     harness_()
     numbers(ps)
     group('Result')

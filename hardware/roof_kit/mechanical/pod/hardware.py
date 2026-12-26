@@ -7,7 +7,7 @@ D = {'M2': 2.0, 'M2.5': 2.5, 'M3': 3.0, 'M4': 4.0, 'M5': 5.0, 'M6': 6.0, 'M8': 8
 HEAD = {  # head: standard, then size -> (diameter, height, key)
     'cap': ('ISO 4762', {'M2': (3.8, 2, 1.5), 'M2.5': (4.5, 2.5, 2), 'M3': (5.5, 3, 2.5), 'M4': (7, 4, 3), 'M5': (8.5, 5, 4), 'M6': (10, 6, 5)}),
     'low': ('DIN 7984', {'M3': (5.5, 2, 2), 'M4': (7, 2.8, 2.5), 'M5': (8.5, 3.5, 3)}),
-    'button': ('ISO 7380-1', {'M3': (5.7, 1.65, 2), 'M4': (7.6, 2.2, 2.5), 'M5': (9.5, 2.75, 3), 'M6': (10.5, 3.3, 4)}),
+    'button': ('ISO 7380-1', {'M2': (3.5, 1.3, 1.3), 'M3': (5.7, 1.65, 2), 'M4': (7.6, 2.2, 2.5), 'M5': (9.5, 2.75, 3), 'M6': (10.5, 3.3, 4), 'M8': (14.0, 4.4, 5)}),
     'csk': ('ISO 10642', {'M3': (6.0, 1.7, 2), 'M4': (8.0, 2.3, 2.5), 'M5': (10.0, 2.8, 3), 'M6': (12.0, 3.3, 4)}),
     'set': ('ISO 4026', {'M4': (0, 0, 2), 'M5': (0, 0, 2.5)}),
 }
@@ -67,7 +67,7 @@ def solid(s):
     return comp(out)
 
 
-def screws():
+def screws(spread=None):
     import body as Q
     import hold as H
     import mounts as M
@@ -84,7 +84,7 @@ def screws():
     S = Screw
     return [
         S('rk_pwr_screws', 'RK-PWR on its bosses', 'cap', 'M3', 8, pw, 'pod_body', P.PCB_T, .8, 2, A2, min_engage=4.5, group='boards'),
-        S('rk_net_screws', 'RK-NET on its bosses', 'cap', 'M2.5', 8, v(Q.NET_X, P.NET_TOP), 'pod_body', P.PCB_T, .45, 3, A2, min_engage=3.7, group='boards'),
+        S('rk_net_screws', 'RK-NET on its bosses', 'cap', 'M2.5', 8, v([p for p in Q.NET_X if p != Q.NET_PIN], P.NET_TOP), 'pod_body', P.PCB_T, .45, 4, A2, min_engage=3.7, group='boards'),
         S('rk_car_screws', 'RK-CAR through its 8 mm spacers', 'cap', 'M2', 16, v([p for p in Q.CAR_X if p != Q.CAR_PIN], P.CAR_TOP), 'pod_body', P.CAR_T + 8, .25, 4, A2, min_engage=4, group='boards'),
         S('rk_car_screw_mid', 'RK-CAR on the spacer above RK-NET', 'cap', 'M2.5', 6, v([Q.NET_MID], P.CAR_TOP), 'rk_net_spacer', P.CAR_T, .45, 4, A2, min_engage=3.5, group='boards'),
         S('cam_shelf_screws', 'camera shelves on their bosses', 'low', 'M3', 8, v(Q.SHELF_X['A'] + Q.SHELF_X['B'], Q.SHELF_Z), 'pod_body', 2.0, .8, 6, A2, min_engage=4.5),
@@ -92,7 +92,8 @@ def screws():
         S('rk_cam4_screws', 'camera boards', 'cap', 'M3', 6, v(_cam_holes(), P.CAM_TOP), 'cam_shelf', P.PCB_T, .8, 7, A2, min_engage=3.5, group='boards'),
         S('tie_base_screws', 'bases for cable ties', 'low', 'M3', 6, v(Q.BASES, ZF + 6.5), 'pod_body', 1.5, .6, 1, A2, min_engage=3),
         S('camera_holder_screws', 'camera holders in the wells', 'cap', 'M2.5', 8, [((*spot(q, *p), LEDGE + 3.0), dn) for q in CAM for p in Q.HOLD_X], 'pod_body', 3.0, .45, 9, min_engage=3.7),
-        S('pod_lid_screws', 'lid', 'cap', 'M4', 16, v(Q.LID_X, ZL - W.LID_CB), 'pod_body', 10 - W.LID_CB, 2.0, 10, A2, 'none, retighten after 24 h', min_engage=6),
+        S('camera_spring_screws', 'clamp spring of a camera', 'button', 'M2', 3, [M.to_kit(q, (-10.8, y, M.SPRING_Z), (-1, 0, 0)) for q in CAM for y in M.SPRING_Y], '|'.join(f'camera_{q.lower()}_holder' for q in CAM), .4, .2, 9, min_engage=2.4, bench=r'camera_c\d_(holder|spring)'),
+        S('pod_lid_screws', 'lid', 'cap', 'M4', 12, v(Q.LID_X, ZL - W.LID_CB), 'pod_body', 10 - W.LID_CB, 2.0, 10, A2, 'none, retighten after 24 h', min_engage=6),
         S('fan_shroud_screws', 'fan shroud, from behind', 'csk', 'M4', 10, [((Q.SHROUD[0], *p), fw) for p in Q.SHROUD_X], 'pod_body', 2.0, 1.0, 11, min_engage=6, later=r'fan_(left|right).*|fan_screws|fan_plug_\d|rear_grille.*'),
         S('fan_screws', 'inner screws of the fans', 'button', 'M4', 35, [((FAN_X[0], y, z), fw) for y, z, g in fan if not g], 'fan_inserts', 27.0, .8, 11, min_engage=5.5, later=r'rear_grille.*'),
         S('rear_grille_screws', 'grille and outer corners of the fans', 'low', 'M4', 35, [((-A + .6 + 2.9, y, z), fw) for y, z, g in fan if g], 'fan_inserts', 28.5, .8, 11, min_engage=5.5, group='skin'),
@@ -106,17 +107,25 @@ def screws():
         S('rk_nav_housing_screws', 'cup around RK-NAV', 'cap', 'M3', 8, v(W.CUP_X, W.CUP['z1'] - 4, up), 'lidar_plate', 4.3, .8, 15, min_engage=3.6, bench=r'lidar_(plate|base|window|cap)|rk_nav(?!_cable).*|nav_.*|pad_p13'),
         S('lidar_plate_screws', 'lidar plate on its posts, beside the lidar', 'csk', 'M5', 16, v(POSTS, NECK_Z), 'lidar_post', PLATE, 3.5, 16, min_engage=7.5),
         S('pod_dome_screws', 'dome, with washer of 12 mm', 'button', 'M4', 12, v([s[:2] for s in W.dome_seats()], 0), 'pod_dome_post|pod_lid_cap', 4.0, .5, 17, washer=1.0, min_engage=6, group='skin', later=r'pod_dome_cap_.*'),
-        S('connector_screws', 'connector for the car', 'cap', 'M3', 10, [((CONN[0] + a, CONN[1] - 3.15, CONN[2] + b), (0, 1, 0)) for a in (19.05, -19.05) for b in (19.05, -19.05)], 'pod_body', 3.65, .8, 1, washer=.5, min_engage=6),
+        S('connector_screws', 'connector for the car', 'cap', 'M3', 10, [((a, CONN[1] - 3.15, b), (0, 1, 0)) for a, b in Q.CONN_X], 'pod_body', 3.15, .8, 1, min_engage=6),          # no washer: the coupling nut of the plug passes 0.2 mm beside the heads
         # rails
         S('hook_screws_rear', 'hook, rear pair', 'csk', 'M6', 55, both(lambda s: [((H.HOOK_X[0], s * 96.2, z), (0, s, 0)) for z in H.ROWS]), 'nut', 45.4, 8.0, 0, group='rails', lock='lock nut'),
         S('hook_screws_front', 'hook, front pair', 'cap', 'M6', 60, both(lambda s: [((H.HOOK_X[1], s * y1, z), (0, -s, 0)) for z in H.ROWS]), 'hook', 41.6, 8.0, 0, washer=1.6, min_engage=12, group='rails'),
         S('clamp_screws', 'lever base and rear stop through the rail', 'csk', 'M6', 60, both(lambda s: [((x, s * (y1 + 6), z), (0, -s, 0)) for x in H.STOP_X for z in H.ROWS]), 'rear_stop', 46.0, 8.0, 0, min_engage=12, group='rails', later=r'lever_.*|cam_\d|stop_pin_\d|cable.*'),
-        S('foot_screws', 'pairs of clamp feet on the rail', 'button', 'M6', 60, both(lambda s: [((x + a, s * (y0 - 4), H.FOOT_Z), (0, s, 0)) for x in H.FOOT_X for a in (H.FOOT_B, -H.FOOT_B)]), 'nut', 49.6, 8.0, 0, group='rails', lock='lock nut'),
         S('rear_tie_screws', 'rear tie on the rails, in rivet nuts M6', 'button', 'M6', 16, both(lambda s: [((x, s * 95.0, z), (0, s, 0)) for x, z in H.TIE_B]), 'rivet_nut', 5.0, 6.0, 0, group='rails'),
         S('tie_plate_screws', 'end plates of the rear tie', 'csk', 'M6', 20, both(lambda s: [((x, s * 99.0, 13.5), (0, -s, 0)) for x in (-174, -154)]), 'rear_tie', 4.0, 8.0, 0, min_engage=12, group='rails', bench=r'rear_tie|tie_plate_\d|rear_catch.*'),
         S('lever_catch_screws', 'pivot of the lever catch, shoulder of 4 mm', 'button', 'M4', 10, both(lambda s: [((H.CATCH_P[0], s * 173.3, H.CATCH_P[1]), (0, -s, 0))]), 'lever', 3.3, 1.0, 0, min_engage=6, group='rails'),
-        S('cable_clamp_screws', 'cable clamps on the right rail, in rivet nuts M5', 'button', 'M5', 12, [((x, -(y1 + 1.5), H.CLAMP_Z[1]), (0, 1, 0)) for x in H.CLAMP_X], 'rivet_nut', 1.5, 3.5, 0, group='rails'),
+        S('cable_clamp_screws', 'cable clamps on the right rail, in rivet nuts M5', 'button', 'M5', 12, [((x, -(y1 + 1.5), H.CLAMP_Z[1]), (0, 1, 0)) for x in H.cable_clamp_x(spread)], 'rivet_nut', 1.5, 3.5, 0, group='rails'),
     ]
+
+
+def kit_screws():
+    """Screws of the parts that do not stay on the car."""
+    import body as Q
+    import hold as H
+    from shape import B
+    return [Screw('grip_screws', 'carrying grips in the side walls, only while the pod is carried', 'button', 'M8', 20, [((x, sy * (H.GRIP_Y + 5), z), (0, -sy, 0)) for x, z in Q.LIFT_X for sy in (1, -1)], 'pod_body', H.GRIP_Y + 5 - B, 10.0, 99, A2, 'none', min_engage=12, group='kit'),
+            Screw('grip_handle_screws', 'bow handle on the grip plate, from behind', 'csk', 'M6', 16, [((x, sy * H.GRIP_Y, 111), (0, sy, 0)) for x in (60, -60) for sy in (1, -1)], 'grip_handle', 5.0, 5.0, 99, A2, min_engage=9, group='kit')]
 
 
 def _cam_holes():
@@ -124,10 +133,10 @@ def _cam_holes():
     return cam_holes('A') + cam_holes('B')
 
 
-def all_screws():
+def all_screws(spread=None):
     """The list with the heights filled in that come from the dome surface."""
     import top as W
-    out = screws()
+    out = screws(spread)
     for s in out:
         if s.name == 'pod_dome_screws':
             s.at = [((x, y, z), (0, 0, -1)) for x, y, z in W.dome_seats()]

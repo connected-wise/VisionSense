@@ -2,7 +2,7 @@
 
 Status: calculated with [board_temperatures.py](board_temperatures.py), one row per part in [board_temperatures.csv](board_temperatures.csv). Nothing was built or measured. No data sheet was opened for this page: ratings come from the BOM, the order code, search excerpts or memory. The CSV says which.
 
-Design case: 70 °C air in the closed space at 45 °C ambient, module at full power, battery at 13.5 V. Second case: 75 °C. The air estimate in [cooling.md](cooling.md) gives 66 / 69 °C at 45 °C ambient and 71 / 74 °C at 50 °C ambient (T4000 / T5000), with gap pads and an internal fan.
+Design case: 70 °C air in the closed space at 45 °C ambient, module at full power, battery at 13.5 V. Second case: 75 °C. The air estimate in [cooling.md](cooling.md) gives 66.7 / 69.5 °C at 45 °C ambient and 71.7 / 74.5 °C at 50 °C ambient (T4000 / T5000), with gap pads and an internal fan.
 
 ## Answer
 
@@ -27,11 +27,11 @@ Highest air in °C at which every fitted part stays inside its rating, T4000 / T
 | RK-PWR | 53 / 46 | 78 / 77 | **78 / 77** | U8, U28, U29, U30 (85 °C parts) |
 | RK-NAV | 62 / 62 | 73 / 73 | **74 / 74** | crystal Y1, fuse F1 |
 
-RK-PWR: the two large pads P10 and P11 are already planned in its DESIGN.md and in pod.py. With only these two it holds up to 72 / 70 °C. P12 brings the rest.
+RK-PWR: the two large pads P10 and P11 are planned in its DESIGN.md. With only these two it holds up to 72 / 70 °C. P12 brings the rest.
 
 ## Gap pads
 
-Kit coordinates in mm. The bosses are new aluminium blocks on the floor (top at z 46), the lid (underside at z 96) or the raised floor (z 50). None of them is in pod.py yet, except the raised floor for P10 and P11. Pad thickness is the thickness when pressed.
+Kit coordinates in mm. The bosses are aluminium blocks on the floor (top at z 46), the lid (underside at z 96) or the raised floor (z 50). They are part of the housing and of the lid in the pod CAD, in [body.py](body.py) and [top.py](top.py). There P1 is 27 x 26 mm (to y 93 on the board) and pad P14 on top of U11 is added, see [cooling.md](cooling.md). Pad thickness is the thickness when pressed.
 
 | Pad | For | Area on the board x / y | Kit x / y | Board side, z | Metal and boss height | Pad, W/mK | Heat (W, T5000) |
 |---|---|---|---|---|---|---|---:|
@@ -44,9 +44,9 @@ Kit coordinates in mm. The bosses are new aluminium blocks on the floor (top at 
 | P7 | RK-NET U1 | 36 to 62 / 36 to 60 | -35 to -11 / 49 to 75 | bottom, 54 | floor, 5 | 26 x 24 x 3, 3 | 1.1 |
 | P8 | RK-NET five CAN chips, U15, Y3 | 1 to 18 / 7.5 to 38 | -13 to 17.5 / 93 to 110 | bottom, 54 | floor, 6 | 17 x 30.5 x 2, 3 | 2.2 |
 | P9 | RK-CAM4 U7, on both boards | 18 to 44 / 34 to 52 | A: -24.7 to -6.7 / 137 to 163. B: 82 to 108 / -49 to -31 | bottom, 65.7 | shelf at z 61.7, no boss | 26 x 18 x 4, 3 | 1.4 |
-| P10 | RK-PWR both converter phases | 50 to 110 / 5 to 85 | -145 to -65 / -65 to -5 | bottom, 52 | raised floor, planned | 60 x 80 x 2, 3 | 10.7 |
-| P11 | RK-PWR Q1, Q2, Q3 | 110 to 146 / 38 to 62 | -122 to -98 / -101 to -65 | bottom, 52 | raised floor, planned | 36 x 24 x 2, 3 | 2.2 |
-| P12 | RK-PWR U13, L5, U28, U29 | 2 to 26 / 28.5 to 43.5 | -103.5 to -88.5 / 19 to 43 | bottom, 52 | floor, 4 | 24 x 15 x 2, 3 | 1.2 |
+| P10 | RK-PWR both converter phases | 50 to 110 / 5 to 85 | -145 to -65 / -73 to -13 | bottom, 52 | raised floor, 4 | 60 x 80 x 2, 3 | 10.7 |
+| P11 | RK-PWR Q1, Q2, Q3 | 110 to 146 / 38 to 62 | -122 to -98 / -109 to -73 | bottom, 52 | raised floor, 4 | 36 x 24 x 2, 3 | 2.2 |
+| P12 | RK-PWR U13, L5, U28, U29 | 2 to 26 / 28.5 to 43.5 | -103.5 to -88.5 / 11 to 35 | bottom, 52 | floor, 4 | 24 x 15 x 2, 3 | 1.2 |
 | P13 | RK-NAV receiver U4 | 22.2 to 45 / 11.6 to 28 | 5 to 21.4 / -15 to 7.8 | top, 200.4 | lidar plate, underside z 216, see below | 22.8 x 16.4, 1 + 1, 3 | 1.0 |
 | Drive | NVMe drive under RK-CAR | | -18.5 to 3.5 / -42 to 28 | underside, about 60.8 | floor, 12.8 | 22 x 70 x 2, **6** | 8.0 |
 

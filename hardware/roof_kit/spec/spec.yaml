@@ -46,8 +46,8 @@ pod:                              # one machined body with lid, dome and lidar p
   inside_x: [-160, 163]           # inside faces of the sealed space. Behind it is the fan bay
   lid_z: [96, 106]                # seal plane, top of the lid plate. Fins: see thermal.heatsink
   cover_z: [143, 144]             # cover sheet over fins and fan bay
-  dome: {wall: 3, intake_slot: 12, intake_from_x: 128, top_z: 195.4}      # air intake under the dome edge, in front of intake_from_x. top_z is CAD
-  lidar_support: {plate_top_z: 222, plate_t: 6, post_d: 13, posts: [[20, 37.5], [20, -37.5], [-20, 37.5], [-20, -37.5]]}
+  dome: {wall: 3, intake_slot: 12, intake_from_x: 128, top_z: 192.3}      # air intake under the dome edge, in front of intake_from_x. top_z is CAD
+  lidar_support: {plate_top_z: 222, plate_t: 6, post_d: 13, posts: [[20, 45.28], [20, -45.28], [-20, 45.28], [-20, -45.28]]}      # the screws of the posts are free beside the lidar
   radar_gap: 1.0                  # gap around a radar in its pocket
   raised_floor_h: 4               # for the gap pads of RK-PWR
   material: {body: 6061-T6 machined, lid: 6063 machined, cover: 5052 sheet, lidar_plate: 6061-T6, dome: white ASA 3 mm thermoformed, grille: PA12 printed}
@@ -65,21 +65,21 @@ crossbars:
 mounting:                         # mechanical/pod/strength.md
   rails: {qty: 2, y: 120, section: [40, 40, 3], length: 980, material: 6061-T6 square tube, underside_z: 0}      # they stay on the car
   pads: {qty: 4, thickness: 2, material: rubber}
-  front_hooks: {qty: 2, taper_deg: 15}
-  rear_stops: {qty: 2, gap: 0.5}
-  levers: {qty: 2, force_down_n: 1200, force_forward_n: 830, holding_n: 2000}      # each side, CALC. Without the rear stops 2900 N
-  rear_catch: {qty: 1, design_load_n: 1300, note: snaps in by itself when the rear of the pod comes down}
-  tether: {type: 25 mm polyester sling, length: 500, max_slack: 20, from: lug on the pod, to: crossbar and not a rail, break_n: 20000}      # strength EST. Not in the CAD
+  front_hooks: {qty: 2, taper_deg: 15}      # the left one guides with 0.2 mm on each side, the right one has 1.2 mm
+  rear_stops: {qty: 2, gap: 0.5}      # gap after setting with shims RK1-228, nominal one shim of 0.5 mm
+  levers: {qty: 2, force_down_n: 1200, force_forward_n: 840, holding_n: 2200}      # each side, CALC. holding_n is what the lever has to be able to hold
+  rear_catch: {qty: 1, design_load_n: 1770, note: snaps in by itself when the rear of the pod comes down}
+  tether: {type: 25 mm polyester sling with slide buckle, length: 500, max_slack: 20, from: lug on the pod, to: crossbar and not a rail, break_n: 20000}      # strength EST. Set the buckle on the car: 51, 129 or 219 mm between lug and bar at 600, 760 or 940 mm crossbar spacing, CAD
   dome_fixing: {posts: 8, design_load_n: 1400}
   setup: [pod with its front lugs into the hooks, lower the rear until the catch snaps, close two levers, clip the sling, plug in one cable]
 
-mass:                             # CAD volume times density, bought parts and boards EST. Without screws, seals, inside cables and gap pads
-  pod_kg: 15.52
-  pod_limit_kg: 17                # also the mass used in strength.py
-  rails_kg: 3.36                  # rails, clamp feet, hooks, stops, levers, catch
+mass:                             # CAD volume times density, bought parts and boards EST. With screws, seals, inside cables and gap pads. Loose wires, glue and coats add about 0.25 kg, EST
+  pod_kg: 17.10
+  pod_limit_kg: 17                # target, missed by 0.1 kg and by about 0.35 kg with loose wires, glue and coats. strength.py uses 18 kg
+  rails_kg: 5.11                  # rails, clamps, hooks, stops, levers, catch and their screws
   cable_kg: 0.62                  # plug and about 0.4 m of cable
-  pod_groups_kg: {housing: 11.21, dome_and_trim: 0.63, windows: 0.03, boards: 1.00, sensors: 2.66}
-  pod_centre_of_mass: [0, 4, 106]
+  pod_groups_kg: {housing: 12.48, dome_and_trim: 0.62, windows: 0.22, boards: 1.01, sensors: 2.66}      # CAD. The inside cables, 0.12 kg, come on top
+  pod_centre_of_mass: [3, 3, 106]
 
 # ---------------------------------------------------------------- sensors
 sensors:
@@ -119,8 +119,8 @@ sensors:
       - {id: C1, role: front long range, pos: [205, -96, 120], rpy: [0, 0, 0], fov_h: 30, fov_v: 24, board: A, port: 2}
       - {id: C2, role: left, pos: [98, 195, 120], rpy: [0, -12, 90], fov_h: 118, fov_v: 94, board: A, port: 3}
       - {id: C3, role: right, pos: [98, -195, 120], rpy: [0, -12, -90], fov_h: 118, fov_v: 94, board: A, port: 4}
-      - {id: C4, role: rear wide, pos: [-205, 100, 120], rpy: [0, -4, 180], fov_h: 118, fov_v: 94, board: B, port: 1}
-      - {id: C5, role: rear long range, pos: [-205, -100, 120], rpy: [0, 0, 180], fov_h: 30, fov_v: 24, board: B, port: 2}
+      - {id: C4, role: rear wide, pos: [-205, 97.5, 120], rpy: [0, -4, 180], fov_h: 118, fov_v: 94, board: B, port: 1}
+      - {id: C5, role: rear long range, pos: [-205, -97.5, 120], rpy: [0, 0, 180], fov_h: 30, fov_v: 24, board: B, port: 2}
     spare_ports: {board: B, ports: [3, 4]}
   gnss_antennas:  # pos is the middle of the housing, size as mounted along kit x, y, z. In line with the car, main at the rear: heading offset 0
     - {id: A0, model: u-blox ANN-MB2-00, role: main, connector: RK-NAV J2, pos: [-118, 0, 169.75], size: [92.9, 108.5, 24.7], mass_kg: 0.26}
@@ -143,7 +143,7 @@ boards:                           # these five are finished on paper, RK-PWR as 
   RK-CAR:
     title: Compute carrier
     size: [180.1, 100.1]
-    thickness: 1.71          # before ECO-18. The job file in fab/ says 1.694. To change it, set top_z of RK-NET below to 55.62 in the same step: mechanical/cad/params.py checks that both fit
+    thickness: 1.694         # job file in electronics/rk-car/fab. top_z of RK-NET below follows from it, mechanical/cad/params.py checks that both fit
     layers: 10
     mass_kg: 0.165
     origin: derived from the Antmicro Jetson AGX Thor baseboard 1.1.3 (Apache-2.0) with an engineering change list
@@ -198,7 +198,7 @@ boards:                           # these five are finished on paper, RK-PWR as 
 carrier_to_kit: {x0: 97, y0: 157}
 board_layout_in_carrier_coords:
   RK-CAR: {x: [59.88, 239.98], y: [53.66, 153.76], top_z: 67.31, level: carrier}
-  RK-NET: {x: [46, 110], y: [72, 222], top_z: 55.60, level: 10 mm below the carrier}
+  RK-NET: {x: [46, 110], y: [72, 222], top_z: 55.62, level: 10 mm below the carrier}
   RK-CAM4-A: {x: [-24, 51], y: [69.7, 129.7], top_z: 67.31, level: carrier, turned_deg: 0, jacks: front, cable: 50 way 0.5 mm flat cable to carrier J11}
   RK-CAM4-B: {x: [179.9, 239.9], y: [-29, 46], top_z: 67.31, level: carrier, turned_deg: 90, jacks: right, cable: 50 way 0.5 mm flat cable to carrier J10}      # clockwise, seen from the top
   RK-PWR: {x: [120, 280], y: [157, 247], top_z: 53.6, level: 'floor, underside 6 mm above it'}
@@ -264,7 +264,7 @@ interfaces:
   pps:          {to: 'I210 SDP0 on RK-NET, RK-CAR J18 G13 (GPIO57) and J18 H13 (CAN2_DIN, through 1 kohm)', edge: rising}
   fsync:        {from: 'RK-NET J8, J9', to: RK-CAM4 FSYNC input, connector: JST SH 1x4, pins: '1 FSYNC (3.3 V), 2 GND, 3 GND, 4 not connected'}
   camera_coax:  {from: RK-CAM4 FAKRA ports J2 to J5, to: each camera, connector: FAKRA code Z, impedance_ohm: 50}
-  gnss_coax:    {from: 'RK-NAV J2 (main), J3 (heading)', connector: 'SMA jack, straight, on the underside. Plug of the cable open: rk-nav/DESIGN.md asks for a straight one, the CAD has an angled one of 13 mm', impedance_ohm: 50, antenna_supply_v: 3.3}
+  gnss_coax:    {from: 'RK-NAV J2 (main), J3 (heading)', connector: 'SMA jack, straight, on the underside. Plug of the cable: angled, 13 mm high at most. A straight plug does not fit into the cup', impedance_ohm: 50, antenna_supply_v: 3.3}
   uplink_eth:   {from: RK-CAR J12 SFP+ cage with 10GBASE-T module, to: connector of the pod, data: 10GBASE-T with fallback to 1000BASE-T}
 
 time_sync:
@@ -283,7 +283,7 @@ environment:
   stress_case_c: 50               # analyses report this case beside 45
   storage_c: [-40, 85]
   solar_w_m2: 1000
-  box_air_target_c: 70            # at 45 C ambient. Needs gap pads and one small internal fan, both are not in the CAD
+  box_air_target_c: 70            # at 45 C ambient, with the gap pads and the small fan inside the housing
 loads:
   braking_g: 0.8
   accel_g: 0.5
@@ -302,7 +302,7 @@ loads:
 thermal:                          # design E of mechanical/pod/cooling.md
   heatsink: {base: [242, 221.6, 10], centre: [1, 18], fin_height: 36, fin_thickness: 1.6, fin_pitch: 5.0, material: 6063}      # fins stand on the lid, the module sits below
   module_c_at_stress_case: {T4000: 70, T5000: 75}      # plate temperature, CALC, error about 5 K
-  fans: {qty: 2, model: Sanyo Denki 9WPA0824P4G001, size: [80, 80, 25], centre: [-192.5, 41, 99], v: 24, supply_v: [21.6, 26.4], power_w: 8.64, sealing: IP68, rated_c: [-20, 70], mass_kg: 0.145, note: 'second fan at -y. Below -20 C firmware keeps them off. Rated range EX'}
+  fans: {qty: 2, model: Sanyo Denki 9WPA0824P4G001, size: [80, 80, 25], centre: [-192.5, 40.3, 99], v: 24, supply_v: [21.6, 26.4], power_w: 8.64, sealing: IP68, rated_c: [-20, 70], mass_kg: 0.145, note: 'second fan at -y. Below -20 C firmware keeps them off. Rated range EX'}
   air_flow_m3h: 80                # both fans, CALC, error about 20 percent
   module_limit_one_fan_w: {T4000: 86, T5000: 115}
   both_fans_stopped: orderly shutdown when the car stands

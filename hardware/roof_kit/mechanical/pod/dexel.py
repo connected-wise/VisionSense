@@ -55,6 +55,12 @@ def _pairs(z, s, start, n, a, b, st2):
             z[j + 1], s[j + 1] = zz, ss
         d = 0
         for i in range(i0, i1):
+            d += s[i]
+        twice = d != 0                                   # a line that meets the edge between two triangles counts a face twice
+        d = 0
+        for i in range(i0, i1):
+            if twice and i > i0 and s[i] == s[i - 1] and z[i] - z[i - 1] < 1e-5:
+                continue
             if s[i] < 0:
                 if d == 0:
                     a[m] = z[i]
@@ -65,6 +71,12 @@ def _pairs(z, s, start, n, a, b, st2):
                     b[m] = z[i]
                     m += 1
                 d = max(d, 0)
+        if d > 0:                                        # a face is missing, the line runs exactly along a wall: solid up to the last face
+            for i in range(i1 - 1, i0 - 1, -1):
+                if s[i] > 0 and z[i] > a[m]:
+                    b[m] = z[i]
+                    m += 1
+                    break
     st2[n] = m
     return m
 
@@ -182,6 +194,43 @@ def spill(vox):
                     nxt[q] = head[e]
                     head[e] = q
     return lev
+
+
+@njit(cache=True)
+def spill_tilted(vox, hx, hz, nx_, ny_, dh=.25):
+    """The same for a tilted pod. nx_, ny_: x and y part of the direction up. Returns the depth of the water above every free cell in mm, 0 where it runs away."""
+    nx, ny, nz = vox.shape
+    up = math.sqrt(1 - nx_ * nx_ - ny_ * ny_)
+    lo = min(0.0, nx_ * hx * nx) + min(0.0, ny_ * hx * ny)
+    nb = int((abs(nx_) * hx * nx + abs(ny_) * hx * ny + up * hz * nz) / dh) + 3
+    lev = np.full((nx, ny, nz), -1, np.int32)
+    head, nxt = np.full(nb, -1, np.int64), np.empty(nx * ny * nz, np.int32)
+    for i in range(nx):
+        for j in range(ny):
+            for k in range(nz):
+                if (i == 0 or j == 0 or k == 0 or i == nx - 1 or j == ny - 1) and vox[i, j, k] == 0:
+                    h = int((i * hx * nx_ + j * hx * ny_ + k * hz * up - lo) / dh)
+                    c = (i * ny + j) * nz + k
+                    lev[i, j, k], nxt[c], head[h] = h, head[h], c
+    for h in range(nb):
+        while head[h] >= 0:
+            c = head[h]
+            head[h] = nxt[c]
+            i, j, k = c // (ny * nz), c // nz % ny, c % nz
+            for d in range(6):
+                x, y, z = i + (d == 0) - (d == 1), j + (d == 2) - (d == 3), k + (d == 4) - (d == 5)
+                if 0 <= x < nx and 0 <= y < ny and 0 <= z < nz and vox[x, y, z] == 0 and lev[x, y, z] < 0:
+                    e = max(h, int((x * hx * nx_ + y * hx * ny_ + z * hz * up - lo) / dh))
+                    q = (x * ny + y) * nz + z
+                    lev[x, y, z], nxt[q], head[e] = e, head[e], q
+    out = np.zeros((nx, ny, nz), np.float32)
+    for i in range(nx):
+        for j in range(ny):
+            for k in range(nz):
+                if lev[i, j, k] >= 0:
+                    t = lev[i, j, k] * dh - (i * hx * nx_ + j * hx * ny_ + k * hz * up - lo)
+                    out[i, j, k] = t if t > .5 else 0.0
+    return out
 
 
 class Dexel:

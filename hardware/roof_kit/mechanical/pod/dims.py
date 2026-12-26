@@ -42,7 +42,7 @@ XR, XF = map(float, P.POD['inside_x'])  # inside faces of the sealed space, rear
 FACE = (A + B - CH) / math.sqrt(2)      # distance of the corner faces from the axis
 FAN = P.SPEC['thermal']['fans']         # 14 mm behind the bay wall, 1 mm in front of the grille
 FAN_X = (FAN['centre'][0] - FAN['size'][2] / 2, FAN['centre'][0] + FAN['size'][2] / 2)
-FAN_Y, FAN_Z = 40.3, float(FAN['centre'][2])
+FAN_Y, FAN_Z = float(FAN['centre'][1]), float(FAN['centre'][2])
 BAY = 81.0                              # half width of the fan bay
 
 # ------------------------------------------------------------------ sensors and connector
@@ -56,16 +56,9 @@ PAD = float(P.POD['radar_gap'])         # gap around a radar in its pocket
 SHELF_T, STANDOFF = 2.0, 4.0            # shelf and standoffs under the camera boards
 CAMP, CAMR, PULL = (-183.0, 29.0), 16.0, math.radians(35)      # cam lever: pivot (x, z), radius at the contact point, force direction from vertical
 
-# ------------------------------------------------------------------ values that differ from spec/spec.yaml until it is updated
-# (name in the spec, value there, value in this model, reason). params.py applies PENDING where the board layout is concerned.
-_r = 49.5                               # the posts stand further out than in the spec, so that their screws are free beside the lidar
-POSTS = [(sx * 20.0, sy * round(math.sqrt(_r ** 2 - 20 ** 2), 2)) for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1))]
-CONN = (-80.0, -B, 70.0)                # connector: centre on the outside of the right side wall
-PENDING = [
-    ('pod.lidar_support.posts', SUP['posts'], [list(p) for p in POSTS], 'top screws of the posts must be reachable beside the lidar'),
-    ('thermal.fans.centre', FAN['centre'], [FAN['centre'][0], FAN_Y, FAN_Z], 'fan bay 162 mm wide, room for the wall beside the rear cameras'),
-    ('interfaces.vehicle.pos', P.SPEC['interfaces']['vehicle']['pos'], list(CONN), 'at the old place the hole cuts the R4 pocket and the fan bay'),
-    *P.PENDING]
+# ------------------------------------------------------------------ lidar posts and connector
+POSTS = [(float(x), float(y)) for x, y in SUP['posts']]                  # on a circle of radius 49.5, so that their screws are free beside the lidar
+CONN = tuple(float(v) for v in P.SPEC['interfaces']['vehicle']['pos'])   # centre on the outside of the right side wall
 
 # ------------------------------------------------------------------ housing details
 RIM_W, RIM_T = 16.0, 5.0                # land for the lid: width from the lid edge, thickness
@@ -79,8 +72,13 @@ WELL_W = dict(C0=14.0, C1=14.0, C2=17.0, C3=17.0, C4=13.0, C5=13.0)      # half 
 WELL_TOP, WELL_R = 139.0, 7.0           # upper end of the camera wells below the caps, corner radius
 LEDGE, FOOT_X = 104.0, -14.0            # seat of the camera holder: height, reach from the front of the well
 CAP_T = 4.0                             # caps on the wells
-WIN = dict(seat=1.7, glue=.3, t=2.0, half=16.0, r=5.0, land=11.5)      # window, from the front of the lens: seat plane, glue gap, glass, recess, free opening behind it
-DRIVE_PAD, GEL = 2.1, .6
+# window, from the front of the lens: seat plane, glue gap, glass, half width of the recess and its corner radius, half width of the pocket behind it, half width of the clear field inside the black print. The recess has a chamfer of 0.5 mm
+WIN = dict(seat=2.2, glue=.3, t=2.0, half=17.2, r=5.0, land=15.0, clear=14.8)
+# shift of the clear field and of the glass against the lens, seen from behind the camera: left, up. The side cameras look down, the glass of the rear ones keeps away from the fan bay
+WIN_AT = {q: ((0.0, 0.0), (0.0, 0.0)) for q in CAM} | {q: ((0.0, -2.4), (0.0, -2.4)) for q in ('C2', 'C3')} | {q: ((s * 1.2, 0.0), (s * 2.1, 0.0)) for q, s in (('C4', -1), ('C5', 1))}
+LENS_R = 7.6                            # barrel of the lens at its front
+PUPIL = (5.0, .5)                       # demand on the lens: entrance pupil at most this far behind its front and this far off its axis
+DRIVE_PAD, GEL = 2.1, 1.0               # gel over the module: nominal gap, see README.md for the measurement in every unit
 
 
 def outline(off):
@@ -170,7 +168,24 @@ LID = SEAT.buffer(-LID_GAP, 24)
 RIM_OPEN = LID.buffer(-RIM_W, 24)                       # opening inside the land
 SEAL = LID.buffer(-SEAL_AT, 24)
 SCREW_LINE = LID.buffer(-SCREW_AT, 24)
-# Sealed space below the land. Only what a T-slot cutter reaches from above: 60 mm with a 16 mm neck through the lid opening, 30 mm with a 14 mm neck through the wells
+# Sealed space below the land, in three heights, so that the cutters reach it from above. check.py cuts it again with the tools below and compares.
 REACH = unary_union([RIM_OPEN.buffer(22.0, 24)] + [rnd(well_plan(q), convex=WELL_R).buffer(8.0, 24) for q in CAM])
 REACH = rnd(REACH, concave=15.0)
 CAVITY = largest(rnd(INSIDE.intersection(box(XR, -B, XF, B)).difference(WALLS_LOW).intersection(REACH), convex=R_CUT))
+for _g, _r in ((box(-A, 150, 0, B).union(box(-A, -B, 0, -150)), 14.0), (box(0, 140, A, B).union(box(0, -B, A, -140)), 30.0)):      # these corners lie further below the land: larger radius
+    CAVITY = largest(rnd(CAVITY.difference(_g).union(rnd(CAVITY, convex=_r).intersection(_g)), convex=R_CUT))
+Z_MID, Z_SLOT, Z_BOSS = 60.0, 74.0, 85.0      # up to the first height the whole plan view is open, above the second one the T-slot cutters work, above the third one they go round the bosses of the lid screws
+MILL = 6.0                              # radius of the end mill for the space below Z_SLOT, tilted by up to 45 degrees
+SLOTS = ((30.0, 8.0, 10.0), (22.0, 5.0, 8.0), (15.0, 6.0, 8.0))      # T-slot cutters: radius of the disc, radius of the neck, height of the disc. The small one also goes down through the wells of the side cameras
+
+
+def swept(free):
+    """What the T-slot cutters clear in the plan view of a height. The neck stays in the opening through which the disc came down, the disc in the free space."""
+    out = []
+    for r, n, _ in SLOTS:
+        for way in (RIM_OPEN, *(rnd(frame(q, WELL_X[0], FOOT_X, -WELL_W[q], WELL_W[q]), convex=WELL_R) for q in CAM)):
+            if way.buffer(-r).is_empty:
+                continue
+            c = free.buffer(-r, 24).intersection(way.buffer(-n, 24))
+            out += [g.buffer(r, 24) for g in (c.geoms if hasattr(c, 'geoms') else [c]) if not g.is_empty]
+    return largest(unary_union(out)).buffer(0)

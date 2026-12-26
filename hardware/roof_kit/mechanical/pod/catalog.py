@@ -5,14 +5,14 @@ basis of an order code: DS maker data that this project has on file, EX excerpt 
 import csv
 import re
 
-from hardware import A2, A4, all_screws
+from hardware import A2, A4, all_screws, kit_screws
 
 AL, ALS = 'EN AW-6061-T6', 'EN AW-5052 H32 sheet'
 ANO = 'hard anodised type III, 25 um, seal and earth faces masked'
 ANN = 'anodised 10 to 15 um, black'
 MADE = [  # number, name, pattern of the part names in the model, material, process, finish
     ('101', 'Housing', r'pod_body', AL, 'milled from a block 422 x 402 x 142 mm, 10 setups', ANO + ', light grey powder coat outside'),
-    ('102', 'Lid with fins', r'pod_lid|pod_fins', 'EN AW-6063-T6', 'milled from a plate 390 x 325 x 75 mm, 2 setups', ANN + ', bare below the seal and at the screws'),
+    ('102', 'Lid with fins', r'pod_lid|pod_fins', 'EN AW-6063-T6', 'milled from a plate 400 x 330 x 75 mm, 2 setups', ANN + ', bare below the seal and at the screws'),
     ('103', 'Cover sheet with side sheets', r'pod_lid_cover|pod_lid_side_.*', ALS + ' 1 mm', 'laser cut and bent, side sheets riveted', ANN),
     ('104', 'Lidar post', r'lidar_post_\d', AL, 'turned, threads', ANN),
     ('105', 'Lidar plate with collar', r'lidar_plate', AL, 'turned and milled', 'hard anodised, white powder coat on the visible faces'),
@@ -29,13 +29,11 @@ MADE = [  # number, name, pattern of the part names in the model, material, proc
     ('116', 'Camera holder 4 degrees', r'camera_c[04]_holder', AL, 'milled', ANN),
     ('117', 'Camera holder 0 degrees', r'camera_c[15]_holder', AL, 'milled', ANN),
     ('118', 'Camera holder 12 degrees', r'camera_c[23]_holder', AL, 'milled', ANN),
-    ('119', 'Camera window', r'window_c\d', 'chemically hardened glass 2 mm', 'cut and ground', 'antireflective on both sides, 420 to 680 nm'),
-    ('120', 'Window frame', r'bezel_c\d', 'PA12, black', 'printed or cut from 0.8 mm film', 'black, matt'),
+    ('119', 'Camera window', r'window(_print)?_c\d', 'chemically hardened glass 33.8 x 33.8 x 2 mm', 'cut and ground, black print on the inner face, three patterns: C0 C1, C2 C3, C4 C5', 'antireflective on both sides, 420 to 680 nm'),
     ('121', 'Cap of a front camera well with dome post', r'pod_lid_cap_c[01]', AL, 'milled', ANN),
     ('122', 'Cap of a rear camera well with dome post', r'pod_lid_cap_c[45]', AL, 'milled', ANN),
     ('123', 'Cap of a side camera well', r'pod_lid_cap_c[23]', AL, 'milled', ANN),
-    ('124', 'Light baffle', r'camera_c\d_baffle', 'black polyurethane foam, open cells', 'cut', 'none'),
-    ('125', 'Clamp foam for a camera', r'camera_c\d_foam', 'silicone foam, 25 % pressed', 'cut', 'none'),
+    ('124', 'Light baffle on the lens', r'camera_c\d_baffle', 'black polyurethane foam, open cells', 'cut', 'none'),
     ('126', 'Carrier of the front radar', r'radar_carrier_r0', ALS + ' 2 mm', 'laser cut, bent, two press nuts M4', ANN),
     ('127', 'Carrier of a corner radar', r'radar_carrier_r[1-4]', ALS + ' 2 mm', 'laser cut, bent, two press nuts M4', ANN),
     ('128', 'Fan shroud', r'fan_shroud', 'PA12', 'printed (MJF or SLS)', 'black'),
@@ -57,8 +55,9 @@ MADE = [  # number, name, pattern of the part names in the model, material, proc
     ('145', 'Rubber pad below a radar', r'radar_pad_r\d', 'EPDM sponge 4 mm, pressed to 3 mm', 'cut, glued to the floor of the pocket', 'none'),
     ('146', 'Foam in the trough below the fan shroud, set of 2', r'fan_foam', 'EPDM sponge, closed cells', 'cut', 'none'),
     ('147', 'Tape below an antenna, set of 4', r'gnss_tape_.*', 'acrylic foam tape 1.0 mm, black', 'cut', 'none'),
+    ('148', 'Clamp spring of a camera', r'camera_c\d_spring', 'stainless 1.4310, 0.4 mm', 'laser cut, bent', 'none'),
     ('201', 'Rail', r'rail_\d', AL + ', tube 40 x 40 x 3 mm', 'sawn, drilled', 'anodised 15 um, black'),
-    ('202', 'Clamp foot', r'foot_\d', AL + ', angle', 'sawn, drilled', 'anodised 15 um, black'),
+    ('202', 'Clamp over the rail', r'foot_\d', AL, 'milled, or sawn from an extruded section, drilled', 'anodised 15 um, black'),
     ('203L', 'Front hook, left', r'hook_0', AL, 'milled', ANN),
     ('203R', 'Front hook, right', r'hook_1', AL, 'milled', ANN),
     ('204', 'Liner of a hook, set of 4 pieces', r'hook_liner_\d', 'POM 1 mm, black', 'cut, glued', 'none'),
@@ -83,7 +82,11 @@ MADE = [  # number, name, pattern of the part names in the model, material, proc
     ('220', 'Rail end cap', r'rail_caps_\d', 'PA6, black', 'stock part 40 x 40 x 3 mm', 'none'),
     ('221', 'Sleeve in the rail', r'rail_sleeves_\d', 'stainless 1.4301', 'tube 10 x 1.8 mm, sawn to 37 mm', 'none'),
     ('222', 'Cable clamp', r'cable_clamps', 'stainless 1.4301 1.5 mm with rubber lined clip 21 mm', 'bent', 'black'),
+    ('225', 'Shim of a rear stop, 0.5 mm nominal', r'stop_shim_\d', 'stainless 1.4310', 'cut', 'none'),
     ('223', 'Spring and pin of the rear catch', r'rear_catch_spring', 'spring steel 1.2 mm, pin 6 mm', 'wound', 'zinc flake'),
+    ('224', 'Setting gauge for the rails', r'gauge', ALS + ' 5 mm', 'laser cut', 'orange, anodised'),
+    ('226', 'Carrying grip, plate', r'grip_\d', AL + ' 5 mm', 'laser cut, countersunk', ANN),
+    ('227', 'Rubber below a grip, set of 2', r'grip_pad_\d', 'EPDM 1 mm', 'cut, glued', 'none'),
 ]
 BOUGHT = [  # number, name, pattern, maker, order code, basis
     ('301', 'Lidar OS1', r'lidar_base|lidar_window|lidar_cap', 'Ouster', 'OS1-128, REV8 or REV7', 'DS'),
@@ -104,9 +107,9 @@ BOUGHT = [  # number, name, pattern, maker, order code, basis
     ('316', 'Pressure equalising membrane M12 x 1.5', r'pod_vent', 'Gore', 'PMF100585', 'EX'),
     ('317', 'Plug pair of a fan, sealed, M8, 4 ways', r'fan_plug_\d', '', '', 'OPEN'),
     ('318', 'Threaded insert M4 x 6 for plastic', r'fan_inserts', '', '', 'OPEN'),
-    ('319', 'T-bolt M8 x 25 with 60 mm nut, washer, lock nut', r't_bolt_\d', '', '', 'OPEN'),
+    ('319', 'T-bolt M8 x 30 with 60 mm nut, washer, lock nut', r't_bolt_\d', '', '', 'OPEN'),
     ('320', 'Rivet nuts M6 and M5, stainless', r'rivet_nuts_\d', '', '', 'OPEN'),
-    ('321', 'Sling 25 mm polyester, 20 kN, with snap hook', r'sling|sling_hook', '', '', 'OPEN'),
+    ('321', 'Sling 25 mm polyester, 20 kN, with snap hook and slide buckle', r'sling|sling_hook', '', '', 'OPEN'),
     ('322', 'Coax of a camera, 3.2 mm, both ends FAKRA', r'coax_c\d', 'made to length', 'mechanical/cable', 'OPEN'),
     ('323', 'Flat cable 50 ways, 0.5 mm, 50 mm, contacts on opposite sides', r'ffc_[ab]', 'Wuerth Elektronik', '687750050002', 'EX'),
     ('324', 'Lidar cable', r'lidar_cable', '', '', 'OPEN'),
@@ -117,7 +120,11 @@ BOUGHT = [  # number, name, pattern, maker, order code, basis
     ('329', 'Earth stud M5 x 20 with two nuts', r'ground_stud', '', '', 'OPEN'),
     ('330', 'Spacer M2.5, 8 mm, comes with the carrier', r'rk_car_spacers', '', '', 'DS'),
     ('333', 'Stud M2.5 x 12 in the spacer below the SFP cage', r'rk_car_pin', 'any', 'ISO 4026 M2.5 x 12', 'DS'),
-    ('334', 'Hexagon spacer M3 x 25 with stud 6 mm, stainless, for the covered corner of RK-PWR', r'rk_pwr_post', '', '', 'OPEN'),
+    ('334', 'Hexagon spacer M3 x 20 with stud 6 mm, stainless, for the covered corner of RK-PWR', r'rk_pwr_post', '', '', 'OPEN'),
+    ('335', 'Cable of a radar, sheath sealed and cut behind the gland, four single wires to the plug', r'radar_cable_r\d', 'made to length', 'mechanical/cable', 'OPEN'),
+    ('336', 'Stud M2.5 x 10 in the covered floor boss of RK-NET', r'rk_net_pin', 'any', 'ISO 4026 M2.5 x 10', 'DS'),
+    ('337', 'Plug screw M8 x 10 with seal in the threads of the grips', r'lift_plugs', '', 'ISO 4026 M8 x 10', 'ASM'),
+    ('338', 'Bow handle, 120 mm between the screws', r'grip_handle_\d', '', '', 'OPEN'),
     ('331', 'Heat gel, 7.5 W/mK or more', r'gel_module', '', '', 'OPEN'),
     ('332', 'Dowel pin 3 x 8 mm for a camera holder', r'camera_pins', '', 'ISO 8734', 'ASM'),
     ('401', 'RK-CAR with module', r'rk_car(_parts.*)?|jetson.*', '', 'electronics/rk-car', 'DS'),
@@ -126,8 +133,14 @@ BOUGHT = [  # number, name, pattern, maker, order code, basis
     ('404', 'RK-CAM4', r'rk_cam4_[ab](_parts.*)?', '', 'electronics/rk-cam4', 'DS'),
     ('405', 'RK-NAV', r'rk_nav(_parts.*)?', '', 'electronics/rk-nav', 'DS'),
 ]
-SETS = {'301': 3, '302': 2, '303': 2, '305': 2, '308': 2, '102': 2, '103': 3, '321': 2}      # model parts that make one piece of the list
-COUNT = {'114': 1, '134': None, '328': 10, '330': 5, '332': 6, '318': 8, '320': None, '221': 12, '220': 2, '222': 2}
+SETS = {'301': 3, '302': 2, '303': 2, '305': 2, '308': 2, '102': 2, '103': 3, '321': 2, '119': 2}      # model parts that make one piece of the list
+COUNT = {'114': 1, '134': None, '328': 10, '330': 5, '332': 6, '318': 8, '337': 4, '320': None, '221': 12, '220': 2, '222': 2}
+
+
+EXTRA = [  # number, name, quantity, material, process, finish, kg each: small parts of the assembly that the model does not show
+    ('149', 'Shim below the lever shoe, set of 0.05, 0.1, 0.1 and 0.2 mm', 2, 'stainless 1.4310', 'cut', 'none', .002),
+    ('150', 'Shim plate 98 x 84 x 0.5 mm over the module, used when the gel gap is above 1.5 mm', 1, ALS, 'cut', 'none', .011),
+    ('228', 'Shims for a rear stop, set of 0.1, 0.2 and 0.5 mm', 2, 'stainless 1.4310', 'cut', 'none', .008)]
 
 
 def find(name):
@@ -140,7 +153,8 @@ def find(name):
 def rows(ps):
     """One row per part number: number, name, quantity, material, process, finish, mass of one, maker, order code, basis."""
     out, seen = [], set()
-    skip = {'crossbar_0', 'crossbar_1'} | {s.name for s in all_screws()}
+    screws = all_screws() + [s for s in kit_screws() if any(p.name == s.name for p in ps)]
+    skip = {'crossbar_0', 'crossbar_1'} | {s.name for s in screws}
     for made, table in ((True, MADE), (False, BOUGHT)):
         for r in table:
             q = [p for p in ps if re.fullmatch(r[2], p.name) and p.name not in skip]
@@ -150,7 +164,7 @@ def rows(ps):
             kg = sum(p.kg() for p in q)
             if r[0] in ('401', '402', '403', '404', '405'):
                 n = 2 if r[0] == '404' else 1
-            elif r[0] in ('114', '134', '221', '220', '222', '328', '330', '332', '318'):
+            elif r[0] in ('114', '134', '221', '220', '222', '328', '330', '332', '318', '337'):
                 n = sum(len(p.shape.Solids()) for p in q)
             elif r[0] == '204' or r[0] == '320':
                 n = 2
@@ -160,11 +174,12 @@ def rows(ps):
                 n = max(1, round(len(q) / SETS.get(r[0], 1)))
             base = [f'RK1-{r[0]}', r[1], n]
             out.append(base + ([r[3], r[4], r[5]] if made else ['', 'bought', '']) + [f'{kg / n:.4f}'] + (['', '', ''] if made else [r[3], r[4], r[5]]))
+    out += [[f'RK1-{n}', name, q, m, how, fin, f'{kg:.4f}', '', '', ''] for n, name, q, m, how, fin, kg in EXTRA]
     miss = [p.name for p in ps if p.name not in seen and p.name not in skip]
     if miss:
         raise ValueError(f'parts without a number: {miss}')
     from hardware import solid
-    for i, s in enumerate(all_screws()):
+    for i, s in enumerate(screws):
         kg = next(p.kg() for p in ps if p.name == s.name) / len(s.at)
         note = f'{s.use}; {s.torque:g} Nm, {s.lock}' + (f'; washer {s.washer:g} mm' if s.washer else '') + ('; with washer and lock nut' if s.into == 'nut' else '')
         out.append([f'RK1-{501 + i}', f'Screw: {note}', len(s.at), s.mat, 'bought', '', f'{kg:.4f}', 'any', s.order, 'DS'])

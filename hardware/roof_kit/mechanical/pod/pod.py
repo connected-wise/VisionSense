@@ -33,18 +33,20 @@ from mounts import rear_grille          # noqa: F401
 from shape import *                     # noqa: F401
 from top import COLLAR, PROFILE, antenna_plate, cover, dome, dome_solid, intake_mesh, lid, lidar_plate, nav_cover      # noqa: F401
 
-STAGE = [  # steps of the assembly: number, what happens, pattern of the parts that go in
-    (0, 'rails on the car', r'crossbar_\d|rail_.*|foot_.*|t_bolt_\d|hook_.*|rear_stop_.*|stop_liner_\d|clamp_.*|lever_.*|cam_\d|stop_pin_\d|rear_tie.*|tie_plate_.*|rear_catch.*|pads_\d|rivet_nuts_\d|cable_clamp.*|foot_screws'),
-    (1, 'housing with windows, connector, cable glands, membrane, inserts, shoes', r'pod_body|window_.*|bezel_.*|connector.*|pod_gland_.*|pod_vent|pod_shoe.*|ground_stud|type_plate|wordmark_.*|pod_seam|camera_pins|tie_base.*'),
-    (2, 'RK-PWR and its pads, slid in below the land', r'rk_pwr.*|pad_p1[012]'),
-    (3, 'RK-NET, its pads and its spacer', r'rk_net.*|pad_p[678]'),
-    (4, 'pads and drive, RK-CAR without the module', r'rk_car.*|pad_p[123]|pad_drive.*'),
+# Steps of the assembly: number, what happens, pattern of the parts that go in. The cables that pass the lid (lidar, power of the lidar, RK-NAV) hang in the loose glands of the lid
+# from the start, because their plugs do not pass a gland. A cable stands here at the step after which it has its last form.
+STAGE = [
+    (0, 'rails on the car', r'crossbar_\d|rail_.*|foot_.*|t_bolt_\d|hook_.*|rear_stop_.*|stop_(liner|shim)_\d|clamp_.*|lever_.*|cam_\d|stop_pin_\d|rear_tie.*|tie_plate_.*|rear_catch.*|pads_\d|rivet_nuts_\d|cable_clamp.*'),
+    (1, 'housing with windows, connector, cable glands, membrane, inserts, shoes', r'pod_body|window_.*|connector.*|pod_gland_.*|pod_vent|pod_shoe.*|ground_stud|type_plate|wordmark_.*|pod_seam|camera_pins|tie_base.*|lift_plugs|rk_net_pin'),
+    (2, 'lid beside the housing with its three cables in the loose glands. RK-PWR and its pads, slid in below the land, all its plugs with the one for the lidar', r'rk_pwr.*|pad_p1[012]'),
+    (3, 'RK-NET on its spacer and its pin, not tight, plugs of the lidar and of RK-NAV', r'rk_net.*|pad_p[678]'),
+    (4, 'pads and drive, RK-CAR without the module with both flat cables plugged in from below, then the three screws of RK-NET', r'rk_car.*|pad_p[123]|pad_drive.*|ffc_.*'),
     (5, 'module on RK-CAR', r'jetson.*'),
     (6, 'shelves of the camera boards, inside fan', r'cam_shelf.*|fan_inside.*|pad_p9.*'),
     (7, 'camera boards', r'rk_cam4.*'),
-    (8, 'flat cables, wires, coax down to the wells', r'ffc_.*|coax_.*'),
+    (8, 'flat cables on the camera boards, wires, coax down to the wells', r'coax_.*'),
     (9, 'cameras in their holders, from above', r'camera_.*'),
-    (10, 'lid with seal, gel and pads', r'pod_lid|pod_fins|pod_lid_seal|pod_lid_screws|gel_module|pad_p4|pad_p5|pad_p14|pod_lid_gland.*'),
+    (10, 'lid with seal, gel and pads, its cables pulled up through the glands, then the glands tight', r'pod_lid|pod_fins|pod_lid_seal|pod_lid_screws|gel_module|pad_p4|pad_p5|pad_p14|pod_lid_gland.*'),
     (11, 'fans with shroud and grille, from behind', r'fan_.*|rear_grille.*'),
     (12, 'spacers, cover sheet, lidar posts', r'pod_lid_cover|pod_lid_side_.*|pod_lid_plugs|pod_lid_spacer_\d|pod_lid_studs|lidar_post_\d|gnss_post_\d'),
     (13, 'radars on their carriers, from outside', r'radar_.*'),
@@ -77,6 +79,7 @@ def build(ctx=True):
     for q, (p, d, m) in Q.GL.items():
         add(f'pod_gland_{q.lower()}', 'box', M.gland(p, d, m, 15 if m == 12 else 20, 8 if m == 12 else 10), 'black', 'pa12', 'bought')
     add('pod_vent', 'box', M.vent(*Q.VENT[:2]), 'black', 'pa12', 'bought')
+    add('lift_plugs', 'box', comp([cyl((x, sy * (B - .6), z), (0, -sy, 0), CORE_M8, 10) for x, z in Q.LIFT_X for sy in (1, -1)]), 'steel', 'stainless', 'bought')
     add('ground_stud', 'box', I.ground_stud(), 'steel', 'stainless', 'bought')
     add('type_plate', 'box', bx(30, 90, -18, 18, Z0 - .01, Z0 + .29), 'alu', '5052', 'cut')
     sp, ss = H.shoe()
@@ -132,9 +135,9 @@ def build(ctx=True):
         n = q.lower()
         add(f'window_{n}', 'mounts', M.window(q), 'window', 'glass', 'cut')
         add(f'window_glue_{n}', 'mounts', M.glue(q), 'black', 'silicone', 'cut')
-        add(f'bezel_{n}', 'skin', M.bezel(q), 'black', 'pa12', 'printed')
+        add(f'window_print_{n}', 'mounts', M.window_print(q), 'black', 'none', 'cut', mass=0)
         add(f'camera_{n}_holder', 'mounts', M.holder(q), 'alu', '6061', 'machined')
-        add(f'camera_{n}_foam', 'mounts', M.foam(q), 'gel', 'epdm', 'cut', mass=.0003)
+        add(f'camera_{n}_spring', 'mounts', M.spring(q), 'steel', 'stainless', 'sheet')
         add(f'camera_{n}_baffle', 'mounts', M.baffle(q), 'rubber', 'none', 'cut', mass=.0001)
         add(f'camera_{n}_plug', 'cabling', M.camera_plug(q), 'black', 'pa12', 'bought', mass=.004)
         add(f'pod_lid_cap_{n}', 'box', M.cap(q), 'alu', '6061', 'machined')
@@ -143,12 +146,12 @@ def build(ctx=True):
     for q in RAD:
         add(f'radar_carrier_{q.lower()}', 'mounts', M.radar_carrier(q), 'alu', '5052', 'sheet')
         add(f'radar_pad_{q.lower()}', 'mounts', M.radar_pad(q), 'rubber', 'epdm', 'cut', mass=.0004)
+        add(f'radar_cable_{q.lower()}', 'cabling', N.radar_cable(q), 'black', mass=.006)
     # connector and cables
     c, g = N.connector()
     add('connector', 'box', c, 'steel', mass=.09)
     add('connector_gasket', 'box', g, 'rubber', 'silicone', 'bought')
     add('cable_plug', 'cabling', N.plug(), 'grey', mass=.12)
-    add('cable', 'cabling', N.cable(), 'black', mass=.5)
     for q, p in N.coax().items():
         add(f'coax_{q.lower()}', 'cabling', N.tube(p, N.COAX_R, N.COAX_D), 'black', mass=round(N.length(p, N.COAX_R) * 2.0e-5, 4))
     for w in 'AB':
@@ -164,6 +167,7 @@ def build(ctx=True):
     add('rk_net_spacer', 'box', I.net_spacer(), 'gold', 'steel', 'bought')
     add('rk_car_spacers', 'box', I.car_spacers(), 'steel', 'steel', 'bought')
     add('rk_car_pin', 'box', I.car_pin(), 'steel', 'stainless', 'bought')
+    add('rk_net_pin', 'box', I.net_pin(), 'steel', 'stainless', 'bought')
     add('rk_pwr_post', 'box', I.pwr_post(), 'gold', 'steel', 'bought')
     add('fan_inside', 'box', I.inside_fan(), 'black', mass=.09)
     add('tie_bases', 'box', I.tie_bases(), 'black', 'pa12', 'bought')
@@ -178,7 +182,9 @@ def build(ctx=True):
         add(f'hook_{i}', 'rails', m(H.hook()), 'grey', '6061', 'machined')
         add(f'hook_liner_{i}', 'rails', m(H.hook_liner()), 'black', 'pa12', 'cut')
         add(f'rear_stop_{i}', 'rails', m(H.rear_stop()), 'grey', '6061', 'machined')
-        add(f'stop_liner_{i}', 'rails', m(H.stop_liner()), 'black', 'pa12', 'cut')
+        a, b = H.stop_liner()
+        add(f'stop_liner_{i}', 'rails', m(a), 'black', 'pa12', 'cut')
+        add(f'stop_shim_{i}', 'rails', m(b), 'steel', 'stainless', 'cut')
         add(f'clamp_{i}', 'rails', m(H.lever_base()), 'grey', 'steel', 'machined')
         a, b = H.lever_pins()
         add(f'lever_pin_{i}', 'rails', m(a), 'steel', 'steel', 'turned')
@@ -189,33 +195,57 @@ def build(ctx=True):
         add(f'tie_plate_{i}', 'rails', m(H.tie_plate()), 'grey', '6061', 'cut')
         add(f'tie_plate_pad_{i}', 'rails', m(H.tie_plate_pad()), 'yellow', 'fr4', 'cut')
         add(f'pads_{i}', 'rails', m(H.pads()), 'rubber', 'epdm', 'cut')
-    k = 0
-    for x in H.FOOT_X:
-        for sy in (1, -1):
-            for s in (1, -1):
-                add(f'foot_{k}', 'rails', H.mirror(H.foot(x, s), sy), 'grey', '6061', 'cut')
-                add(f't_bolt_{k}', 'rails', H.mirror(H.t_bolt(x, s), sy), 'steel', 'stainless', 'bought')
-                k += 1
     add('rear_tie', 'rails', H.rear_tie(), 'grey', '6061', 'machined')
     a, b = H.rear_catch()
     add('rear_catch', 'rails', a, 'steel', 'stainless', 'machined')
     add('rear_catch_tab', 'rails', b, 'orange', 'stainless', 'sheet')
     add('rear_catch_spring', 'rails', H.catch_spring(), 'steel', 'steel', 'bought')
-    add('cable_clamps', 'rails', N.cable_clamps(), 'steel', 'stainless', 'sheet')
-    a, b = H.sling()
-    add('sling', 'cabling', a, 'black', mass=.06)
-    add('sling_hook', 'cabling', b, 'steel', mass=.05)
+    for q in on_bars(None, ctx):
+        add(*q[:3], **q[3])
     for s in hardware.all_screws():
         add(s.name, s.group, hardware.solid(s), 'steel', mass=round(hardware.steel_mass(s), 5))
-    if ctx:
-        for i, x in enumerate((P.SPREAD / 2, -P.SPREAD / 2)):
-            add(f'crossbar_{i}', 'crossbars', H.crossbar(x), 'black')
     for p in REG:
         p.pid = catalog.find(p.name)
     return REG
 
 
-POD_ONLY = ('crossbars', 'rails')
+def on_bars(spread=None, ctx=True):
+    """Parts whose place depends on the distance of the crossbars: (name, group, shape, further values for add())."""
+    out, k, j = [], 0, 0
+    for x in H.foot_x(spread):
+        for sy in (1, -1):
+            out.append((f'foot_{j}', 'rails', H.mirror(H.foot(x), sy), dict(color='grey', mat='6061', made='machined')))
+            j += 1
+            for s in (1, -1):
+                out.append((f't_bolt_{k}', 'rails', H.mirror(H.t_bolt(x, s), sy), dict(color='steel', mat='stainless')))
+                k += 1
+    a, b = H.sling(spread)
+    out += [('cable_clamps', 'rails', N.cable_clamps(spread), dict(color='steel', mat='stainless', made='sheet')), ('cable', 'cabling', N.cable(spread), dict(color='black', mass=.5)),
+            ('sling', 'cabling', a, dict(color='black', mass=.08)), ('sling_hook', 'cabling', b, dict(color='steel', mass=.05))]
+    if ctx:
+        out += [(f'crossbar_{i}', 'crossbars', H.crossbar(x), dict(color='black')) for i, x in enumerate(H.foot_x(spread))]
+    return out
+
+
+def kit_parts():
+    """Parts of the kit that do not stay on the car: setting gauge for the rails, carrying grips. Not in build(), so not in the renderings."""
+    n = len(REG)
+    add('gauge', 'kit', H.gauge(), 'orange', '5052', 'cut')
+    for i, sy in enumerate((1, -1)):
+        add(f'grip_{i}', 'kit', H.mirror(H.grip(), sy), 'grey', '6061', 'cut')
+        add(f'grip_pad_{i}', 'kit', H.mirror(H.grip_pad(), sy), 'rubber', 'epdm', 'cut')
+        add(f'grip_handle_{i}', 'kit', H.mirror(H.grip_handle(), sy), 'black', '6061', 'bought')
+    for s in hardware.kit_screws():
+        add(s.name, s.group, hardware.solid(s), 'steel', mass=round(hardware.steel_mass(s), 5))
+    out = REG[n:]
+    del REG[n:]
+    for p in out:
+        p.pid = catalog.find(p.name)
+    return out
+
+
+CORE_M8 = hardware.CORE['M8'] / 2 - .03
+POD_ONLY = ('crossbars', 'rails', 'kit')
 OFF_POD = ('cable', 'cable_plug', 'sling', 'sling_hook')      # stay on the car
 
 
@@ -242,16 +272,15 @@ def measured(ps):
 if __name__ == '__main__':
     ps = build()
     print('Values that spec/spec.yaml must take over from this model:')
-    for n, old, new, why in PENDING:
-        print(f'  {n}: {old} -> {new} ({why})')
     for n, a, b, d in measured(ps):                     # before the export: a mesh on the shapes widens their bounding boxes
         if abs(a - b) > d:
             print(f'  {n}: {b} -> {a:.2f}')
     if '--step' in sys.argv:
         import stepfiles
-        for n, b in stepfiles.write_all(ps):
+        kit = kit_parts()
+        for n, b in stepfiles.write_all(ps, kit):
             print(f'  step/{n}: {b / 1e6:.2f} MB')
-        catalog.write(ps, HERE / 'parts.csv')
+        catalog.write(ps + kit, HERE / 'parts.csv')
     for a in sys.argv[1:]:
         if a.endswith('.glb'):
             import export as X

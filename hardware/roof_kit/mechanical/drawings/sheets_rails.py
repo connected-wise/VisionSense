@@ -42,7 +42,7 @@ def cut(s, parts, d, k, at, plane, title='', sub='', label=8.0, clip=None, origi
 
 # ---------------------------------------------------------------- RK1-DR-07
 def assembly(d):
-    s = sheet(7, 'Rails, assembly', 1, 7, '1:4', 'RK1-201 to 223')
+    s = sheet(7, 'Rails, assembly', 1, 8, '1:4', 'RK1-201 to 225')
     ps = [p.shape for p in d.parts.values() if p.group == 'rails']
     X = 148
     t = View(s, 'above', .25, (X, 208))
@@ -50,13 +50,13 @@ def assembly(d):
     L, fx, k = RAIL['l'] / 2, P.SPREAD / 2, .25
     y0, y1 = HO.Y0, HO.Y1
     t.wide(-L, L, 20.5, to=y1)
-    t.wide(-fx, fx, 15, to=y1 + 24, suf=', set to the spacing of the crossbars')
+    t.wide(-fx, fx, 15, to=y1 + 24, suf=f', from {num(HO.SPREADS[0])} to {num(HO.SPREADS[2])}, the clamps slide on the rail')
     t.high(-y0, y0, 5, '±0.3', to=L)
     t.high(-y1, y1, 11.5, to=L)
     xd = X - 74
     for a, b in ((y1 + 14, y0 - 14), (y0 - 14, 14 - y0), (14 - y0, -y1 - 14)):
         t.high(a, b, 0, to=-fx + 14, at=xd)
-    t.ordinate([(x, 0, 0) for x in (*HO.CLAMP_X, CAMP[0], *HO.HOOK_X, -fx, fx, HO.PAD_X[0])], (0, 0, 0), -1, 9)
+    t.ordinate([(x, 0, 0) for x in (*HO.CLAMP_X, CAMP[0], *HO.HOOK_X, HO.PAD_X[0])], (0, 0, 0), -1, 9)
     s.view_label(X, 281.5, 'Seen from above, front of the car at right')
     v = View(s, 'right', k, (X, 113))
     v.solids(ps, w=.22)
@@ -74,22 +74,23 @@ def assembly(d):
         bal(*a)
     s.table(290, 284, [('RK1-', 12), ('Name', 45), ('Qty', 9, 'c'), ('Sheet', 11, 'c'), ('Material', 41)], [
         (n, d.name(n), d.qty(n), sh, d.rows[n][3]) for n, sh in (('201', 3), ('202', 3), ('203L', 4), ('203R', 4), ('204', 4), ('205L', 4), ('205R', 4), ('206', 4), ('207L', 5), ('207R', 5), ('208', 5), ('209', 5), ('210L', 6), ('210R', 6), ('211L', 6), ('211R', 6), ('212', 5),
-                                                                 ('214', 7), ('215', 7), ('216', 7), ('217', 7), ('218', 7), ('219', 7), ('220', ''), ('221', 3), ('222', ''), ('223', 7))], 2.6, bold_first=True)
+                                                                 ('214', 7), ('215', 7), ('216', 7), ('217', 7), ('218', 7), ('219', 7), ('220', ''), ('221', 3), ('222', ''), ('223', 7), ('224', 8), ('225', 4))], 2.6, bold_first=True)
     m = sum(p.kg() for p in d.parts.values() if p.group == 'rails')
     s.notes(24, 92, 190, [
         f'Mass on the car {m:.2f} kg with screws. Screws and torques: RK1-DR-09, step 0.',
-        f'Set the {num(2 * y0)} ±0.3 mm between the inner sides of the rails with the rear tie before the feet are tightened. The rails must be parallel and in one plane: 0.5 mm of twist or less from front to rear, set by this drawing.',
+        f'The rear tie and the setting gauge RK1-224 in both front hooks set the {num(2 * y0)} ±0.3 mm between the rails. Tighten the clamps RK1-202 only while the gauge lies in the hooks. Twist of the two rails 0.5 mm or less from front to rear, set by this drawing.',
+        f'The clamps go on the rail before the hooks and slide to every crossbar distance from {num(HO.SPREADS[0])} to {num(HO.SPREADS[2])} mm. Drawn for {num(P.SPREAD)} mm. No hole is drilled on the car.',
         'The T-bolts follow the crossbar of the car. Drawn: M8 with a 60 mm nut for a slot of 22 mm, an assumption.',
-        'The cable clamps RK1-222 sit on the right rail. Both rails have the rivet nuts for them.',
+        'The cable clamps RK1-222 sit on the right rail in two of the three rivet nuts at x -322, -390 and -458: those that stay free beside the clamp of the rear crossbar. Both rails have the nuts.',
         'The plastic parts RK1-204, 206, 138, 216 and 219 insulate the pod from the car. Do not leave them out and do not replace them by metal.'], size=2.8)
     return s
 
 
 def function(d):
     """Hook, lever and catch with the pod locked."""
-    s = sheet(7, 'Rails, holding points with the pod locked', 2, 7, '1:1', 'RK1-201 to 223')
+    s = sheet(7, 'Rails, holding points with the pod locked', 2, 8, '1:1', 'RK1-201 to 225')
     body = d['pod_body']
-    st = {'pod_body': dict(angle=45, spacing=3.0, fill='#eef2f6'), 'hook_liner_0': dict(solid=True), 'stop_liner_0': dict(solid=True), 'pads_0': dict(solid=True), 'pod_shoe_pad_0': dict(angle=-45, spacing=1.1)}
+    st = {'pod_body': dict(angle=45, spacing=3.0, fill='#eef2f6'), 'hook_liner_0': dict(solid=True), 'stop_liner_0': dict(solid=True), 'stop_shim_0': dict(solid=True), 'pads_0': dict(solid=True), 'pod_shoe_pad_0': dict(angle=-45, spacing=1.1)}
     sty = lambda n: st.get(n, dict(angle=-45, spacing=1.8))
     low = shape_of(cq.Workplane(obj=body).intersect(cq.Workplane().box(460, 420, 60).translate((0, 0, 28))))
     P_ = lambda *n: [(q, d[q] if q != 'pod_body' else low) for q in n]
@@ -102,11 +103,12 @@ def function(d):
     s.balloon('101', (120, 257), v.p(195, y, 45.5))
     v.wide(180, 200, -6, to=(22, 10), text='20 lug')
     # rear stop
-    v, _ = cut(s, P_('pod_body', 'rear_stop_0', 'stop_liner_0'), 'right', 1, (190, 236), (0, y, 0), clip=(38, 27), origin=(-198, y, 25), style=sty)
+    v, _ = cut(s, P_('pod_body', 'rear_stop_0', 'stop_liner_0', 'stop_shim_0'), 'right', 1, (190, 236), (0, y, 0), clip=(38, 27), origin=(-198, y, 25), style=sty)
     s.view_label(190, 281, 'Rear stop, left side', f'cut at y = {num(y)}, front at right')
-    v.wide(-186.5, -186, -6, '+0.3 / -0.2', out=1)
+    v.wide(-186.5, -186, -6, '±0.1', out=1)
     s.balloon('205', (145, 226), v.p(-205, y, 28))
     s.balloon('206', (145, 216), v.p(-187, y, 23))
+    s.balloon('225', (145, 236), v.p(-187.75, y, 36))
     # lever
     y = 153.0
     v, _ = cut(s, P_('pod_body', 'cam_0', 'pod_shoe_0', 'pod_shoe_pad_0', 'lever_pin_0', 'clamp_0', 'stop_pin_0'), 'left', 1, (322, 236), (0, y, 0), clip=(52, 27), origin=(-190, y, 25), style=sty)
@@ -128,10 +130,10 @@ def function(d):
     # clamp foot
     x = 380.0
     v, _ = cut(
-        s, P_('rail_0', 'foot_0', 'foot_1', 't_bolt_0', 't_bolt_1', 'crossbar_0'), 'front', 1, (82, 134), (x, 0, 0), clip=(56, 36), origin=(x, 120, 10), style=sty, thin=.5)
-    s.view_label(82, 180, 'Clamp feet on a crossbar', f'cut at x = {num(x)}, seen from the front')
+        s, P_('rail_0', 'foot_0', 't_bolt_0', 't_bolt_1', 'crossbar_0'), 'front', 1, (82, 134), (x, 0, 0), clip=(56, 36), origin=(x, 120, 10), style=sty, thin=.5)
+    s.view_label(82, 180, 'Clamp over the rail on a crossbar', f'cut at x = {num(x)}, seen from the front')
     s.balloon('201', (30, 164), v.p(x, 101.5, 32))
-    s.balloon('202', (134, 158), v.p(x, 142, 25))
+    s.balloon('202', (134, 158), v.p(x, HO.Y1 + HO.FOOT['play'] + 3, 30))
     v.high(0, RAIL['h'], 6)
     # rear catch
     v, _ = cut(s, P_('pod_body', 'rear_catch', 'rear_catch_tab', 'rear_tie', 'rear_catch_spring'), 'right', 1, (220, 134), (0, 0, 0), clip=(52, 26), origin=(-192, 0, 25), style=sty)
@@ -144,17 +146,18 @@ def function(d):
     x = 190.0
     v, _ = cut(s, P_('pod_body', 'hook_0', 'hook_liner_0', 'rail_0'), 'front', 1, (346, 134), (x, 0, 0), clip=(46, 26), origin=(x, 104, 25), style=sty, thin=.5)
     s.view_label(346, 180, 'Front hook across', f'cut at x = {num(x)}, seen from the front')
-    v.wide(69, 95, -6, to=12, text='lug 26 in 26.4', shift=0)
+    v.wide(69, 95, -6, to=12, text='lug 26 in 26.4, right side 24 in 26.4', shift=0)
     s.notes(24, 92, 190, [
         'Lock: front lugs into the hooks with the rear raised by about 6°, push forward, lower the rear until the catch 217 snaps, close both levers until their catches 211 snap.',
-        f'The cam stands {num(HO.OVER)}° behind its dead centre when closed. Shims in steps of 0.1 mm below the laminate 138 set the force. Target 1200 N down for each lever, calculated, not measured.',
+        f'The cam stands {num(HO.OVER)}° behind its dead centre when closed. Shims RK1-149 in steps of 0.05 mm below the laminate 138 set the force. Target 1200 N down for each lever, calculated. Measure it at the end of the arm, see the README of mechanical.',
         'The rear catch hooks over the nose of the housing. A load upward pulls it tighter, because its pivot lies in front of the nose.',
-        'Free gap of 0.5 mm at the rear stop: the pod touches it only when it is hit from behind.'], size=2.85)
+        'The left front lug guides the pod with 0.2 mm on each side. The right one is 2 mm narrower, so two rails that are not quite 200 mm apart do not wedge the pod.',
+        'Free gap of 0.5 mm at the rear stop, set with the shims 225 and 228: the pod touches the stop only when it is hit from behind.'], size=2.85)
     return s
 
 
 def rail(d):
-    s = sheet(7, 'Rail and clamp foot', 3, 7, '1:3, details 1:1', 'RK1-201, 202, 221')
+    s = sheet(7, 'Rail and clamp', 3, 8, '1:3, details 1:1', 'RK1-201, 202, 221')
     r = d['rail_0']
     k = 1 / 3
     X = 187
@@ -172,9 +175,6 @@ def rail(d):
     n = len(side)
     for i, x in enumerate(HO.STOP_X):
         side += [(f'A{n + 2 * i + j + 1}', x, z) for j, z in enumerate(HO.ROWS)]
-    n = len(side)
-    for i, (fx, a) in enumerate((f, q) for f in HO.FOOT_X for q in (1, -1)):
-        side.append((f'A{n + i + 1}', fx + a * HO.FOOT_B, HO.FOOT_Z))
     hs = holes(r, (0, 1, 0), 9)
 
     def at(x, z, inner):
@@ -195,39 +195,40 @@ def rail(d):
     for i in range(2):
         yb = s.table(24 + i * 94, 193, c, rows[i * h:(i + 1) * h], 2.7, row_h=4.3, bold_first=True)
     # section
-    x = HO.FOOT_X[0] + HO.FOOT_B
+    x, zs = HO.HOOK_X[0], HO.ROWS[1]
     q, _ = cut(s, [('rail', r), ('sl', shape_of(cq.Workplane(obj=d['rail_sleeves_0'])))], 'front', 1.5, (250, 150), (x, 0, 0), behind=False, thin=.2, origin=(x, 120, 20))
     s.view_label(250, 197, 'Section at a sleeve, 1.5:1', f'cut at x = {num(x)}')
     q.wide(HO.Y0, HO.Y1, 5)
     q.wide(HO.Y0, HO.Y0 + RAIL['t'], -6, out=-1)
     q.wide(HO.Y0 + RAIL['t'], HO.Y1, -6, text=f'{num(RAIL["w"] - RAIL["t"])} sleeve RK1-221', d=2)
-    q.high(0, HO.FOOT_Z, -6)
-    s.leader(q.p(x, 122, HO.FOOT_Z - 5), (q.p(0, 119, 0)[0], q.p(0, 0, 9)[1]), 'Ø10 x 1.8', anchor='r')
-    # foot
-    f = d['foot_0']
-    a, b = part(s, f, 'left', 1, (62, 92), origin=(380, 152, 16))
-    s.view_label(62, 122, 'RK1-202, clamp foot, 1:1')
-    a.wide(b.xmax, b.xmin, 5)
-    a.wide(380 + HO.FOOT_B, 380 - HO.FOOT_B, -6, to=HO.FOOT_Z)
-    a.high(0, HO.FOOT_Z, -5)
-    a.high(0, b.zmax, 5)
-    s.leader(a.p(380 - HO.FOOT_B - 2.3, 0, HO.FOOT_Z + 2.3), (a.box[2] + 12, a.box[3] + 2), '2x Ø6.4', anchor='l')
-    e, b = part(s, f, 'front', 1, (148, 92), origin=(380, 152, 16))
-    e.wide(b.ymin, b.ymax, 5)
-    e.wide(b.ymin, b.ymin + 4, -5, out=-1)
-    e.high(0, 5, 5, out=1)
-    e.high(0, b.zmax, -5)
-    g, b = part(s, f, 'above', 1, (62, 52), origin=(380, 152, 0))
-    g.high(b.ymin, HO.Y1 + 14, 5, to=380)
-    s.leader(g.p(380 + 3.2, HO.Y1 + 14 - 3.2, 0), (g.box[2] + 14, 40), 'Ø9', anchor='l')
+    q.high(0, zs, -6)
+    s.leader(q.p(x, 122, zs - 5), (q.p(0, 119, 0)[0], q.p(0, 0, 9)[1]), 'Ø10 x 1.8', anchor='r')
+    # clamp
+    f, F = d['foot_0'], HO.FOOT
+    fx = HO.foot_x()[0]
+    y0, y1 = HO.Y0 - F['play'], HO.Y1 + F['play']
+    a, b = part(s, f, 'front', 1, (78, 92), origin=(fx, 120, 23))
+    s.view_label(78, 137, 'RK1-202, clamp over the rail, 1:1', 'seen along the rail')
+    a.wide(b.ymin, b.ymax, 11)
+    a.wide(y0, y1, 5, '+0.2')
+    a.wide(HO.Y0 - F['bolt'], HO.Y1 + F['bolt'], -5, to=F['z'])
+    a.high(F['z'], RAIL['h'], -5, '-0.2')
+    a.high(F['z'], b.zmax, 5)
+    a.high(F['z'], F['z'] + F['t'], 11, out=1)
+    s.leader(a.p(0, y1 + F['t'] - 1.4, b.zmax - 1.4), (a.box[2] + 6, a.box[3] + 2), 'R5', anchor='l')
+    g, b = part(s, f, 'above', 1, (172, 77), origin=(fx, 120, 0))
+    s.view_label(172, 137, 'Seen from above', 'front of the car at right')
+    g.wide(b.xmin, b.xmax, 5)
+    g.high(HO.Y0 - F['bolt'], HO.Y1 + F['bolt'], 5, to=fx)
+    s.leader(g.p(fx + 3.2, HO.Y1 + F['bolt'] - 3.2, 0), (g.box[2] + 16, g.p(0, 120, 0)[1]), '2x Ø9', anchor='l')
     y = parts_short(s, d, 292, 200, 116, ['201', '202', '221'], 2.5)
-    s.notes(292, y - 4, 116, ['Drill both walls in one setup, sleeve holes from outside. Position of all holes Ø0.2 to the outer faces and to the middle of the length.', f'The holes at the feet (A9 to A12) are for a spacing of {num(P.SPREAD)} mm. For another car they move. They must stay 30 mm away from the ends and off the bolts of hook and lever.',
+    s.notes(292, y - 4, 116, ['Drill both walls in one setup, sleeve holes from outside. Position of all holes Ø0.2 to the outer faces and to the middle of the length.', f'The clamp has no hole in the rail. It ends {num(F["z"])} mm above the crossbar, so the bolts press the rail on the bar. Room of 0.3 mm on each side of the rail.',
                                'Three drains Ø6 in the lower wall at x -470, 0, 470. End caps RK1-220 are stock parts.', 'Deburr inside: the sleeves must seat on the inner wall. Straightness 1 mm over the length. Then anodise.'], size=2.75)
     return s
 
 
 def hook_stop(d):
-    s = sheet(7, 'Front hook and rear stop', 4, 7, '1.5:1', 'RK1-203, 204, 205, 206')
+    s = sheet(7, 'Front hook and rear stop', 4, 8, '1.5:1', 'RK1-203 to 206, 225, 228')
     h = d['hook_0']
     k = 1.5
     y = 82.0
@@ -256,7 +257,7 @@ def hook_stop(d):
     f.high(HO.ROWS[0], HO.ROWS[1], -5, to=HO.HOOK_X[1])
     f.high(b.zmin, HO.ROWS[0], -5, out=-1)
     s.leader(f.p(HO.HOOK_X[1] - 1.8, 0, HO.ROWS[1] - 1.8), (f.p(196, 0, 0)[0], f.p(0, 0, 20)[1]), ['2x M6', 'through'], anchor='l')
-    s.leader(f.p(HO.HOOK_X[0], 0, HO.ROWS[0] - 3.2), (f.box[2] - 14, f.box[1] - 9), ['2x Ø6.4, countersunk 90°', 'to Ø12.4 from inside'], anchor='l')
+    s.leader(f.p(HO.HOOK_X[0], 0, HO.ROWS[0] - 3.2), (f.box[2] - 18, f.box[1] - 7), ['2x Ø6.4, countersunk 90°', 'to Ø12.4 from inside'], anchor='r')
     # stop
     r = d['rear_stop_0']
     v, b = part(s, r, 'rear', k, (72, 142))
@@ -283,18 +284,20 @@ def hook_stop(d):
     s.text(238, v.box[1] - 5, f'All pieces {num(HO.LINER)} mm POM, {num(b.ylen)} wide', 2.75, 'c')
     m = d['stop_liner_0'].BoundingBox()
     s.text(238, v.box[1] - 10, f'RK1-206, liner of the stop: {num(m.ylen)} x {num(m.zlen)} x {num(m.xlen)} mm POM', 2.75, 'c')
-    y = parts_short(s, d, 299, 284, 109.5, ['203L', '204', '205L', '206'], 2.5)
+    s.text(238, v.box[1] - 15, 'RK1-225 and 228, shims behind it:', 2.75, 'c')
+    s.text(238, v.box[1] - 19, 'same outline, steel, 0.5 mm nominal', 2.75, 'c')
+    y = parts_short(s, d, 299, 284, 109.5, ['203L', '204', '205L', '206', '225', '228'], 2.5)
     y = tight(s, 299, y - 5, 109.5, [
         ('Taper and stop face of the hook', ('prof', '0.1', '', 'to the face on the rail'), 'Both hooks must carry at the same time. The pod sits without play in x and z only here.'),
-        (f'Channel {num(28.4)}', '±0.1', 'With two liners of 1.0 the lug of 26 has 0.4 of play in total.'),
-        ('Front face of the stop', ('perp', '0.1', '', 'to the face on the rail'), 'Gap behind the lug 0.5 +0.3 / -0.2.')], size=2.6)
+        (f'Channel {num(28.4)}', '±0.1', 'With two liners of 1.0 the left lug of 26 has 0.4 of play in total, the right lug of 24 has 2.4. Only the left one guides.'),
+        ('Front face of the stop', ('perp', '0.1', '', 'to the face on the rail'), 'Gap behind the lug 0.5 ±0.1 in every unit, set with shims below the liner: measure with a feeler gauge with the pod locked.')], size=2.6)
     s.notes(24, 98, 190, [MIR, IT, 'Datum of both parts: the face on the rail (y 100) and the lower edge z 3.', 'Glue the liners into the channel after anodising. The glued joint only carries the liners, not the pod.',
                           'Round the edges of the channel at the entry with R1, so that the liners are not cut.'], size=2.85)
     return s
 
 
 def lever_base(d):
-    s = sheet(7, 'Lever base, cam, pins and shoe', 5, 7, '1.5:1 and 2:1', 'RK1-207, 208, 209, 212, 138, 139')
+    s = sheet(7, 'Lever base, cam, pins and shoe', 5, 8, '1.5:1 and 2:1', 'RK1-207, 208, 209, 212, 138, 139')
     c = d['clamp_0']
     cx, cz = CAMP
     v, b = part(s, c, 'left', 1.5, (76, 232))
@@ -365,7 +368,7 @@ def lever_base(d):
 
 
 def lever(d):
-    s = sheet(7, 'Lever and lever catch', 6, 7, '1.5:1', 'RK1-210, 211')
+    s = sheet(7, 'Lever and lever catch', 6, 8, '1.5:1', 'RK1-210, 211')
     cx, cz = CAMP
     a = d['lever_0']
     v, b = part(s, a, 'left', 1.5, (104, 238))
@@ -408,7 +411,7 @@ def lever(d):
 
 
 def tie(d):
-    s = sheet(7, 'Rear tie and rear catch', 7, 7, '1:1 and 1.5:1', 'RK1-214 to 219, 223')
+    s = sheet(7, 'Rear tie and rear catch', 7, 8, '1:1 and 1.5:1', 'RK1-214 to 219, 223')
     a = d['rear_tie']
     px, pz = HO.CP
     turnd = ((0, 0, 1), (0, -1, 0))                    # seen from above, front of the car up
@@ -615,6 +618,48 @@ def carriers(d):
     return s
 
 
+def kit(d):
+    """Setting gauge and carrying grip. They belong to the kit and do not stay on the car."""
+    s = sheet(7, 'Setting gauge and carrying grip', 8, 8, '1:2', 'RK1-224, 226, 227, 337, 338')
+    k = d.kit
+    g = k['gauge'].shape
+    turnd = ((0, 0, 1), (0, -1, 0))                    # seen from above, front of the car up
+    v, b = part(s, g, turnd, .5, (92, 236))
+    s.view_label(92, 281, 'RK1-224, setting gauge, 1:2', 'seen from above, front of the car up')
+    v.wide(b.ymax, b.ymin, 11.5, '-0.1')
+    v.wide(68.9, -68.9, 5, '+0.1')
+    v.high(b.xmin, b.xmax, 5, '±0.1')
+    v.high(b.xmin, 181, -5)
+    s.text(92, v.box[1] - 6, f'{num(b.zlen)} mm thick. Three holes Ø24 save weight, their place is free', 2.75, 'c')
+    p = k['grip_0'].shape
+    q, b = part(s, p, 'left', .5, (92, 142))
+    s.view_label(92, 192, 'RK1-226, plate of the carrying grip, 1:2', 'seen from outside, front at left')
+    x, z = Q.LIFT_X[0]
+    q.wide(x, -x, -5, to=z)
+    q.wide(b.xmax, b.xmin, -11)
+    q.wide(66, -66, 5, to=176)
+    q.high(z, 176, 5, to=(-x, -66))
+    q.high(b.zmin, b.zmax, 11.5)
+    q.high(z, 111, -5, to=(x, 60))
+    s.leader(q.p(-66 - 4.6, 0, 176 + 4.6), (q.box[2] - 18, q.box[3] + 7), '2x Ø13 for a shackle', anchor='l')
+    s.leader(q.p(-x - 3.2, 0, z - 3.2), (q.box[2] + 8, q.box[1] - 6), '2x Ø9', anchor='l')
+    s.leader(q.p(60 - 2.4, 0, 111 + 2.4), (q.p(34, 0, 0)[0], q.p(0, 0, 150)[1]), ['2x Ø6.6 for the', 'handle, countersunk', 'from the pod side'], anchor='l')
+    w = View(s, 'front', .5, (222, 142), (0, B, (b.zmin + b.zmax) / 2))
+    near = shape_of(cq.Workplane(obj=d['pod_body']).intersect(cq.Workplane().box(300, 60, 60).translate((0, B - 20, 80))))
+    w.section([('pod_body', near), ('grip_0', p), ('grip_pad_0', k['grip_pad_0'].shape), ('grip_screws', shape_of(cq.Workplane(obj=k['grip_screws'].shape).intersect(cq.Workplane().box(400, 100, 60).translate((0, B, 80)))))], (Q.LIFT_X[0][0], 0, 0), style=lambda n: dict(solid=True) if 'pad' in n else dict(angle=-45, spacing=1.2) if n == 'pod_body' else dict(angle=45, spacing=1.6), w_behind=.2)
+    w.solids(k['grip_handle_0'].shape, w=.25)
+    s.view_label(222, 192, 'Grip on the left wall, 1:2', f'cut at x = {num(Q.LIFT_X[0][0])}, seen from the front')
+    y = parts_short(s, d, 284, 284, 124, ['224', '226', '227', '337', '338'], 2.55)
+    s.notes(284, y - 5, 124, [
+        'Gauge: lay it in both front hooks from above, push it against their stops, then tighten the four clamps on the crossbars. It sets the distance of the rails and brings both hooks to the same x. Take it out.',
+        'Two grips, left and right, only while the pod is carried. In use the plug screws RK1-337 close the four threads M8, so nothing stands out of the 420 x 400 mm outline.',
+        'Two persons carry the pod by the handles. On the roof a third person or a hoist helps until a trial has shown that two are enough.',
+        f'Hoist: four shackles in the holes at x ±66, y ±{num(HO.GRIP_Y + 2.5)}, z 176, long slings or a spreader that keep off the dome.',
+        'Screws of the plate: M8 x 20, 10 Nm, 12 mm of thread or more. Do not use longer ones: the thread is blind and must stay closed.',
+        'Load of the grips: see strength.md. Calculated, not tested.'], size=2.8)
+    return s
+
+
 def sheets(d):
-    return {'07-1': lambda: assembly(d), '07-2': lambda: function(d), '07-3': lambda: rail(d), '07-4': lambda: hook_stop(d), '07-5': lambda: lever_base(d), '07-6': lambda: lever(d), '07-7': lambda: tie(d),
+    return {'07-1': lambda: assembly(d), '07-2': lambda: function(d), '07-3': lambda: rail(d), '07-4': lambda: hook_stop(d), '07-5': lambda: lever_base(d), '07-6': lambda: lever(d), '07-7': lambda: tie(d), '07-8': lambda: kit(d),
             '08-1': lambda: cover(d), '08-2': lambda: plates(d), '08-3': lambda: carriers(d)}

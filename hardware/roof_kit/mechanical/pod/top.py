@@ -12,7 +12,7 @@ LID_GL = [(-92.0, 147.0), (-60.0, 157.0)]                # sealed passages in th
 LID_BOSS = [(-52, -41, -78, -43, 16.7), (-4, 3, -26.6, -19.4, 19.7), (.5, 12.5, -28.7, -16.7, 19.0), (4.5, 8.5, -24.7, -20.7, 26.6)]      # P4, P5, P14 in two steps: x0, x1, y0, y1, height
 
 
-LID_CB = 2.0                            # counterbore of the lid screws, so that 8 mm of the thread hold
+LID_CB = 4.0                            # counterbore of the lid screws: the heads lie flush, the tips end 6 mm below the seal plane
 
 
 def access(p):
@@ -39,6 +39,7 @@ def lid():
     mx, my = P.c2k(*P.MODULE_C)
     s = s.union(rbx(mx - 49, mx + 49, my - 42, my + 42, P.TTP_Z + GEL, ZS + 1, 3))      # pedestal over the module
     s = s.union(fuse([bx(a, b, c, d, ZS - h, ZS + 1) for a, b, c, d, h in LID_BOSS]))
+    s = s.union(fuse([cyl((*p, ZS - 2.2), (0, 0, 1), 8.0, 3) for p in POSTS] + [cyl((*p, ZS - 1.8), (0, 0, 1), 5.5, 3) for p in PILLARS]))      # 2 mm of metal below the blind threads, their other end is wet
     s = s.cut(prism(SEAL.buffer(SEAL_W / 2, 24).difference(SEAL.buffer(-SEAL_W / 2, 24)), ZS - 1, ZS + SEAL_D))
     c = [cbore((*p, ZL), (0, 0, -1), 2.25, 11, 4.0, LID_CB) for p in Q.LID_X]
     c += [cyl((*p, ZL + .01), (0, 0, -1), CORE['M6'] / 2, 8.5) for p in POSTS] + [cyl((*p, ZL + .01), (0, 0, -1), CORE['M4'] / 2, 8.5) for p in PILLARS]
@@ -277,6 +278,7 @@ def dome_top(d=0.0):
 
 
 SEAT_D = 4.6                            # depth of the dimples: washer, head and 1.2 mm cap
+DRAFT = 5.0                             # degrees, side of a dimple against the vertical. Radii of the sheet at the seat 2 mm, not in the model
 
 
 @lru_cache
@@ -298,8 +300,10 @@ def dome():
     """RK1-110. Eight dimples take the screws, caps close them flush."""
     t = DOME['wall']
     out, inn = dome_solid(), dome_solid(t)
-    s = out.cut(inn, tol=1e-3).union(fuse([cyl((x, y, z - t), (0, 0, 1), 11, 40) for x, y, z in dome_seats()]).intersect(out))
-    s = s.cut(fuse([cyl((x, y, z), (0, 0, 1), 8, 40) for x, y, z in dome_seats()])).cut(comp([cyl((x, y, z - 9), (0, 0, 1), 3, 20) for x, y, z in dome_seats()]))
+    k = math.tan(math.radians(DRAFT))                    # the dimples open upward, so that the sheet leaves the tool
+    cone = lambda x, y, z, r: wp(cq.Solid.makeCone(r, r + 40 * k, 40, cq.Vector(x, y, z), cq.Vector(0, 0, 1)))
+    s = out.cut(inn, tol=1e-3).union(fuse([cone(x, y, z - t, 11) for x, y, z in dome_seats()]).intersect(out))
+    s = s.cut(fuse([cone(x, y, z, 8) for x, y, z in dome_seats()])).cut(comp([cyl((x, y, z - 9), (0, 0, 1), 3, 20) for x, y, z in dome_seats()]))
     s = s.cut(cyl((0, 0, ZR + 30), (0, 0, 1), DOME_HOLE, 60))
     return s.cut(bx(SLOT_X, A + 5, -B - 5, B + 5, ZR - 1, ZD))
 
