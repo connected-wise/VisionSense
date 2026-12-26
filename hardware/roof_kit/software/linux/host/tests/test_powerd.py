@@ -4,9 +4,11 @@
 import configparser
 import importlib.machinery
 import importlib.util
+import json
 import os
 import pty
 import select
+import subprocess
 import sys
 import tempfile
 import threading
@@ -249,6 +251,54 @@ class PowerDaemon(unittest.TestCase):
         self.assertEqual(limit({'normal_watt_t5000': '90'}, p.PwrLimit(request=0, module_power=1000)), (90, (90, 2)))
         self.assertEqual(limit({'normal_watt_t5000': '120'}, p.PwrLimit(request=0, module_power=0xffff)), (120, (120, 1)))
         self.begin()
+
+    def test_mistakes_in_the_file(self):
+        """No file, a wrong name, a wrong value: the service runs with the built-in values and the mistake is in the heat report.
+        RK-PWR starts a module without HOST_STATE again and again, so an exit would cost the kit its power."""
+        self.addCleanup(powerd.POWER.update, dict(powerd.POWER))
+        powerd.POWER['link'] = f'{self.dir.name}/other'
+        here = {'device': self.conf['device']}
+        for power, heat, name, limit in (({}, {}, None, 100), ({}, {'drive_stop': '82 degC'}, 'drive_stop', 100), ({}, {'drive_hihg': '70'}, 'drive_hihg', 100),
+                                         ({'normal_watt_t5000': '90 W'}, {}, 'normal_watt_t5000', 100), ({'shutdown_timeout': 'long'}, {}, 'shutdown_timeout', 100),
+                                         ({'client_grace': ''}, {}, 'client_grace', 100), ({'ready_without_ros': 'maybe'}, {}, 'ready_without_ros', 100),
+                                         ({'normal_wat_t5000': '80'}, {}, 'normal_wat_t5000', 100), ({'link': '/none/rk_pwr'}, {}, '/none/rk_pwr', 100)):
+            system = FakeSystem()
+            system.kind = p.ModuleType.T5000
+            d = powerd.Daemon({**here, **power}, system, heat, ['no file'] if name is None else [])
+            d.step()
+            self.assertEqual((d.timeout, d.grace, d.ready_alone, d.limit, d.share.link), (60, 40.0, True, limit, powerd.POWER['link']))
+            self.assertEqual(len(d.heat.mistakes), 1, d.heat.mistakes)
+            self.assertIn(name or 'no file', d.heat.mistakes[0])
+            d.share.close()
+            d.port.close()
+        self.begin()
+
+    def test_program_without_a_file(self):
+        """The real program with a missing file and with a broken one. It must not end, and it must say HOST_STATE."""
+        self.d.running = False          # the thread of the other tests must not send
+        code = ('import importlib.machinery, importlib.util, sys\n'
+                'l = importlib.machinery.SourceFileLoader("d", sys.argv[1]); m = importlib.util.module_from_spec(importlib.util.spec_from_loader("d", l))\n'
+                'l.exec_module(m); m.POWER.update(device=sys.argv[2], link=sys.argv[3] + "/link"); m.RUN = sys.argv[3]\n'
+                'sys.argv = ["rk1-powerd", "--config", sys.argv[4]]; m.main()\n')
+        self.thread.start()
+        for name, text in (('none', None), ('broken', '[heat\ndrive_stop = 82 degC\n')):
+            path = f'{self.dir.name}/{name}'
+            if text:
+                with open(path, 'w', encoding='ascii') as f:
+                    f.write(text)
+            before, folder = len(self.board.messages(0x50)), f'{self.dir.name}/run_{name}'
+            os.mkdir(folder)
+            child = subprocess.Popen([sys.executable, '-B', '-c', code, os.path.join(LIB, 'rk1-powerd'), self.conf['device'], folder, path],
+                                     stderr=subprocess.PIPE, text=True, env={**os.environ, 'PYTHONPATH': os.pathsep.join(sys.path)})
+            try:
+                self.assertTrue(until(lambda n=before: len(self.board.messages(0x50)) >= n + 2, 8), child.poll())
+                self.assertIsNone(child.poll())
+                with open(f'{folder}/heat', encoding='ascii') as f:
+                    self.assertIn(path, json.load(f)['mistakes'][0])
+            finally:
+                child.terminate()
+                self.assertIn(path, child.communicate(timeout=8)[1])
+            self.assertEqual(child.returncode, 0)
 
     def test_mode_that_somebody_changes(self):
         powerd.MODE_CHECK, old = 0.3, powerd.MODE_CHECK

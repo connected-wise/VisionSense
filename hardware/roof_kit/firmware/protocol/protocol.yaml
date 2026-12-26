@@ -89,9 +89,10 @@ bits:
              HOT: 19, TOO_HOT: 20, THERMISTOR: 21, EXPANDER: 22, ADC: 23, CLOCK: 24, SETTINGS: 25, EVENT_LOG: 26, CAN_BUS: 27, SEQUENCE: 28, LOOP: 29, FLASH: 30, SELF_TEST: 31}
   nav_faults:
     text: >-
-      Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off
+      Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off.
+      PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s
     values: {INPUT_VOLTAGE: 0, RAIL_3V3A: 1, GNSS_SILENT: 2, GNSS_CONFIG: 3, GNSS_ERROR: 4, PPS_MISSING: 5, PPS_JITTER: 6, HOLDOVER_EXPIRED: 7, IMU_SILENT: 8, IMU_ID: 9,
-             IMU_RANGE: 10, HOT: 11, TEMP_SENSOR: 12, ANTENNA_MAIN: 13, ANTENNA_HEADING: 14, INTERFERENCE: 15, SPOOFING: 16, HOST_SILENT: 17, TRIGGER_LATE: 18, CLOCK: 24,
+             IMU_RANGE: 10, HOT: 11, TEMP_SENSOR: 12, ANTENNA_MAIN: 13, ANTENNA_HEADING: 14, INTERFERENCE: 15, SPOOFING: 16, HOST_SILENT: 17, TRIGGER_LATE: 18, PPS_NOISE: 19, CLOCK: 24,
              SETTINGS: 25, EVENT_LOG: 26, FLASH: 30, SELF_TEST: 31}
   thermal_flags: {text: Bits of PWR_THERMAL.flags, values: {SENSOR_A_BAD: 0, SENSOR_B_BAD: 1, SENSOR_FE_BAD: 2, FAN_0_STOPPED: 3, FAN_1_STOPPED: 4, FANS_FULL: 5, HOST_TEMPERATURE_USED: 6}}
   host_flags: {text: Bits of HOST_STATE.flags, values: {TIME_LOCKED: 0, HOST_FAULT: 1, PERMIT_MOTION: 2, UPDATE_RUNNING: 3}}
@@ -596,7 +597,7 @@ parameters:
     - [0x010C, TEMPERATURE_REDUCE, i32, 9500, 5000, 11000, 0.01 C, Ask for less power above this]
     - [0x010D, TEMPERATURE_OFF, i32, 11000, 6000, 12000, 0.01 C, Shut down above this]
     - [0x010E, LIMIT_T4000, u32, 860, 100, 2000, 0.1 W, Module power with one fan]
-    - [0x010F, LIMIT_T5000, u32, 1150, 100, 2000, 0.1 W, Module power with one fan]
+    - [0x010F, LIMIT_T5000, u32, 1000, 100, 2000, 0.1 W, "Module power with one fan. Above 100 W it has no effect, see rk-pwr/src/limits.h"]
     - [0x0110, STOP_LOOP_THRESHOLD, u32, 1500, 500, 4000, mV, Loop counts as closed above this at J11 pin 6]
     - [0x0111, SERVICE_HOLD_LIMIT, u32, 7200, 60, 14400, s, Longest service hold]
     - {each: [LIDAR_A, LIDAR_B, LIDAR_C, RADAR_0, RADAR_1, RADAR_2, RADAR_3, RADAR_4, CAMERA_A, CAMERA_B, CARRIER, FAN_0, FAN_1, PHASE_A, PHASE_B, BATTERY], first: 0x0120, name: GAIN,
@@ -615,3 +616,4 @@ changes:
   - "The longest frame on the wire has 259 bytes with the closing zero. The draft said 258."
   - "SERVICE_HOLD 0x55 is new, with the state SERVICE_HOLD, the reason, the event and the parameter SERVICE_HOLD_LIMIT. No field of an older message moved, so both sides still read each other."
   - "FW_STATUS has the new error OLDER. Service mode counts for the link that opened it."
+  - "RK-NAV has the new fault PPS_NOISE. The default of LIMIT_T5000 is 100 W instead of 115 W, because the firmware never asks for more than 100 W."

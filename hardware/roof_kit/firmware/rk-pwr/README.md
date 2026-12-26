@@ -21,7 +21,8 @@ Supervisor on the STM32G474CET6. It starts and stops the 23.5 V bus, the compute
 ```
 make                     # host tests, all images, emulator
 make test                # host tests with address and undefined behaviour checks, about 2 minutes
-make images              # program, boot loader, bring-up program, factory file
+make images              # program, boot loader, bring-up program. The factory file only with the development key
+make release             # builds this board and RK-NAV with an own key and looks for the development key in the files
 make emulate             # runs the images in the emulator, about 6 minutes. Needs the Python package unicorn
 make coverage            # the host tests with gcov
 make check               # cppcheck
@@ -33,10 +34,11 @@ Needed besides the list in [../README.md](../README.md): the Python package `cry
 | Test | What it does |
 |---|---|
 | `test_units.c` | Memory record, measurement, expanders, fans, limits, hash and signature with the published test values |
-| `test_power.c` | Every row of the tables 12.4 and 12.5. Faults: brown-out, short dip of the supply with and without the content of the memory, load dump cut, short on each output, stuck power-good, blocked I2C, lost heartbeat, thermistor open or short, dead converter, single missing converter results, reset in every state and at many moments, clock wrap, a host that repeats SHUTDOWN, commands from the service bus, two starts without a sleep in between. The service hold: who may ask, time limit, all protections, a reset at many moments. Rules that must always hold are checked in every millisecond, for example 10 ms between the camera boards and the carrier and no start into a bus that is still charged |
-| `test_update.c` | Update, refused files, power cut at 325 points of the installation and of the way back, at every word of the first page and at 150 points of an older program that was allowed, a program without a trailer, older programs, recovery |
+| `test_power.c` | Every row of the tables 12.4 and 12.5. Faults: brown-out, short dip of the supply with and without the content of the memory, load dump cut, short on each output, stuck power-good, blocked I2C, lost heartbeat, thermistor open or short, dead converter, single missing converter results, reset in every state and at many moments, clock wrap, a host that repeats SHUTDOWN, commands from the service bus, two starts without a sleep in between, 1 to 3 restarts while the carrier is off. The service hold: who may ask, time limit, all protections, a reset at many moments. Rules that must always hold are checked in every millisecond, for example 10 ms between the camera boards and the carrier and no start into a bus that is still charged |
+| `test_update.c` | Update, refused files, power cut at 325 points of the installation and of the way back, at every word of the first page and at 150 points of an older program that was allowed, a program without a trailer, older programs, a program on trial while the service bus wakes the board 12 times, recovery |
 | `test_service.py` | The two links of `tools/service.py`, with a pseudo terminal and a pair of sockets |
-| `test_images.py` | The real images in the emulator: start through the boot loader, resets while the kit runs, short dip of the supply, stop loop, update, a program that hangs, an older program, recovery over CAN, service hold with `tools/service.py`, Stop mode, dead crystal, bring-up console |
+| `test_release.py` | The steps for boards that leave the desk, for both boards: development key refused, no old factory file left, files with different keys refused |
+| `test_images.py` | The real images in the emulator: start through the boot loader, resets while the kit runs, short dip of the supply, stop loop, update, a program that hangs, an older program, a program on trial that is woken over CAN, recovery over CAN, service hold with `tools/service.py`, Stop mode, dead crystal, bring-up console |
 
 ## Safety rules
 
@@ -44,6 +46,7 @@ Needed besides the list in [../README.md](../README.md): the Python package `cry
 - A reset at any moment does not cut the computer module. The expanders keep the outputs, and EN_MAIN goes high again before the start code clears the memory of the program. The board holds EN_MAIN for about 1 s, the emulator counts about 5400 instructions, less than 1 ms.
 - After more than 3 such restarts in a row EN_MAIN stays low and the kit starts from the beginning. The count goes back to zero when the program has run for a while.
 - A reset by the supply (power on or brown-out) always starts from the beginning. It clears the expanders, but a short dip can leave the memory as it was, so the record there is erased first. `handover.c` does this for the program and the boot loader.
+- The carrier stays off for at least 10 s. The time that has passed is in the record as well, so a restart in between makes the pause neither shorter nor much longer.
 - An output that was locked after too many trips stays locked over a restart of the microcontroller. FAULT_CLEAR with all bits, CHANNEL_SET with ON or CLEAR_TRIP, or a new start of the kit frees it.
 - After three over-voltage events the kit stays off until FAULT_CLEAR comes from the service bus or the battery is disconnected. The count goes back to zero after one hour of running without one.
 - The watchdog of 500 ms is served only from the control tick, and only while the main loop has checked in within 2 s.
@@ -72,15 +75,15 @@ A module in recovery mode sends no message and may draw less than 0.3 A. In norm
 | State of the kit | Link | Answer to START |
 |---|---|---|
 | Off, or locked after failed starts | service bus (J11). The UART (J12) has no power then | OK. The next start is a held one. A second START begins the waiting time again |
-| Carrier on, no word from the module since it came on | J12, with an adapter in the place of RK-NET | OK. The hold begins at once |
-| Carrier on, the module has said something | J12 | NOT_NOW |
+| Carrier on, no HOST_STATE from the module since it came on | J12, with an adapter in the place of RK-NET | OK. The hold begins at once |
+| Carrier on, the module has sent HOST_STATE | J12 | NOT_NOW |
 | Carrier on | service bus | Service mode does not open there, so NOT_ALLOWED |
 | Going on or off | any | NOT_NOW or NOT_ALLOWED |
 | Locked after three over-voltage events | service bus | NOT_NOW. FAULT_CLEAR first |
 | CHANNELS_AT_START without the carrier | any | NOT_NOW |
 | Hold is on | any | NOT_NOW. It cannot be made longer |
 
-So a kit that drives cannot get into the hold, not even by its own module. The board cannot tell an adapter on J12 from the module. A module that asks before it has sent anything else gets the hold as well. Then nothing moves and no sensor is on, and the hold ends by the same rules.
+So a kit that drives cannot get into the hold, not even by its own module. The board cannot tell an adapter on J12 from the module. A module that asks before its first HOST_STATE gets the hold as well, whatever else it has sent. Then nothing moves and no sensor is on, and the hold ends by the same rules.
 
 **States.**
 
@@ -127,7 +130,9 @@ So a kit that drives cannot get into the hold, not even by its own module. The b
 
 If the time runs out in the middle of a flash, the power goes off and the flash must be repeated. Set SERVICE_HOLD_LIMIT higher before, if 2 h are not enough.
 
-Without a CAN adapter: unplug the cable to RK-NET at J12 and connect a 3.3 V serial adapter with 921600 baud to pins 2 to 4. Leave pin 1 open. Start `service.py --uart /dev/ttyUSB0 hold` first and switch the kit on after it. The board listens there only while the carrier is on. With a module that draws little current that is about 11 s in each of its tries, so the tool sends the request all the time. A module that starts in the meantime does no harm, because it cannot talk to the board without RK-NET. Put the cable back after END.
+Without a CAN adapter: unplug the cable to RK-NET at J12 and connect a 3.3 V serial adapter with 921600 baud to pins 2 to 4. Leave pin 1 open. Start `service.py --uart /dev/ttyUSB0 hold` first and switch the kit on after it. The board listens there only while the carrier is on. With a module that draws little current that is about 11 s in each of its tries, so the tool sends the request all the time. A module that starts in the meantime does no harm, because it cannot talk to the board without RK-NET.
+
+**The end is different on this way.** The adapter has the place of the module, so the board cannot ask the new system to shut down. After END it cuts the power 60 s later (SHUTDOWN_TIMEOUT), also while the system writes to its disk. So first shut the system down by hand with `sudo poweroff`, then send END. The board sees the low current and switches off after 8 s. `service.py end` refuses as long as the carrier draws 0.3 A or more. `end --force` is for a module without a system. Put the cable back after that, before the module is up again.
 
 ## Flash
 
@@ -148,14 +153,21 @@ An image can have 110 KB. The rest of a slot holds its trailer with length, hash
 
 ## First programming
 
-1. Build with an own key: `python3 tools/image.py new-key KEY.pem`, then `make images PUBKEY=... RELEASE=1`, then sign and pack with `tools/image.py`. Keep the key file away from the source files.
+1. Build with an own key, and keep the key file away from the source files:
+   ```
+   python3 tools/image.py new-key KEY.pem                    # prints PUBKEY
+   make images PUBKEY=... RELEASE=1
+   python3 tools/image.py factory build/rk-pwr-loader.bin build/rk-pwr.bin build/rk-pwr-factory.bin --key KEY.pem
+   python3 tools/image.py sign build/rk-pwr.bin --key KEY.pem   # only for an update over the link
+   ```
+   The build with an own key deletes the factory file and the signature of an older build. `sign` and `factory` refuse a program or a boot loader that holds another public key than the one of the signature.
 2. For the first power up of a board write `rk-pwr-bringup.bin` to 0x08000000 over J13 (SWD) and follow section 11 of DESIGN.md. Do not connect RK-NET. The console is on J12 with 115200 baud. `help` lists the commands with the step they belong to.
 3. Check in the option bytes that DBANK is set.
 4. Write `rk-pwr-factory.bin` to 0x08000000.
 5. Protect the boot loader: write protection of bank 1, pages 0 to 15. The firmware does not do this itself.
 6. Write the calibration gains (parameters of the current monitors) after the end of line test. The zero of each monitor is measured while its output is off.
 
-`make images` without `RELEASE=1` uses the development key. **Everybody with these files knows that key.** A board with it accepts a program from anybody. `RELEASE=1` refuses it.
+`make images` without `RELEASE=1` uses the development key. **Everybody with these files knows that key.** A board with it accepts a program from anybody. `RELEASE=1` refuses it, and `make images` packs the factory file by itself only with this key.
 
 ## Update
 
@@ -164,7 +176,9 @@ The module sends FW_BEGIN with hash and signature, FW_DATA, FW_END, then RESET. 
 1. The program checks hash, signature and version, then restarts into the boot loader.
 2. The boot loader checks again, copies the running program to the slot "previous" and the new one to its place. A power cut at any point leaves one whole program.
 3. The new program is on trial. It confirms itself when for 30 s the module has talked to it and the converters and expanders have worked.
-4. Without that it starts again after 120 s. After three starts the boot loader goes back to the previous program. The same happens when it hangs, with the watchdog.
+4. Without that it starts again after 120 s. After three tries the boot loader goes back to the previous program. The same happens when it hangs, with the watchdog.
+
+Every start counts as a try, also after a loss of the supply, with one exception: a start of the sleeping board that comes only from the service bus while the kit stays off. So after an update leave the kit on until the module has talked for 30 s. Three short trips without that bring the old program back.
 
 **An older program is refused**, also with a valid signature. FW_STATUS then says FAILED with the error OLDER. The version is major.minor.patch in the program itself, so nobody can change it without the key.
 
@@ -200,7 +214,7 @@ Times are counted instructions with 2 clock cycles each, not measurements.
 
 - The first CAN frame that wakes a sleeping board is lost. Send the request twice.
 - A kit without ignition wire that was switched off by the module starts again with PWR_EN, with a new connection of the battery or from the service bus.
-- After the battery is connected the module gets its supply after 10 s. The board cannot know how long it was off.
+- After the battery is connected the module gets its supply after 10 s. The board cannot know how long it was off. A restart of the microcontroller in this time does not change that.
 - There is no sensor for the outside temperature. The power limit uses the chip temperature minus 8 K as the air at the board. That is an estimate.
 - Numbers marked "proposed" in `pwr.h`, `limits.h` and `fans.h` have no source in a document.
 

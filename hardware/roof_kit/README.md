@@ -19,7 +19,7 @@ Start with the [system design](docs/system-design.md). It has the main numbers, 
 | Car connector, car cable, inside wiring | [mechanical/cable/README.md](mechanical/cable/README.md) |
 | View, range, data, power, timing | [analysis/README.md](analysis/README.md) |
 | Programs of the two microcontrollers | [firmware/README.md](firmware/README.md) |
-| Linux and ROS 2 | [software/README.md](software/README.md), [software/linux/README.md](software/linux/README.md). [docs/software-integration.md](docs/software-integration.md) is the plan from before the software was written. Where it differs, the two READMEs count |
+| Linux and ROS 2 | [software/README.md](software/README.md), [software/linux/README.md](software/linux/README.md). [docs/software-integration.md](docs/software-integration.md) is the guide for the people who write the driving software: topics, frames, time, recording, updates and keys |
 | What to buy, and when | [bom/README.md](bom/README.md) |
 | How to order the boards | [electronics/ordering.md](electronics/ordering.md) |
 | How to build and test a kit | [docs/manufacturing-and-test.md](docs/manufacturing-and-test.md) |

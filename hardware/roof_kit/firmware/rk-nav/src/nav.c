@@ -43,6 +43,7 @@ static const fault_rule_t rules[] = {
     {16, RKP_LEVEL_WARN, 20, 100},   /* SPOOFING */
     {17, RKP_LEVEL_WARN, 600, 0},    /* HOST_SILENT, the module needs time to start */
     {18, RKP_LEVEL_WARN, 0, 50},     /* TRIGGER_LATE */
+    {19, RKP_LEVEL_WARN, 0, 100},    /* PPS_NOISE */
     {24, RKP_LEVEL_WARN, 0, 0},      /* CLOCK */
     {25, RKP_LEVEL_WARN, 0, 0},      /* SETTINGS */
     {26, RKP_LEVEL_WARN, 0, 50},     /* EVENT_LOG */
@@ -484,6 +485,8 @@ static uint32_t find_causes(nav_t *n)
         c |= BIT(HOST_SILENT);
     if (n->late_at != 0u && n->now - n->late_at < 1000u)
         c |= BIT(TRIGGER_LATE);
+    if (n->pps_noise)
+        c |= BIT(PPS_NOISE);
     if (n->events->lost != 0u)
         c |= BIT(EVENT_LOG);
     return c;
@@ -530,6 +533,7 @@ static void poll_health(nav_t *n)
         n->next_fault = n->now + 100u;
         n->pps_edges = 0;
         n->imu_edges = 0;
+        n->pps_noise = n->pps_storm;
         /* Tries again once per second. The interrupt can come between poll_time and here: poll_time must see it first, else it would never
            switch the capture on again. */
         if (n->pps_storm && !n->pps_on && n->now % 1000u < 100u)

@@ -3,6 +3,8 @@
 
 #include <string.h>
 
+#include "handover.h"
+
 #define SETTLE 20u /* ms after an output went off until its monitor shows the zero */
 
 void ctl_config(ctl_t *c, const ctl_config_t *cfg)
@@ -237,13 +239,13 @@ bool ctl_off_enter(ctl_t *c)
     return false;
 }
 
-bool ctl_off_poll(ctl_t *c)
+bool ctl_off_poll(ctl_t *c, bool can)
 {
     keep_t *k = &c->pwr.k;
     const keep_t before = *k;
     meas_raw_t r = {0};
     hw_pins_t pins;
-    bool good = false;
+    bool good = false, start;
 
     for (unsigned i = 0; i < 4u && !good; i++) { /* the first reads only start the converters */
         hw_adc_mux(0);
@@ -254,10 +256,13 @@ bool ctl_off_poll(ctl_t *c)
         good = c->meas.ok;
     }
     hw_pins_read(&pins);
-    if (!good)
-        return pins.pwr_en; /* cannot measure: the full program finds out what is wrong. It does not switch on without the converters */
-    const bool start = pwr_off_check(k, &c->cfg.pwr, pins.pwr_en, c->meas.v_bat, c->meas.v_ign);
+    if (good)
+        start = pwr_off_check(k, &c->cfg.pwr, pins.pwr_en, c->meas.v_bat, c->meas.v_ign);
+    else
+        start = pins.pwr_en; /* cannot measure: the full program finds out what is wrong. It does not switch on without the converters */
+    if (can && !start)
+        k->go = GO_BUS;
     if (memcmp(&before, k, sizeof before) != 0)
         keep_save(c->store, k);
-    return start;
+    return start || can;
 }

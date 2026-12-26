@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 #define RKP_VERSION 1u
-#define RKP_SCHEMA 0x6c80dc1fu /* CRC-32 over the layout of all messages */
+#define RKP_SCHEMA 0x8015a760u /* CRC-32 over the layout of all messages */
 #define RKP_BAUD 921600u
 #define RKP_HEADER_SIZE 12u
 #define RKP_CRC_SIZE 4u
@@ -346,7 +346,7 @@ enum rkp_event {
 #define RKP_POWER_FAULTS_LOOP (UINT32_C(1) << 29)
 #define RKP_POWER_FAULTS_FLASH (UINT32_C(1) << 30)
 #define RKP_POWER_FAULTS_SELF_TEST (UINT32_C(1) << 31)
-/* Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off */
+/* Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s */
 #define RKP_NAV_FAULTS_INPUT_VOLTAGE (UINT32_C(1) << 0)
 #define RKP_NAV_FAULTS_RAIL_3V3A (UINT32_C(1) << 1)
 #define RKP_NAV_FAULTS_GNSS_SILENT (UINT32_C(1) << 2)
@@ -366,6 +366,7 @@ enum rkp_event {
 #define RKP_NAV_FAULTS_SPOOFING (UINT32_C(1) << 16)
 #define RKP_NAV_FAULTS_HOST_SILENT (UINT32_C(1) << 17)
 #define RKP_NAV_FAULTS_TRIGGER_LATE (UINT32_C(1) << 18)
+#define RKP_NAV_FAULTS_PPS_NOISE (UINT32_C(1) << 19)
 #define RKP_NAV_FAULTS_CLOCK (UINT32_C(1) << 24)
 #define RKP_NAV_FAULTS_SETTINGS (UINT32_C(1) << 25)
 #define RKP_NAV_FAULTS_EVENT_LOG (UINT32_C(1) << 26)
@@ -2419,7 +2420,7 @@ static inline bool rkp_msg_info(uint8_t id, rkp_msg_info_t *out)
     X(TEMPERATURE_REDUCE, 0x010c, RKP_VALUE_TYPE_I32, 0x0000251cu, 0x00001388u, 0x00002af8u) \
     X(TEMPERATURE_OFF, 0x010d, RKP_VALUE_TYPE_I32, 0x00002af8u, 0x00001770u, 0x00002ee0u) \
     X(LIMIT_T4000, 0x010e, RKP_VALUE_TYPE_U32, 0x0000035cu, 0x00000064u, 0x000007d0u) \
-    X(LIMIT_T5000, 0x010f, RKP_VALUE_TYPE_U32, 0x0000047eu, 0x00000064u, 0x000007d0u) \
+    X(LIMIT_T5000, 0x010f, RKP_VALUE_TYPE_U32, 0x000003e8u, 0x00000064u, 0x000007d0u) \
     X(STOP_LOOP_THRESHOLD, 0x0110, RKP_VALUE_TYPE_U32, 0x000005dcu, 0x000001f4u, 0x00000fa0u) \
     X(SERVICE_HOLD_LIMIT, 0x0111, RKP_VALUE_TYPE_U32, 0x00001c20u, 0x0000003cu, 0x00003840u) \
     X(GAIN_LIDAR_A, 0x0120, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u) \

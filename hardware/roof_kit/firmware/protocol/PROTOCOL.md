@@ -7,7 +7,7 @@ The protocol was tested between C and Python on a computer. It never ran on a bo
 | Item | Value |
 |---|---|
 | Protocol version | 1 |
-| Schema number | 0x6c80dc1f |
+| Schema number | 0x8015a760 |
 | UART | 921600 baud. 8N1, no flow control. RK-PWR J12 to RK-NET J12 (module UART5) at 3.3 V. RK-NAV J1 to RK-NET J7 (module UART2) at RS-422 levels |
 | Service CAN FD | 500 kbit/s, data phase 2 Mbit/s (proposed here, no document gave a rate). RK-PWR J11 pins 3 and 4, 120 ohm fitted. It goes to the connector of the pod. No board connects it to the module |
 | Messages | 38 |
@@ -160,7 +160,7 @@ Reserved numbers: 0x34 was PWR_EVENT of the draft. EVENT 0x70 took its place for
 |---|---|
 | power_inputs | Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch. 0 PWR_EN, 1 IGNITION, 2 LOOP_CLOSED, 3 MOTION_PERMITTED, 4 CABIN_UNIT, 5 HOST_ALIVE, 6 LOOP_SEEN, 7 IGNITION_SEEN, 8 FE_PG, 9 PG_A, 10 PG_B, 11 PG_12V, 12 CAR_PG, 13 OVP, 14 FRONT_END_FAULT, 15 SERVICE_MODE |
 | power_faults | Fault bits of RK-PWR. 0 BATTERY_LOW, 1 BATTERY_HIGH, 2 BATTERY_CURRENT, 3 FRONT_END, 4 BUS_LOW, 5 BUS_HIGH, 6 PHASE_SHARING, 7 PHASE_A, 8 PHASE_B, 9 CAMERA_BUS, 10 CARRIER_CURRENT, 11 CARRIER_PG, 12 CARRIER_NO_LOAD, 13 HOST_SILENT, 14 CARRIER_LOCKED, 15 CHANNEL_TRIP, 16 STANDBY_5V, 17 FAN_0, 18 FAN_1, 19 HOT, 20 TOO_HOT, 21 THERMISTOR, 22 EXPANDER, 23 ADC, 24 CLOCK, 25 SETTINGS, 26 EVENT_LOG, 27 CAN_BUS, 28 SEQUENCE, 29 LOOP, 30 FLASH, 31 SELF_TEST |
-| nav_faults | Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. 0 INPUT_VOLTAGE, 1 RAIL_3V3A, 2 GNSS_SILENT, 3 GNSS_CONFIG, 4 GNSS_ERROR, 5 PPS_MISSING, 6 PPS_JITTER, 7 HOLDOVER_EXPIRED, 8 IMU_SILENT, 9 IMU_ID, 10 IMU_RANGE, 11 HOT, 12 TEMP_SENSOR, 13 ANTENNA_MAIN, 14 ANTENNA_HEADING, 15 INTERFERENCE, 16 SPOOFING, 17 HOST_SILENT, 18 TRIGGER_LATE, 24 CLOCK, 25 SETTINGS, 26 EVENT_LOG, 30 FLASH, 31 SELF_TEST |
+| nav_faults | Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s. 0 INPUT_VOLTAGE, 1 RAIL_3V3A, 2 GNSS_SILENT, 3 GNSS_CONFIG, 4 GNSS_ERROR, 5 PPS_MISSING, 6 PPS_JITTER, 7 HOLDOVER_EXPIRED, 8 IMU_SILENT, 9 IMU_ID, 10 IMU_RANGE, 11 HOT, 12 TEMP_SENSOR, 13 ANTENNA_MAIN, 14 ANTENNA_HEADING, 15 INTERFERENCE, 16 SPOOFING, 17 HOST_SILENT, 18 TRIGGER_LATE, 19 PPS_NOISE, 24 CLOCK, 25 SETTINGS, 26 EVENT_LOG, 30 FLASH, 31 SELF_TEST |
 | thermal_flags | Bits of PWR_THERMAL.flags. 0 SENSOR_A_BAD, 1 SENSOR_B_BAD, 2 SENSOR_FE_BAD, 3 FAN_0_STOPPED, 4 FAN_1_STOPPED, 5 FANS_FULL, 6 HOST_TEMPERATURE_USED |
 | host_flags | Bits of HOST_STATE.flags. 0 TIME_LOCKED, 1 HOST_FAULT, 2 PERMIT_MOTION, 3 UPDATE_RUNNING |
 | event_flags | Bits of EVENT.flags. 0 REPLAY, 1 TIME_IS_TAI |
@@ -210,7 +210,7 @@ Defaults are starting values, not measured. Those with a source name it in the t
 | 0x010c | TEMPERATURE_REDUCE | i32 | 9500 | 5000 to 11000 | 0.01 C | Ask for less power above this |
 | 0x010d | TEMPERATURE_OFF | i32 | 11000 | 6000 to 12000 | 0.01 C | Shut down above this |
 | 0x010e | LIMIT_T4000 | u32 | 860 | 100 to 2000 | 0.1 W | Module power with one fan |
-| 0x010f | LIMIT_T5000 | u32 | 1150 | 100 to 2000 | 0.1 W | Module power with one fan |
+| 0x010f | LIMIT_T5000 | u32 | 1000 | 100 to 2000 | 0.1 W | Module power with one fan. Above 100 W it has no effect, see rk-pwr/src/limits.h |
 | 0x0110 | STOP_LOOP_THRESHOLD | u32 | 1500 | 500 to 4000 | mV | Loop counts as closed above this at J11 pin 6 |
 | 0x0111 | SERVICE_HOLD_LIMIT | u32 | 7200 | 60 to 14400 | s | Longest service hold |
 | 0x0120 | GAIN_LIDAR_A | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
@@ -244,3 +244,4 @@ Defaults are starting values, not measured. Those with a source name it in the t
 - The longest frame on the wire has 259 bytes with the closing zero. The draft said 258.
 - SERVICE_HOLD 0x55 is new, with the state SERVICE_HOLD, the reason, the event and the parameter SERVICE_HOLD_LIMIT. No field of an older message moved, so both sides still read each other.
 - FW_STATUS has the new error OLDER. Service mode counts for the link that opened it.
+- RK-NAV has the new fault PPS_NOISE. The default of LIMIT_T5000 is 100 W instead of 115 W, because the firmware never asks for more than 100 W.

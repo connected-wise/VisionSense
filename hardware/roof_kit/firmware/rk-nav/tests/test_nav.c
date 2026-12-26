@@ -387,9 +387,9 @@ static void test_receiver_faults(void)
         run(0.1);
     CHECK(w.storm_fired && !w.pps_capture);
     run(3);
-    CHECK(w.pps_capture && !w.nav.pps_storm);
+    CHECK(w.pps_capture && !w.nav.pps_storm && SET(19) == 1u && (w.nav.faults.active & RKP_NAV_FAULTS_PPS_NOISE) != 0u);
     run(20);
-    CHECK(w.nav.line.state == TB_LOCKED);
+    CHECK(w.nav.line.state == TB_LOCKED && CLEARED(19) == 1u && w.nav.faults.active == 0u);
 
     /* Ten extra edges per second. The time does not notice, the health message does. */
     clear();
@@ -448,6 +448,40 @@ static void test_receiver_faults(void)
         w.rcv.no_main = w.rcv.no_heading = false;
         run(18);
         CHECK(CLEARED(bad[i].bit) == 1u);
+    }
+}
+
+/* Edges at random moments on the PPS wire, for 10 minutes each. The guard that stops the capture is part of the program, so its limit counts
+   and not the one of the time filter alone. The stop must have a name on the link. */
+static void test_pps_noise(void)
+{
+    static const unsigned rate[] = {40, 60, 80, 100, 120, 150};
+
+    for (unsigned i = 0; i < sizeof rate / sizeof rate[0]; i++) {
+        power_on(-7.0, true, RKP_SLOT_NO_LOADER);
+        run_until_locked(60);
+        clear();
+        w.noise_per_s = rate[i];
+        unsigned open = 0, stops = 0, named = 0, off = 0;
+        bool was = false;
+        for (unsigned t = 0; t < 6000u; t++) {
+            run(0.1);
+            open += w.nav.line.state != TB_LOCKED;
+            stops += w.nav.pps_storm && !was;
+            was = w.nav.pps_storm;
+            off += was;
+            named += was && (w.nav.faults.active & RKP_NAV_FAULTS_PPS_NOISE) != 0u;
+        }
+        w.noise_per_s = 0;
+        printf("%3u random edges per second on the PPS wire, 600 s: capture stopped %u times, not locked for %.0f s, trigger stamps %.0f ns at most, gaps %lu, PPS_NOISE %u times, PPS_MISSING %u times\n",
+               rate[i], stops, open / 10.0, got.trig_stamp_max, got.trig_gaps, SET(19), SET(5));
+        CHECK(got.trig_gaps == 0u && got.trig_stamp_max < 100.0 && got.trig > 17900u);
+        CHECK(rate[i] > 60u || (stops == 0u && open == 0u && SET(19) == 0u));
+        CHECK(stops == 0u ? SET(19) == 0u : SET(19) >= 1u);
+        CHECK(off <= named + stops); /* never more than 0.1 s without the name */
+        run_until_locked(60);
+        run(11);
+        CHECK(w.nav.line.state == TB_LOCKED && (w.nav.faults.active & RKP_NAV_FAULTS_PPS_NOISE) == 0u);
     }
 }
 
@@ -834,6 +868,7 @@ int main(void)
     test_gnss_loss();
     test_wrong_second();
     test_receiver_faults();
+    test_pps_noise();
     test_bad_crystal();
     power_on(3.0, true, RKP_SLOT_NO_LOADER);
     run(30);

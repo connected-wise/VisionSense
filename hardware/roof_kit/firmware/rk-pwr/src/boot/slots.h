@@ -47,6 +47,7 @@ typedef struct {
     const uint8_t *public_key; /* 32 bytes */
     void (*alive)(void);       /* serves the watchdog, called at least once per page */
     void (*fast)(void);        /* called once before long work: raise the clock */
+    bool no_try;               /* the kit is off and stays off: this start says nothing about a program on trial */
     bool worked;               /* set when something was copied or checked with the signature */
 } slots_t;
 
@@ -64,7 +65,7 @@ int slot_copy_step(slots_t *s, uint32_t from, uint32_t to, uint32_t *page);
 
 void boot_record_load(const rk_flash_t *f, rk_store_t *store, boot_record_t *r);
 bool boot_record_save(rk_store_t *store, const boot_record_t *r);
-/* Finishes an interrupted update, goes back to the old program after BOOT_TRIES starts without boot_confirm, repairs a damaged RUN slot. */
+/* Finishes an interrupted update, goes back to the old program after BOOT_TRIES tries without boot_confirm, repairs a damaged RUN slot. */
 boot_go_t boot_decide(slots_t *s);
 /* From the program: it works, keep it. Called with the kit running. */
 bool boot_confirm(const rk_flash_t *f);

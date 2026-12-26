@@ -6,7 +6,7 @@ import zlib
 from dataclasses import dataclass, field
 
 VERSION = 1
-SCHEMA = 0x6c80dc1f
+SCHEMA = 0x8015a760
 BAUD = 921600
 PAYLOAD_MAX = 240
 FLAG_TIME_LOCKED = 1
@@ -320,7 +320,7 @@ class PowerFaults(enum.IntFlag):
 
 
 class NavFaults(enum.IntFlag):
-    """Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off."""
+    """Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s."""
     INPUT_VOLTAGE = 1 << 0
     RAIL_3V3A = 1 << 1
     GNSS_SILENT = 1 << 2
@@ -340,6 +340,7 @@ class NavFaults(enum.IntFlag):
     SPOOFING = 1 << 16
     HOST_SILENT = 1 << 17
     TRIGGER_LATE = 1 << 18
+    PPS_NOISE = 1 << 19
     CLOCK = 1 << 24
     SETTINGS = 1 << 25
     EVENT_LOG = 1 << 26
@@ -1726,7 +1727,7 @@ PARAMETERS = {
     'TEMPERATURE_REDUCE': (0x010c, 'i32', 9500, 5000, 11000, '0.01 C', 'Ask for less power above this'),
     'TEMPERATURE_OFF': (0x010d, 'i32', 11000, 6000, 12000, '0.01 C', 'Shut down above this'),
     'LIMIT_T4000': (0x010e, 'u32', 860, 100, 2000, '0.1 W', 'Module power with one fan'),
-    'LIMIT_T5000': (0x010f, 'u32', 1150, 100, 2000, '0.1 W', 'Module power with one fan'),
+    'LIMIT_T5000': (0x010f, 'u32', 1000, 100, 2000, '0.1 W', 'Module power with one fan. Above 100 W it has no effect, see rk-pwr/src/limits.h'),
     'STOP_LOOP_THRESHOLD': (0x0110, 'u32', 1500, 500, 4000, 'mV', 'Loop counts as closed above this at J11 pin 6'),
     'SERVICE_HOLD_LIMIT': (0x0111, 'u32', 7200, 60, 14400, 's', 'Longest service hold'),
     'GAIN_LIDAR_A': (0x0120, 'f32', 1.0, 0.8, 1.25, '', 'Correction of the current monitor, set at the end of line test'),

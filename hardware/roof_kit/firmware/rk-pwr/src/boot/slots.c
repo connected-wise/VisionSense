@@ -243,6 +243,8 @@ boot_go_t boot_decide(slots_t *s)
     const bool good = slot_good(s, SLOT_RUN_ADDR, &t);
     if (r.state == BOOT_TRIAL) {
         if (good && r.tries < BOOT_TRIES) {
+            if (s->no_try)
+                return BOOT_GO_TRIAL;
             r.tries++;
             /* Without this count a program that crashes would start for ever. */
             if (boot_record_save(&store, &r))

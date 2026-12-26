@@ -191,7 +191,7 @@ These two were calculated for the pod in the CAD folder. This page does not repe
 | Result | Value | Source |
 | --- | --- | --- |
 | Module plate at 50 °C and full sun, car standing, T4000 / T5000 | 70 / 75 °C, limit 75 / 80 °C. The margin of 5 K equals the error of the estimate | [cooling.md](../mechanical/pod/cooling.md) |
-| One fan stopped | the module must go down to 86 / 115 W | [cooling.md](../mechanical/pod/cooling.md) |
+| One fan stopped | the module must go down to 86 W (T4000). The T5000 stays at 100 W anyway until the loss of U11 on RK-CAR has been measured. With one fan the pod could cool 115 W of it | [cooling.md](../mechanical/pod/cooling.md) |
 | Forces on each hook and lever while driving | 380 N or less | [strength.md](../mechanical/pod/strength.md) |
 | Rail, first mode on crossbars at 760 mm distance | 18 Hz | [strength.md](../mechanical/pod/strength.md) |
 

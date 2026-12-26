@@ -647,6 +647,7 @@ class SelfTest(unittest.TestCase):
             ('heat', 'FAIL', 'recording stopped', lambda k: k.heat(drive=83.0)),
             ('heat', 'FAIL', 'limited because of U11', lambda k: k.heat(drive=100.0, power=99.0, watt=100)),
             ('heat', 'FAIL', 'without pad P14', lambda k: k.heat(watt=100, pad_p14='no')),
+            ('heat', 'FAIL', 'drive_stop = 82 degC', lambda k: k.heat(drive_stop='82 degC')),
             ('services', 'FAIL', 'rk1-switch', answer(('systemctl', 'is-active', '--quiet', 'rk1-switch'), 3, '')),
         ]
         for name, result, word, harm in cases:

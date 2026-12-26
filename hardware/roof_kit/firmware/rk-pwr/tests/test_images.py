@@ -217,15 +217,43 @@ def test_recovery():
     print('     empty board: program over the service bus, then a normal start')
 
 
-def test_sleep():
-    kit = board.Kit(flash_of(factory))
-    running(kit)
+def switch_off(kit):
     kit.plant.pwr_en = False
     kit.until(lambda: kit.state['PwrState'].state == rk.PowerState.STOPPING, 3000)
     kit.host = False
     kit.until(lambda: not kit.chip.en_main, 90000)
+    asleep(kit)
+
+
+def asleep(kit):
     kit.until(lambda: kit.chip.read(board.SCR) & 4 or kit.chip.read(0x40007000) & 7 == 1, 90000)
     kit.run(200)
+
+
+def test_trial_and_bus():
+    """A program on trial, then the kit goes off. Frames on the service bus wake the board up. That is no try, so the new program stays."""
+    kit = board.Kit(flash_of(factory))
+    running(kit)
+    download(kit, *patched(7))
+    assert kit.command(rk.Reset(mode=1)) == 0
+    kit.run(4000)
+    assert kit.state['Info'].slot == rk.Slot.SLOT_TRIAL and version(kit) == 7
+    switch_off(kit)
+    for _ in range(3):
+        before = len(kit.resets)
+        del kit.state['Info']
+        kit.chip.exti |= 1 << 11
+        kit.run(300)
+        assert len(kit.resets) == before + 1 and not kit.chip.en_main
+        assert version(kit) == 7 and kit.state['Info'].slot == rk.Slot.SLOT_TRIAL, kit.state['Info']
+        asleep(kit)
+    print('     3 frames for a sleeping board with a program on trial: the new program stays')
+
+
+def test_sleep():
+    kit = board.Kit(flash_of(factory))
+    running(kit)
+    switch_off(kit)
     assert kit.plant.stop_mode_levels == (0x7000, 0x14), [hex(v) for v in kit.plant.stop_mode_levels]
     assert not kit.resets and not kit.chip.en_main and not kit.chip.uart_pins and not kit.chip.sup_ok
     kicks = kit.chip.kicks
@@ -371,7 +399,7 @@ def test_bringup():
 
 
 def main():
-    tests = [test_restart, test_dip, test_stop_loop, test_update, test_recovery, test_hold, test_sleep, test_no_crystal, test_bringup]
+    tests = [test_restart, test_dip, test_stop_loop, test_update, test_trial_and_bus, test_recovery, test_hold, test_sleep, test_no_crystal, test_bringup]
     if len(sys.argv) > 2 and sys.argv[2] not in [t.__name__ for t in tests]:
         sys.exit('no such test: ' + sys.argv[2])
     for test in tests:

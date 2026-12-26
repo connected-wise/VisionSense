@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # make            tests, all images, emulator
 # make test       tests on this computer with address and undefined behaviour checks
-# make images     program, boot loader, bring-up program, file for the first programming
+# make images     program, boot loader, bring-up program. With the development key also the signature and the file for the first programming.
+#                 With an own key sign and pack with tools/image.py
+# make release    steps for boards that leave the desk, for this board and RK-NAV: no file may have the development key in it
 # make coverage   the same tests with gcov
 # make emulate    boot test in a processor emulator, needs the Python package unicorn
 # make check      static checks with cppcheck
@@ -12,6 +14,7 @@ BUILD    ?= build
 # Ed25519 key for updates. This is the public development key, see tools/image.py
 DEV_KEY  := 19cb66accad078fdd3acb94ad493e7e665f07035bd328049e74d9af4974eba85
 PUBKEY   ?= $(DEV_KEY)
+override PUBKEY := $(shell echo '$(PUBKEY)' | tr A-F a-f)
 PYTHON     ?= python3
 PYTHON_EMU ?= python3
 .DEFAULT_GOAL := everything
@@ -56,19 +59,25 @@ LDFLAGS += src/g4/shared.ld $(if $(filter loader,$(IMAGE)),loader/loader.ld)
 HOSTCFLAGS += -O2
 $(addprefix $(BUILD)/host/,$(TESTS)): $(wildcard src/*.h src/boot/*.h tests/*.h)
 
-.PHONY: everything images coverage emulate check test-tool
-everything: test images emulate
+.PHONY: everything images release coverage emulate check test-tool
+everything: test images release emulate
 test: test-tool
 test-tool:
 	$(PYTHON) -B tests/test_service.py
+# The two files that need the private key are removed first. Else the one of an older build with another key stays next to the new images.
 images:
+	@rm -f $(BUILD)/rk-pwr-factory.bin $(BUILD)/rk-pwr.bin.sig
 	+$(MAKE) --no-print-directory image IMAGE=app APP_OFFSET=0x8000
 	+$(MAKE) --no-print-directory image IMAGE=loader
 	+$(MAKE) --no-print-directory image IMAGE=bringup
-ifneq ($(RELEASE),1)
+ifeq ($(PUBKEY),$(DEV_KEY))
 	$(PYTHON) tools/image.py sign $(BUILD)/rk-pwr.bin --development
 	$(PYTHON) tools/image.py factory $(BUILD)/rk-pwr-loader.bin $(BUILD)/rk-pwr.bin $(BUILD)/rk-pwr-factory.bin --development
+else
+	@echo "Own key: no signature and no file for the first programming yet. Make them with tools/image.py sign and tools/image.py factory"
 endif
+release:
+	$(PYTHON) -B tests/test_release.py $(BUILD)
 # Lines and branches of the logic that the host tests reach. The files in src/g4, loader and bringup only run in the emulator.
 # The counts of several runs add up. For a fresh count use a new BUILD folder.
 COV = $(BUILD)/cov/$(1)

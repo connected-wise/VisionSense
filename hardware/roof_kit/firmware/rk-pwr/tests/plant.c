@@ -566,7 +566,7 @@ static bool early(bool loader, bool power, uint8_t cause)
 /* What loader/loader.c does. The time it takes is in start_ms. */
 static void run_loader(void)
 {
-    slots_t s = {.flash = &flash_model, .board = RKP_BOARD_PWR, .public_key = test_public_key, .alive = nothing, .fast = nothing};
+    slots_t s = {.flash = &flash_model, .board = RKP_BOARD_PWR, .public_key = test_public_key, .alive = nothing, .fast = nothing, .no_try = E.go == GO_BUS};
     const boot_go_t go = boot_decide(&s);
     uint8_t slot = go == BOOT_GO_TRIAL ? RKP_SLOT_SLOT_TRIAL : go == BOOT_GO_PREVIOUS ? RKP_SLOT_SLOT_PREVIOUS : RKP_SLOT_SLOT_RUN;
     rule(go != BOOT_GO_RECOVERY, "the boot loader finds a program");
@@ -650,7 +650,7 @@ static void chip_ms(void)
         rule(!P.pin_en && !P.pin_uart && !P.pin_sup_ok && !P.pin_sync, "off state: pins");
         const bool edge = P.pwr_en != ((P.sleeps & 1u << 31) != 0u);
         P.sleeps = (P.sleeps & 0x7fffffffu) | (P.pwr_en ? 1u << 31 : 0u);
-        if (can_in_n != 0u || ((P.sleep_ms % 1000u == 0u || edge) && ctl_off_poll(&A.ctl)))
+        if ((can_in_n != 0u || P.sleep_ms % 1000u == 0u || edge) && ctl_off_poll(&A.ctl, can_in_n != 0u))
             plant_reset(RKP_RESET_CAUSE_SOFTWARE);
         return;
     }

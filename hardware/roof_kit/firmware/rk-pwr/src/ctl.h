@@ -55,7 +55,8 @@ void ctl_host(ctl_t *c, const rkp_host_state_t *m);
 bool ctl_host_alive(const ctl_t *c);
 
 /* Off state. ctl_off_enter: every output off, the CAN transceiver to standby. False if the expanders do not answer.
-   ctl_off_poll: once a second and after every wake-up. True if the board shall start. */
+   ctl_off_poll: once a second and after every wake-up. can: a frame on the service bus was the reason. True if the board shall start. When only
+   the bus wants that, the record says so (GO_BUS). */
 bool ctl_off_enter(ctl_t *c);
-bool ctl_off_poll(ctl_t *c);
+bool ctl_off_poll(ctl_t *c, bool can);
 #endif

@@ -143,7 +143,9 @@ You need a PC with Linux and one of these two connections. The tool is `firmware
 5. Let the new system start and finish its first setup on the console.
 6. Add the camera overlay for the fitted boards to `/boot/extlinux/extlinux.conf` with an `OVERLAYS` line. This is how earlier releases did it. Check it for this one.
 7. Install the kit software, see [Host setup](#host-setup). `systemctl is-active rk1-powerd` must say `active`. A running hold does not disturb it.
-8. With RK-PWR: end the hold with `python3 service.py --can can0 end`. RK-PWR lets the module shut down and starts the kit normally. A system without `rk1-powerd` is restarted 180 s later.
+8. End the hold. This depends on the connection:
+   - **CAN:** `python3 service.py --can can0 end`. RK-PWR lets the module shut down and starts the kit normally. A system without `rk1-powerd` is restarted 180 s later.
+   - **UART:** first `sudo poweroff` on the console of the module, then `python3 service.py --uart /dev/ttyUSB0 end`. The adapter has the place of the module, so RK-PWR cannot ask the system to stop. It would cut the power after 60 s, also while the disk writes. The tool refuses as long as the carrier draws 0.3 A or more. For a module without a system: `end --force`.
 9. After the UART way: put the cable from RK-NET back on J12 at once, before the kit is up again. Without it RK-PWR hears nothing and restarts the module after 180 s.
 10. Run `sudo rk1-selftest`. Close the pod only if it is good. A failed flash inside the time of the hold can be repeated from step 3.
 
@@ -265,13 +267,14 @@ Only `chrony` sets the system clock. `phc2sys` is not used, because two programs
 |---|---|
 | No ROS node | Sends HOST_STATE once per second: STARTING, then READY when the system is up. RK-PWR switches the camera boards on after READY |
 | ROS node runs | Passes its messages on. Fills in module type, temperature and power where the node does not know them |
-| RK-PWR asks for a stop | A ROS node gets 40 s to close its files. Then, or at once without a node, the service sends SHUTDOWN and powers off |
+| RK-PWR asks for a stop | A ROS node gets 30 s to close its files. RK-PWR waits 60 s (its parameter SHUTDOWN_TIMEOUT), and the last 30 s belong to the operating system. With a longer wait there the node gets up to 40 s (`client_grace`). Then, or at once without a node, the service sends SHUTDOWN and powers off |
 | Somebody powers the module off | Tells RK-PWR, so that it does not see a silent host |
 | PWR_LIMIT | Chooses the strongest mode of `nvpmodel` within the limit. If none fits, it takes the weakest and sets the fault flag |
-
 | RK-PWR is in the service hold | Writes it to the journal and goes on. The hold also takes back a stop that was not finished |
 
 Keep `limit_command` of the ROS node empty.
+
+**A mistake in `host.conf` does not stop the service.** Without its messages RK-PWR would restart the module and lock it off after three restarts. For a missing file, a wrong name or a wrong value the built-in values count, which are the ones of the delivered file. The mistake is in the journal, in `/run/rk1/heat`, in the check "heat estimate" of `rk1-selftest` and in the ROS diagnostics. Change the file, then `sudo systemctl restart rk1-powerd`. systemd starts the service again after every end, without a limit.
 
 | Fan | Runs by |
 |---|---|
@@ -284,8 +287,8 @@ RK-PWR watches its own three thermistors, the fans and the cold. Three parts hav
 
 | Reading | What happens | By |
 |---|---|---|
-| T5000, always | 100 W at most until U11 has been measured. This is the built-in value too, so a missing `host.conf` does not lift it. The service looks at `nvpmodel` every 30 s and takes back a stronger mode that somebody set by hand. A weaker one stays | `rk1-powerd` |
-| U11 above 119 degC. Estimate: 0.95 x drive + 0.387 x module power - 3 | 5 W less every 30 s until it is below 115 degC. Later 5 W more every 60 s | `rk1-powerd` |
+| T5000, always | 100 W at most until U11 has been measured. This is the built-in value too, so a missing `host.conf` or a mistake in it does not lift it. The service looks at `nvpmodel` every 30 s and takes back a stronger mode that somebody set by hand. A weaker one stays | `rk1-powerd` |
+| U11 above 119 degC. Estimate: 0.95 x drive + 0.387 x module power - 3 | 5 W less every 30 s until it is below 115 degC. The first step goes down from the highest power of the last 30 s. Later 5 W more every 60 s | `rk1-powerd` |
 | Drive above 79 degC | Half of the recorded images. If the drive is still above it after 5 minutes, 10 W less for the module | Recorder, `rk1-powerd` |
 | Drive above 82 degC | The recording ends and the files are closed. No new one until the drive is below it | Recorder |
 | RK-NAV above 82 degC | Lidar to standby. Its mode comes back below 79 degC | ROS node `heat_guard` |
@@ -297,7 +300,8 @@ RK-PWR watches its own three thermistors, the fans and the cold. Three parts hav
 - `nvpmodel` has only a few modes. The service takes the strongest one within the limit, so a step of 5 W can change nothing or a lot.
 - The drive temperature is `temp1_input` of the kernel sensor `nvme`. If it is missing, the last measures stay and the self-test and the diagnostics say so.
 - Lidar standby was tried with a stand-in for the driver, never with a lidar.
-- RK-PWR asks for the same 100 W by itself. After a measurement of U11 change both, `host.conf` and the parameter of RK-PWR.
+- If the module power is missing, the limit stands in for it in the estimate. The self-test and the diagnostics say so.
+- RK-PWR asks for the same 100 W by itself. This limit is a constant of its firmware (`POWER_T5000` in [limits.h](../../firmware/rk-pwr/src/limits.h)), no parameter changes it. After a measurement of U11 both have to change: `host.conf` and the firmware of RK-PWR.
 
 `rk1-powerd` writes its state to `/run/rk1/heat` every second. The other two read it there.
 
@@ -326,9 +330,9 @@ A camera that a program uses gives SKIP. The exit code is 1 if a function failed
 | Trees compile against the public sources. Phandles, addresses, double use of pins, radars against `spec.yaml`, cameras against `sensors.yaml` | `make -C dt check`, nine rules. Each is also run on a damaged tree. Open pins get stand-in values here | That the pin values are right. That the module starts |
 | Link logic: 15 cases with four cameras, among them loss and return of one camera | `make -C drivers test`, model of the chips | That the registers do on the chip what the model does |
 | Both modules compile for arm64 | `make -C drivers modules` against prepared 6.8.12 sources | There was no `Module.symvers`, so the final link check of the kernel did not run. `check_symbols.sh` found an export in the sources for every symbol instead |
-| Heat rules: 10 cases, the numbers of cooling.md, the steps down and up with a simple model of the pod, old or missing readings, settings | `host/tests/test_heat.py` | Any real temperature |
-| Power service: 23 cases, among them lost answers, a silent client, a stop that is taken back, slow system programs, noise, the service hold, 100 W for the T5000, a power mode that somebody changed and a hot drive | `host/tests/test_powerd.py`, simulated RK-PWR on a pseudo terminal | The real UART and the real `nvpmodel` |
-| Switch tool, time gate, late GNSS, leap second list, names against the tree, the three address ranges, self-test with 41 faults, installation and removal: 33 cases | `host/tests/test_host.py` | The switch. Its data sheet was not at hand. The services themselves: `systemctl`, `chronyc` and `phc_ctl` are stand-ins |
+| Heat rules: 14 cases, the numbers of cooling.md, the steps down and up with a simple model of the pod, one low reading, old or missing readings, mistakes in the settings, a missing or broken file | `host/tests/test_heat.py` | Any real temperature |
+| Power service: 25 cases, among them a missing or wrong `host.conf`, lost answers, a silent client, a stop that is taken back, slow system programs, noise, the service hold, 100 W for the T5000, a power mode that somebody changed and a hot drive | `host/tests/test_powerd.py`, simulated RK-PWR on a pseudo terminal | The real UART and the real `nvpmodel` |
+| Switch tool, time gate, late GNSS, leap second list, names against the tree, the three address ranges, self-test with 42 faults, installation and removal: 33 cases | `host/tests/test_host.py` | The switch. Its data sheet was not at hand. The services themselves: `systemctl`, `chronyc` and `phc_ctl` are stand-ins |
 | Settings are accepted by systemd 255, linuxptp 4.0 and chrony 4.5 | `host/tests/check_config.sh` | Any clock accuracy |
 
 ### Only hardware can show

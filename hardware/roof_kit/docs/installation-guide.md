@@ -252,6 +252,7 @@ Intervals are proposals unless a source is given.
 | `CHANNEL_TRIP` | An output for lidar, radar, camera or fan took too much current | Ignition off and on once. Then workshop |
 | Self-test: lidar, a radar or a camera fails | Supply, plug, cable | Follow the text of the self-test. Dome off, look at the plug |
 | `GNSS_SILENT`, `ANTENNA_MAIN`, `ANTENNA_HEADING`, `PPS_MISSING` | No open sky, antenna cable | Open sky first, then workshop |
+| `PPS_NOISE` | Many extra pulses on the wire of the GNSS time pulse: loose plug or interference. The board stops listening for up to a second | Workshop: check the cable and the plug |
 | Heading wrong by 180 degrees | Antenna plugs swapped | Workshop |
 | Rear catch does not snap | Lugs not fully in the hooks, ice, dirt | Pod off, clean, try again |
 | Water or fog behind a window | Leak | Workshop, leak test |

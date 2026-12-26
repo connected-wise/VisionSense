@@ -10,7 +10,6 @@ Give the names of functions to test only these: sudo rk1-selftest cameras radars
 """
 import argparse
 import concurrent.futures
-import configparser
 import glob
 import json
 import os
@@ -383,8 +382,7 @@ def module(k):
     m = re.search(r'NV Power Mode:\s*(\S+)', out)       # output format of nvpmodel from memory
     if code or not m:
         return FAIL, 'nvpmodel does not answer'
-    conf = configparser.ConfigParser()
-    conf.read(k.path('/etc/rk1/host.conf'))
+    conf, _ = rk1_heat.read_config(k.path(rk1_heat.CONFIG))      # the check "heat" tells its mistakes
     t5000 = 'rk-car-t5000' in (k.text('/proc/device-tree/compatible') or '')
     limit = rk1_heat.normal_watt(conf['power'] if conf.has_section('power') else {}, t5000)
     watt = re.search(r'(\d+)W', m[1])
@@ -398,6 +396,8 @@ def heat(k):
     r = rk1_heat.Report.read(k.path(rk1_heat.REPORT))
     if not r:
         return FAIL, f'no fresh {rk1_heat.REPORT}. Look at "systemctl status rk1-powerd"'
+    if r['mistakes']:
+        return FAIL, rk1_heat.mistake_text(r['mistakes'])
     s, text = rk1_heat.settings(k.path(rk1_heat.CONFIG)), rk1_heat.summary(r)
     if r['drive'] is None:
         return FAIL, 'no temperature of the drive, so nothing limits the recording. Name of the sensor: nvme'

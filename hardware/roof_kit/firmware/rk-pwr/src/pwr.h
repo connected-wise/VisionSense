@@ -120,7 +120,7 @@ typedef struct {
 typedef struct {
     keep_t k; /* the part that survives a restart */
     pwr_config_t cfg;
-    uint32_t now, dt, step_at, car_at, car_off_at, bus_off_at, off_time, next_channel, ask_until, ask_end, awake_at, loop_at, vst_at;
+    uint32_t now, dt, step_at, car_at, bus_off_at, off_time, next_channel, ask_until, ask_end, awake_at, loop_at, vst_at;
     uint32_t faults, latched, adc_gap;
     uint8_t state, ovp_events, after; /* after: step that follows ST_BUS_OFF */
     bool first, pwr_on, ign_on, loop_closed, stop_pressed, loop_driven;

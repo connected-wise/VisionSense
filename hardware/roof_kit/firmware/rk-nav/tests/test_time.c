@@ -442,7 +442,7 @@ int main(void)
     s = SCENARIO(10.0, .name = "blocks 200 ms later from 300 s on", .block_jump_at = 300);
     r = good(&s);
     CHECK(r.states[TB_HOLDOVER] == 0);
-    /* Noise on the PPS line, too little for the storm limit in nav.c. */
+    /* Noise on the PPS line. The limit of nav.c that stops the capture is not part of this program, see test_pps_noise in test_nav.c. */
     static const int noise[] = {1, 7, 8, 9, 12, 20, 60, 30, 150};
     for (size_t i = 0; i < sizeof noise / sizeof noise[0]; i++) {
         char name[40];

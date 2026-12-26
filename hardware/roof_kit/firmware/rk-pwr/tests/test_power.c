@@ -1144,6 +1144,37 @@ static void test_reset_everywhere(void)
     }
 }
 
+/* The chip loses its supply for a moment and the carrier with it. Another reset follows while the kit is off, and only then somebody switches on.
+   The 10 s of the carrier must go on from where they were. */
+static void test_off_time(void)
+{
+    static const uint32_t at[] = {5, 100, 1500, 6000, 9900};
+    for (size_t i = 0; i < sizeof at / sizeof at[0]; i++) {
+        for (unsigned resets = 1; resets <= 3u; resets++) {
+            running();
+            P.pwr_en = false;
+            plant_brown_out(20, i % 2u != 0u);
+            for (unsigned n = 0; n < resets; n++) {
+                plant_run(P.start_ms + 20u + at[i] / resets);
+                CHECK(A.ctl.pwr.k.step == ST_IDLE && !P.car_on);
+                plant_reset(n == 0u ? RKP_RESET_CAUSE_PIN : RKP_RESET_CAUSE_WATCHDOG);
+            }
+            P.pwr_en = true;
+            CHECK(TIME_TO(P.car_on, 20000) <= 10500);
+            CHECK(P.min_car_off >= 9990 && P.min_car_off < 10700);
+            done("reset with the carrier off");
+        }
+    }
+    /* A kit that was off for long does not wait again. */
+    running();
+    P.pwr_en = false;
+    CHECK(TIME_TO(P.asleep, 120000) <= 120000);
+    plant_run(3000);
+    P.pwr_en = true;
+    CHECK(TIME_TO(P.car_on, 20000) <= 500);
+    done("start after a long time off");
+}
+
 static void test_watchdog(void)
 {
     running();
@@ -1614,6 +1645,34 @@ static void test_hold_console(void)
     CHECK(ask_hold(false, RKP_HOLD_ACTION_END) == RKP_RESULT_OK && TIME_TO(drives(), 180000) <= 180000);
     done("hold from the console");
 
+    /* END from there with a running system: the adapter has the place of the module, so nobody can ask it. The power goes off after
+       SHUTDOWN_TIMEOUT in any case. A system that was shut down by hand before loses nothing. */
+    for (unsigned halted = 0; halted < 2u; halted++) {
+        plant_new();
+        plant_power();
+        CHECK(TIME_TO(P.module == MOD_BOOT, 30000) <= 30000);
+        CHECK(ask_service(false, 1, 3600) == RKP_RESULT_OK && ask_hold(false, RKP_HOLD_ACTION_START) == RKP_RESULT_OK);
+        P.module_hung = true;
+        plant_run(60000);
+        CHECK(HELD && P.module == MOD_READY && NEAR(P.channels.channel[RKP_CHANNEL_CARRIER].current, 3500u, 100u));
+        if (halted) {
+            P.module = MOD_HALTED;
+            plant_run(60000);
+            CHECK(HELD && P.car_on && P.channels.channel[RKP_CHANNEL_CARRIER].current < 100);
+        }
+        SAY(SERVICE_HOLD, service_hold, {.action = RKP_HOLD_ACTION_END});
+        plant_run(3);
+        CHECK(A.ctl.pwr.k.step == ST_ASK);
+        int before = MOD_OFF;
+        uint32_t t = 0;
+        for (; P.car_on && t < 70000u; t++) {
+            before = P.module;
+            plant_run(1);
+        }
+        CHECK(halted ? before == MOD_HALTED && NEAR(t, 8000u, 100u) : before == MOD_READY && NEAR(t, 60000u, 100u));
+        done("end from the console");
+    }
+
     /* Behind the pause between two tries it comes too late: the carrier must be on. */
     plant_new();
     P.module_dead = true;
@@ -1973,7 +2032,7 @@ int main(int argc, char **argv)
     static void (*const tests[])(void) = {test_sequence, test_measured, test_low_battery_start, test_pwr_en, test_charged_bus, test_battery, test_ignition, test_stop_loop, test_no_answer, test_shutdown_repeated, test_no_heartbeat,
                                           test_no_load, test_over_current, test_car_pg, test_module_stops, test_os_stops_alone, test_heartbeat_lost, test_motion, test_off_state, test_bus_fault,
                                           test_power_good, test_load_dump, test_brown_out, test_shorts, test_channels, test_i2c, test_adc, test_adc_gaps, test_over_voltage, test_locked_output, test_fans, test_cold, test_heat,
-                                          test_thermistors, test_reset_running, test_reset_everywhere, test_watchdog, test_wrap, test_commands, test_service_bus, test_power_cycle, test_hold, test_hold_limit, test_hold_request, test_hold_locked,
+                                          test_thermistors, test_reset_running, test_reset_everywhere, test_off_time, test_watchdog, test_wrap, test_commands, test_service_bus, test_power_cycle, test_hold, test_hold_limit, test_hold_request, test_hold_locked,
                                           test_hold_console, test_hold_refused, test_hold_protections, test_hold_reset, test_hold_cancel, test_cabin, test_store, test_refused};
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; i++)
         if (argc < 2 || (size_t)atoi(argv[1]) == i)

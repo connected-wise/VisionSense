@@ -4,7 +4,6 @@
 The limits stand in mechanical/pod/cooling.md, the logic in rk1_heat.py. The power of the module belongs to rk1-powerd, the recording
 to the recorder. Never tried with a real lidar.
 """
-import configparser
 import json
 import math
 import os
@@ -15,7 +14,8 @@ import rclpy
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from rk1_msgs.msg import NavHealth
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from rk1_msgs.msg import NavHealth, PowerChannels
 from rk1_msgs.srv import SetOutput
 
 from . import kit, rk1_heat
@@ -27,23 +27,47 @@ class LidarControl:
     """Brings the lidar to normal, standby or off, and asks if it is there. Calls: get_config(done), set_config(text, done), power(on, done).
     done gets the text or True, or None if there was no answer."""
     AGAIN = 10.0        # s after a change or a failure. The driver starts anew after a change
+    LATE = 2.0          # s after a switch in which the last word of RK-PWR about the output can be older than the switch
     LOOK = 60.0         # s between two looks in standby. A lidar that had no power comes back in its normal mode
 
-    def __init__(self, rule, get_config, set_config, power):
-        self.rule, self.get_config, self.set_config, self.power = rule, get_config, set_config, power
-        self.mode, self.off, self.busy, self.next, self.now, self.failures = None, False, False, 0.0, 0.0, 0
+    def __init__(self, rule, get_config, set_config, power, output='LIDAR_A', silent='the driver does not say its mode'):
+        self.rule, self.get_config, self.set_config, self.power, self.output, self.silent = rule, get_config, set_config, power, output, silent
+        self.mode, self.busy, self.next, self.now, self.failures = None, False, 0.0, 0.0, 0
+        self.off, self.tried = False, False         # this guard has switched the lidar off, or it has tried and got no answer
+        self.switched_at = -self.LATE
+        self.supply, self.met = None, False         # what RK-PWR says about the output, and if the guard has looked at it once
 
-    def step(self, now, temperature):
-        before, self.now = self.rule.wanted, now
+    def meet(self, temperature):
+        """The first look after a start. The lidar is off and RK-NAV has not cooled down yet: an earlier guard has done that and has died.
+        If it is cool, nobody can say who it was. Then the lidar stays off, and state() tells it."""
+        s = self.rule.s
+        self.met = True
+        if self.supply == 'OFF' and temperature >= s['lidar_standby'] - s['margin']:
+            self.off, self.rule.wanted = True, 'off'
+
+    def step(self, now, temperature, supply):
+        """supply: ON, OFF or another status of the output. None: RK-PWR does not say it."""
+        self.now, self.supply = now, supply
+        if not self.met and None not in (temperature, supply):
+            self.meet(temperature)
+        before = self.rule.wanted
         wanted = self.rule.step(temperature)
         if wanted != before:
             self.next = now
         if self.busy or now < self.next:
             return
+        if supply == 'ON' and now - self.switched_at >= self.LATE:
+            if self.off:
+                self.mode = None                    # it starts in its own mode
+            self.off = self.tried = False           # also if a person has switched it on
+        elif supply == 'OFF' and self.tried:
+            self.off = True
         if wanted == 'off' or self.off:
-            if (wanted == 'off') != self.off:
-                self.busy = True
+            if self.off and wanted != 'off' or not self.off and supply in ('ON', None):
+                self.busy, self.tried, self.switched_at = True, wanted == 'off', now
                 self.power(wanted != 'off', lambda r: self.switched(wanted == 'off', r))
+        elif supply not in ('ON', None):
+            self.mode, self.failures = None, 0      # it can have another mode when it comes back
         elif self.mode != wanted.upper() or wanted == 'standby':
             self.busy = True
             self.get_config(lambda r: self.compare(wanted.upper(), r))
@@ -76,6 +100,9 @@ class LidarControl:
         wanted = self.rule.wanted
         if self.off:
             return ERROR, 'switched off, RK-NAV below it is too hot'
+        if self.supply not in ('ON', None):
+            return WARN, f'{self.output} is {self.supply}, and not because of the heat. ' + (
+                f'It stays off until somebody switches it on with {kit.NS}/power/set_output' if self.supply == 'OFF' else 'See the faults of RK-PWR')
         if wanted == 'off':
             return ERROR, 'RK-NAV below it is too hot, the lidar has to go off' + (', no success yet' if self.failures else '')
         if wanted == 'standby':
@@ -84,7 +111,11 @@ class LidarControl:
                                                                      'goes to standby')
         if self.mode == 'STANDBY':
             return ERROR, 'in standby, goes back to normal'
-        return OK, 'normal' if self.mode else 'normal, the driver has not said its mode'
+        if self.failures:
+            return WARN, f'normal, but {self.silent}. Without that there is no standby in the heat, only off'
+        if self.supply is None:
+            return WARN, f'normal, but RK-PWR does not say if {self.output} is on'
+        return OK, 'normal' if self.mode else 'normal, the driver has not said its mode yet'
 
 
 class HeatGuard(Node):
@@ -95,30 +126,36 @@ class HeatGuard(Node):
         driver = self.declare_parameter('lidar_driver', '').value          # empty: no lidar to take care of
         output = self.declare_parameter('lidar_output', 'LIDAR_A').value
         self.patience = self.declare_parameter('answer_timeout', 20.0).value
-        self.config_error = ''
-        try:
-            s = rk1_heat.settings(config)
-        except (ValueError, configparser.Error) as e:
-            self.config_error = f'{config}: {e}. The built-in limits count'
-            self.get_logger().error(self.config_error)
-            s = rk1_heat.settings(section={})
+        s = rk1_heat.settings(config)
+        # A computer without the host services has no such file, and that is no mistake.
+        self.mistakes = s['mistakes'] if os.path.exists(config) or os.path.isdir(self.folder) else []
+        if self.mistakes:
+            self.get_logger().error(rk1_heat.mistake_text(self.mistakes))
+        self.supply, self.supply_at = None, 0.0
         self.temperature, self.heard, self.waiting, self.lidar = None, 0.0, None, None
         if driver:
-            self.output = output
+            self.output, silent = output, {}
             self.switch = self.create_client(SetOutput, f'{kit.NS}/power/set_output')
             try:
                 from ouster_sensor_msgs.srv import GetConfig, SetConfig
                 self.get, self.set = self.create_client(GetConfig, f'{driver}/get_config'), self.create_client(SetConfig, f'{driver}/set_config')
             except ImportError:
                 self.get = self.set = None
+                silent = {'silent': 'ouster_sensor_msgs is not installed'}
                 self.get_logger().warning('ouster_sensor_msgs is not installed: no standby, the lidar can only be switched off')
-            self.lidar = LidarControl(rk1_heat.Lidar(s), self.read_mode, self.write_mode, self.set_power)
+            self.lidar = LidarControl(rk1_heat.Lidar(s), self.read_mode, self.write_mode, self.set_power, output, **silent)
+            latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            self.create_subscription(PowerChannels, f'{kit.NS}/power/channels', self.on_channels, latched)
         self.create_subscription(NavHealth, f'{kit.NS}/nav/health', self.on_health, 10)
         self.diagnostics = self.create_publisher(DiagnosticArray, '/diagnostics', 10)
         self.create_timer(1.0, self.step)
 
     def on_health(self, m):
         self.temperature, self.heard = None if math.isnan(m.board_temperature) else m.board_temperature, time.monotonic()
+
+    def on_channels(self, m):
+        self.supply = next((c.status_name for c in m.channels if c.name == self.output), 'NOT_FITTED')
+        self.supply_at = time.monotonic()
 
     def call(self, client, request, take, done):
         """One question at a time. done gets None without an answer."""
@@ -165,7 +202,7 @@ class HeatGuard(Node):
         if self.lidar:
             self.give_up()
             before = self.lidar.rule.wanted
-            self.lidar.step(now, temperature)
+            self.lidar.step(now, temperature, self.supply if now - self.supply_at < 5.0 else None)
             if self.lidar.rule.wanted != before:
                 self.get_logger().warning(f'RK-NAV has {temperature:.0f} degC: lidar {self.lidar.rule.wanted}')
             level, text = self.lidar.state()
@@ -173,7 +210,7 @@ class HeatGuard(Node):
                 level, text = WARN, 'temperature of RK-NAV unknown, the lidar has no heat rule'
             out.append(DiagnosticStatus(name='heat: lidar', hardware_id='RK-NAV', level=level, message=text, values=[
                 KeyValue(key='temperature of RK-NAV', value='unknown' if temperature is None else f'{temperature:.1f} degC'),
-                KeyValue(key='mode', value=str(self.lidar.mode))]))
+                KeyValue(key='mode', value=str(self.lidar.mode)), KeyValue(key=self.output, value=str(self.lidar.supply))]))
         out.append(self.module())
         self.diagnostics.publish(DiagnosticArray(header=self.header(), status=out))
 
@@ -184,20 +221,21 @@ class HeatGuard(Node):
 
     def module(self):
         """What rk1-powerd knows and does."""
-        s, r = DiagnosticStatus(name='heat: module and drive', hardware_id='RK-CAR', level=OK), None
+        s, mistakes = DiagnosticStatus(name='heat: module and drive', hardware_id='RK-CAR', level=OK), self.mistakes
         if not os.path.isdir(self.folder):
             s.message = 'no host services on this computer'
         elif r := rk1_heat.Report.read(os.path.join(self.folder, 'heat')):
-            s.message = rk1_heat.summary(r)
+            mistakes = list(dict.fromkeys(r['mistakes'] + mistakes))      # both programs read the same file
+            s.message = rk1_heat.summary({**r, 'mistakes': []})
             if r['recording'] == 'stop' or r['problem']:
                 s.level = ERROR
-            elif r['recording'] != 'full' or r['limited_by'] or r['drive'] is None:
+            elif r['recording'] != 'full' or r['limited_by'] or None in (r['drive'], r['power'], r['u11']):
                 s.level = WARN
             s.values = [KeyValue(key=k, value=str(r[k])) for k in ('drive', 'u11', 'power', 'limit', 'recording')]
         else:
             s.level, s.message = ERROR, 'rk1-powerd does not report, nobody watches U11 and the drive'
-        if self.config_error:
-            s.level, s.message = ERROR, f'{self.config_error}. {s.message}'
+        if mistakes:
+            s.level, s.message = ERROR, f'{rk1_heat.mistake_text(mistakes)}. {s.message}'
         return s
 
 

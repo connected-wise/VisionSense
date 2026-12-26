@@ -554,6 +554,58 @@ static void test_trial_in_hold(void)
     CHECK(P.broken == NULL);
 }
 
+/* A program on trial, and the kit goes off before the module has confirmed it. Frames of other units on the service bus wake the board again and
+   again. These starts say nothing about the program, so they are no tries. */
+static void test_trial_and_bus(void)
+{
+    start_kit();
+    send_program(2);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(P.info.slot == RKP_SLOT_SLOT_TRIAL && record().tries == 1);
+    P.pwr_en = false;
+    const long erases = flash_erases;
+    for (unsigned i = 0; i < 12u; i++) {
+        for (unsigned t = 0; t < 120000u && !P.asleep; t++)
+            plant_run(1);
+        CHECK(P.asleep);
+        const unsigned resets = P.resets;
+        plant_cabin();
+        plant_run(200);
+        CHECK(P.resets == resets + 1u && P.alive && !P.asleep && !P.pin_en);
+        CHECK(P.info.slot == RKP_SLOT_SLOT_TRIAL && holds(SLOT_RUN_ADDR, 2) && record().state == BOOT_TRIAL && record().tries == 1);
+    }
+    CHECK(flash_erases - erases < 4); /* no wear by a talkative bus */
+    /* A frame and the wish to run at the same moment are a start like any other. */
+    for (unsigned t = 0; t < 120000u && !P.asleep; t++)
+        plant_run(1);
+    P.pwr_en = true;
+    plant_cabin();
+    plant_run(200);
+    CHECK(record().tries == 2);
+    CHECK(plant_until(ST_RUN, 60000));
+    plant_run(75000);
+    CHECK(record().state == BOOT_IDLE && record().result == BOOT_CONFIRMED && holds(SLOT_RUN_ADDR, 2) && P.pin_sup_ok);
+
+    /* A program that crashes behind such a start still goes away. */
+    send_program(3);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(record().tries == 1 && holds(SLOT_RUN_ADDR, 3));
+    P.pwr_en = false;
+    for (unsigned t = 0; t < 120000u && !P.asleep; t++)
+        plant_run(1);
+    plant_cabin();
+    for (unsigned i = 0; i < 3u; i++) {
+        plant_run(200);
+        CHECK(record().tries == 1 + i && holds(SLOT_RUN_ADDR, 3));
+        plant_reset(RKP_RESET_CAUSE_WATCHDOG);
+    }
+    plant_run(5000);
+    CHECK(holds(SLOT_RUN_ADDR, 2) && record().state == BOOT_IDLE && P.info.slot == RKP_SLOT_SLOT_PREVIOUS);
+    CHECK(P.broken == NULL);
+}
+
 /* The supply of the chip dips. The boot loader clears the reset flags, so the program knows about it only from the record. The SRAM can
    still hold the record of the running kit. */
 static void test_dip(void)
@@ -696,6 +748,7 @@ int main(void)
     test_running_kit();
     test_older_kit();
     test_trial_in_hold();
+    test_trial_and_bus();
     test_dip();
     test_recovery();
     CHECK(alive_calls > 1000);

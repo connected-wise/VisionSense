@@ -181,7 +181,7 @@ Full list: [RK-NAV](../electronics/rk-nav/DESIGN.md), section 11. Finish the tes
 
 | Step | When | What |
 |---|---|---|
-| Keys | Before the first unit | Make your own signing keys for RK-PWR and RK-NAV with the [firmware tools](../firmware/README.md). Keep the key files away from the source. **The development keys are public.** `RELEASE=1` refuses them |
+| Keys | Before the first unit | Make your own signing keys for RK-PWR and RK-NAV with the [firmware tools](../firmware/README.md). Keep the key files away from the source. **The development keys are public.** `RELEASE=1` refuses them. With your own key `make images` does not write `rk-pwr-factory.bin`: make it with `tools/image.py factory`. For RK-NAV use `make factory PUBKEY=... RELEASE=1`. All commands are in [software-integration.md](software-integration.md), section 12 |
 | RK-NET, flash U7 | **Before soldering**, by the programming house | Image of the chip maker and one MAC address for each board, also on its label. Writing in place is only for repair |
 | RK-PWR | Board test, step 4 | First the bring-up program. After the test check option bit DBANK, then write `rk-pwr-factory.bin` (boot loader and program) to 0x08000000 through **J13**. Protect pages 0 to 15 of bank 1. The console is on J12 |
 | RK-NAV | Board test, before the cover | `rk-nav-factory.bin` to 0x08000000 through J4 |

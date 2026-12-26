@@ -24,7 +24,7 @@ Needed: what [firmware/README.md](../README.md) lists. Signing needs the Python 
 | `rk-nav.bin` | 0x08008000 | Firmware, for an update over the link |
 | `rk-nav-boot.bin` | 0x08000000 | Boot loader alone |
 
-`make boot PUBKEY=... RELEASE=1` builds a boot loader for boards that leave the desk. The default key is a development key that everybody can read in `tools/sign_image.py`. With `RELEASE=1` the build refuses it.
+`make factory PUBKEY=... RELEASE=1` builds the factory file for boards that leave the desk. The key is only in the boot loader, and the firmware needs no signature for the first programming. The default key is a development key that everybody can read in `tools/sign_image.py`. With `RELEASE=1` the build refuses it.
 
 **The boot loader must be on the chip before the pod is closed.** SWD and BOOT0 cannot be reached behind the metal cover.
 
@@ -32,8 +32,8 @@ Needed: what [firmware/README.md](../README.md) lists. Signing needs the Python 
 
 | Item | Value | From |
 |---|---:|---|
-| Firmware | 47.4 KB of 222 KB | linker |
-| Boot loader | 21.5 KB of 32 KB | linker |
+| Firmware | 47.7 KB of 222 KB | linker |
+| Boot loader | 21.8 KB of 32 KB | linker |
 | RAM with an 8 KB stack | 52.2 KB of 96 KB, boot loader 17.8 KB | linker |
 | Stack that was never used | 5.0 KB of 8 KB | emulator |
 | Interrupts | 247 timer, 199 IMU, 276 link, 1000 tick per second | emulator, all outputs on except raw data |
@@ -67,7 +67,7 @@ The trigger and all time stamps use one time line. It follows the PPS and never 
 | HOLDOVER | GNSS is gone, the board keeps the time | Slow blink |
 
 - A pulse that is more than 50 ppm away from the expected place is rejected. If the PPS jumps and stays there, the board keeps its own time until ten pulses in a row agree.
-- The PPS is found by its distance of one second and by the xPPSOffset block that follows it. Other edges on the wire do not disturb this, except the case "Edges close before the PPS" below. The simulation has up to 150 of them per second. More than 20 in 0.1 s switch the capture off for up to a second and give the fault PPS_MISSING.
+- The PPS is found by its distance of one second and by the xPPSOffset block that follows it. Other edges on the wire do not disturb this, except the case "Edges close before the PPS" below. More than 20 edges in 0.1 s switch the capture off for up to a second, so that a loose wire cannot fill the processor. The fault PPS_NOISE says so. It stays for 10 s after the last stop. With random edges this begins at about 80 per second, see the table below. The trigger goes on with the time it has, but the lock is lost.
 - **How long the receiver takes from the PPS to its xPPSOffset block is not known.** The reference guide gives no number, so the board measures it. It uses blocks that come up to 500 ms after the pulse. TIME_STATUS follows after the block, so it comes as late as this.
 - A crystal that is more than 50 ppm off never locks. If it drifts over this limit while locked, the board goes to HOLDOVER and sets PPS_JITTER.
 - Pulses that never fit together for 15 s set PPS_MISSING.
@@ -99,7 +99,11 @@ Crystal with offset, drift, noise and temperature, PPS with 20 ns noise, receive
 | First trigger edge from the true second, locked | 100 ns | 70 ns at most in 20 random crystals, 10 to 14 ns rms in the single runs |
 | First trigger edge from the PPS edge, that has 20 ns of noise itself | 100 ns | 100 ns at most in 6,727 seconds. An earlier run with other random numbers had 112 ns and 2 of 6,726 seconds over the limit, so **single seconds over the limit are possible** |
 | From the true second, 3 K per minute back and forth | 100 ns | 79 ns, 98 ns in an earlier run. From the PPS edge **121 ns** |
-| 1 to 150 extra edges per second on the PPS wire | 100 ns | 65 ns, no lock lost |
+| 1 to 150 extra edges per second on the PPS wire, evenly spread, **time filter alone** | 100 ns | 65 ns, no lock lost |
+| 40, 60 and 80 random edges per second, whole program, 600 s each | 100 ns | Trigger stamps 29 ns at most, no lock lost, capture never stopped. By calculation 80 per second give one stop in 15 minutes |
+| 100 random edges per second, whole program, 600 s | 100 ns | Trigger stamps 21 ns at most, capture stopped 7 times, **not locked for 69 s** |
+| 120 random edges per second, whole program, 600 s | 100 ns | Trigger stamps 23 ns at most, capture stopped 38 times, **not locked for 331 s** |
+| 150 random edges per second, whole program, 600 s | 100 ns | Capture stopped 294 times, **not locked for 599 s**. PPS_NOISE says why |
 | xPPSOffset block 3 to 450 ms after the PPS, also when it gets 200 ms later while locked | 100 ns | 49 ns, no lock lost |
 | From the true second, warm-up of the crystal while locked | 100 ns | **274 to 308 ns, over the limit** |
 | IMU samples lost, 60 s with raw data, corrections and a main loop blocked for 25 ms three times per second | 0 | 0 of 11,952 |
@@ -131,8 +135,8 @@ The numbers change by a few percent with the random numbers. The last row is wor
 
 - `tests/test_boot.c` cuts the power at each of the 7,746 flash writes of an update and its way back, 12,270 cuts in all. The board always starts, and always with a whole image.
 - `tests/test_image.py` runs the real images in the emulator: cold start to a locked trigger, trigger switched off while an edge waits in the timer, update, an image that hangs, a wrong key, the loader on the link, an empty chip.
-- `make coverage` runs 97.6 % of the 2,105 lines without hardware access and 78.3 % of their branches. Not run are ways out after a broken flash and some rare cases, for example the flag for a late trigger. `hw_*.c`, `main.c`, `boot/main.c` and `boot/boot_flash.c` run only in the emulator, their coverage was not measured.
-- `tests/test_faults.py` puts 16 faults into a copy of the code, one after the other, for example a boot step that is noted before its copy, a missing signature check and a wrong sign of xPPSOffset. The tests find all 16.
+- `make coverage` runs 97.6 % of the 2,110 lines without hardware access and 78.6 % of their branches. Not run are ways out after a broken flash and some rare cases, for example the flag for a late trigger. `hw_*.c`, `main.c`, `boot/main.c` and `boot/boot_flash.c` run only in the emulator, their coverage was not measured.
+- `tests/test_faults.py` puts 23 faults into a copy of the code, one after the other, for example a boot step that is noted before its copy, a missing signature check and a wrong sign of xPPSOffset. The tests find all 23.
 
 ## What was not tried
 

@@ -21,6 +21,7 @@ class StandIn(threading.Thread):
 
     def __init__(self, read, write, results):
         super().__init__(daemon=True)
+        self.current = 3500                                                          # mA, of the carrier
         self.read, self.write, self.results, self.got, self.held, self.seq = read, write, results, [], False, 0
         self.lock, self.over = threading.Lock(), False
 
@@ -37,6 +38,7 @@ class StandIn(threading.Thread):
     def state(self):
         while not self.over:
             self.send(rk.PwrState(state=6 if self.held else 1, reason=15, inputs=0, faults=0, faults_latched=0, timer=7180, step=4 * self.held, carrier_restarts=0))
+            self.send(rk.PwrChannels(channel=[(self.current if c == rk.Channel.CARRIER else 0, 0) for c in range(13)]))
             time.sleep(0.05)
 
     def run(self):
@@ -96,6 +98,15 @@ def main():
         state = service.hold(board, said.append)
         assert state.state == rk.PowerState.SERVICE_HOLD and 'stays on' in said[-1], said
         service.channel(board, 3, True, said.append)
+        if link.uart:                                                                # the board cannot ask the module to stop
+            try:
+                service.end(board, said.append)
+            except service.Failed as e:
+                assert 'poweroff' in str(e) and '3.5 A' in str(e) and '--force' in str(e), e
+            else:
+                raise AssertionError('END with a running module is not refused')
+            assert other.held and rk.HoldAction.END not in [f.message().action for f in other.got if isinstance(f.message(), rk.ServiceHold)]
+            other.current = 80
         service.end(board, said.append)
         assert not other.held and board.wait(lambda s: service.text(s).startswith('STANDBY'), 4)
         other.stop()
@@ -103,13 +114,18 @@ def main():
         assert {rk.Service, rk.ServiceHold, rk.ChannelSet} == set(kinds) - {rk.Get}, kinds
         for command, result, run, word in ((rk.Service, rk.Result.NOT_NOW, service.hold, 'Switch the kit off'),
                                            (rk.ServiceHold, rk.Result.NOT_NOW, service.hold, 'NOT_NOW'),
-                                           (rk.ServiceHold, rk.Result.NOT_NOW, service.end, 'no hold'),
+                                           (rk.ServiceHold, rk.Result.NOT_NOW, lambda b: service.end(b, force=True), 'no hold'),
                                            (rk.Service, rk.Result.NOT_ALLOWED, lambda b: service.channel(b, 0, False), 'NOT_ALLOWED')):
             link, other = make({command: result})
             other.start()
             refused(run, link, other, word)
         link, other = make({})
         refused(service.end, link, other, 'no answer')
+    link, other = uart({})
+    other.start()
+    service.end(service.Board(link), lambda t: None, True)                            # a module in recovery mode cannot be shut down
+    other.stop()
+    assert other.got[-1].message().action == rk.HoldAction.END
     print('PASS test_service')
 
 

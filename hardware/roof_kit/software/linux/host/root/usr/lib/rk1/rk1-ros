@@ -35,7 +35,7 @@ def main():
             return 0
         user, command = found
         who = pwd.getpwnam(user)
-    except (KeyError, ValueError) as e:
+    except (KeyError, ValueError, configparser.Error) as e:
         print(f'{CONFIG}: {e}', file=sys.stderr)
         return 1
     os.initgroups(who.pw_name, who.pw_gid)

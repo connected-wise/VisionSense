@@ -99,7 +99,9 @@ def test_over_the_uart(board):
     assert board.outputs[p.Channel(3)] == p.ChannelStatus.ON
     r = tool('hold')            # it is on already, and it does not get longer
     assert r.returncode == 0, r
-    assert tool('end').returncode == 0
+    r = tool('end')             # the board cannot shut the new system down, so somebody has to do it first
+    assert r.returncode == 1 and 'sudo poweroff' in r.stderr and board.held(), r
+    assert tool('end', '--force').returncode == 0
     assert wait(lambda: board.state == STATE.RUNNING) and board.hold_end is None
     assert board.outputs[p.Channel.LIDAR_A] == p.ChannelStatus.ON
     r = tool('end')

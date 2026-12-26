@@ -80,10 +80,18 @@ static void car_go(pwr_t *p, car_state_t s)
     p->k.carrier = (uint8_t)s;
     p->car_at = p->now;
     if (s == CAR_OFF)
-        p->car_off_at = p->now;
+        p->k.carrier_ms = 0;
 }
 
 bool pwr_carrier_on(const pwr_t *p) { return p->k.carrier != CAR_OFF; }
+static bool car_rested(const pwr_t *p) { return !pwr_carrier_on(p) && p->k.carrier_ms >= T_CAR_OFF; } /* off long enough */
+/* The time goes into the record, so a restart of the processor does not lose it. */
+static void car_time(pwr_t *p)
+{
+    const uint32_t limit = pwr_carrier_on(p) ? UINT32_MAX : T_CAR_OFF;
+
+    p->k.carrier_ms = p->k.carrier_ms >= limit || limit - p->k.carrier_ms <= p->dt ? limit : p->k.carrier_ms + p->dt;
+}
 static bool car_wanted(const pwr_t *p) { return (p->cfg.channels >> RKP_CHANNEL_CARRIER & 1u) != 0u; } /* off for bench work without a computer */
 static bool step_in(const pwr_t *p, pwr_step_t from, pwr_step_t to) { return p->k.step >= from && p->k.step <= to; }
 bool pwr_carrier_planned(const pwr_t *p) { return pwr_carrier_on(p) || (car_wanted(p) && step_in(p, ST_BUS, ST_CAR_OFF)); }
@@ -230,8 +238,6 @@ static void carrier(pwr_t *p, const pwr_in_t *in)
 
     if (!step_in(p, ST_CARRIER, ST_OS_DOWN))
         return;
-    if (pwr_carrier_on(p) && k->carrier_ms < UINT32_MAX - p->dt)
-        k->carrier_ms += p->dt;
     if (hold_measured(p, in, &p->h_over, pwr_carrier_on(p), in->i_carrier > p->cfg.carrier_limit, T_CAR_OVER) && k->carrier != CAR_CAM_OFF) {
         p->carrier_over = true;
         car_restart(p, RKP_POWER_REASON_CARRIER_FAULT);
@@ -261,7 +267,7 @@ static void carrier(pwr_t *p, const pwr_in_t *in)
     }
     switch (k->carrier) {
     case CAR_OFF:
-        if (normal && car_wanted(p) && p->now - p->car_off_at >= T_CAR_OFF) {
+        if (normal && car_wanted(p) && car_rested(p)) {
             k->carrier_ms = 0;
             k->host_ready = k->host_seen = p->host_stopping = false;
             car_go(p, CAR_RISE);
@@ -551,7 +557,7 @@ static void sequence(pwr_t *p, const pwr_in_t *in)
         }
         const uint32_t off = p->now - p->bus_off_at;
         const bool empty = (in->adc_ok && in->v_bus < V_BUS_EMPTY) || off >= T_DISCHARGE;
-        if (empty && p->now - p->car_off_at >= T_CAR_OFF && off >= p->off_time)
+        if (empty && car_rested(p) && off >= p->off_time)
             go(p, locked(p) ? ST_LOCKED : ST_IDLE);
         break;
     }
@@ -595,7 +601,7 @@ uint8_t pwr_service_hold(pwr_t *p, uint8_t action, bool console)
         hold_set(p, T_HOLD_ASK, HOLD_ASKED);
         return RKP_RESULT_OK;
     }
-    /* Somebody has the UART in the place of the module: only in the first seconds of a carrier whose module has not said a word yet. */
+    /* Somebody has the UART in the place of the module: only in the first seconds of a carrier whose module has not sent HOST_STATE yet. */
     if (!console || !step_in(p, ST_CARRIER, ST_RUN) || (k->carrier != CAR_SUPPLY && k->carrier != CAR_BOOT) || k->host_seen)
         return RKP_RESULT_NOT_NOW;
     hold_begin(p);
@@ -805,7 +811,7 @@ void pwr_init(pwr_t *p, const pwr_config_t *cfg, const keep_t *k, uint32_t now)
 {
     memset(p, 0, sizeof *p);
     p->cfg = *cfg;
-    p->now = p->step_at = p->car_at = p->car_off_at = p->bus_off_at = p->next_channel = p->awake_at = p->loop_at = p->vst_at = now;
+    p->now = p->step_at = p->car_at = p->bus_off_at = p->next_channel = p->awake_at = p->loop_at = p->vst_at = now;
     p->bat_bad_at = now - 1000000u;
     p->after = ST_IDLE;
     if (k == NULL) {
@@ -831,22 +837,19 @@ void pwr_init(pwr_t *p, const pwr_config_t *cfg, const keep_t *k, uint32_t now)
             p->pwr_on = true;
             p->ign_on = k->ignition_seen;
             p->host_confirmed = k->step == ST_OS_DOWN;
-            if (k->carrier == CAR_OFF)
-                p->car_off_at = now;
         } else {
             go(p, ST_CAM_OFF); /* it was about to go on or off. Off is safe from everywhere */
         }
         return;
     }
+    if (pwr_carrier_on(p))
+        car_go(p, CAR_OFF);
     if (k->bus_on != 0u || k->step == ST_BUS_OFF) { /* EN_MAIN has fallen, the bus fades out */
         p->k.bus_on = 0;
-        p->k.carrier = CAR_OFF;
         p->fault_stop = k->bus_on != 0u;
         go(p, ST_BUS_OFF);
         return;
     }
-    p->k.carrier = CAR_OFF;
-    p->car_off_at = now - T_CAR_OFF;
     if (k->step != ST_LOCKED)
         p->k.step = ST_IDLE;
     p->k.want = (uint16_t)(cfg->channels & PWR_FITTED);
@@ -856,6 +859,7 @@ void pwr_tick(pwr_t *p, const pwr_in_t *in, pwr_out_t *out)
 {
     p->dt = in->now - p->now;
     p->now = in->now;
+    car_time(p);
     count_gaps(p, in->adc_ok);
     wishes(p, in);
     hold_time(p);

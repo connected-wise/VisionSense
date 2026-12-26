@@ -8,6 +8,8 @@
 - shares the port: one other program can open /dev/rk_pwr and talk to the board
 - writes to /run/rk1/recording if that program records, for rk1-time-ready
 - writes the heat estimate to /run/rk1/heat, for the recorder and the self test
+
+A mistake in host.conf never ends it. The value in here counts then, and the mistake is in /run/rk1/heat.
 """
 import argparse
 import configparser
@@ -36,6 +38,10 @@ log = logging.getLogger('rk1-powerd')
 # message comes last and hides the enum, so the values stand here.
 HOST_STATE = p.MESSAGES[0x50]
 STARTING, READY, RECORDING, STOPPING = range(4)
+
+# What counts if host.conf does not say it, or says it wrong. The limits of the module are in rk1_heat.NORMAL_WATT.
+POWER = {'device': '/dev/rk_pwr_uart', 'link': '/dev/rk_pwr', 'ready_without_ros': 'yes', 'shutdown_timeout': 60.0, 'client_grace': 40.0}
+RUN = '/run/rk1'
 
 NO_TIMER = 0xffff
 NO_TEMP = 0x7fff
@@ -141,18 +147,18 @@ class System:
 
     def report(self, rule, limit, power):
         try:
-            rk1_heat.Report.write(rule, limit, power)
+            rk1_heat.Report.write(rule, limit, power, f'{RUN}/heat')
         except OSError as e:
-            log.error('%s: %s', rk1_heat.REPORT, e)
+            log.error('%s/heat: %s', RUN, e)
 
     def recording(self, on):
         try:
-            os.makedirs('/run/rk1', exist_ok=True)
-            with open('/run/rk1/recording.new', 'w', encoding='ascii') as f:
+            os.makedirs(RUN, exist_ok=True)
+            with open(f'{RUN}/recording.new', 'w', encoding='ascii') as f:
                 f.write('yes\n' if on else 'no\n')
-            os.replace('/run/rk1/recording.new', '/run/rk1/recording')
+            os.replace(f'{RUN}/recording.new', f'{RUN}/recording')
         except OSError as e:
-            log.error('/run/rk1/recording: %s', e)
+            log.error('%s/recording: %s', RUN, e)
 
 
 class Background:
@@ -289,19 +295,32 @@ class Share:
 
 
 class Daemon:
-    def __init__(self, conf, system, heat=None):
-        """conf, heat: the sections [power] and [heat] of host.conf"""
+    def __init__(self, conf, system, heat=None, mistakes=()):
+        """conf, heat: the sections [power] and [heat] of host.conf, mistakes: what is wrong with the file itself.
+        No value may end the program. RK-PWR restarts a silent module and locks it off after three restarts."""
+        wrong = [*mistakes, *(f'[power] has no setting {name}' for name in conf if name not in POWER and name not in rk1_heat.NORMAL_WATT)]
         self.sys, self.slow = system, Background()
-        self.port, self.share = Port(conf['device']), Share(conf['link'])
-        self.timeout = min(300, max(5, conf.getint('shutdown_timeout')))
-        self.grace = conf.getfloat('client_grace')
-        self.ready_alone = conf.getboolean('ready_without_ros')
+        self.port = Port(conf.get('device') or POWER['device'])
+        link = conf.get('link') or POWER['link']
+        try:
+            self.share = Share(link)
+        except OSError as e:
+            wrong.append(f'link = {link}: {e.strerror}')
+            self.share = Share(POWER['link'])
+        self.timeout = round(min(300, max(5, rk1_heat.number(conf, 'shutdown_timeout', POWER['shutdown_timeout'], wrong))))
+        self.grace = rk1_heat.number(conf, 'client_grace', POWER['client_grace'], wrong)
+        ready = conf.get('ready_without_ros', 'yes')
+        self.ready_alone = configparser.ConfigParser.BOOLEAN_STATES.get(ready.lower())
+        if self.ready_alone is None:
+            wrong.append(f'ready_without_ros = {ready} must be yes or no')
+            self.ready_alone = True
         self.module = system.module()
         t5000 = self.module == p.ModuleType.T5000
-        self.normal = rk1_heat.normal_watt(conf, t5000)
+        self.normal = rk1_heat.normal_watt(conf, t5000, wrong)
         self.heat = rk1_heat.Power(rk1_heat.settings(section=heat or {}), t5000)
-        if self.heat.problem():
-            log.error('%s', self.heat.problem())
+        self.heat.mistakes = wrong + self.heat.mistakes
+        for text in filter(None, (rk1_heat.mistake_text(self.heat.mistakes), self.heat.problem())):
+            log.error('%s', text)
         self.board_rx, self.client_rx = p.Receiver(), p.Receiver()
         self.seq = 0
         self.swallowed = 0          # board frames that the client does not get
@@ -594,13 +613,12 @@ class Daemon:
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('--config', default='/etc/rk1/host.conf')
+    a.add_argument('--config', default=rk1_heat.CONFIG)
     args = a.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(message)s')
-    conf = configparser.ConfigParser()
-    if not conf.read(args.config):
-        sys.exit(f'{args.config}: cannot read')
-    d = Daemon(conf['power'], System(), conf['heat'] if conf.has_section('heat') else None)
+    conf, mistakes = rk1_heat.read_config(args.config)
+    power, heat = (conf[s] if conf.has_section(s) else {} for s in ('power', 'heat'))
+    d = Daemon(power, System(), heat, mistakes)
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: setattr(d, 'running', False))
     d.run()

@@ -65,7 +65,8 @@ typedef struct {
     pulse_t pulse[NAV_CHANNELS];
     mux_t mux;
     volatile uint32_t pps_edges; /* since the last check */
-    volatile bool pps_storm;
+    volatile bool pps_storm; /* too many edges, the capture is off */
+    bool pps_noise;          /* the same at the last look for faults */
     bool pps_on;
     uint32_t pps_seen; /* ms */
     pulse_edge_t own_edge;

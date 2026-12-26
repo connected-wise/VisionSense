@@ -76,7 +76,7 @@ int main(void)
     } else {
         if (e.go == GO_STAY)
             recover(&e, true);
-        slots_t s = {.flash = boot_flash(), .board = RK_BOARD_ID, .public_key = update_public_key, .alive = rk_iwdg_kick, .fast = fast};
+        slots_t s = {.flash = boot_flash(), .board = RK_BOARD_ID, .public_key = update_public_key, .alive = rk_iwdg_kick, .fast = fast, .no_try = e.go == GO_BUS};
         switch (boot_decide(&s)) {
         case BOOT_GO_TRIAL:
             slot = RKP_SLOT_SLOT_TRIAL;

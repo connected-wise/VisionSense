@@ -198,7 +198,10 @@ The rules and their sources are in [linux/README.md](linux/README.md#heat-rules)
 - The profile `sensors` has no images, so there is nothing to halve. The status says so.
 - For the standby the guard reads the configuration of the lidar with the service `get_config` of `ouster_ros`, changes `operating_mode` and gives it back with `set_config`. It needs the package `ouster_sensor_msgs`, which comes with the driver. Without it the lidar can only be switched off.
 - The guard owns the operating mode of the lidar. A standby that you set by hand goes back to normal when the guard starts.
-- A lidar that the guard has switched off stays off if the guard itself dies in that time. Switch it on with `/rk1/power/set_output` and `LIDAR_A`.
+- The guard reads `/rk1/power/channels`. If `LIDAR_A` is off and the guard did not do it, the guard says WARN and leaves it off. Switch it on with `/rk1/power/set_output`.
+- If the guard dies while its lidar is off, the next one takes over: at 79 degC or more at RK-NAV it counts the lidar as its own and switches it on again below 79 degC. If RK-NAV has already cooled down, nobody can say who it was. Then the lidar stays off with WARN.
+- A driver that does not answer `get_config`, a missing `ouster_sensor_msgs`, an unknown temperature or an unknown state of the output give WARN too, because the rule cannot work then. The simulated lidar has no `get_config`, so a simulated kit shows this WARN.
+- `heat: module and drive` is at WARN when the drive, the module power or U11 is unknown, and at ERROR for a mistake in `host.conf`.
 - On a computer without `/run/rk1` there is no rule for the drive.
 
 ## Recording
@@ -275,15 +278,15 @@ Use one worker, because the launch tests measure rates.
 | `rk1_hw` | Clock conversion, change of the time base, message conversion, RMC and leap seconds, shutdown sequence, link with a late answer to the question for the time. Both nodes against the simulated boards: telemetry, commands, lost answers, lost and damaged frames, pulled plug, silent board, restart, firmware with another protocol, orderly shutdown, stop by a power limit, stop loop, service hold, inside fan. `power_node` behind the real `rk1-powerd` program with replaced system calls. The tool `service.py` of the firmware against the simulated RK-PWR over UART and CAN frames |
 | `rk1_camera` | Buffer clocks, trigger matching, counters, image conversion, calibration. The V4L2 code against a played driver. The node with lost, missed and damaged frames, and with fewer images while it runs. Six pairs of nodes with a host clock that is off by 20 ms, by one trigger period or by an hour, with a late fix, and with free running cameras |
 | `rk1_radar` | Checks of clouds and stamps, state of CAN interfaces from a copied sysfs, the node with silent and wrong sensors |
-| `rk1_bringup` | Health logic, configuration, the whole kit simulated with topics, types, rates, frames, QoS and transforms, a killed node, recordings, a recorder that waits for the clocks and one with a hot drive, the heat rule of the lidar with a stand-in for its driver, launch files of both sensor drivers and of the bridge, missing drivers |
+| `rk1_bringup` | Health logic, configuration, the whole kit simulated with topics, types, rates, frames, QoS and transforms, a killed node, recordings, a recorder that waits for the clocks and one with a hot drive, the heat rule of the lidar with a stand-in for its driver, a guard that dies and a lidar that somebody switches off, launch files of both sensor drivers and of the bridge, missing drivers |
 
 Result of the last run on the test PC (Ubuntu, ROS 2 Jazzy from a conda channel, not the packages of Ubuntu 24.04):
 
 ```text
-Summary: 197 tests, 0 errors, 0 failures, 0 skipped
+Summary: 206 tests, 0 errors, 0 failures, 0 skipped
 ```
 
-`colcon` counts the 22 test programs in addition to the 175 test cases. The packages ran one after the other, without a repeat. `rk1_msgs` has no tests. `test_clock_shift` ran 30 times in addition, on two cores, on one core and beside a busy loop, and passed each time. The tests need free disk space of about 1 GB, which they give back.
+`colcon` counts the 22 test programs in addition to the 184 test cases. The packages ran one after the other, without a repeat. `rk1_msgs` has no tests. `test_clock_shift` ran 30 times in addition, on two cores, on one core and beside a busy loop, and passed each time. The tests need free disk space of about 1 GB, which they give back.
 
 ## Not tried
 

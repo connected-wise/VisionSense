@@ -9,6 +9,7 @@
 #define CAUSE_NOT_SET 0xffu
 #define GO_START 1u /* keep.go: start the program without another check */
 #define GO_STAY 2u  /* stay in the boot loader and wait for a program */
+#define GO_BUS 3u   /* from the program: only a frame on the service bus has ended the sleep, the kit stays off. No try of a new program */
 
 typedef struct {
     keep_t k;

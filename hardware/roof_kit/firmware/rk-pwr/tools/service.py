@@ -4,7 +4,8 @@
 
   service.py LINK status            shows the state of the board
   service.py LINK hold              opens service mode, asks for the hold and waits until the carrier is on
-  service.py LINK end               ends the hold. The kit shuts down in order and starts again normally
+  service.py LINK end               ends the hold. The kit shuts down in order and starts again normally. On J12 shut the module down by hand
+                                    before. Without that the tool refuses, --force does it all the same, for a module without a system
   service.py LINK channel N on|off  one sensor output, 0 to 9
 
 LINK is --can can0 for the service bus, connector J11, or --uart /dev/ttyUSB0 for connector J12 in the place of RK-NET. Both need Linux.
@@ -25,6 +26,7 @@ KEY = 0x4B523153                                                                
 CAN_FRAME = struct.Struct('=IBB2x64s')                                               # struct canfd_frame of Linux
 CAN_EFF, CAN_BRS, CAN_FDF = 0x80000000, 1, 4
 SERVICE_S = 3600
+RUNS = 300                                                                           # mA of the carrier, I_CAR_LOW in src/pwr.h
 
 
 class Failed(Exception):
@@ -84,7 +86,7 @@ class Board:
     """Commands over one link. A link has write(frame), read(seconds) that gives frames, now() and uart."""
 
     def __init__(self, link):
-        self.link, self.seq, self.state = link, int.from_bytes(os.urandom(2), 'little'), None
+        self.link, self.seq, self.state, self.carrier = link, int.from_bytes(os.urandom(2), 'little'), None, None
 
     def ask(self, m, seconds=2.0):
         """Sends the command until its ACK comes. None: no answer. A sleeping board wakes up with the first frame and loses it."""
@@ -108,6 +110,8 @@ class Board:
                 continue                                                             # from a board with another schema
             if isinstance(m, rk.PwrState):
                 self.state = m
+            if isinstance(m, rk.PwrChannels):
+                self.carrier = m.channel[rk.Channel.CARRIER][0]
             out.append(m)
         return out
 
@@ -167,7 +171,14 @@ def hold(board, say=print, seconds=180):
     return s
 
 
-def end(board, say=print):
+def end(board, say=print, force=False):
+    """On J12 the adapter has the place of the module. RK-PWR can ask nobody to shut down then, and cuts the power after 60 s."""
+    if board.link.uart and not force:
+        board.carrier = None
+        s = board.wait(lambda s: board.carrier is not None, 4)
+        if s is not None and s.state == rk.PowerState.SERVICE_HOLD and board.carrier >= RUNS:
+            raise Failed(f'the carrier draws {board.carrier / 1000:.1f} A, so the module still runs. On J12 the board cannot ask it to stop, and the '
+                         'power would go off after 60 s. Shut it down first: sudo poweroff. For a module without a system: end --force')
     for m in (rk.Service(mode=1, timeout_s=SERVICE_S, key=KEY), rk.ServiceHold(action=rk.HoldAction.END)):
         r = board.ask(m)
         if r != rk.Result.OK:
@@ -191,7 +202,8 @@ def main():
     link.add_argument('--uart', metavar='DEVICE')
     sub = p.add_subparsers(dest='what', required=True)
     for name in ('status', 'hold', 'end'):
-        sub.add_parser(name)
+        s = sub.add_parser(name)
+    s.add_argument('--force', action='store_true')
     c = sub.add_parser('channel')
     c.add_argument('number', type=int, choices=range(10))
     c.add_argument('level', choices=('on', 'off'))
@@ -202,8 +214,10 @@ def main():
             print(text(status(board)))
         elif a.what == 'channel':
             channel(board, a.number, a.level == 'on')
+        elif a.what == 'hold':
+            hold(board)
         else:
-            {'hold': hold, 'end': end}[a.what](board)
+            end(board, force=a.force)
     except (Failed, OSError) as e:
         sys.exit(f'{e}')
 

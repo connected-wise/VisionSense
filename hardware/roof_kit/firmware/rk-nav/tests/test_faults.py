@@ -31,6 +31,7 @@ FAULTS = [
     ('test_nav', 'PPS_SEL switched during a pulse', 'src/mux.h', 'want_own == m->own || gnss_level || own_level || in <',
      'want_own == m->own || (gnss_level && own_level && in < 0) || in <'),
     ('test_nav', 'PPS capture off for ever', 'src/nav.c', 'if (n->pps_storm && !n->pps_on && ', 'if (n->pps_storm && '),
+    ('test_nav', 'capture stop without its fault', 'src/nav.c', 'n->pps_noise = n->pps_storm;', 'n->pps_noise = false;'),
     ('test_nav', 'edges planned 3 us ahead only', 'src/pulse.h', '#define PULSE_MARGIN 3400u', '#define PULSE_MARGIN 510u'),
     ('test_nav', 'room for 16 IMU samples', 'src/imu.h', '#define IMU_RING 64', '#define IMU_RING 16'),
 ]

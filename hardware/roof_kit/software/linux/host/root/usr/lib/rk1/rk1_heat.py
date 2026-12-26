@@ -6,8 +6,10 @@ Values that no document gives stand in PROPOSED. All of them can be changed in t
 
 Only logic, no files and no clock except in Report. rk1-powerd uses Power, the ROS node heat_guard uses Lidar, the recorder reads the Report.
 """
+import collections
 import configparser
 import json
+import math
 import os
 import time
 
@@ -41,27 +43,57 @@ PROPOSED = {
 }
 
 
+def read_config(path=CONFIG):
+    """host.conf as a ConfigParser, and a list with the reason if it cannot be read. It is empty then, so that all built-in values count."""
+    c = configparser.ConfigParser(interpolation=None)
+    try:
+        with open(path, encoding='utf-8') as f:
+            c.read_file(f)
+        return c, []
+    except (OSError, UnicodeDecodeError, configparser.Error) as e:
+        why = e.strerror if isinstance(e, OSError) else 'no text file' if isinstance(e, UnicodeDecodeError) else ' '.join(str(e).split())
+        return configparser.ConfigParser(interpolation=None), [f'{path}: {why}']
+
+
+def number(section, name, default, mistakes, positive=True):
+    """A value of a section. One that is no number is written into mistakes, and the default counts."""
+    text = section.get(name)
+    if text is None:
+        return default
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or (positive and value <= 0):
+        mistakes.append(f'{name} = {text} is no usable number')
+        return default
+    return value
+
+
 def settings(path=CONFIG, section=None):
-    """Values of [heat] over the ones above. A name that nobody knows is a mistake and must not pass."""
+    """Values of [heat] over the ones above. The rules must run in any case. So a mistake never ends the program: the built-in value counts,
+    and the mistake goes into the list "mistakes", which the Report shows."""
+    built_in, mistakes = {**RULES, **PROPOSED}, []
     if section is None:
-        c = configparser.ConfigParser(interpolation=None)
-        c.read(path)
+        c, mistakes = read_config(path)
         section = c['heat'] if c.has_section('heat') else {}
-    out = {**RULES, **PROPOSED}
-    for name, value in dict(section).items():
-        if name not in out:
-            raise ValueError(f'[heat] has no setting {name}')
-        out[name] = value if name == 'pad_p14' else float(value)
-    if out['pad_p14'] not in ('yes', 'no'):
-        raise ValueError('[heat] pad_p14 must be yes or no')
-    out['pad_p14'] = out['pad_p14'] == 'yes'
-    return out
+    out = {name: number(section, name, value, mistakes, name != 'u11_offset') for name, value in built_in.items() if name != 'pad_p14'}
+    mistakes += [f'[heat] has no setting {name}' for name in section if name not in built_in]
+    for low, high in (('u11_good', 'u11_high'), ('drive_high', 'drive_stop'), ('lidar_standby', 'lidar_off')):
+        if out[low] >= out[high]:
+            mistakes.append(f'{low} = {out[low]:g} is not below {high} = {out[high]:g}')
+            out[low], out[high] = built_in[low], built_in[high]
+    pad = section.get('pad_p14', built_in['pad_p14'])
+    if pad not in ('yes', 'no'):
+        mistakes.append(f'pad_p14 = {pad} must be yes or no')
+        pad = built_in['pad_p14']
+    return {**out, 'pad_p14': pad == 'yes', 'mistakes': mistakes}
 
 
-def normal_watt(power, t5000):
+def normal_watt(power, t5000, mistakes=None):
     """From the section [power]. An unknown module counts as a T4000, the smaller one."""
     name = 'normal_watt_t5000' if t5000 else 'normal_watt_t4000'
-    return float(power.get(name, NORMAL_WATT[name]))
+    return number(power, name, NORMAL_WATT[name], [] if mistakes is None else mistakes)
 
 
 def u11(s, drive, watt):
@@ -107,6 +139,8 @@ class Power:
         self.hot, self.drive_since, self.drive_done = False, None, False
         self.estimate = self.drive = None
         self.recording = 'full'
+        self.readings = collections.deque()     # (time, watt) of the last step_down_seconds
+        self.mistakes = list(s['mistakes'])     # in host.conf, for the Report
 
     def problem(self):
         if self.t5000 and not self.s['pad_p14']:
@@ -118,10 +152,17 @@ class Power:
 
     def step(self, now, drive, power, watt, weakest=0.0):
         """watt: the limit without heat, weakest: the smallest power mode. Gives the limit with the heat rules.
-        Without a reading the last measures stay as they are."""
+        Without a reading of the drive the last measures stay as they are. Without one of the power the limit stands in for it, that is never
+        too small."""
         s, watt = self.s, self.ceiling(watt)
         lowest = max(weakest, s['lowest_watt'])
-        self.drive, self.estimate = drive, u11(s, drive, power)
+        self.drive, self.estimate = drive, u11(s, drive, self.limit(watt) if power is None else power)
+        # A step goes down from the highest power of the last seconds. The module rests for moments, and one low reading would make the step huge.
+        if power is not None:
+            self.readings.append((now, power))
+        while self.readings and now - self.readings[0][0] > s['step_down_seconds']:
+            self.readings.popleft()
+        power = max((w for _, w in self.readings), default=None)
         if self.estimate is not None:
             self.hot = self.estimate > s['u11_high'] or (self.hot and self.estimate >= s['u11_good'])
             if self.hot:
@@ -141,6 +182,9 @@ class Power:
                 self.of_drive.up(now, watt, s['u11_step'])
             else:
                 self.of_drive.wait(now)
+        return self.limit(watt)
+
+    def limit(self, watt):
         return min(x for x in (watt, self.of_u11.watt, self.of_drive.watt) if x is not None)
 
 
@@ -172,6 +216,7 @@ class Report:
     def write(rule, limit, power, path=REPORT):
         text = json.dumps({'time': time.monotonic(), 'drive': rule.drive, 'u11': None if rule.estimate is None else round(rule.estimate, 1),
                            'power': power, 'limit': limit, 'recording': rule.recording, 'problem': rule.problem(),
+                           'mistakes': rule.mistakes, 'pad_p14': rule.s['pad_p14'],
                            'limited_by': [n for n, c in (('U11', rule.of_u11), ('drive', rule.of_drive)) if c.watt is not None]})
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(f'{path}.new', 'w', encoding='ascii') as f:
@@ -183,7 +228,7 @@ class Report:
         """None if there is none or if it is old. The clock counts from the start of the system, for all programs."""
         try:
             with open(path, encoding='ascii') as f:
-                r = json.load(f)
+                r = {'mistakes': [], 'pad_p14': True, **json.load(f)}      # an older rk1-powerd does not write these two
             return r if 0 <= time.monotonic() - r['time'] < cls.OLD else None
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -193,10 +238,16 @@ def summary(r):
     """One line for people."""
     def number(v, unit):
         return 'unknown' if v is None else f'{v:.0f} {unit}'
-    text = (f'drive {number(r["drive"], "degC")}, U11 about {number(r["u11"], "degC")} (estimate), '
-            f'module {number(r["power"], "W")} of {r["limit"]:.0f} W')
+    estimate = f'about {r["u11"]:.0f} degC (estimate{" with the limit" if r["power"] is None else ""})' if r['u11'] is not None else \
+        'unknown' + ('' if r['pad_p14'] else ' without pad P14')
+    text = f'drive {number(r["drive"], "degC")}, U11 {estimate}, module {number(r["power"], "W")} of {r["limit"]:.0f} W'
     if r['limited_by']:
         text += ', limited because of ' + ' and '.join(r['limited_by'])
     if r['recording'] != 'full':
         text += ', recording ' + {'half': 'at half the rate', 'stop': 'stopped'}[r['recording']]
-    return ', '.join(filter(None, (text, r['problem'])))
+    return ', '.join(filter(None, (text, r['problem'], mistake_text(r['mistakes']))))
+
+
+def mistake_text(mistakes):
+    """For people, empty if there is no mistake."""
+    return f'mistake in host.conf: {"; ".join(mistakes)}. The built-in values count' if mistakes else ''
