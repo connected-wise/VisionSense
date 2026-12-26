@@ -1,0 +1,2858 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "d3cd2eb2-de4b-5cd9-9f76-6a2b306c8878")
+	(paper "A3")
+	(title_block (title "RK-CAB cabin unit: Vehicle CAN") (date "2026-12-23") (rev "A") (company "VisionSense RK1") (comment 1 "Power switch, stop loop, status lights, marker, isolated listen-only CAN") (comment 2 "Unprototyped engineering release. See docs for open items."))
+	(lib_symbols
+		(symbol "rk-cab:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:Choke_CommonMode_FerriteCore_1423"
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "FL"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Choke_CommonMode_FerriteCore_1423"
+				(at 0 -4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -8.255 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic common-mode choke, ferrite core, 1423 pin order"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "signal line filter"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Choke_CommonMode_FerriteCore_1423_0_1"
+				(circle
+					(center -2.794 1.27)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.794 0.381)
+						(xy -2.286 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.794 -0.381)
+						(xy -2.286 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -2.794 -1.27)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 2.032)
+						(xy -2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -2.032)
+						(xy -2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -1.524 2.032)
+					(mid -2.032 1.5262)
+					(end -2.54 2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -2.54 -2.032)
+					(mid -2.032 -1.5262)
+					(end -1.524 -2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 0.381)
+						(xy -1.27 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.381)
+						(xy -1.27 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.508 2.032)
+					(mid -1.016 1.5262)
+					(end -1.524 2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -1.524 -2.032)
+					(mid -1.016 -1.5262)
+					(end -0.508 -2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.762 0.381)
+						(xy -0.254 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.762 -0.381)
+						(xy -0.254 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0.508 2.032)
+					(mid 0 1.5262)
+					(end -0.508 2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.508 -2.032)
+					(mid 0 -1.5262)
+					(end 0.508 -2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0.381)
+						(xy 0.762 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 -0.381)
+						(xy 0.762 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 1.524 2.032)
+					(mid 1.016 1.5262)
+					(end 0.508 2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0.508 -2.032)
+					(mid 1.016 -1.5262)
+					(end 1.524 -2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0.381)
+						(xy 1.778 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -0.381)
+						(xy 1.778 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 2.54 2.032)
+					(mid 2.032 1.5262)
+					(end 1.524 2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 1.524 -2.032)
+					(mid 2.032 -1.5262)
+					(end 2.54 -2.032)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 0.381)
+						(xy 2.794 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 -0.381)
+						(xy 2.794 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 2.032)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.032)
+						(xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Choke_CommonMode_FerriteCore_1423_1_1"
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 -2.54 180)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 2.54 180)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:Conn_01x02_Pin"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02_Pin"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x02, script generated"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x02_Pin_1_1"
+				(rectangle
+					(start 0.8636 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(rectangle
+					(start 0.8636 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0)
+						(xy 0.8636 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -2.54)
+						(xy 0.8636 -2.54)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 -2.54 180)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:FerriteBead"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "FB"
+				(at -3.81 0.635 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "FerriteBead"
+				(at 3.81 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Ferrite bead"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "L ferrite bead inductor filter"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Inductor_* L_* *Ferrite*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "FerriteBead_0_1"
+				(polyline
+					(pts
+						(xy -2.7686 0.4064)
+						(xy -1.7018 2.2606)
+						(xy 2.7686 -0.3048)
+						(xy 1.6764 -2.159)
+						(xy -2.7686 0.4064)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27)
+						(xy 0 1.2954)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -1.27)
+						(xy 0 -1.2192)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "FerriteBead_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:ISOW1044"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -12.7 16.51 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "ISOW1044"
+				(at 13.97 16.51 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm"
+				(at 0 -29.21 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/isow1044.pdf"
+				(at 0 30.48 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Isolated CAN FD Transceiver, Integrated DC-DC Converter, 5Mbps, Reinforced Isolation,  SOIC-20W"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "can transceiver isolated protected integrated isolated supply"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOIC*7.5x12.8mm*P1.27mm*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ISOW1044_0_1"
+				(rectangle
+					(start -12.7 15.24)
+					(end 12.7 -15.24)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "ISOW1044_1_1"
+				(polyline
+					(pts
+						(xy -2.54 15.24)
+						(xy -2.54 -15.24)
+					)
+					(stroke
+						(width 0)
+						(type dash)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin power_in line
+					(at -7.62 17.78 270)
+					(length 2.54)
+					(name "VIO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 0 0)
+					(length 2.54)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 7.62 0)
+					(length 2.54)
+					(name "TXD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 -5.08 0)
+					(length 2.54)
+					(name "STB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at -15.24 5.08 0)
+					(length 2.54)
+					(name "RXD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -7.62 -17.78 90)
+					(length 2.54)
+					(name "GNDIO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at -12.7 -10.16 0)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 -7.62 0)
+					(length 2.54)
+					(name "EN/FLT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -5.08 17.78 270)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -5.08 -17.78 90)
+					(length 2.54)
+					(name "GND1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 15.24 -12.7 180)
+					(length 2.54)
+					(name "GND2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 15.24 12.7 180)
+					(length 2.54)
+					(name "VISOOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 2.54 17.78 270)
+					(length 2.54)
+					(name "VSIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 15.24 0 180)
+					(length 2.54)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 2.54 -17.78 90)
+					(length 2.54)
+					(name "GISOIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -17.78 90)
+					(length 2.54)
+					(hide yes)
+					(name "GISOIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -17.78 90)
+					(length 2.54)
+					(hide yes)
+					(name "GISOIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 5.08 180)
+					(length 2.54)
+					(name "CANL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 7.62 180)
+					(length 2.54)
+					(name "CANH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 17.78 270)
+					(length 2.54)
+					(name "VISOIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:PWR_+3V3" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "+3V3" (at 0 3.302 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net +3V3" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_+3V3_0_1" (polyline (pts (xy -1.016 1.778) (xy 1.016 1.778)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 1.778)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_+3V3_1_1" (pin power_in line (at 0 0 90) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-cab:PWR_+3V3_VCAN" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "+3V3_VCAN" (at 0 3.302 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net +3V3_VCAN" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_+3V3_VCAN_0_1" (polyline (pts (xy -1.016 1.778) (xy 1.016 1.778)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 1.778)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_+3V3_VCAN_1_1" (pin power_in line (at 0 0 90) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-cab:PWR_+5V" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "+5V" (at 0 3.302 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net +5V" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_+5V_0_1" (polyline (pts (xy -1.016 1.778) (xy 1.016 1.778)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 1.778)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_+5V_1_1" (pin power_in line (at 0 0 90) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-cab:PWR_+5V_VCAN" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "+5V_VCAN" (at 0 3.302 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net +5V_VCAN" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_+5V_VCAN_0_1" (polyline (pts (xy -1.016 1.778) (xy 1.016 1.778)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 1.778)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_+5V_VCAN_1_1" (pin power_in line (at 0 0 90) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-cab:PWR_GND" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 0 -3.81 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net GND" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_GND_0_1" (polyline (pts (xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_GND_1_1" (pin power_in line (at 0 0 270) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-cab:PWR_GND_ISO" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND_ISO" (at 0 -3.81 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net GND_ISO" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_GND_ISO_0_1" (polyline (pts (xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_GND_ISO_1_1" (pin power_in line (at 0 0 270) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rk-cab:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:SolderJumper_2_Open"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "JP"
+				(at 0 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SolderJumper_2_Open"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Solder Jumper, 2-pole, open"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "solder jumper SPST"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SolderJumper*Open*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Open_0_1"
+				(polyline
+					(pts
+						(xy -0.254 1.016)
+						(xy -0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.254 -1.016)
+					(mid -1.2656 0)
+					(end -0.254 1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start 0.254 1.016)
+					(mid 1.2656 0)
+					(end 0.254 -1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 1.016)
+						(xy 0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Open_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rk-cab:TPS22917DBV"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -6.35 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TPS22917DBV"
+				(at 2.54 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+				(at 0 12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps22917.pdf"
+				(at 1.27 -17.78 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "1V to 5.5V, 2A, 80mΩ Ultra-Low Leakage Load Switch, SOT23-6"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "high-side power distribution switch"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TPS22917DBV_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "TPS22917DBV_1_1"
+				(pin power_in line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "ON"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at -10.16 0 0)
+					(length 2.54)
+					(name "CT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "QOD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name "VOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "Vehicle CAN" (exclude_from_sim no) (at 17.78 17.78 0) (effects (font (size 3.0 3.0) (bold yes)) (justify left top)) (uuid "41b18525-2ca5-5eea-861f-7acf0c29f9e7"))
+	(text "Isolated and listen only. JP1 open removes the only path from the MCU to TXD, so no firmware fault can transmit. The ISOW1044 has standby but no silent mode." (exclude_from_sim no) (at 17.78 23.78 0) (effects (font (size 1.5 1.5)) (justify left top)) (uuid "2fc8527a-f213-53f3-91d3-4cc48596a03b"))
+	(rectangle (start 17.78 39.37) (end 136.561 137.626) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "7c700f15-4b37-5253-b91d-84b2fca65a1f"))
+	(text "Switched supplies, off at reset" (exclude_from_sim no) (at 19.78 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "c25e778f-e3fb-5ba7-b747-e12ec7e93c35"))
+	(symbol (lib_id "rk-cab:TPS22917DBV") (at 48.26 58.42 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "83e77abe-326b-5fd9-91b6-f528c30ef304")
+		(property "Reference" "U7" (at 22.408 49.64 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "TPS22917DBV" (at 22.408 51.84 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:SOT-23-6" (at 48.26 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps22917.pdf" (at 48.26 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "1V to 5.5V, 2A, 80mΩ Ultra-Low Leakage Load Switch, SOT23-6" (at 48.26 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "TPS22917DBVR" (at 48.26 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 48.26 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9d942912-a185-512f-89d5-da3d7e989022"))
+		(pin "2" (uuid "7f7f6752-c4de-5a78-8255-7fc98c744c85"))
+		(pin "3" (uuid "d51fd46b-1043-5b4b-8f40-1d12501a978d"))
+		(pin "4" (uuid "2dc18ea9-5ffb-527e-be23-1e7bcd0509c8"))
+		(pin "5" (uuid "61933d52-8993-5b84-b877-1274b2dbdfc4"))
+		(pin "6" (uuid "90bf0b0e-97c4-5ca4-aae4-6f0dc47fcd58"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "U7") (unit 1))))
+	)
+	(wire (pts (xy 38.1 55.88) (xy 35.56 55.88)) (stroke (width 0) (type default)) (uuid "f3d4c9ec-a933-5991-87ca-eba56c3dfc82"))
+	(symbol (lib_id "rk-cab:PWR_+5V") (at 35.56 55.88 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "9a8f14af-723c-5527-ade0-87e73423913d")
+		(property "Reference" "#PWR0081" (at 35.56 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V" (at 32.66 55.88 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 35.56 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 35.56 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 35.56 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5a8c8548-adf8-542b-a03e-4b3e83afdba3"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0081") (unit 1))))
+	)
+	(wire (pts (xy 48.26 66.04) (xy 48.26 68.58)) (stroke (width 0) (type default)) (uuid "934dd5e9-0d1b-5097-b5aa-55e483a6a1cd"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 48.26 68.58 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "28e4788f-7d68-51fe-b39a-58021480ef7c")
+		(property "Reference" "#PWR0082" (at 48.26 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 48.26 72.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 48.26 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 48.26 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 48.26 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "0f0c18b4-8a68-5f59-80fd-a5253629c762"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0082") (unit 1))))
+	)
+	(wire (pts (xy 38.1 60.96) (xy 35.56 60.96)) (stroke (width 0) (type default)) (uuid "c602f749-6a53-5ef5-8e64-f338fae52070"))
+	(global_label "VCAN_PWR" (shape input) (at 35.56 60.96 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "00894c5f-78ab-5a24-a9b9-5842589c1198") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 35.56 60.96 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 38.1 58.42) (xy 35.56 58.42)) (stroke (width 0) (type default)) (uuid "17c106c2-cd94-5e40-bad3-42c6ae7223a7"))
+	(global_label "VC5_CT" (shape output) (at 35.56 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "01c0d2b3-bad4-5767-870e-7d780bd7dec7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 35.56 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 58.42 60.96) (xy 60.96 60.96)) (stroke (width 0) (type default)) (uuid "65c0a18f-aebb-5c77-ab4a-e49e014c1a2b"))
+	(global_label "VC5_QOD" (shape output) (at 60.96 60.96 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1e0b86de-3405-502c-85ca-23e062a4c078") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 60.96 60.96 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 58.42 55.88) (xy 60.96 55.88)) (stroke (width 0) (type default)) (uuid "e8757641-be3d-5379-a844-4697cca5eb5d"))
+	(symbol (lib_id "rk-cab:PWR_+5V_VCAN") (at 60.96 55.88 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "2e0c9fb5-3277-54a1-baed-5ebf70d8cee9")
+		(property "Reference" "#PWR0083" (at 60.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_VCAN" (at 63.86 55.88 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 60.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 60.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 60.96 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5d72b3ce-ce29-55ee-88c3-7025f9c3da5a"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0083") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:TPS22917DBV") (at 105.41 58.42 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7c258fca-e4c1-5add-a575-3e95bb7b2410")
+		(property "Reference" "U8" (at 79.558 49.64 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "TPS22917DBV" (at 79.558 51.84 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:SOT-23-6" (at 105.41 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps22917.pdf" (at 105.41 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "1V to 5.5V, 2A, 80mΩ Ultra-Low Leakage Load Switch, SOT23-6" (at 105.41 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "TPS22917DBVR" (at 105.41 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 105.41 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7a45eff1-69e7-5626-ae41-bc9b8f244670"))
+		(pin "2" (uuid "a9d8453f-aed0-5b5d-bfbb-8d84638d7e11"))
+		(pin "3" (uuid "776bcd57-6d44-5c02-abb1-867ddff901b9"))
+		(pin "4" (uuid "65e1154a-8e5e-55fd-a4a7-b4c5c447e64a"))
+		(pin "5" (uuid "1a02b96c-4caf-515d-a9ae-2286cb6c6591"))
+		(pin "6" (uuid "a46752d4-bb51-531c-b4aa-6f0a8670df53"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "U8") (unit 1))))
+	)
+	(wire (pts (xy 95.25 55.88) (xy 92.71 55.88)) (stroke (width 0) (type default)) (uuid "015fbc7c-088f-5f37-ba9e-ae83ea79e7ce"))
+	(symbol (lib_id "rk-cab:PWR_+3V3") (at 92.71 55.88 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6eafd120-1e83-5575-b179-535e9ff4d1ba")
+		(property "Reference" "#PWR0084" (at 92.71 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3" (at 89.81 55.88 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 92.71 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 92.71 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 92.71 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "2e7981e7-bfdd-54b5-a9d7-dd5f9b9753b9"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0084") (unit 1))))
+	)
+	(wire (pts (xy 105.41 66.04) (xy 105.41 68.58)) (stroke (width 0) (type default)) (uuid "e53ea051-e251-5ffb-9d1e-1166c472e5cf"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 105.41 68.58 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "8d59c232-8a01-50db-9f30-48cd1228f10e")
+		(property "Reference" "#PWR0085" (at 105.41 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 105.41 72.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 105.41 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 105.41 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 105.41 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9e98729f-9df8-59f7-a299-e74e4943b4c4"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0085") (unit 1))))
+	)
+	(wire (pts (xy 95.25 60.96) (xy 92.71 60.96)) (stroke (width 0) (type default)) (uuid "9b21b8d5-7edc-5fa1-a833-5c8b0b394b0d"))
+	(global_label "VCAN_PWR" (shape input) (at 92.71 60.96 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f9c4296f-79d6-5b60-9fec-4838f6c4122e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 92.71 60.96 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 95.25 58.42) (xy 92.71 58.42)) (stroke (width 0) (type default)) (uuid "d8ac4431-edf7-5c44-8c63-cc6f901ae16c"))
+	(global_label "VC3_CT" (shape output) (at 92.71 58.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c27c07ae-ace6-562e-a8dc-943ed2a3acaa") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 92.71 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 115.57 60.96) (xy 118.11 60.96)) (stroke (width 0) (type default)) (uuid "a4f6be44-c8d2-59a9-8fd0-1bf857598e7c"))
+	(global_label "VC3_QOD" (shape output) (at 118.11 60.96 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c3ef99cb-5030-5737-a198-ac08cb05cf17") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 118.11 60.96 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 115.57 55.88) (xy 118.11 55.88)) (stroke (width 0) (type default)) (uuid "ad06cfb9-783b-5fc0-90b2-1cea2ce39057"))
+	(symbol (lib_id "rk-cab:PWR_+3V3_VCAN") (at 118.11 55.88 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1a509ea4-a191-5053-b0a7-8c2d7898c2f4")
+		(property "Reference" "#PWR0086" (at 118.11 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3_VCAN" (at 121.01 55.88 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 118.11 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 118.11 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 118.11 55.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "26e6bfd7-012f-5b8f-9ea6-596662c4b8e8"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0086") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 35.56 82.55 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6f6a311c-0e9c-5c42-ae07-5200ca2dfa24")
+		(property "Reference" "C26" (at 35.56 78.918 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "1n 50V C0G" (at 35.56 86.182 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_0402_1005Metric" (at 35.56 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 35.56 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 35.56 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 35.56 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 35.56 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "aae63a0d-7033-5b6f-85b4-165d1e22a82c"))
+		(pin "2" (uuid "c9a6a56e-b767-5341-a041-11c466a616a3"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C26") (unit 1))))
+	)
+	(wire (pts (xy 31.75 82.55) (xy 29.21 82.55)) (stroke (width 0) (type default)) (uuid "1b7e78b5-924f-5bb8-930e-49d232cfed56"))
+	(symbol (lib_id "rk-cab:PWR_+5V") (at 29.21 82.55 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "830b246a-217a-58aa-841b-32a1acd1d424")
+		(property "Reference" "#PWR0087" (at 29.21 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V" (at 26.31 82.55 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 29.21 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 29.21 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 29.21 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9b024da0-34ba-54ce-94cd-d6b6f1b204bd"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0087") (unit 1))))
+	)
+	(wire (pts (xy 39.37 82.55) (xy 41.91 82.55)) (stroke (width 0) (type default)) (uuid "56572019-e179-5533-9d3e-0a1601b55b39"))
+	(global_label "VC5_CT" (shape passive) (at 41.91 82.55 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "60a9fb72-4ec8-5c85-b982-5d59a86b24ff") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 41.91 82.55 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:R") (at 77.47 82.55 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7951bbbe-1667-5929-bb9e-01327abdfdfa")
+		(property "Reference" "R16" (at 77.47 79.934 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "100R" (at 77.47 85.166 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:R_0603_1608Metric" (at 77.47 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 77.47 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 77.47 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 77.47 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 77.47 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "196cc46e-093a-51d3-b6e5-b164de5a67c3"))
+		(pin "2" (uuid "95e0d097-3398-56d6-82e8-0c74c94e016d"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "R16") (unit 1))))
+	)
+	(wire (pts (xy 73.66 82.55) (xy 71.12 82.55)) (stroke (width 0) (type default)) (uuid "aee4a6e9-9f88-5a1b-8667-52101affb2f9"))
+	(symbol (lib_id "rk-cab:PWR_+5V_VCAN") (at 71.12 82.55 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "9b350dc0-c9c4-5de5-ba8b-6ecdf2a5b61c")
+		(property "Reference" "#PWR0088" (at 71.12 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_VCAN" (at 68.22 82.55 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 71.12 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 71.12 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 71.12 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7b0f5a01-4a54-5939-b6c4-5667ccd8d182"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0088") (unit 1))))
+	)
+	(wire (pts (xy 81.28 82.55) (xy 83.82 82.55)) (stroke (width 0) (type default)) (uuid "43cd508b-f6c1-53c1-a0a0-1a39d3630d2c"))
+	(global_label "VC5_QOD" (shape passive) (at 83.82 82.55 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "486353b3-a56a-5712-9ccf-e284b46dd532") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 83.82 82.55 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:C") (at 114.3 82.55 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7052da37-7091-5238-a174-c135b1605303")
+		(property "Reference" "C28" (at 114.3 78.918 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "1n 50V C0G" (at 114.3 86.182 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_0402_1005Metric" (at 114.3 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 114.3 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 114.3 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 114.3 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 114.3 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "76945c1d-6c68-5b78-b8d3-9fffd381c17f"))
+		(pin "2" (uuid "520a4dd3-196e-5d37-8ef8-c2e4328d1c3a"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C28") (unit 1))))
+	)
+	(wire (pts (xy 110.49 82.55) (xy 107.95 82.55)) (stroke (width 0) (type default)) (uuid "4e8b8695-1840-598f-856e-ce6fbdd08aa0"))
+	(symbol (lib_id "rk-cab:PWR_+3V3") (at 107.95 82.55 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6bb182e0-2ebb-56fa-aded-00899a7c785b")
+		(property "Reference" "#PWR0089" (at 107.95 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3" (at 105.05 82.55 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 107.95 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 107.95 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 107.95 82.55 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "80925961-7f2e-5fc6-be9b-a4846d7a604d"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0089") (unit 1))))
+	)
+	(wire (pts (xy 118.11 82.55) (xy 120.65 82.55)) (stroke (width 0) (type default)) (uuid "fa30d213-ad3b-5d84-aaa6-8f479f064900"))
+	(global_label "VC3_CT" (shape passive) (at 120.65 82.55 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "fcf71b09-5def-540c-848d-b1a427a628d0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 120.65 82.55 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:R") (at 43.18 97.79 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "28aa6d1b-fb2f-5ac9-81f9-5b34ba337e66")
+		(property "Reference" "R17" (at 43.18 95.174 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "100R" (at 43.18 100.406 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:R_0402_1005Metric" (at 43.18 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 43.18 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 43.18 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 43.18 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 43.18 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ea8f8329-826e-55a9-ae06-5edab32ef99f"))
+		(pin "2" (uuid "d91f8f3c-617e-57c9-a14b-f94695a95ef2"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "R17") (unit 1))))
+	)
+	(wire (pts (xy 39.37 97.79) (xy 36.83 97.79)) (stroke (width 0) (type default)) (uuid "7fef888e-e418-54c7-a804-6d455efa09f3"))
+	(symbol (lib_id "rk-cab:PWR_+3V3_VCAN") (at 36.83 97.79 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "dfbea831-8ca1-5620-bdf5-82308aeeaba0")
+		(property "Reference" "#PWR0090" (at 36.83 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3_VCAN" (at 33.93 97.79 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 36.83 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 36.83 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 36.83 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e381b508-47bf-567d-ae3f-e3a1b187a016"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0090") (unit 1))))
+	)
+	(wire (pts (xy 46.99 97.79) (xy 49.53 97.79)) (stroke (width 0) (type default)) (uuid "39335d61-f74a-5fff-b11c-b4768542f311"))
+	(global_label "VC3_QOD" (shape passive) (at 49.53 97.79 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2540bb7a-dd32-554d-a0fc-72a7ed12d47f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 49.53 97.79 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:R") (at 86.36 97.79 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "aefbe3e2-544a-523d-a6ed-c876a888cc9d")
+		(property "Reference" "R18" (at 86.36 95.174 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "100k" (at 86.36 100.406 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:R_0402_1005Metric" (at 86.36 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 86.36 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 86.36 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 86.36 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 86.36 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e547f347-a8d4-5e6d-a16f-684b6065c2ec"))
+		(pin "2" (uuid "7660f255-8eb7-5d67-8f31-8dfcca2f408f"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "R18") (unit 1))))
+	)
+	(wire (pts (xy 82.55 97.79) (xy 80.01 97.79)) (stroke (width 0) (type default)) (uuid "9de86d54-1c05-5dc5-b3be-f8dfc0eed444"))
+	(global_label "VCAN_PWR" (shape passive) (at 80.01 97.79 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "945c15ad-8ce0-5267-9ffe-e876a01b1d02") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 80.01 97.79 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 90.17 97.79) (xy 92.71 97.79)) (stroke (width 0) (type default)) (uuid "d02250f2-b01d-5183-9e53-a704b36e826f"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 92.71 97.79 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "035bf066-ac77-55ad-badb-e2777cf828e2")
+		(property "Reference" "#PWR0091" (at 92.71 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 95.71 97.79 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 92.71 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 92.71 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 92.71 97.79 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9bfdd88f-b406-5844-8c7f-cfd7fec4357f"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0091") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 25.4 118.11 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "95feb258-9ea6-5f4c-9e91-6532781dc439")
+		(property "Reference" "C27" (at 28.632 117.11 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1u 16V X7R" (at 28.632 119.11 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_0603_1608Metric" (at 25.4 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 25.4 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 25.4 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 25.4 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 25.4 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "0b944bf4-e3d7-5c77-9aa1-a447cd65cf51"))
+		(pin "2" (uuid "63d8858f-56ca-5d41-8831-17985bb7fdea"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C27") (unit 1))))
+	)
+	(wire (pts (xy 25.4 114.3) (xy 25.4 111.76)) (stroke (width 0) (type default)) (uuid "a1499809-4caa-5056-999a-e7e794c2900f"))
+	(symbol (lib_id "rk-cab:PWR_+5V") (at 25.4 111.76 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "9efa3aef-abb4-55a8-883a-c5f7bb4cb933")
+		(property "Reference" "#PWR0092" (at 25.4 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V" (at 25.4 108.76 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 25.4 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 25.4 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 25.4 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "eef37925-581a-52ec-8b66-48dc342e7506"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0092") (unit 1))))
+	)
+	(wire (pts (xy 25.4 121.92) (xy 25.4 124.46)) (stroke (width 0) (type default)) (uuid "76d5bed3-deda-56b7-a56a-c04c977afc40"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 25.4 124.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "9786fc6e-a97a-59bd-a467-d6be8cbe1e1e")
+		(property "Reference" "#PWR0093" (at 25.4 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 25.4 128.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 25.4 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 25.4 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 25.4 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "537dbfa6-6e28-5adc-ae74-19b780b826d0"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0093") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 48.26 118.11 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6bf20cd1-caa2-51d9-9fa8-e569674fac07")
+		(property "Reference" "C29" (at 51.492 117.11 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1u 16V X7R" (at 51.492 119.11 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_0603_1608Metric" (at 48.26 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 48.26 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 48.26 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 48.26 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 48.26 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "cbeac9ff-c02b-5a77-88fc-706c8d550851"))
+		(pin "2" (uuid "26dfffca-8f18-5692-88b1-04591f35e824"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C29") (unit 1))))
+	)
+	(wire (pts (xy 48.26 114.3) (xy 48.26 111.76)) (stroke (width 0) (type default)) (uuid "94b27760-3abb-521d-b818-73b9b9531653"))
+	(symbol (lib_id "rk-cab:PWR_+3V3") (at 48.26 111.76 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "bd3d906d-4d8c-56b9-810f-0e97bb17d947")
+		(property "Reference" "#PWR0094" (at 48.26 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3" (at 48.26 108.76 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 48.26 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 48.26 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 48.26 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "cc2d4747-2c73-5b0e-a8cb-3b81b7fe3ed8"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0094") (unit 1))))
+	)
+	(wire (pts (xy 48.26 121.92) (xy 48.26 124.46)) (stroke (width 0) (type default)) (uuid "346da886-7edf-5796-97a4-59b1b876ea51"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 48.26 124.46 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "a6a69795-a2eb-560d-95c1-fc63295f02a2")
+		(property "Reference" "#PWR0095" (at 48.26 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 48.26 128.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 48.26 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 48.26 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 48.26 124.46 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1cc34528-a8e5-549c-abfa-02119109e236"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0095") (unit 1))))
+	)
+	(rectangle (start 142.24 39.37) (end 321.496 181.1564) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "c4109eb4-77a0-5d77-89f4-46135287877e"))
+	(text "Isolated transceiver with isolated supply" (exclude_from_sim no) (at 144.24 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "30267b81-ec1f-5d90-a278-92465e7ad11e"))
+	(symbol (lib_id "rk-cab:ISOW1044") (at 180.34 86.36 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "3d26e46b-b88f-5bd9-bba8-267acdea95f6")
+		(property "Reference" "U6" (at 146.995 49.188 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "ISOW1044DFMR" (at 146.995 51.388 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:SOIC-20W_7.5x12.8mm_P1.27mm" (at 180.34 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/isow1044.pdf" (at 180.34 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Isolated CAN FD Transceiver, Integrated DC-DC Converter, 5Mbps, Reinforced Isolation,  SOIC-20W" (at 180.34 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "ISOW1044DFMR" (at 180.34 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Texas Instruments" (at 180.34 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "050e6921-07bf-5104-bbc8-4ba1aea84324"))
+		(pin "2" (uuid "eb1faeee-94e1-5744-81ed-fc8761d109cf"))
+		(pin "3" (uuid "45b056b0-4f26-50b0-acb0-285178246801"))
+		(pin "4" (uuid "f5a4c0b1-e5ed-5cb8-acbf-09d194882128"))
+		(pin "5" (uuid "f2b8db39-d6af-5bef-b906-a0ca54b9ea8c"))
+		(pin "6" (uuid "7beedcb5-0d39-5be8-ae17-a90374a507e4"))
+		(pin "7" (uuid "155f432c-3276-5f5f-b627-8ccaf757fd1d"))
+		(pin "8" (uuid "ce6730eb-b1e0-57c5-ac29-f20f67b87210"))
+		(pin "9" (uuid "6ead658d-7b0f-543d-950d-ed78281da488"))
+		(pin "10" (uuid "67b573ce-a107-5450-93b5-67436d4afb32"))
+		(pin "11" (uuid "cae13803-7d31-5357-bcdd-5409943b75fa"))
+		(pin "12" (uuid "06bb2afe-3fa3-53d3-b31b-cd2db499438f"))
+		(pin "13" (uuid "025f6d5b-543d-5431-85a9-2aefad2f626d"))
+		(pin "14" (uuid "850bdf97-38eb-5d8e-95ad-9fe665cd2388"))
+		(pin "15" (uuid "d82c490c-da48-59b9-86e8-bbd4aecc8049"))
+		(pin "16" (uuid "9901a886-06ee-5421-9daf-98a87b75aa98"))
+		(pin "17" (uuid "193b518c-4ec4-5dd5-b7d2-690460ac7ba9"))
+		(pin "18" (uuid "68b02f4e-29bb-5f71-8295-1cec65667413"))
+		(pin "19" (uuid "80ef8198-0ea8-514f-8825-685f6814cc08"))
+		(pin "20" (uuid "b2085f37-a33f-5fc2-b8bc-175b7e281b4c"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "U6") (unit 1))))
+	)
+	(wire (pts (xy 172.72 68.58) (xy 172.72 66.04)) (stroke (width 0) (type default)) (uuid "0ccbd6ae-9ce2-53b8-bfa6-567518917c49"))
+	(symbol (lib_id "rk-cab:PWR_+3V3_VCAN") (at 172.72 66.04 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6b8f0ad5-57be-542c-bb0c-7712ed64863f")
+		(property "Reference" "#PWR0096" (at 172.72 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3_VCAN" (at 172.72 63.04 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 172.72 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 172.72 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 172.72 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3b221be4-2c2b-5e4a-b0c4-6abff1f093ea"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0096") (unit 1))))
+	)
+	(wire (pts (xy 165.1 86.36) (xy 162.56 86.36)) (stroke (width 0) (type default)) (uuid "ae6a2835-3c72-5aea-9b50-9573b03383fa"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 162.56 86.36 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "2c6a11c5-06c1-5b92-a8cf-08157cb79b0e")
+		(property "Reference" "#PWR0097" (at 162.56 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 159.56 86.36 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 162.56 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 162.56 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 162.56 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "deb687fd-9e63-5eec-84b1-1ca20b36f3de"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0097") (unit 1))))
+	)
+	(wire (pts (xy 165.1 78.74) (xy 162.56 78.74)) (stroke (width 0) (type default)) (uuid "4dc02e0a-abfe-5dd5-bb64-820990f361d5"))
+	(global_label "VCAN_TXD" (shape input) (at 162.56 78.74 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ae581285-238e-580e-af88-b6699a2ca40e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 78.74 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 165.1 91.44) (xy 162.56 91.44)) (stroke (width 0) (type default)) (uuid "0f38d1c7-08da-569c-b5fe-b46b96efaf8f"))
+	(global_label "VCAN_STB" (shape input) (at 162.56 91.44 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "bedcba1b-0e06-587d-9c60-7333575d91de") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 91.44 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 165.1 81.28) (xy 162.56 81.28)) (stroke (width 0) (type default)) (uuid "d63bf701-550c-5d3f-8d1a-4f0d1876bb8d"))
+	(global_label "VCAN_RXD" (shape output) (at 162.56 81.28 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ce13c584-b4ab-51a0-9182-df5c88e44cca") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 81.28 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 172.72 104.14) (xy 172.72 106.68)) (stroke (width 0) (type default)) (uuid "02ebcf9c-edf5-50fb-98c1-a95c14c5afcd"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 172.72 106.68 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f3e51e38-c912-5ab1-9296-a27aee51efc4")
+		(property "Reference" "#PWR0098" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 172.72 110.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 172.72 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9dcc0edb-44b5-5b2e-9fee-e9b6ae4bcec7"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0098") (unit 1))))
+	)
+	(no_connect (at 167.64 96.52) (uuid "723cc833-3f4e-5a71-bcab-8a5e51a68798"))
+	(wire (pts (xy 165.1 93.98) (xy 162.56 93.98)) (stroke (width 0) (type default)) (uuid "c9a8d825-836e-53a3-913f-4b2a2ee31523"))
+	(global_label "VCAN_FLT_N" (shape input) (at 162.56 93.98 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2ef80f0a-735a-5e92-b467-3756ae6e2916") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 93.98 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 175.26 68.58) (xy 175.26 66.04)) (stroke (width 0) (type default)) (uuid "3b31643d-a63f-5e48-a3b8-fe3637d85b21"))
+	(symbol (lib_id "rk-cab:PWR_+5V_VCAN") (at 175.26 66.04 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b225c233-43d9-50e4-a7db-70d0e7b45cbf")
+		(property "Reference" "#PWR0099" (at 175.26 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_VCAN" (at 175.26 63.04 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 175.26 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 175.26 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 175.26 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9f7bb258-3017-5206-8683-edce215df18d"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0099") (unit 1))))
+	)
+	(wire (pts (xy 175.26 104.14) (xy 175.26 106.68)) (stroke (width 0) (type default)) (uuid "eed2b9e9-3709-5359-b450-69ed7bcd1661"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 175.26 106.68 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e29d4170-d6cc-52db-a6dd-3a6c3d6d7fa1")
+		(property "Reference" "#PWR0100" (at 175.26 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 175.26 110.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 175.26 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 175.26 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 175.26 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "33ac2b1a-21f0-5bb0-8504-271acee2bf6c"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0100") (unit 1))))
+	)
+	(wire (pts (xy 195.58 99.06) (xy 198.12 99.06)) (stroke (width 0) (type default)) (uuid "42dc56cd-071c-5ce8-8978-fa51f153f398"))
+	(global_label "VISO_GND" (shape passive) (at 198.12 99.06 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "890ae1df-bae4-53ae-89a1-f6184819282a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 99.06 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 195.58 73.66) (xy 198.12 73.66)) (stroke (width 0) (type default)) (uuid "670f35e3-5ae2-57de-a4a7-f0bec81e0143"))
+	(global_label "VISO" (shape passive) (at 198.12 73.66 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "10e5d312-ede7-52f9-a696-f780bec0543f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 73.66 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 182.88 68.58) (xy 182.88 66.04)) (stroke (width 0) (type default)) (uuid "a60214b8-bd95-5a8d-81b0-736dd97eee4a"))
+	(global_label "VISO" (shape passive) (at 182.88 66.04 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0da875b5-5c71-5086-837d-5a7a614f105e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 182.88 66.04 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(no_connect (at 195.58 86.36) (uuid "a230b48b-c2b0-514d-a955-0f25a3749233"))
+	(wire (pts (xy 182.88 104.14) (xy 182.88 106.68)) (stroke (width 0) (type default)) (uuid "fd5d2d2d-c72e-5632-b8a4-fd82a112b8ed"))
+	(symbol (lib_id "rk-cab:PWR_GND_ISO") (at 182.88 106.68 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "3818e766-3a5a-5670-98f8-3fb7284a635d")
+		(property "Reference" "#PWR0101" (at 182.88 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND_ISO" (at 182.88 110.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 182.88 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 182.88 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 182.88 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "6a18b58a-1f60-59bd-88b7-4a1ff887a50f"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0101") (unit 1))))
+	)
+	(wire (pts (xy 195.58 81.28) (xy 198.12 81.28)) (stroke (width 0) (type default)) (uuid "8a6b3a32-938a-5882-81a6-4e710940de63"))
+	(global_label "VCAN_L_IC" (shape bidirectional) (at 198.12 81.28 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0700576f-24a0-559f-be12-ef19f8d2e6fe") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 81.28 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 195.58 78.74) (xy 198.12 78.74)) (stroke (width 0) (type default)) (uuid "d5b86c1d-07f1-5ae1-b6a2-7ff3a5e31e34"))
+	(global_label "VCAN_H_IC" (shape bidirectional) (at 198.12 78.74 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4394625f-80fc-523c-9faf-7a9e69fef7dd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 198.12 78.74 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 180.34 68.58) (xy 180.34 66.04)) (stroke (width 0) (type default)) (uuid "da66cd59-e00e-584b-8d04-e0d3aa21e927"))
+	(global_label "VISO_CAN" (shape passive) (at 180.34 66.04 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "52898a5e-5fb1-5a41-bd76-f13e96978411") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 180.34 66.04 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:C") (at 161.29 121.92 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cc14c486-67cd-5a2e-bade-386a88692ce7")
+		(property "Reference" "C34" (at 161.29 118.288 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "10n 50V X7R" (at 161.29 125.552 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_0402_1005Metric" (at 161.29 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 161.29 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 161.29 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 161.29 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 161.29 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b63b29d1-44d3-5cd1-9cbc-93a10dd7e4e7"))
+		(pin "2" (uuid "ea2415c3-b8cc-517b-a185-680d06ee0dae"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C34") (unit 1))))
+	)
+	(wire (pts (xy 157.48 121.92) (xy 154.94 121.92)) (stroke (width 0) (type default)) (uuid "c5b10c29-0a2d-53af-91cb-c5b75f1bce98"))
+	(global_label "VISO" (shape passive) (at 154.94 121.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3ab24ccd-5d76-58c9-9ff4-508691147e6c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 154.94 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 165.1 121.92) (xy 167.64 121.92)) (stroke (width 0) (type default)) (uuid "a6c27c7a-a511-543c-ab24-85af5dde3c67"))
+	(global_label "VISO_GND" (shape passive) (at 167.64 121.92 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7460b829-4f26-55dc-9bbe-3990e1e79876") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 167.64 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:C") (at 200.66 121.92 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "314f3039-14c7-5c90-877b-33256b0c9bbe")
+		(property "Reference" "C35" (at 200.66 118.288 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "10u 16V X7R" (at 200.66 125.552 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_0805_2012Metric" (at 200.66 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 200.66 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 200.66 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 200.66 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 200.66 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a78e2f8a-45fc-5047-b953-648c8ae25a61"))
+		(pin "2" (uuid "0c50e8c9-5891-53c3-ad86-17c26c27fdc6"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C35") (unit 1))))
+	)
+	(wire (pts (xy 196.85 121.92) (xy 194.31 121.92)) (stroke (width 0) (type default)) (uuid "1a0cea95-f79a-5fee-b929-f2690045a3fc"))
+	(global_label "VISO" (shape passive) (at 194.31 121.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6527d2c0-6ecb-5b53-ade9-8c990575c45f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 194.31 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 204.47 121.92) (xy 207.01 121.92)) (stroke (width 0) (type default)) (uuid "50ea1d0c-74c6-500f-920a-5db3445a6694"))
+	(global_label "VISO_GND" (shape passive) (at 207.01 121.92 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "44e0aee1-6101-5ba8-a07a-a86fdefd20ad") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 207.01 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:C") (at 240.03 121.92 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b10ed8ee-977a-5305-8b49-b4690cea2e3c")
+		(property "Reference" "C36" (at 240.03 118.288 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "47u 10V X5R" (at 240.03 125.552 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_1210_3225Metric" (at 240.03 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 240.03 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 240.03 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 240.03 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 240.03 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "642f2372-8ab7-53c8-a85e-1493ff880be5"))
+		(pin "2" (uuid "32a36c76-2031-58f4-bc16-3eca6af669f7"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C36") (unit 1))))
+	)
+	(wire (pts (xy 236.22 121.92) (xy 233.68 121.92)) (stroke (width 0) (type default)) (uuid "09ec5e0c-50b9-5910-b48d-f9f91093d363"))
+	(global_label "VISO" (shape passive) (at 233.68 121.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "267b7ae4-d8d1-5e55-9391-f31ac2230517") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 233.68 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 243.84 121.92) (xy 246.38 121.92)) (stroke (width 0) (type default)) (uuid "d56b7e8f-5337-5756-900e-904d3b80d37c"))
+	(global_label "VISO_GND" (shape passive) (at 246.38 121.92 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "77f1eefa-ede3-5c3c-887f-1239f481840b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 246.38 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:FerriteBead") (at 279.4 121.92 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f13b5b64-0ae9-5dc7-9da0-0094a06f5200")
+		(property "Reference" "FB2" (at 279.4 117.5514 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "330R 100MHz" (at 279.4 126.2886 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:L_0402_1005Metric" (at 279.4 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 279.4 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Ferrite bead" (at 279.4 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "BLM15EX331SN1D" (at 279.4 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Murata" (at 279.4 121.92 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "0e075fff-7312-5078-85be-0d3764d9cc82"))
+		(pin "2" (uuid "20e3b412-cd54-51dc-8701-3ab693f7e56b"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "FB2") (unit 1))))
+	)
+	(wire (pts (xy 275.59 121.92) (xy 273.05 121.92)) (stroke (width 0) (type default)) (uuid "df32f2a9-0bb4-50c3-88b7-399dd1392684"))
+	(global_label "VISO" (shape passive) (at 273.05 121.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b620781e-71dd-54bd-a2c8-9a9c279989df") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 273.05 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 283.21 121.92) (xy 285.75 121.92)) (stroke (width 0) (type default)) (uuid "f651bf6e-db45-5419-9948-d2fba4b9ce07"))
+	(global_label "VISO_CAN" (shape passive) (at 285.75 121.92 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "82d49287-92e9-5b93-82f3-38688ad9e2e3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 285.75 121.92 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:FerriteBead") (at 166.37 139.7 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "0bc4fcbe-a731-5295-ba81-bb1a38fd887c")
+		(property "Reference" "FB3" (at 166.37 135.3314 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "330R 100MHz" (at 166.37 144.0686 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:L_0402_1005Metric" (at 166.37 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 166.37 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Ferrite bead" (at 166.37 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "BLM15EX331SN1D" (at 166.37 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Murata" (at 166.37 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "59406b62-8993-555a-a90f-baa751ce9704"))
+		(pin "2" (uuid "22225dd0-6bdb-50e9-b336-648c77cd06bf"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "FB3") (unit 1))))
+	)
+	(wire (pts (xy 162.56 139.7) (xy 160.02 139.7)) (stroke (width 0) (type default)) (uuid "f1a7f331-7b81-5397-9ce0-b7c0c0f9fa13"))
+	(global_label "VISO_GND" (shape passive) (at 160.02 139.7 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "41e7ce66-3bed-56fd-b4bc-5120f62b510d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 160.02 139.7 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 170.18 139.7) (xy 172.72 139.7)) (stroke (width 0) (type default)) (uuid "22275dfb-dadc-580b-bd93-aacdcf6ec466"))
+	(symbol (lib_id "rk-cab:PWR_GND_ISO") (at 172.72 139.7 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b03d50b3-ac50-57f7-81bc-1c7f830ecbcc")
+		(property "Reference" "#PWR0102" (at 172.72 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND_ISO" (at 175.72 139.7 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 172.72 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 172.72 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 172.72 139.7 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b98f2acb-00bf-5402-8a89-1a88f3e34214"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0102") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 209.55 138.43 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6db2db25-1116-5a6b-8582-9b19bb87b056")
+		(property "Reference" "C37" (at 209.55 134.798 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "100n 16V X7R" (at 209.55 142.062 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_0402_1005Metric" (at 209.55 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 209.55 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 209.55 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 209.55 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 209.55 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "81198d57-e974-58d0-a8a6-5ddd265c2fac"))
+		(pin "2" (uuid "ac308300-157e-51be-99ad-d8acd4a45c8a"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C37") (unit 1))))
+	)
+	(wire (pts (xy 205.74 138.43) (xy 203.2 138.43)) (stroke (width 0) (type default)) (uuid "56bd9a2a-29b7-545a-a065-79451fb087f0"))
+	(global_label "VISO_CAN" (shape passive) (at 203.2 138.43 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "38a24326-02dc-5ab6-a4e3-850cf2d6a58e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 203.2 138.43 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 213.36 138.43) (xy 215.9 138.43)) (stroke (width 0) (type default)) (uuid "603496c8-71f9-52f0-be7d-55c340add35e"))
+	(symbol (lib_id "rk-cab:PWR_GND_ISO") (at 215.9 138.43 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7bde839f-b9dd-597c-a88b-04f7450ef531")
+		(property "Reference" "#PWR0103" (at 215.9 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND_ISO" (at 218.9 138.43 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 215.9 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 215.9 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 215.9 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e7037e15-0898-5da5-8321-e71e92118c3d"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0103") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 251.46 138.43 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "42bc0898-79e0-5b2a-922a-002e4096cc5e")
+		(property "Reference" "C38" (at 251.46 134.798 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7u 10V X7R" (at 251.46 142.062 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:C_0603_1608Metric" (at 251.46 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 251.46 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 251.46 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 251.46 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 251.46 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "adfeff2b-6417-5b8b-bfb9-6be55ac3ce94"))
+		(pin "2" (uuid "92731ab1-03f2-5b86-8f35-4c0a90197678"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C38") (unit 1))))
+	)
+	(wire (pts (xy 247.65 138.43) (xy 245.11 138.43)) (stroke (width 0) (type default)) (uuid "761fb1a8-c602-50ea-9447-8d5b604d5914"))
+	(global_label "VISO_CAN" (shape passive) (at 245.11 138.43 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "295f0e3e-4330-55f4-8349-453b25492a5b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 245.11 138.43 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 255.27 138.43) (xy 257.81 138.43)) (stroke (width 0) (type default)) (uuid "5e937f61-c5f2-58c0-b032-3e9ada4dfbc9"))
+	(symbol (lib_id "rk-cab:PWR_GND_ISO") (at 257.81 138.43 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c131880e-b351-573d-86cc-8871c3a34337")
+		(property "Reference" "#PWR0104" (at 257.81 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND_ISO" (at 260.81 138.43 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 257.81 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 257.81 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 257.81 138.43 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "02d9ce62-6f69-57d7-8bd9-e4eb87f71ab8"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0104") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:R") (at 294.64 137.16 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "2030e101-b6a5-5f0b-81a5-ff8c2a342ae7")
+		(property "Reference" "R19" (at 294.64 134.544 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "10k" (at 294.64 139.776 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:R_0402_1005Metric" (at 294.64 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 294.64 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 294.64 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 294.64 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 294.64 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ea0219d9-448d-56a4-b069-d3e996a30a33"))
+		(pin "2" (uuid "751ee2ef-c44e-5ce1-8827-2f32a4d04165"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "R19") (unit 1))))
+	)
+	(wire (pts (xy 290.83 137.16) (xy 288.29 137.16)) (stroke (width 0) (type default)) (uuid "5a0d6a43-45f2-574b-ad22-3eb9d58ae3b0"))
+	(symbol (lib_id "rk-cab:PWR_+3V3_VCAN") (at 288.29 137.16 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "5e4cadd3-c164-5d0e-816f-876fd4409ffc")
+		(property "Reference" "#PWR0105" (at 288.29 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3_VCAN" (at 285.39 137.16 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 288.29 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 288.29 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 288.29 137.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a65c8cc3-c1ae-5f27-a832-7cfaecf8d179"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0105") (unit 1))))
+	)
+	(wire (pts (xy 298.45 137.16) (xy 300.99 137.16)) (stroke (width 0) (type default)) (uuid "70aaf2ef-f9a9-53c7-8f66-4da6f3832e6a"))
+	(global_label "VCAN_FLT_N" (shape passive) (at 300.99 137.16 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a77f8b7c-d942-5f09-be41-a68bd5793a13") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 300.99 137.16 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:C") (at 152.4 161.29 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e8f13519-f970-526a-8f86-9b0c16e38b0e")
+		(property "Reference" "C30" (at 155.632 160.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10n 50V X7R" (at 155.632 162.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_0402_1005Metric" (at 152.4 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 152.4 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 152.4 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 152.4 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 152.4 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "8eb81c6a-fe30-54f3-836e-6f2fad67701f"))
+		(pin "2" (uuid "276383ea-949f-5758-802e-c3489262f2d4"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C30") (unit 1))))
+	)
+	(wire (pts (xy 152.4 157.48) (xy 152.4 154.94)) (stroke (width 0) (type default)) (uuid "75136f9a-d6eb-52b1-a5bc-ed1ff8ee0ed5"))
+	(symbol (lib_id "rk-cab:PWR_+5V_VCAN") (at 152.4 154.94 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c1692098-79de-5a9f-9ae5-cbb7047e51af")
+		(property "Reference" "#PWR0106" (at 152.4 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_VCAN" (at 152.4 151.94 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 152.4 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 152.4 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 152.4 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1b4c6950-7436-5328-b945-19b9f7ae0a56"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0106") (unit 1))))
+	)
+	(wire (pts (xy 152.4 165.1) (xy 152.4 167.64)) (stroke (width 0) (type default)) (uuid "a54d904c-a051-5c4d-a142-a85d69db6a32"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 152.4 167.64 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "01c75f9c-c604-5697-8733-dcbb03317010")
+		(property "Reference" "#PWR0107" (at 152.4 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 152.4 171.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 152.4 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 152.4 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 152.4 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7692a143-1a6a-5822-9045-2d6a44c6ca52"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0107") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 179.07 161.29 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1bb333b3-c524-538e-9e18-25524df8e70f")
+		(property "Reference" "C31" (at 182.302 160.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 16V X7R" (at 182.302 162.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_0805_2012Metric" (at 179.07 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 179.07 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 179.07 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 179.07 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 179.07 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "665fc183-d8c5-5824-bbd0-383e147bc510"))
+		(pin "2" (uuid "f23c1031-63b7-5452-9276-29e711803890"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C31") (unit 1))))
+	)
+	(wire (pts (xy 179.07 157.48) (xy 179.07 154.94)) (stroke (width 0) (type default)) (uuid "45ce6aec-8194-5719-a6e5-ead38cf6153e"))
+	(symbol (lib_id "rk-cab:PWR_+5V_VCAN") (at 179.07 154.94 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "d654875b-ae37-5073-b8d3-6d525e99b26e")
+		(property "Reference" "#PWR0108" (at 179.07 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_VCAN" (at 179.07 151.94 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 179.07 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 179.07 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 179.07 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b4e2d1c6-8e63-5d4e-898b-cc13ec3c521c"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0108") (unit 1))))
+	)
+	(wire (pts (xy 179.07 165.1) (xy 179.07 167.64)) (stroke (width 0) (type default)) (uuid "3fb95a39-70b9-5bed-a008-a8f0dfec82fe"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 179.07 167.64 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "75685e81-6c99-5308-947d-eca0d93f141c")
+		(property "Reference" "#PWR0109" (at 179.07 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 179.07 171.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 179.07 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 179.07 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 179.07 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "2a7cf9b0-075c-574b-a723-a7ff9f0f6883"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0109") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 205.74 161.29 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7ccd0ed9-a0cb-5817-9ea0-b39dde9f14a0")
+		(property "Reference" "C32" (at 208.972 160.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "47u 10V X5R" (at 208.972 162.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_1210_3225Metric" (at 205.74 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 205.74 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 205.74 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 205.74 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 205.74 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "f7ab345a-8a91-5891-bdba-dca8b09ef7d3"))
+		(pin "2" (uuid "5d006185-780c-5de3-ab41-13fa63626bad"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C32") (unit 1))))
+	)
+	(wire (pts (xy 205.74 157.48) (xy 205.74 154.94)) (stroke (width 0) (type default)) (uuid "f41296ec-96b0-5afb-8640-a069330d3310"))
+	(symbol (lib_id "rk-cab:PWR_+5V_VCAN") (at 205.74 154.94 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "11fc928b-31fe-533f-a356-c01d06bbf802")
+		(property "Reference" "#PWR0110" (at 205.74 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_VCAN" (at 205.74 151.94 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 205.74 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 205.74 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 205.74 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "4eae0aba-5014-56bf-b458-9e76ec8ee461"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0110") (unit 1))))
+	)
+	(wire (pts (xy 205.74 165.1) (xy 205.74 167.64)) (stroke (width 0) (type default)) (uuid "bb94800f-c7bc-5033-adfa-4c0a6c4cf27f"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 205.74 167.64 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "4cfc4f5a-d685-56ce-bd3e-9eb156e9f9d5")
+		(property "Reference" "#PWR0111" (at 205.74 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 205.74 171.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 205.74 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 205.74 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 205.74 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "d0de92a9-994b-5b39-b328-60383953ba70"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0111") (unit 1))))
+	)
+	(symbol (lib_id "rk-cab:C") (at 232.41 161.29 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "cf1beaab-8975-5e59-aa1a-fc9e80560e41")
+		(property "Reference" "C33" (at 235.642 160.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100n 16V X7R" (at 235.642 162.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_0402_1005Metric" (at 232.41 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 232.41 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 232.41 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 232.41 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 232.41 161.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "1cba7d79-a609-5e26-acd9-a2f29cf31090"))
+		(pin "2" (uuid "73a32849-ec05-5d52-a7d6-07e9f06f4c43"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C33") (unit 1))))
+	)
+	(wire (pts (xy 232.41 157.48) (xy 232.41 154.94)) (stroke (width 0) (type default)) (uuid "7fc2af7c-61e3-5920-a367-3ee6f5a506e2"))
+	(symbol (lib_id "rk-cab:PWR_+3V3_VCAN") (at 232.41 154.94 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7ec7a620-bdf1-54d2-8267-9c27ed5a28cf")
+		(property "Reference" "#PWR0112" (at 232.41 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3_VCAN" (at 232.41 151.94 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 232.41 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 232.41 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 232.41 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ba8b695c-6810-5bbd-9b9d-9f93daeee65a"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0112") (unit 1))))
+	)
+	(wire (pts (xy 232.41 165.1) (xy 232.41 167.64)) (stroke (width 0) (type default)) (uuid "61cd2880-242f-544c-8c84-b94d1d2d71e5"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 232.41 167.64 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "d889938c-2c56-5b36-84e3-0ac26c582203")
+		(property "Reference" "#PWR0113" (at 232.41 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 232.41 171.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 232.41 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 232.41 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 232.41 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "17e488f4-cfe0-5b70-897d-1eccc2b62fd1"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0113") (unit 1))))
+	)
+	(rectangle (start 327.66 39.37) (end 390.86 78.394) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "99235b3e-c076-53ef-a676-1faeb985bacd"))
+	(text "Transmit link, open as built" (exclude_from_sim no) (at 329.66 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "678ffc6c-7274-5c3c-ba65-9ec8c9dc3904"))
+	(symbol (lib_id "rk-cab:R") (at 353.06 52.07 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "85028962-eae4-53aa-947e-bd77f6ec7540")
+		(property "Reference" "R20" (at 353.06 49.454 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "10k" (at 353.06 54.686 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:R_0402_1005Metric" (at 353.06 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 353.06 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 353.06 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 353.06 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 353.06 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "bfc36c0d-3736-5954-8e50-3690f9a643a0"))
+		(pin "2" (uuid "2b25ffd0-8e09-5f28-9db1-55600787085f"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "R20") (unit 1))))
+	)
+	(wire (pts (xy 349.25 52.07) (xy 346.71 52.07)) (stroke (width 0) (type default)) (uuid "93d0c668-5e58-599f-a831-92fdf4d8a58e"))
+	(symbol (lib_id "rk-cab:PWR_+3V3_VCAN") (at 346.71 52.07 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6e8de7bc-a4fd-5c5d-bcaf-f6452935a189")
+		(property "Reference" "#PWR0114" (at 346.71 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3_VCAN" (at 343.81 52.07 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 346.71 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 346.71 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 346.71 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "49339564-5f38-557a-85bc-08d5cbe74f92"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0114") (unit 1))))
+	)
+	(wire (pts (xy 356.87 52.07) (xy 359.41 52.07)) (stroke (width 0) (type default)) (uuid "142a4dd0-6b92-55ae-9bb9-ba2244168452"))
+	(global_label "VCAN_TXD" (shape passive) (at 359.41 52.07 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d560468d-93d2-59dd-b682-fa073734e868") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 359.41 52.07 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:SolderJumper_2_Open") (at 356.87 64.77 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6caafae8-8875-5b9d-ab47-11219b671d12")
+		(property "Reference" "JP1" (at 356.87 62.154 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CAN TX ENABLE (open)" (at 356.87 67.386 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm" (at 356.87 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 356.87 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Solder link. Open: the vehicle bus cannot be driven" (at 356.87 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 356.87 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 356.87 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "cd66ceab-8665-5122-a28a-9b5cfeedbc90"))
+		(pin "2" (uuid "be804bdd-cbb6-5e07-8677-8eb0ccec79c0"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "JP1") (unit 1))))
+	)
+	(wire (pts (xy 351.79 64.77) (xy 349.25 64.77)) (stroke (width 0) (type default)) (uuid "63cf5ed4-a411-568c-a65e-7198f86f2042"))
+	(global_label "VCAN_TX_MCU" (shape passive) (at 349.25 64.77 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5b19af93-a6d2-50d2-9d11-c71b7e385ae2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 349.25 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 361.95 64.77) (xy 364.49 64.77)) (stroke (width 0) (type default)) (uuid "bbac7980-0662-5190-b43d-6e70499adf59"))
+	(global_label "VCAN_TXD" (shape passive) (at 364.49 64.77 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f3c451a9-ae3b-5b35-92cf-3cdb4944f800") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 364.49 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(rectangle (start 17.78 187.96) (end 68.1175 218.32) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "7f5741c5-7834-5d62-ad70-c42aa7339ac4"))
+	(text "Common mode choke" (exclude_from_sim no) (at 19.78 189.96 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "2bdf2a57-ba97-5328-b659-62cd3c37e51c"))
+	(symbol (lib_id "rk-cab:Choke_CommonMode_FerriteCore_1423") (at 44.45 205.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c8739104-fc25-525a-ba7d-b1fc45106985")
+		(property "Reference" "T1" (at 22.4715 198.2 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "DR331-513AE 51uH" (at 22.4715 200.4 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:L_CommonMode_Bourns_DR331" (at 44.45 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 44.45 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Generic common-mode choke, ferrite core, 1423 pin order" (at 44.45 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "DR331-513AE" (at 44.45 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 44.45 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "96844add-ea14-5ef8-9b45-cfbd1e1df0bc"))
+		(pin "2" (uuid "a4f02465-b064-58b2-8f8e-c17f6cfa4a47"))
+		(pin "3" (uuid "dd576f23-ec43-5cfc-ad99-4fc03abd4b54"))
+		(pin "4" (uuid "4ae890b2-9ff8-56ce-956a-cce0c58d038f"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "T1") (unit 1))))
+	)
+	(wire (pts (xy 39.37 203.2) (xy 36.83 203.2)) (stroke (width 0) (type default)) (uuid "626a4dc1-2a90-572a-bb57-37875fd28d63"))
+	(global_label "VCAN_H_IC" (shape passive) (at 36.83 203.2 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c9184229-7b0c-5115-bc52-f1d520bf4c38") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 36.83 203.2 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 39.37 208.28) (xy 36.83 208.28)) (stroke (width 0) (type default)) (uuid "21669230-c4eb-54f6-a76f-bcf47fe7726d"))
+	(global_label "VCAN_L_IC" (shape passive) (at 36.83 208.28 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3400c086-6fe4-5fd5-b312-b2deb4b6eccd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 36.83 208.28 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 49.53 208.28) (xy 52.07 208.28)) (stroke (width 0) (type default)) (uuid "9561386e-9c61-57f4-b443-d318540dd278"))
+	(global_label "VCAN_L" (shape passive) (at 52.07 208.28 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "57fb4070-bd22-5110-b7be-2264ab6161c6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 52.07 208.28 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 49.53 203.2) (xy 52.07 203.2)) (stroke (width 0) (type default)) (uuid "8b821f50-dacb-51bb-af82-d29b9a51e495"))
+	(global_label "VCAN_H" (shape passive) (at 52.07 203.2 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f6ad4454-4d3b-5319-a7e9-2557190ed406") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 52.07 203.2 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(rectangle (start 73.66 187.96) (end 131.16 227.746) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "7b50e050-4121-5d94-949f-e4c36ac29739"))
+	(text "Termination, off as built" (exclude_from_sim no) (at 75.66 189.96 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "15019390-8773-512f-b23f-7e342a55f08f"))
+	(symbol (lib_id "rk-cab:R") (at 99.06 200.66 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "dfef90fe-188c-5bd4-8e52-5275aa5cea44")
+		(property "Reference" "R21" (at 99.06 198.044 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "120R 1% 0.25W" (at 99.06 203.276 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:R_1206_3216Metric" (at 99.06 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 99.06 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 99.06 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 99.06 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 99.06 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "678fac49-312b-530c-adf2-26e104595d24"))
+		(pin "2" (uuid "9520c041-a644-52ce-9697-14a007f31341"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "R21") (unit 1))))
+	)
+	(wire (pts (xy 95.25 200.66) (xy 92.71 200.66)) (stroke (width 0) (type default)) (uuid "f87073f0-ec7f-5a0e-b5c8-400c812d530a"))
+	(global_label "VCAN_TERM" (shape passive) (at 92.71 200.66 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a5ae11ef-b052-53a2-825c-a3dfedfd8891") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 92.71 200.66 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 102.87 200.66) (xy 105.41 200.66)) (stroke (width 0) (type default)) (uuid "01a5dc82-4798-5b6e-bf1b-b076da7f1a68"))
+	(global_label "VCAN_L" (shape passive) (at 105.41 200.66 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "08b9acc5-53bd-539f-a273-642d0d65f033") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 105.41 200.66 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rk-cab:Conn_01x02_Pin") (at 87.63 213.36 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "affb6335-7942-54db-972e-a8f7d8b0b478")
+		(property "Reference" "JP2" (at 90.17 211.633 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "120R TERM (no shunt)" (at 90.17 217.627 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rk-cab:PinHeader_1x02_P2.54mm_Vertical" (at 87.63 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 87.63 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Generic connector, single row, 01x02, script generated" (at 87.63 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "TSW-102-07-G-S" (at 87.63 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Samtec" (at 87.63 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e295b8d0-4b38-5b3b-b4c3-c76c2561877d"))
+		(pin "2" (uuid "5961058f-7541-561e-841e-ee1d3f18a515"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "JP2") (unit 1))))
+	)
+	(wire (pts (xy 92.71 213.36) (xy 95.25 213.36)) (stroke (width 0) (type default)) (uuid "d25d3383-4ee8-5557-9c7c-e8d375f5d830"))
+	(global_label "VCAN_H" (shape passive) (at 95.25 213.36 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "43e01ff6-6866-5532-914b-390331e108bd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 95.25 213.36 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 92.71 215.9) (xy 95.25 215.9)) (stroke (width 0) (type default)) (uuid "49a89f41-ced1-54db-91b2-80df4937a361"))
+	(global_label "VCAN_TERM" (shape passive) (at 95.25 215.9 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ead1e71f-f640-529e-a7b0-e9847bd45ffc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 95.25 215.9 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(rectangle (start 137.16 187.96) (end 179.46 226.74) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "32b0eb78-9643-5493-8076-ca1e4e193868"))
+	(text "Barrier capacitor" (exclude_from_sim no) (at 139.16 189.96 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "9750643d-0b09-5bd1-8e9f-ca386f775b5e"))
+	(symbol (lib_id "rk-cab:C") (at 146.05 207.01 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "939b02d9-278d-51d1-b5db-d471d4fd7e75")
+		(property "Reference" "C39" (at 149.282 206.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1n Y1 500VAC" (at 149.282 208.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rk-cab:C_Disc_D9.0mm_W5.0mm_P10.00mm" (at 146.05 207.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 146.05 207.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Unpolarized capacitor" (at 146.05 207.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "VY1102M35Y5UG63V0" (at 146.05 207.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Vishay" (at 146.05 207.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "e58cb7d6-d6b8-542c-94fa-74ab2c99bbc7"))
+		(pin "2" (uuid "889d3509-439d-5493-897c-68b48d1e9a78"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "C39") (unit 1))))
+	)
+	(wire (pts (xy 146.05 203.2) (xy 146.05 200.66)) (stroke (width 0) (type default)) (uuid "2803204d-50a1-5369-9741-0a8e61622590"))
+	(symbol (lib_id "rk-cab:PWR_GND_ISO") (at 146.05 200.66 180) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "93c648ce-3dd9-57b9-a01a-e116516e4fa1")
+		(property "Reference" "#PWR0115" (at 146.05 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND_ISO" (at 146.05 196.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 146.05 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 146.05 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 146.05 200.66 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "dc52f00f-3237-56a2-9e1c-821563a39238"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0115") (unit 1))))
+	)
+	(wire (pts (xy 146.05 210.82) (xy 146.05 213.36)) (stroke (width 0) (type default)) (uuid "66063529-1f90-5e23-9d60-56a6bad41f60"))
+	(symbol (lib_id "rk-cab:PWR_GND") (at 146.05 213.36 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e713cb49-9bc1-5c9f-8d50-5c6a5e27b511")
+		(property "Reference" "#PWR0116" (at 146.05 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 146.05 217.16 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 146.05 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 146.05 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 146.05 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "fe4ed624-fbdd-5783-b6fd-026e8d7884a5"))
+		(instances (project "rk-cab" (path "/2f2c644e-4472-5362-a038-41afd4eb89f4/dd391879-0641-583c-8bfc-b0342fc898ac" (reference "#PWR0116") (unit 1))))
+	)
+	(embedded_fonts no)
+)

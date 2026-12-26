@@ -1,7 +1,8 @@
 Parts libraries of the boards RK-NET, RK-PWR and RK-NAV
 VisionSense RK1 roof kit
 
-This file is for the folders lib and src of rk-net, rk-pwr and rk-nav. RK-CAR
+This file is for the folders lib and src of rk-net, rk-pwr and rk-nav. It also
+covers archive/rk-cab/lib, an old board with copies from the KiCad libraries. RK-CAR
 and RK-CAM4 have their own files NOTICE and LICENSE.
 
 The three boards were designed in this project. Their libraries hold copies of
