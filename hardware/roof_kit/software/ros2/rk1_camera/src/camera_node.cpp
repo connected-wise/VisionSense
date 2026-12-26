@@ -54,6 +54,11 @@ public:
     const auto raw = declare_parameter("publish_raw", std::string("on_demand"));
     const auto half = declare_parameter("publish_half", std::string("on_demand"));
     raw_every_ = static_cast<uint32_t>(std::max<int64_t>(1, declare_parameter<int64_t>("raw_every", 1)));
+    // On top of raw_every, and may change while the node runs: the recorder sets them when the drive gets hot.
+    for (const auto & [name, divider] : {std::pair{"raw_divider", &raw_divider_}, std::pair{"half_divider", &half_divider_}}) {
+      *divider = static_cast<uint32_t>(std::clamp<int64_t>(declare_parameter<int64_t>(name, 1), 1, kLargestDivider));
+    }
+    on_set_ = add_on_set_parameters_callback([this](const std::vector<rclcpp::Parameter> & p) {return set(p);});
     const bool reliable = declare_parameter("reliable_images", false);
     restart_after_ = declare_parameter("restart_after", 3.0);
     SimOptions t;
@@ -130,6 +135,29 @@ private:
   {
     return m == Mode::kAlways ||
            (m == Mode::kOnDemand && p.get_subscription_count() + p.get_intra_process_subscription_count() > 0);
+  }
+
+  rcl_interfaces::msg::SetParametersResult set(const std::vector<rclcpp::Parameter> & parameters)
+  {
+    rcl_interfaces::msg::SetParametersResult r;
+    r.successful = true;
+    for (const bool check : {true, false}) {
+      for (const auto & p : parameters) {
+        std::atomic<uint32_t> * d = p.get_name() == "raw_divider" ? &raw_divider_ : p.get_name() == "half_divider" ? &half_divider_ : nullptr;
+        if (!d) {
+          continue;
+        }
+        if (check && (p.as_int() < 1 || p.as_int() > kLargestDivider)) {
+          r.successful = false;
+          r.reason = p.get_name() + " has to be 1 to " + std::to_string(kLargestDivider);
+          return r;
+        }
+        if (!check && d->exchange(static_cast<uint32_t>(p.as_int())) != p.as_int()) {
+          RCLCPP_INFO(get_logger(), "%s is %ld now", p.get_name().c_str(), static_cast<long>(p.as_int()));
+        }
+      }
+    }
+    return r;
   }
 
   void load_calibration(const std::string & file)
@@ -227,11 +255,11 @@ private:
     half_info_pub_->publish(half_info_);
     // Counted in edges, so all cameras drop the same frames.
     const uint32_t number = meta.stamp_source == CameraFrame::STAMP_CAPTURE_CLOCK ? w.sequence : meta.trigger_frame;
-    if (w.raw && number % raw_every_ == 0) {
+    if (w.raw && number % (raw_every_ * raw_divider_) == 0) {
       w.raw->header = header;
       raw_pub_->publish(std::move(w.raw));
     }
-    if (w.half) {
+    if (w.half && number % half_divider_ == 0) {
       w.half->header = header;
       half_pub_->publish(std::move(w.half));
     }
@@ -423,6 +451,7 @@ private:
     s.add("buffer clock", std::string(clock_ ? clock_name(*clock_) : "unknown"));
     s.addf("start of frame after the edge", "%.3f ms", offset_ * 1e3);
     s.addf("latency", "%.1f ms", latency_ * 1e3);
+    s.addf("every n-th image", "full size %u, half size %u", raw_every_ * raw_divider_, half_divider_.load());
     beside_ = 0;
     reported_ = c;
     reported_at_ = now;
@@ -433,7 +462,10 @@ private:
   std::string frame_id_, encoding_;
   double rate_, restart_after_;
   int64_t sensor_delay_, arrival_delay_, max_wait_;
+  static constexpr int64_t kLargestDivider = 30;
   uint32_t raw_every_;
+  std::atomic<uint32_t> raw_divider_{1}, half_divider_{1};
+  OnSetParametersCallbackHandle::SharedPtr on_set_;
   bool require_trigger_, calibrated_ = false;
   Mode raw_mode_, half_mode_;
   CameraInfo info_, half_info_;

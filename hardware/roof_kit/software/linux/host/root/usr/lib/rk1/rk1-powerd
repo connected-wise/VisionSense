@@ -4,9 +4,10 @@
 
 - sends HOST_STATE, so that RK-PWR sees a living host also without ROS
 - powers the module off when RK-PWR asks for it
-- sets the power mode of the module that PWR_LIMIT asks for
+- sets the power mode of the module, the lowest of host.conf, PWR_LIMIT and the heat rules in rk1_heat.py
 - shares the port: one other program can open /dev/rk_pwr and talk to the board
 - writes to /run/rk1/recording if that program records, for rk1-time-ready
+- writes the heat estimate to /run/rk1/heat, for the recorder and the self test
 """
 import argparse
 import configparser
@@ -26,6 +27,7 @@ import time
 import tty
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk1_heat  # noqa: E402
 import rk_proto as p  # noqa: E402
 
 log = logging.getLogger('rk1-powerd')
@@ -45,6 +47,7 @@ OS_STOP_WAIT = 20.0     # s from the client's SHUTDOWN to our own power off
 POWER_ENDS = (p.ShutdownAction.POWER_OFF, p.ShutdownAction.POWER_CYCLE)
 STATE_DELAY = 1.0       # s, a RUNNING that is older than the answer to SHUTDOWN can still be on its way
 READY_LIMIT = 90.0      # s after which the start of the system no longer delays READY
+MODE_CHECK = 30.0       # s between two looks at the power mode, somebody can change it by hand
 
 
 def read_text(path):
@@ -70,7 +73,7 @@ class System:
 
     def __init__(self, sysfs='/sys', dt='/proc/device-tree', nvpmodel_conf='/etc/nvpmodel.conf'):
         self.sysfs, self.dt, self.nvpmodel_conf = sysfs, dt, nvpmodel_conf
-        self.temp_path = self.power_path = None
+        self.temp_path = self.power_path = self.drive_path = None
 
     def module(self):
         text = read_text(f'{self.dt}/compatible')
@@ -93,6 +96,15 @@ class System:
         self.power_path = self.power_path or self.find('class/hwmon/hwmon*', 'label', 'RK-CAR SYS_VIN_HV')
         text = read_text(f'{self.power_path}/power1_input') if self.power_path else ''
         return int(text) / 1e6 if text.isdigit() else None
+
+    def drive_temperature(self):
+        """Celsius, the sensor that the NVMe standard calls composite. Name and file from drivers/nvme/host/hwmon.c of the kernel."""
+        self.drive_path = self.drive_path or self.find('class/hwmon/hwmon*', 'name', 'nvme')
+        text = read_text(f'{self.drive_path}/temp1_input') if self.drive_path else ''
+        if not re.fullmatch(r'-?\d+', text):
+            self.drive_path = None      # another number after the drive was away
+            return None
+        return int(text) / 1000
 
     def started(self):
         return run('systemctl', 'is-active', '--quiet', 'multi-user.target', timeout=5)[0] == 0
@@ -120,9 +132,18 @@ class System:
         if code:
             log.error('nvpmodel -m %d: %s', mode, out.strip()[-200:])
             return False
-        out = run('nvpmodel', '-q')[1].split()
-        return bool(out) and out[-1] == str(mode)
+        return self.mode() == mode
 
+    def mode(self):
+        """Number of the power mode that is set, None if nvpmodel does not tell. It is the last word of the output, from memory."""
+        out = run('nvpmodel', '-q')[1].split()
+        return int(out[-1]) if out and out[-1].isdigit() else None
+
+    def report(self, rule, limit, power):
+        try:
+            rk1_heat.Report.write(rule, limit, power)
+        except OSError as e:
+            log.error('%s: %s', rk1_heat.REPORT, e)
 
     def recording(self, on):
         try:
@@ -268,14 +289,19 @@ class Share:
 
 
 class Daemon:
-    def __init__(self, conf, system):
+    def __init__(self, conf, system, heat=None):
+        """conf, heat: the sections [power] and [heat] of host.conf"""
         self.sys, self.slow = system, Background()
         self.port, self.share = Port(conf['device']), Share(conf['link'])
         self.timeout = min(300, max(5, conf.getint('shutdown_timeout')))
         self.grace = conf.getfloat('client_grace')
         self.ready_alone = conf.getboolean('ready_without_ros')
         self.module = system.module()
-        self.normal = conf.getfloat({p.ModuleType.T5000: 'normal_watt_t5000'}.get(self.module, 'normal_watt_t4000'))
+        t5000 = self.module == p.ModuleType.T5000
+        self.normal = rk1_heat.normal_watt(conf, t5000)
+        self.heat = rk1_heat.Power(rk1_heat.settings(section=heat or {}), t5000)
+        if self.heat.problem():
+            log.error('%s', self.heat.problem())
         self.board_rx, self.client_rx = p.Receiver(), p.Receiver()
         self.seq = 0
         self.swallowed = 0          # board frames that the client does not get
@@ -293,7 +319,11 @@ class Daemon:
         self.asks = {}              # who asks for a stop: 'state' or 'limit' -> (time of the power off, reason)
         self.powering_off = False
         self.limit = None
+        self.asked_limit = self.normal      # of RK-PWR
+        self.next_heat, self.next_mode_check = 0.0, 0.0
+        self.mode = None                    # (watt, id) that belongs to the limit
         self.mode_fault = False
+        self.held = False                   # service hold of RK-PWR
         self.running = True
 
     # ------------------------------------------------------------- sending
@@ -409,10 +439,15 @@ class Daemon:
             reason = p.PowerReason(m.reason).name if m.reason in list(p.PowerReason) else m.reason
             self.asks['state'] = now + wait, f'RK-PWR stops, {reason}'
             log.warning('%s, %d s left%s', self.asks['state'][1], m.timer, f', the client has {wait:.0f} s' if wait else '')
-        elif m.state == p.PowerState.RUNNING:
+        elif m.state in (p.PowerState.RUNNING, p.PowerState.SERVICE_HOLD):
             if self.client_stop_at is not None and now - self.client_stop_at > STATE_DELAY:
                 self.client_stop_at = None
             self.cancel('state')
+        held = m.state == p.PowerState.SERVICE_HOLD
+        if held != self.held:
+            self.held = held
+            log.warning(*('service hold of RK-PWR, %d min left. No sensor has power. Its end switches this computer off', m.timer // 60) if held else
+                        ('the service hold of RK-PWR is over',))
 
     def cancel(self, by):
         """One of the two may take back its own request only."""
@@ -427,16 +462,41 @@ class Daemon:
                 log.warning(self.asks['limit'][1])
             return
         self.cancel('limit')
-        watt = self.normal
-        if m.request == p.LimitRequest.REDUCE and m.module_power != NO_VALUE:
-            watt = min(watt, m.module_power / 10)
-        self.set_limit(watt)
+        # A value counts with NORMAL too. RK-PWR sends the 100 W of the T5000 that way.
+        self.asked_limit = self.normal if m.module_power == NO_VALUE else min(self.normal, m.module_power / 10)
+        self.next_heat = now
+
+    def check_heat(self, now):
+        """Once per second, and at once when RK-PWR sends a limit."""
+        if now < self.next_heat:
+            return
+        self.next_heat = now + 1.0
+        drive, power = self.sys.drive_temperature(), self.sys.power()
+        modes = self.sys.modes()
+        limit = self.heat.step(now, drive, power, self.asked_limit, modes[0][0] if modes else 0)
+        self.set_limit(limit)
+        self.sys.report(self.heat, limit, power)
+        if now >= self.next_mode_check and self.mode:
+            self.next_mode_check = now + MODE_CHECK
+            wanted = self.mode
+            self.slow.do(self.sys.mode, lambda found: self.on_mode(found, wanted))
+
+    def on_mode(self, found, wanted):
+        """Somebody may choose less power by hand, but not more."""
+        if found is None or found == wanted[1] or self.mode != wanted:
+            return
+        watt = {i: w for w, i in self.sys.modes()}.get(found)
+        if watt is None or watt > self.mode[0]:
+            log.warning('power mode %d is above the limit of %.0f W and is set back', found, self.limit)
+            watt, self.limit = self.limit, None
+            self.set_limit(watt)
 
     def set_limit(self, watt):
         if watt == self.limit:
             return
         self.limit = watt
-        mode = choose_mode(self.sys.modes(), watt)
+        self.mode = mode = choose_mode(self.sys.modes(), watt)
+        self.next_mode_check = time.monotonic() + MODE_CHECK
         if not mode:
             log.error('no power modes found, the module runs without the limit of %.0f W', watt)
             self.mode_fault = True
@@ -511,11 +571,11 @@ class Daemon:
                 for key in [k for k, v in table.items() if now - v[1] > SEQ_KEEP]:
                     del table[key]
         self.repeat_command(now)
+        self.check_heat(now)
         self.check_stop(now)
         self.wait(0.05 if self.own else 0.1)
 
     def run(self):
-        self.set_limit(self.normal)
         while self.running:
             self.step()
         if self.port.fd is not None and not self.powering_off and self.client_stop_at is None:
@@ -540,7 +600,7 @@ def main():
     conf = configparser.ConfigParser()
     if not conf.read(args.config):
         sys.exit(f'{args.config}: cannot read')
-    d = Daemon(conf['power'], System())
+    d = Daemon(conf['power'], System(), conf['heat'] if conf.has_section('heat') else None)
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: setattr(d, 'running', False))
     d.run()

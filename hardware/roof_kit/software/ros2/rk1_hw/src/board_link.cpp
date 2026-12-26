@@ -348,6 +348,14 @@ void BoardLink::on_bytes(const uint8_t * data, size_t n, HostNow now)
   }
 }
 
+// An answer that waited on a busy computer moves the offset by half of the wait, and with 10 ms the images miss their triggers.
+// So a new offset must not rest on one answer until the next period.
+bool BoardLink::quick() const
+{
+  std::lock_guard<std::mutex> lock(mutex_);
+  return !clock_.settled();
+}
+
 void BoardLink::service_timers(int64_t now)
 {
   std::vector<CommandHandler> failed;
@@ -374,7 +382,10 @@ void BoardLink::service_timers(int64_t now)
       done(kNoAnswer);
     }
   }
-  if (now >= next_time_req_) {
+  // A question that is still open keeps its full period, else a slow answer would never be the right one.
+  if (now >= next_time_req_ ||
+    (req_id_ == 0 && now - req_t1_ >= to_ns(opt_.time_request_quick) && quick()))
+  {
     next_time_req_ = now + to_ns(opt_.time_request_period);
     rkp_time_req_t q{};
     const int64_t real = realtime_ns();

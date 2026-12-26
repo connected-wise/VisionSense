@@ -40,7 +40,7 @@ def setup(context):
     out += [
         LogInfo(msg='RK1 kit, simulated' if a['sim'] == 'true' else 'RK1 kit'),
         include('description'),
-        include('hw', sim=a['sim'], sim_dir=a['sim_dir']),
+        include('hw', sim=a['sim'], sim_dir=a['sim_dir'], lidar=a['lidar']),
         include('cameras', sim=a['sim'], cameras=a['cameras'], calibration_dir=a['calibration_dir'], raw_every=str(raw_every),
                 camera_trigger=a['camera_trigger']),
         include('radars', sim=a['sim'], radars=a['radars'])]

@@ -65,15 +65,25 @@ class Line(threading.Thread):
 class FakeSystem:
     def __init__(self):
         self.calls, self.up, self.good, self.slow, self.records = [], True, False, 0.0, None
+        self.kind, self.drive, self.watt, self.reports, self.set = p.ModuleType.T4000, 45.0, 43.2, [], None
 
     def module(self):
-        return p.ModuleType.T4000
+        return self.kind
 
     def temperature(self):
         return 51.25
 
     def power(self):
-        return 43.2
+        return self.watt
+
+    def drive_temperature(self):
+        return self.drive
+
+    def report(self, rule, limit, power):
+        self.reports.append((limit, rule.recording))
+
+    def mode(self):
+        return self.set
 
     def started(self):
         return self.up
@@ -85,11 +95,12 @@ class FakeSystem:
         self.calls.append(('off', time.monotonic()))
 
     def modes(self):
-        return [(40, 2), (70, 1)]
+        return [(40, 2), (70, 1)] if self.kind == p.ModuleType.T4000 else [(70, 3), (90, 2), (100, 4), (120, 1)]
 
     def set_mode(self, mode):
         time.sleep(self.slow)
         self.calls.append(('mode', mode))
+        self.set = mode
         return True
 
     def recording(self, on):
@@ -119,8 +130,8 @@ class PowerDaemon(unittest.TestCase):
         conf = configparser.ConfigParser()
         conf.read(os.path.join(LIB, '..', '..', '..', 'etc', 'rk1', 'host.conf'))
         conf['power'].update({'device': os.ttyname(slave), 'link': f'{self.dir.name}/rk_pwr', 'client_grace': self.grace})
-        self.sys = FakeSystem()
-        self.d = powerd.Daemon(conf['power'], self.sys)
+        self.sys, self.conf = FakeSystem(), dict(conf['power'])
+        self.d = powerd.Daemon(conf['power'], self.sys, conf['heat'])
         self.thread = threading.Thread(target=self.d.run, daemon=True)
         self.client = None
 
@@ -219,6 +230,67 @@ class PowerDaemon(unittest.TestCase):
         self.assertTrue(until(lambda: self.sys.calls[-1] == ('mode', 1)))
         self.assertTrue(until(lambda: not self.board.messages(0x50)[-1].flags & 2))
         self.assertFalse(self.off())
+
+    def test_t5000_stays_at_100_watt(self):
+        """Whatever RK-PWR sends, and also if host.conf has no value or a higher one."""
+        def limit(power, board=None):
+            conf = configparser.ConfigParser()
+            conf.read_dict({'power': {**{k: v for k, v in self.conf.items() if not k.startswith('normal')}, 'link': f'{self.dir.name}/other', **power}})
+            system = FakeSystem()
+            system.kind = p.ModuleType.T5000
+            d = powerd.Daemon(conf['power'], system)
+            if board:
+                d.on_limit(board, 0.0)
+            d.check_heat(1.0)
+            d.share.close()
+            return d.limit, d.mode
+        self.assertEqual(limit({}), (100, (100, 4)))
+        self.assertEqual(limit({'normal_watt_t5000': '120'}, p.PwrLimit(request=0, module_power=1000)), (100, (100, 4)))
+        self.assertEqual(limit({'normal_watt_t5000': '90'}, p.PwrLimit(request=0, module_power=1000)), (90, (90, 2)))
+        self.assertEqual(limit({'normal_watt_t5000': '120'}, p.PwrLimit(request=0, module_power=0xffff)), (120, (120, 1)))
+        self.begin()
+
+    def test_mode_that_somebody_changes(self):
+        powerd.MODE_CHECK, old = 0.3, powerd.MODE_CHECK
+        self.addCleanup(setattr, powerd, 'MODE_CHECK', old)
+        self.begin()
+        self.board.send(p.PwrLimit(request=1, module_power=450))
+        self.assertTrue(until(lambda: self.sys.set == 2))
+        self.sys.set = 0                            # MAXN has no number of watts
+        self.assertTrue(until(lambda: self.sys.set == 2, 5))
+        self.board.send(p.PwrLimit(request=0, module_power=0xffff))
+        self.assertTrue(until(lambda: self.sys.set == 1))
+        self.sys.set = 2                            # less power stays
+        time.sleep(2.5)
+        self.assertEqual(self.sys.set, 2)
+
+    def test_hot_drive(self):
+        """The heat rules reach the power mode and the report. Their numbers are tested in test_heat.py."""
+        self.d.heat.s['drive_wait'] = 0.5
+        self.begin()
+        self.assertTrue(until(lambda: self.sys.reports and self.sys.reports[-1] == (70, 'full')))
+        self.sys.drive = 80.0
+        self.assertTrue(until(lambda: self.sys.reports[-1][1] == 'half'))
+        self.assertTrue(until(lambda: self.sys.reports[-1] == (40, 'half') and self.sys.set == 2))
+        self.sys.drive = 83.0
+        self.assertTrue(until(lambda: self.sys.reports[-1][1] == 'stop'))
+        # The weakest mode is reached. That is no reason to forbid the car to move.
+        self.assertFalse(self.board.messages(0x50)[-1].flags & 2)
+        self.assertFalse(self.off())
+
+    def test_service_hold(self):
+        """The new system runs before the hold ends. The end is a normal stop."""
+        self.begin()
+        with self.assertLogs('rk1-powerd', 'WARNING') as logs:
+            self.board.send(p.PwrState(state=6, reason=15, timer=5400))
+            time.sleep(1.5)
+            self.assertFalse(self.off())
+            self.assertEqual(self.board.messages(0x50)[-1].state, READY)
+            self.board.send(p.PwrState(state=4, reason=15, timer=60))
+            self.assertTrue(until(self.off))
+        self.assertIn('service hold of RK-PWR, 90 min left', logs.output[0])
+        self.assertIn('SERVICE_HOLD', ' '.join(logs.output[1:]))
+        self.assertEqual([m.action for m in self.board.messages(p.Shutdown.ID)], [1])
 
     def test_stop_without_client(self):
         self.deaf = 2
@@ -371,17 +443,19 @@ class Host(unittest.TestCase):
             put('sys/class/hwmon/hwmon2/power1_input', '1\n')
             put('sys/class/hwmon/hwmon5/label', 'RK-CAR SYS_VIN_HV\n')
             put('sys/class/hwmon/hwmon5/power1_input', '61250000\n')
+            put('sys/class/hwmon/hwmon7/name', 'nvme\n')
+            put('sys/class/hwmon/hwmon7/temp1_input', '58850\n')
             put('nvpmodel.conf', '< POWER_MODEL ID=0 NAME=MAXN >\nCPU 1\n< POWER_MODEL ID=1 NAME=120W >\n'
                 '<POWER_MODEL ID=2 NAME=90W>\n< POWER_MODEL ID=3 NAME=70W >\n< PM_CONFIG DEFAULT=1 >\n')
             s = powerd.System(f'{d}/sys', f'{d}/dt', f'{d}/nvpmodel.conf')
             self.assertEqual(s.module(), p.ModuleType.T5000)
-            self.assertEqual((s.temperature(), s.power()), (63.5, 61.25))
+            self.assertEqual((s.temperature(), s.power(), s.drive_temperature()), (63.5, 61.25, 58.85))
             self.assertEqual(s.modes(), [(70, 3), (90, 2), (120, 1)])
             self.assertEqual(powerd.choose_mode(s.modes(), 100), (90, 2))
             self.assertEqual(powerd.choose_mode(s.modes(), 55), (70, 3))
             self.assertIsNone(powerd.choose_mode([], 55))
         empty = powerd.System('/none', '/none', '/none')
-        self.assertEqual((empty.module(), empty.temperature(), empty.power(), empty.modes()), (0, None, None, []))
+        self.assertEqual((empty.module(), empty.temperature(), empty.power(), empty.drive_temperature(), empty.modes()), (0, None, None, None, []))
 
 
 if __name__ == '__main__':

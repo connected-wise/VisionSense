@@ -99,7 +99,7 @@ class TestPowerNode(unittest.TestCase):
         self.assertAlmostEqual(rates['/rk1/power/rails'], 5.0, delta=0.7)
         self.assertAlmostEqual(rates['/rk1/power/state'], 2.0, delta=0.7)
         b = q.wait_for('/rk1/power/board', lambda m: m.firmware)
-        self.assertEqual((b.board, b.firmware, b.hardware_revision, b.reset_cause), ('RK-PWR', '0.1.2+0000051a', 'A', 'POWER'))
+        self.assertEqual((b.board, b.firmware, b.hardware_revision, b.reset_cause), ('RK-PWR', '0.1.2+0000051a', 'B', 'POWER'))
         self.assertTrue(b.schema_matches)
 
     def test_02_stamps_follow_the_host_clock(self):
@@ -262,6 +262,23 @@ class TestPowerNode(unittest.TestCase):
         with open(f'{DIR}/hwmon/hwmon2/rpm', 'w') as f:
             f.write('0\n')
         self.diagnostic('inside fan', lambda s: s.level == b'\x01' and 'stands still' in s.message)
+
+    def test_15_stop_loop_and_service_hold(self):
+        q = self.probe
+        for loop, closed, seen, text in ((False, 0, PowerState.INPUT_LOOP_SEEN, 'open'), (True, PowerState.INPUT_LOOP_CLOSED, PowerState.INPUT_LOOP_SEEN, 'closed')):
+            self.board.loop = loop
+            mask = PowerState.INPUT_LOOP_CLOSED | PowerState.INPUT_LOOP_SEEN
+            self.assertIsNotNone(q.wait_for('/rk1/power/state', lambda m: m.inputs & mask == closed | seen))
+            self.diagnostic('power', lambda s: any(v.key == 'stop loop' and v.value == text for v in s.values))
+        self.assertTrue(q.wait(lambda: {'STOP_PRESSED', 'STOP_RELEASED'} <= {m.name for m in q.messages['/rk1/events']}))
+        self.board.hold_end = time.monotonic() + 7000
+        self.board.set_state(p.PowerState.SERVICE_HOLD, p.PowerReason.SERVICE_HOLD)
+        m = q.wait_for('/rk1/power/state', lambda m: m.state == PowerState.SERVICE_HOLD)
+        self.assertEqual((m.state_name, m.reason_name), ('SERVICE_HOLD', 'SERVICE_HOLD'))
+        self.assertAlmostEqual(m.seconds_to_off, 7000, delta=5)
+        self.diagnostic('power', lambda s: s.level == b'\x01' and s.message == 'SERVICE_HOLD')
+        self.board.hold_end = None
+        self.board.set_state(p.PowerState.RUNNING, p.PowerReason.PWR_EN_HIGH)
 
     def test_20_stop_is_cancelled_when_the_ignition_returns(self):
         q = self.probe

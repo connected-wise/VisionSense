@@ -6,6 +6,7 @@ uint8 STARTING=2
 uint8 RUNNING=3
 uint8 STOPPING=4
 uint8 FAULT=5
+uint8 SERVICE_HOLD=6     # the module is flashed. Nothing moves, seconds_to_off counts to the end of the hold
 
 uint16 INPUT_PWR_EN=1
 uint16 INPUT_IGNITION=2
@@ -13,6 +14,7 @@ uint16 INPUT_LOOP_CLOSED=4
 uint16 INPUT_MOTION_PERMITTED=8
 uint16 INPUT_CABIN_UNIT=16
 uint16 INPUT_HOST_ALIVE=32
+uint16 INPUT_LOOP_SEEN=64   # 0: the stop loop was never closed since the battery was connected
 
 std_msgs/Header header
 uint8 state

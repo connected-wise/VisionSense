@@ -77,6 +77,7 @@ public:
 
   int64_t offset = -3000000000;
   std::atomic<int> drop_acks{0};
+  std::atomic<int> late_answers{0};     // so many TIME_REQ wait 24 ms before the board looks at them
   std::atomic<bool> beat{true}, answer_time{true};
   std::atomic<uint16_t> seq_{0};
   std::mutex seen_mutex;
@@ -132,6 +133,10 @@ private:
       }
       rkp_time_req_t q{};
       rkp_time_req_decode(&q, f.payload, f.len);
+      if (late_answers > 0) {
+        late_answers--;
+        std::this_thread::sleep_for(std::chrono::milliseconds(24));
+      }
       const auto t = static_cast<uint64_t>(board_time());
       const rkp_time_resp_t r{q.t1, t, static_cast<uint64_t>(board_time())};
       const int n = rkp_time_resp_encode(&r, out, sizeof out);
@@ -159,7 +164,7 @@ protected:
   Link()
   : path_("/tmp/rk1_test_link_" + std::to_string(getpid())), board_(path_) {}
 
-  void open(double silence = 0.5, double reopen = 1.0)
+  void open(double silence = 0.5, double reopen = 1.0, double period = 0.05)
   {
     BoardLink::Options o;
     o.device = path_;
@@ -167,7 +172,7 @@ protected:
     o.silence_timeout = silence;
     o.reopen_after = reopen;
     o.retry_period = 0.05;
-    o.time_request_period = 0.05;
+    o.time_request_period = period;
     link_ = std::make_unique<BoardLink>(
       o, [this](const rkp_frame_t & f, HostNow) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -316,6 +321,31 @@ TEST_F(Link, FindsTheClockOffset)
   EXPECT_FALSE(e->tai);
   EXPECT_NEAR(e->offset_ns, board_.offset, 1000000);
   EXPECT_LE(std::llabs(e->offset_ns - board_.offset), e->error_ns + 1000);
+}
+
+// The camera drivers match an image to a trigger within 5 ms. Half of 24 ms is outside of that.
+TEST_F(Link, OneLateAnswerDoesNotCostASecond)
+{
+  board_.late_answers = 1;
+  open(0.5, 1.0, 1.0);
+  ASSERT_TRUE(up());
+  ASSERT_TRUE(wait([this] {return link_->clock_offset().has_value();}, 0.4));
+  EXPECT_EQ(board_.late_answers, 0);
+  EXPECT_NEAR(link_->clock_offset()->offset_ns, board_.offset, 2500000);
+  // Eight answers, then one question per second again.
+  std::this_thread::sleep_for(std::chrono::milliseconds(700));
+  const size_t n = board_.count(RKP_ID_TIME_REQ);
+  EXPECT_GE(n, 8u);
+  EXPECT_LE(n, 10u);
+}
+
+TEST_F(Link, BoardWithoutAnswerIsNotFlooded)
+{
+  board_.answer_time = false;
+  open(0.5, 1.0, 1.0);
+  ASSERT_TRUE(up());
+  std::this_thread::sleep_for(std::chrono::milliseconds(700));
+  EXPECT_LE(board_.count(RKP_ID_TIME_REQ), 2u);
 }
 
 TEST_F(Link, ComesBackAfterTheDeviceWasGone)

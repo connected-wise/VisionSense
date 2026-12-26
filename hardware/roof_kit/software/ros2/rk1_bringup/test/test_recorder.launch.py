@@ -5,6 +5,7 @@ import glob
 import os
 import shutil
 import tempfile
+import threading
 import time
 import unittest
 
@@ -16,11 +17,12 @@ import yaml
 from diagnostic_msgs.msg import DiagnosticArray
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rk1_msgs.msg import RecordingStatus, ShutdownRequest
+from sensor_msgs.msg import Image
 from std_srvs.srv import SetBool
 
-from rk1_bringup import kit
+from rk1_bringup import kit, rk1_heat
 from rk1_hw_sim.testing import Probe
 
 DIR = tempfile.mkdtemp(prefix='rk1_rec_')
@@ -161,6 +163,39 @@ class TestRecorder(unittest.TestCase):
         self.assertIsNotNone(self.probe.wait_for('/late/recording/status', lambda m: m.active, 12))
         self.assertTrue(self.probe.call(SetBool, '/late/recording/set_active', data=False).success)
         self.assertIsNotNone(self.probe.wait_for('/late/recording/status', lambda m: not m.active, 15))
+
+    def test_6_hot_drive(self):
+        """Half of the images above 79 degC, no recording above 82 degC. This test plays rk1-powerd."""
+        q, status, topic = self.probe, '/late/recording/status', '/rk1/camera/front_wide/image_half'
+        rule = rk1_heat.Power(rk1_heat.settings(section={}), False)
+        best = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+        q.listen(Image, topic, best)
+        drive, ends = [60.0], threading.Event()
+
+        def powerd():
+            while not ends.wait(0.5):
+                rk1_heat.Report.write(rule, rule.step(time.monotonic(), drive[0], 50.0, 70.0), 50.0, f'{DIR}/clocks/heat')
+        threading.Thread(target=powerd, daemon=True).start()
+        self.addCleanup(ends.set)
+        self.assertTrue(q.call(SetBool, '/late/recording/set_active', data=True).success)
+        self.assertIsNotNone(q.wait_for(status, lambda m: m.active and m.message == 'recording'))
+        self.assertAlmostEqual(q.rate(topic, 3.0), 30, delta=3)
+        drive[0] = 80.0
+        self.assertIsNotNone(q.wait_for(status, lambda m: m.active and 'half of the images' in m.message))
+        time.sleep(1.5)
+        self.assertAlmostEqual(q.rate(topic, 3.0), 15, delta=2)
+        drive[0] = 82.5
+        self.assertIsNotNone(q.wait_for(status, lambda m: not m.active and 'too hot' in m.message, 15))
+        self.assertTrue(os.path.isfile(sorted(glob.glob(f'{DIR}/late/rk1_*'))[-1] + '/bag/metadata.yaml'))
+        r = q.call(SetBool, '/late/recording/set_active', data=True)
+        self.assertFalse(r.success)
+        self.assertIn('82 degC, too hot', r.message)
+        self.assertTrue(q.call(SetBool, '/late/recording/set_active', data=False).success)
+        time.sleep(2.0)
+        self.assertAlmostEqual(q.rate(topic, 3.0), 30, delta=3)      # nothing is recorded, so nothing is halved
+        drive[0] = 60.0
+        time.sleep(3.0)
+        self.assertFalse(q.last(status).active)                      # a new recording is the choice of a person
 
 
 @launch_testing.post_shutdown_test()

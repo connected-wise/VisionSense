@@ -12,6 +12,8 @@ import launch_testing.actions
 import launch_testing.asserts
 import numpy
 from diagnostic_msgs.msg import DiagnosticArray
+from rcl_interfaces.srv import SetParameters
+from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from rk1_msgs.msg import CameraFrame, CameraTrigger
 from sensor_msgs.msg import CameraInfo, Image
@@ -166,6 +168,28 @@ class TestCameraNode(unittest.TestCase):
 
     def test_07_missing_device(self):
         self.diagnostic('missing:', lambda s: s.level == b'\x02' and 'no_camera' in s.message)
+
+
+    def test_08_fewer_images_while_it_runs(self):
+        q, topic = self.probe, '/rk1/camera/good/image_half'
+
+        def divide(**values):
+            parameters = [Parameter(k, value=v).to_parameter_msg() for k, v in values.items()]
+            return q.call(SetParameters, '/rk1/camera/good/good/set_parameters', parameters=parameters).results
+        self.assertTrue(all(r.successful for r in divide(half_divider=2, raw_divider=3)))
+        time.sleep(0.3)
+        n, m = len(q.messages[topic]), len(q.messages['/rk1/camera/good/image_raw'])
+        self.assertAlmostEqual(q.rate(topic, 3.0), 15, delta=1.5)
+        frames = {stamp_ns(f): f.trigger_frame for f in q.messages['/rk1/camera/good/frame']}
+        for name, first, divider in ((topic, n, 2), ('/rk1/camera/good/image_raw', m, 3)):
+            numbers = [frames[stamp_ns(i)] for i in q.messages[name][first:-3]]
+            self.assertGreater(len(numbers), 3)          # this probe loses many full size images
+            self.assertTrue(all(i % divider == 0 for i in numbers), name)
+        self.assertAlmostEqual(q.rate('/rk1/camera/good/frame'), 30, delta=2)         # the health monitor sees no fault
+        self.assertFalse(divide(half_divider=0)[0].successful)
+        self.assertTrue(all(r.successful for r in divide(half_divider=1, raw_divider=1)))
+        time.sleep(0.3)
+        self.assertAlmostEqual(q.rate(topic, 3.0), 30, delta=2)
 
 
 @launch_testing.post_shutdown_test()

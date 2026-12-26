@@ -179,9 +179,9 @@ if [ "$live" = 1 ]; then
 	cabin=$(sed -n 's/^Path=platform-//p' "$here/root/etc/systemd/network/10-uplink0.link")
 	cat <<'T'
 After the next restart the cabin port has the name uplink0. It takes an address
-by DHCP if the cabin network gives one, and it always has 192.168.50.1/24. An
+by DHCP if the cabin network gives one, and it always has 192.168.61.1/24. An
 address that somebody set by hand on this port is no longer used.
-Ways back in: a computer with 192.168.50.2/24 on the same cable, or the console
+Ways back in: a computer with 192.168.61.2/24 on the same cable, or the console
 on J7 of RK-CAR with 115200 baud.
 T
 	if [ -n "$port" ] && [ "$(basename "$(readlink -f "$root/sys/class/net/$port/device")")" = "$cabin" ]; then

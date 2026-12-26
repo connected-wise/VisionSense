@@ -386,7 +386,7 @@ private:
     }
     if (m.state == RKP_POWER_STATE_STOPPING && m.timer != 0xffffu) {
       board_asks(kAskedByState, "RK-PWR: " + out.reason_name);
-    } else if (m.state == RKP_POWER_STATE_RUNNING) {
+    } else if (m.state == RKP_POWER_STATE_RUNNING || m.state == RKP_POWER_STATE_SERVICE_HOLD) {
       {
         std::lock_guard<std::mutex> lock(mutex_);
         // Only a bench or a simulation gets here, because the kit has lost its power by now.
@@ -594,6 +594,8 @@ private:
     s.addf("main bus", "%.2f V", rails_.bus_voltage);
     s.addf("camera bus", "%.2f V", rails_.camera_bus_voltage);
     s.addf("energy", "%.1f Wh", rails_.energy);
+    s.add("stop loop", (state_.inputs & RKP_POWER_INPUTS_LOOP_CLOSED) != 0 ? "closed" :
+      (state_.inputs & RKP_POWER_INPUTS_LOOP_SEEN) != 0 ? "open" : "open, never seen closed");
     s.add("motion contact closed", (state_.inputs & RKP_POWER_INPUTS_MOTION_PERMITTED) != 0);
   }
 

@@ -42,23 +42,13 @@ def generate_test_description():
     return launch.LaunchDescription([*nodes, launch_testing.actions.ReadyToTest()]), {'nodes': nodes}
 
 
-class Truth:
-    """Time of every edge on the clock of this computer, noted by the simulated board."""
-
-    def __init__(self, shift):
-        self.shift, self.edges = shift, {}
-
-    def __call__(self, frame, _):
-        second, rest = divmod(time.time() + self.shift, 1.0)
-        self.edges[frame] = second + rest // PERIOD * PERIOD - self.shift
-
-
 class TestClockShift(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.truth = {n: Truth(SHIFT.get(n, 0.0)) for n in (*SHIFT, *FREE)}
-        cls.board = {n: NavBoard(f'{DIR}/{n}', on_trigger=t, shift=t.shift, state=p.TimeState.FREE_RUN if n == 'late' else p.TimeState.LOCKED)
-                     for n, t in cls.truth.items()}
+        cls.edges = {n: {} for n in (*SHIFT, *FREE)}        # frame number -> time of the edge on the clock of this computer
+        cls.board = {n: NavBoard(f'{DIR}/{n}', on_trigger=e.__setitem__, shift=SHIFT.get(n, 0.0),
+                                 state=p.TimeState.FREE_RUN if n == 'late' else p.TimeState.LOCKED)
+                     for n, e in cls.edges.items()}
         cls.probe = q = Probe()
         for n, b in cls.board.items():
             b.start_thread()
@@ -86,7 +76,7 @@ class TestClockShift(unittest.TestCase):
         for m in frames:
             self.assertEqual(m.time_base, CameraTrigger.TIME_HOST, name)
             # Half of the round trip on the serial line is the error of the board clock on this computer.
-            self.assertAlmostEqual(stamp_ns(m) * 1e-9, self.truth[name].edges[m.trigger_frame], delta=0.004, msg=name)
+            self.assertAlmostEqual(stamp_ns(m) * 1e-9, self.edges[name][m.trigger_frame], delta=0.004, msg=name)
 
     def diagnostic(self, name, condition, limit=8.0):
         def seen():
@@ -110,8 +100,9 @@ class TestClockShift(unittest.TestCase):
         self.board[n].set_time_state(p.TimeState.LOCKED)
         frames = self.frames(n, 6.0)
         self.check(n, frames, 6.0)
-        # The edges between the change of the board clock and the next answer to TIME_REQ have no time.
-        self.assertLessEqual(frames[-1].trigger_frame - frames[0].trigger_frame + 1 - len(frames), 3)
+        # The edges between the change of the board clock and a good answer to TIME_REQ have no time. The node asks every 20 ms. Before
+        # it did so, one late answer cost all images of a second, or gave them the edge before.
+        self.assertLessEqual(frames[-1].trigger_frame - frames[0].trigger_frame + 1 - len(frames), 8)
         self.assertEqual(self.probe.last(f'/{n}/time/status').state, TimeStatus.LOCKED)
 
     def test_3_camera_that_does_not_follow(self):

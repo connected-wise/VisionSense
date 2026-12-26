@@ -51,6 +51,30 @@ TEST(ClockOffset, StepOfTheBoardClockDropsOldSamples)
   EXPECT_TRUE(c.best()->tai);
 }
 
+TEST(ClockOffset, CoarseUntilTheWindowIsFull)
+{
+  ClockOffset c(4);
+  const int64_t off = -3 * kS;
+  int64_t t = kS;
+  const auto late = [&](int64_t ms) {      // the question waits, so half of it is an error of the offset
+      ASSERT_TRUE(c.add(t, t + ms * kMs + off, t + ms * kMs + off, t + ms * kMs, false));
+      t += 20 * kMs;
+    };
+  late(66);
+  EXPECT_FALSE(c.best());                  // 33 ms, one period of the camera
+  late(4);
+  ASSERT_TRUE(c.best());
+  EXPECT_NEAR(c.best()->offset_ns, off, 2 * kMs);
+  c.reset();
+  for (int i = 0; i < 3; i++) {
+    late(12);
+    EXPECT_FALSE(c.best());
+  }
+  late(12);                                // a line that is always slow. Better than no time at all
+  ASSERT_TRUE(c.best());
+  EXPECT_EQ(c.best()->error_ns, 6 * kMs);
+}
+
 TEST(ClockOffset, RefusesImpossibleTimes)
 {
   ClockOffset c;

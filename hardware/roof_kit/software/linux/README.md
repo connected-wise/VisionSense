@@ -96,31 +96,64 @@ A kernel from the public sources with its plain arm64 `defconfig` lacks two driv
 
 ## Flashing
 
-The steps come from public documents, excerpts and forum reports. Nobody has run them with this board.
+**Nobody has done this with real boards.** The steps come from public documents, excerpts and forum reports. The service hold of RK-PWR ran only against simulated boards. "From memory" marks what no document at hand proves.
 
-**Do not flash on RK-PWR.** Its firmware waits for the first message of `rk1-powerd`. If none comes within 180 s after the start (`HOST_START_LIMIT`), it switches the carrier off and on again. It does this three times (`HOST_RESTARTS`), then it leaves the carrier off. A module in recovery mode sends no message, so the power would go away in the middle of the flash. The service mode of RK-PWR does not change this. The range of the limit ends at 900 s, so a larger value does not solve it either. A second rule can hit as well: a carrier current below 0.3 A for 5 s counts as a module that does not run, and the carrier is switched off and on. Nobody has measured the current in recovery mode.
+| Place | Supply | Steps |
+|---|---|---|
+| First flash: RK-CAR alone on the bench | Laboratory supply at J2, no RK-PWR | A, then C |
+| Kit or pod with all boards | RK-PWR with the service hold | A, then B, then C |
 
-| Case | Way |
-|---|---|
-| First flash, board on the bench | Feed J2 of RK-CAR with 23.5 V from a bench supply, without RK-PWR. Current limit 5 A for the first start |
-| Later, in the closed pod | Not proven. Start the kit normally and wait until `rk1-powerd` runs. After its first message the 180 s no longer count until the carrier loses its power, but the 0.3 A rule still does. Then go to recovery by software from the running system: `reboot --force forced-recovery`. The two rules are read from `pwr.c` of the firmware, the command is from memory. Try it on an open kit first, and measure the current |
+**Why a hold.** RK-PWR restarts a computer that is silent for 180 s (`HOST_START_LIMIT`) or that draws less than 0.3 A for 5 s, and locks it after three restarts. A module in recovery mode is silent. The service hold switches both rules off for 2 h at most (`SERVICE_HOLD_LIMIT`). **Without the hold do not flash on RK-PWR.** Service mode alone does not help. The rules of the hold are in [firmware/rk-pwr/README.md](../../firmware/rk-pwr/README.md#service-hold).
+
+**A pod with its lid on cannot be flashed.** The USB socket J3 and the buttons S1 and S6 of RK-CAR are inside and not led out.
+
+### A. Prepare on the PC
 
 1. Unpack Jetson Linux R39.2 and its root file system on a PC with Ubuntu.
 2. Fill in the pin table and generate the pinmux files.
 3. Copy the board configuration of the vendor's developer kit to a new name. Change the device tree to `rk-car-t4000.dtb` or `rk-car-t5000.dtb` and the pinmux files to yours.
 4. Choose the lane setting with PCIe C5 x4 and MGBE at 10 Gbit/s (`uphy1-config-7`). Give every unused MGBE port its token `mgbeN-speed-del`: 1 and 2 on a T4000, 1, 2 and 3 on a T5000. A missing token is reported to cause a boot loop.
 5. Tell the start software that this carrier has no ID memory. It looks for a 256 byte EEPROM at 0x56 on I2C1. There is none on RK-CAR, and a flash can stop with "CVB eeprom not found". Set `cvb_eeprom_read_size = <0x0>;` in the MB2 board configuration of this carrier (the `tegra264-mb2-bct-misc` file), and `SKIP_EEPROM_CHECK=1` in its flash configuration. Nothing has to be programmed into U54.
-6. Connect J3 to the PC and J7 for the console. Hold S6, press and release S1, release S6 after 2 s. `lsusb` must show the module in recovery mode.
-7. Flash the NVMe disk with the vendor's `l4t_initrd_flash.sh`.
-8. Add the camera overlay for the fitted boards to `/boot/extlinux/extlinux.conf` with an `OVERLAYS` line. This is how earlier releases did it. Check it for this one.
+6. Copy this folder and the two `.ko` files to a USB stick, so that `install.sh` can run at once after the flash.
 
-Do this before the pod is closed. S6 cannot be reached later.
+### B. Start the service hold
+
+The lid has to come off, and the module gives its heat to the lid. Nobody has calculated an open pod. Let the module do nothing but the flash, blow air at it with a table fan, and stop if it gets hot.
+
+You need a PC with Linux and one of these two connections. The tool is `firmware/rk-pwr/tools/service.py` of this repository.
+
+| Connection | Parts | Place |
+|---|---|---|
+| Service CAN, the normal way | CAN FD adapter with an isolated USB side | J11 pins 3 and 4, in the plug of the pod |
+| UART | 3.3 V serial adapter with 921600 baud | J12 pins 2 to 4 of RK-PWR, in the place of the cable to RK-NET. Leave pin 1 open |
+
+1. The vehicle stands still, the drive computer is off.
+2. Take the lid off and connect the adapter. For CAN: `ip link set can0 up type can bitrate 500000 dbitrate 2000000 fd on`.
+3. Switch the kit off at J11 pin 7 or with the ignition. Wait until it is off, that can take some minutes. While the kit runs, RK-PWR refuses the hold.
+4. Ask for the hold: `python3 service.py --can can0 hold`. With the UART: `python3 service.py --uart /dev/ttyUSB0 hold`.
+5. Switch the kit on within 10 minutes. The tool says "the carrier is on and stays on", and the lamps RUN and ERR of RK-PWR blink in turn. Cameras, lidar and radars stay without power.
+6. Look at the time that is left before you go on: `python3 service.py --can can0 status`. When it is over, the power goes off, also in the middle of a flash.
+
+### C. Flash
+
+1. On the bench only: feed J2 of RK-CAR with 23.5 V. Current limit 5 A for the first start. RK-PWR must not be connected.
+2. Connect J3 to the PC, and J7 for the console with 115200 baud.
+3. Hold S6, press and release S1, release S6 after 2 s. `lsusb` on the PC must show the module in recovery mode. A running system can also go there with `sudo reboot --force forced-recovery`. This command is from memory.
+4. Flash the NVMe disk with the vendor's `l4t_initrd_flash.sh`. The name of the script is from an excerpt, take its options from the guide of the release.
+5. Let the new system start and finish its first setup on the console.
+6. Add the camera overlay for the fitted boards to `/boot/extlinux/extlinux.conf` with an `OVERLAYS` line. This is how earlier releases did it. Check it for this one.
+7. Install the kit software, see [Host setup](#host-setup). `systemctl is-active rk1-powerd` must say `active`. A running hold does not disturb it.
+8. With RK-PWR: end the hold with `python3 service.py --can can0 end`. RK-PWR lets the module shut down and starts the kit normally. A system without `rk1-powerd` is restarted 180 s later.
+9. After the UART way: put the cable from RK-NET back on J12 at once, before the kit is up again. Without it RK-PWR hears nothing and restarts the module after 180 s.
+10. Run `sudo rk1-selftest`. Close the pod only if it is good. A failed flash inside the time of the hold can be repeated from step 3.
+
+What a program has shown: `service.py` with the simulated RK-PWR over a pseudo terminal and over a pair of sockets that carries CAN frames, hold, status and end, both time limits, a module that starts to talk, and `rk1-powerd` that is installed during a hold ([test_service_hold.py](../ros2/rk1_hw/test/test_service_hold.py)). No CAN adapter, no serial adapter and no module was part of it.
 
 ### Work without the power service
 
 The same limit of 180 s hits every system without `rk1-powerd`: a fresh Jetson Linux before `install.sh`, a system after `install.sh --remove`, and a system that hangs in its start. What helps:
 
-- Feed RK-CAR from a bench supply as above.
+- Start the service hold as in step B, or feed RK-CAR alone from a laboratory supply.
 - Install at once. `install.sh` starts `rk1-powerd` as its last step, and from then on RK-PWR has its host. Copying the files and typing the command must fit into 180 s, so prepare them.
 - When RK-PWR has locked the carrier, switch the ignition off and on. That clears the count.
 
@@ -143,13 +176,21 @@ sudo rk1-selftest
 
 **After `--remove` nothing answers RK-PWR.** Read [Work without the power service](#work-without-the-power-service) before you do that in a kit.
 
-**Cabin port.** After the restart the SFP+ port has the name `uplink0`. It asks for an address by DHCP and has 192.168.50.1/24 in addition. An address that somebody set by hand on this port is gone. If your SSH session comes over this port, `install.sh` stops and tells you. Ways back in:
+**Cabin port.** After the restart the SFP+ port has the name `uplink0`. It asks for an address by DHCP and has 192.168.61.1/24 in addition. An address that somebody set by hand on this port is gone. If your SSH session comes over this port, `install.sh` stops and tells you. Ways back in:
 
 1. The address that the DHCP server of the cabin network gives. The kit asks with the MAC address of the port.
-2. A computer with 192.168.50.2/24 on the same cable, then `ssh <user>@192.168.50.1`.
+2. A computer with 192.168.61.2/24 on the same cable, then `ssh <user>@192.168.61.1`.
 3. The console on J7 of RK-CAR with 115200 baud. J7 is inside the pod.
 
-If another device has 192.168.50.1, the kit does not use this address.
+If another device has 192.168.61.1, the kit does not use this address.
+
+| Network | Range | Use |
+|---|---|---|
+| Cabin | 192.168.50.0/24, or what the cabin has | The kit gets an address by DHCP. A router there often has the .1, so the kit takes no fixed address in this range |
+| Sensors | 192.168.60.0/24 | Port `sens0`, lidar |
+| Way in | 192.168.61.0/24 | Only the fixed address of the kit and a computer on the same cable |
+
+The three ranges are proposals. `chrony` answers in the first and the third. If the cabin network has another range, add it to `/etc/chrony/rk1.conf`.
 
 ### ROS nodes at the start
 
@@ -169,7 +210,7 @@ launch = rk1_bringup kit.launch.py record:=sensors
 | Name | Part |
 |---|---|
 | `sens0` | I210, 192.168.60.1/24. The lidar is 192.168.60.10 |
-| `uplink0` | Cabin port, DHCP and 192.168.50.1/24. The fixed address is a proposal |
+| `uplink0` | Cabin port, DHCP and 192.168.61.1/24. The fixed address is a proposal |
 | `radar0` to `radar4` | CAN FD, 500 kbit/s and 2 Mbit/s for `radar0`, 5 Mbit/s for the others |
 | `/dev/rk_pwr` | RK-PWR, through `rk1-powerd` |
 | `/dev/rk_nav` | RK-NAV, the serial port itself |
@@ -228,18 +269,43 @@ Only `chrony` sets the system clock. `phc2sys` is not used, because two programs
 | Somebody powers the module off | Tells RK-PWR, so that it does not see a silent host |
 | PWR_LIMIT | Chooses the strongest mode of `nvpmodel` within the limit. If none fits, it takes the weakest and sets the fault flag |
 
-Keep `limit_command` of the ROS node empty. The T5000 stays at 100 W or less until converter U11 has been measured, set in [host.conf](host/root/etc/rk1/host.conf).
+| RK-PWR is in the service hold | Writes it to the journal and goes on. The hold also takes back a stop that was not finished |
+
+Keep `limit_command` of the ROS node empty.
 
 | Fan | Runs by |
 |---|---|
 | Two outside fans | RK-PWR, with the module temperature that this service sends |
 | Inside fan on J15 of RK-CAR | The kernel, with the levels in the device tree: at least 50 %. It goes to 63, 75, 88 and 100 % at a module temperature of 74, 80, 85 and 94 degC (T4000) or 80, 86, 91 and 100 degC (T5000). These temperatures come from the public tree of the developer kit. `install.sh` switches the vendor's fan service off, because it would set its own speeds. If the fan stands still, `rk1-selftest` and the ROS diagnostics (`inside fan`) say so |
 
+### Heat rules
+
+RK-PWR watches its own three thermistors, the fans and the cold. Three parts have no owner there: the converter U11 on RK-CAR, which has no sensor, the drive, and the lidar. Their limits are in [cooling.md](../../mechanical/pod/cooling.md#what-the-firmware-has-to-do). That page is calculated. **Nothing was measured.** The logic is one file, [rk1_heat.py](host/root/usr/lib/rk1/rk1_heat.py), the settings are in the section `[heat]` of [host.conf](host/root/etc/rk1/host.conf).
+
+| Reading | What happens | By |
+|---|---|---|
+| T5000, always | 100 W at most until U11 has been measured. This is the built-in value too, so a missing `host.conf` does not lift it. The service looks at `nvpmodel` every 30 s and takes back a stronger mode that somebody set by hand. A weaker one stays | `rk1-powerd` |
+| U11 above 119 degC. Estimate: 0.95 x drive + 0.387 x module power - 3 | 5 W less every 30 s until it is below 115 degC. Later 5 W more every 60 s | `rk1-powerd` |
+| Drive above 79 degC | Half of the recorded images. If the drive is still above it after 5 minutes, 10 W less for the module | Recorder, `rk1-powerd` |
+| Drive above 82 degC | The recording ends and the files are closed. No new one until the drive is below it | Recorder |
+| RK-NAV above 82 degC | Lidar to standby. Its mode comes back below 79 degC | ROS node `heat_guard` |
+| RK-NAV above 85 degC | Lidar off through RK-PWR. On again below 79 degC | ROS node `heat_guard` |
+| T5000 and `pad_p14 = no` | 90 W and an error. Only for a bench test up to 45 degC | `rk1-powerd` |
+
+- The limits, the steps in watt and the estimate come from cooling.md. The times, the 3 K of margin and the lowest limit of 30 W are proposals of this software and marked as such in the file.
+- The drive sees the air of the box and the state of the fans, so both are in the estimate. The largest error against the model is 1.5 K. The model itself was never compared with a pod.
+- `nvpmodel` has only a few modes. The service takes the strongest one within the limit, so a step of 5 W can change nothing or a lot.
+- The drive temperature is `temp1_input` of the kernel sensor `nvme`. If it is missing, the last measures stay and the self-test and the diagnostics say so.
+- Lidar standby was tried with a stand-in for the driver, never with a lidar.
+- RK-PWR asks for the same 100 W by itself. After a measurement of U11 change both, `host.conf` and the parameter of RK-PWR.
+
+`rk1-powerd` writes its state to `/run/rk1/heat` every second. The other two read it there.
+
 The programs `nvpmodel` and `systemctl` can take seconds. The service does not wait for them, because RK-PWR takes the permission to move back after 3.5 s without a message.
 
 ## Self-test
 
-`sudo rk1-selftest` prints PASS, FAIL or SKIP for 18 functions with a hint for the repair, in the order of a repair: tree, supplies, RK-PWR, RK-NAV, disk, TPM, Ethernet, switch, lidar, radars, PPS, time, cameras, uplink, USB, temperature and power mode, inside fan, services.
+`sudo rk1-selftest` prints PASS, FAIL or SKIP for 19 functions with a hint for the repair, in the order of a repair: tree, supplies, RK-PWR, RK-NAV, disk, TPM, Ethernet, switch, lidar, radars, PPS, time, cameras, uplink, USB, temperature and power mode, heat rules, inside fan, services.
 
 Some tests need `rk_nav`, others need devices that ROS nodes use. So test in two steps:
 
@@ -260,8 +326,9 @@ A camera that a program uses gives SKIP. The exit code is 1 if a function failed
 | Trees compile against the public sources. Phandles, addresses, double use of pins, radars against `spec.yaml`, cameras against `sensors.yaml` | `make -C dt check`, nine rules. Each is also run on a damaged tree. Open pins get stand-in values here | That the pin values are right. That the module starts |
 | Link logic: 15 cases with four cameras, among them loss and return of one camera | `make -C drivers test`, model of the chips | That the registers do on the chip what the model does |
 | Both modules compile for arm64 | `make -C drivers modules` against prepared 6.8.12 sources | There was no `Module.symvers`, so the final link check of the kernel did not run. `check_symbols.sh` found an export in the sources for every symbol instead |
-| Power service: 19 cases, among them lost answers, a silent client, a stop that is taken back, slow system programs and noise | `host/tests/test_powerd.py`, simulated RK-PWR on a pseudo terminal | The real UART and the real `nvpmodel` |
-| Switch tool, time gate, late GNSS, leap second list, names against the tree, self-test with 34 faults, installation and removal: 32 cases | `host/tests/test_host.py` | The switch. Its data sheet was not at hand. The services themselves: `systemctl`, `chronyc` and `phc_ctl` are stand-ins |
+| Heat rules: 10 cases, the numbers of cooling.md, the steps down and up with a simple model of the pod, old or missing readings, settings | `host/tests/test_heat.py` | Any real temperature |
+| Power service: 23 cases, among them lost answers, a silent client, a stop that is taken back, slow system programs, noise, the service hold, 100 W for the T5000, a power mode that somebody changed and a hot drive | `host/tests/test_powerd.py`, simulated RK-PWR on a pseudo terminal | The real UART and the real `nvpmodel` |
+| Switch tool, time gate, late GNSS, leap second list, names against the tree, the three address ranges, self-test with 41 faults, installation and removal: 33 cases | `host/tests/test_host.py` | The switch. Its data sheet was not at hand. The services themselves: `systemctl`, `chronyc` and `phc_ctl` are stand-ins |
 | Settings are accepted by systemd 255, linuxptp 4.0 and chrony 4.5 | `host/tests/check_config.sh` | Any clock accuracy |
 
 ### Only hardware can show

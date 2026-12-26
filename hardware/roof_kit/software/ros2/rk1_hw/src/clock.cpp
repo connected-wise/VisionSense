@@ -52,6 +52,9 @@ std::optional<ClockOffset::Estimate> ClockOffset::best() const
       b = &s;
     }
   }
+  if (!settled() && b->delay / 2 > coarse_) {
+    return std::nullopt;
+  }
   return Estimate{b->offset, b->delay / 2, b->tai};
 }
 

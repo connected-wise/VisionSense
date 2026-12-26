@@ -44,7 +44,8 @@ def yaw(q):
 class TestNavNode(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.board = NavBoard(f'{DIR}/rk_nav')
+        cls.edges = {}         # frame number -> time of the edge
+        cls.board = NavBoard(f'{DIR}/rk_nav', on_trigger=cls.edges.__setitem__)
         cls.board.start_thread()
         cls.probe = q = Probe()
         # The nodes of this repository read IMU, fix and velocity with RELIABLE and a depth of 2.
@@ -207,12 +208,17 @@ class TestNavNode(unittest.TestCase):
         self.assertFalse(m.utc_valid)
         self.assertTrue(math.isnan(m.host_offset))
         time.sleep(2.0)
-        q.messages['/rk1/nav/imu/data_raw'].clear()
-        q.arrival['/rk1/nav/imu/data_raw'].clear()
+        for t in ('/rk1/nav/imu/data_raw', '/rk1/camera/trigger'):
+            q.messages[t].clear()
+            q.arrival[t].clear()
         time.sleep(1.0)
+        # The board knows when an edge was. The arrival says little about the stamp, a busy computer can deliver 20 ms late.
+        edges = [stamp_ns(m) * 1e-9 - self.edges[m.frame] for m in q.messages['/rk1/camera/trigger']]
+        self.assertGreater(len(edges), 25)
+        self.assertLess(max(map(abs, edges)), 0.004)
         late = sorted(a - stamp_ns(m) * 1e-9 for a, m in zip(q.arrival['/rk1/nav/imu/data_raw'], q.messages['/rk1/nav/imu/data_raw']))
-        self.assertGreater(late[0], -0.001)
-        self.assertLess(late[len(late) // 2], 0.02)
+        self.assertGreater(late[0], -0.004)
+        self.assertLess(late[len(late) // 2], 0.1)
         self.diagnostic('RK-NAV time', lambda s: s.level == b'\x02')
         self.board.set_time_state(p.TimeState.LOCKED)
         self.diagnostic('RK-NAV time', lambda s: s.level == b'\x00')

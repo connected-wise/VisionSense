@@ -24,6 +24,7 @@ import time
 import tty
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk1_heat  # noqa: E402
 import rk1_time  # noqa: E402
 import rk_proto as p  # noqa: E402
 
@@ -168,6 +169,8 @@ def power_board(k):
     state, heat, rails = last(frames, p.PwrState), last(frames, p.PwrThermal), last(frames, p.PwrRails)
     if not state:
         return FAIL, 'silent. Check the cable to RK-PWR and "journalctl -u rk1-powerd"'
+    if state.state == p.PowerState.SERVICE_HOLD:
+        return FAIL, f'service hold, {state.timer // 60} min left. The sensors have no power. End it with "service.py end" of the firmware RK-PWR'
     if state.state != p.PowerState.RUNNING:
         return FAIL, f'state {p.PowerState(state.state).name}'
     if state.faults:
@@ -383,11 +386,25 @@ def module(k):
     conf = configparser.ConfigParser()
     conf.read(k.path('/etc/rk1/host.conf'))
     t5000 = 'rk-car-t5000' in (k.text('/proc/device-tree/compatible') or '')
-    limit = conf.getfloat('power', 'normal_watt_t5000' if t5000 else 'normal_watt_t4000', fallback=70.0)
+    limit = rk1_heat.normal_watt(conf['power'] if conf.has_section('power') else {}, t5000)
     watt = re.search(r'(\d+)W', m[1])
     if not watt or float(watt[1]) > limit:
         return FAIL, f'power mode {m[1]} is above the {limit:.0f} W of host.conf'
     return PASS if t < 90000 else FAIL, f'{t / 1000:.0f} degC, mode {m[1]}'
+
+
+@check('heat estimate')
+def heat(k):
+    r = rk1_heat.Report.read(k.path(rk1_heat.REPORT))
+    if not r:
+        return FAIL, f'no fresh {rk1_heat.REPORT}. Look at "systemctl status rk1-powerd"'
+    s, text = rk1_heat.settings(k.path(rk1_heat.CONFIG)), rk1_heat.summary(r)
+    if r['drive'] is None:
+        return FAIL, 'no temperature of the drive, so nothing limits the recording. Name of the sensor: nvme'
+    if r['power'] is None:
+        return FAIL, 'no module power from the INA219 at SYS_VIN_HV'
+    hot = r['drive'] > s['drive_stop'] or (r['u11'] or 0) > s['u11_high']
+    return FAIL if hot or r['problem'] else PASS, text
 
 
 @check('inside fan')

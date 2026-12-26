@@ -14,6 +14,7 @@ import glob
 import importlib.machinery
 import importlib.util
 import io
+import ipaddress
 import json
 import os
 import re
@@ -411,6 +412,19 @@ class Names(unittest.TestCase):
             paths.add(link['Match']['Path'])
         self.assertEqual(len(paths), 5)
 
+    def test_addresses(self):
+        """The fixed address of the cabin port lies outside of the cabin network and of the sensor network, and chrony answers there."""
+        own = ipaddress.ip_interface(ini('20-uplink0.network')['Address']['Address'])
+        sensors = ipaddress.ip_interface(ini('20-sens0.network')['Network']['Address'])
+        with open(os.path.join(ROOT, 'etc', 'chrony', 'rk1.conf'), encoding='ascii') as f:
+            allowed = [ipaddress.ip_network(line.split()[1]) for line in f if line.startswith('allow')]
+        self.assertIn(own.network, allowed)
+        others = [n for n in allowed if n != own.network] + [sensors.network]
+        self.assertEqual(len(others), 2)
+        self.assertFalse([n for n in others if n.overlaps(own.network)])
+        with open(os.path.join(HOST, 'install.sh'), encoding='utf-8') as f:
+            self.assertIn(str(own), f.read())
+
     def test_paths_are_in_the_tree(self):
         dtb = os.environ.get('RK1_DTB', os.path.join(LINUX, 'dt', 'out', 'test', 'rk-car-t4000.dtb'))
         if not os.path.exists(dtb) or not shutil.which('fdtget'):
@@ -519,11 +533,16 @@ class FakeKit(selftest.Kit):
         put('/sys/class/thermal/thermal_zone4/temp', 61000)
         put('/sys/class/hwmon/hwmon9/name', 'pwm_tach')
         put('/sys/class/hwmon/hwmon9/rpm', 3100)
+        self.heat()
         put('/usr/share/zoneinfo/leap-seconds.list', '#@ 4023129600\n3692217600 37\n')     # 2027-06-28
         self.clock, self.nav_runs = 1782864000, True                                        # 2026-07-01
         self.answers[('nvpmodel', '-q')] = (0, 'NV Power Mode: 70W\n1\n')
         os.makedirs(root + '/etc/rk1')
         shutil.copy(os.path.join(ROOT, 'etc/rk1/host.conf'), root + '/etc/rk1/')
+
+    def heat(self, drive=62.0, power=58.0, watt=70, **settings):
+        rule = selftest.rk1_heat.Power(selftest.rk1_heat.settings(section=settings), watt > 90)
+        selftest.rk1_heat.Report.write(rule, rule.step(0, drive, power, watt), power, self.root + '/run/rk1/heat')
 
     def put(self, name, text):
         os.makedirs(os.path.dirname(self.root + name), exist_ok=True)
@@ -567,7 +586,7 @@ class SelfTest(unittest.TestCase):
     def test_good_kit(self):
         results, text = self.run_it()
         self.assertEqual({k: v for k, v in results.items() if v[0] != 'PASS'}, {})
-        self.assertIn('18 passed, 0 failed, 0 not tested', text)
+        self.assertIn('19 passed, 0 failed, 0 not tested', text)
         self.assertNotIn('leap', text)
 
     def one(self, name, result, word):
@@ -594,6 +613,7 @@ class SelfTest(unittest.TestCase):
             ('power_board', 'FAIL', 'silent', lambda k: k.frames.__setitem__('/dev/rk_pwr', [])),
             ('power_board', 'FAIL', 'BUS_LOW', frames('/dev/rk_pwr', 0, p.PwrState(state=3, faults=16))),
             ('power_board', 'FAIL', 'stands still', frames('/dev/rk_pwr', 1, p.PwrThermal(flags=16))),
+            ('power_board', 'FAIL', 'service hold, 100 min left', frames('/dev/rk_pwr', 0, p.PwrState(state=6, timer=6010))),
             ('power_board', 'SKIP', 'ROS', lambda k: k.busy.add('/dev/rk_pwr')),
             ('nav_board', 'FAIL', 'IMU messages', lambda k: k.frames['/dev/rk_nav'].__delitem__(slice(100, None))),
             ('nav_board', 'FAIL', 'PPS_MISSING', frames('/dev/rk_nav', 0, p.Heartbeat(faults=32))),
@@ -621,6 +641,12 @@ class SelfTest(unittest.TestCase):
             ('uplink', 'SKIP', 'no cable', lambda k: k.put('/sys/class/net/uplink0/carrier', 0)),
             ('module', 'FAIL', 'above', answer(('nvpmodel', '-q'), 0, 'NV Power Mode: MAXN\n0\n')),
             ('module', 'FAIL', '95 degC', lambda k: k.put('/sys/class/thermal/thermal_zone4/temp', 95000)),
+            ('heat', 'FAIL', 'rk1-powerd', lambda k: self.drop('/run/rk1/heat')),
+            ('heat', 'FAIL', 'nvme', lambda k: k.heat(drive=None)),
+            ('heat', 'FAIL', 'INA219', lambda k: k.heat(power=None)),
+            ('heat', 'FAIL', 'recording stopped', lambda k: k.heat(drive=83.0)),
+            ('heat', 'FAIL', 'limited because of U11', lambda k: k.heat(drive=100.0, power=99.0, watt=100)),
+            ('heat', 'FAIL', 'without pad P14', lambda k: k.heat(watt=100, pad_p14='no')),
             ('services', 'FAIL', 'rk1-switch', answer(('systemctl', 'is-active', '--quiet', 'rk1-switch'), 3, '')),
         ]
         for name, result, word, harm in cases:
@@ -797,7 +823,7 @@ class Install(unittest.TestCase):
         os.symlink(device, f'{self.root}/sys/class/net/enP1p1s0/device')
         ssh = {'SSH_CONNECTION': '10.1.2.9 50000 10.1.2.3 22'}
         text = self.run_it(live=True, code=1, **ssh)
-        self.assertIn('192.168.50.1', text)
+        self.assertIn('192.168.61.1', text)
         self.assertIn('Nothing is changed', text)
         self.assertEqual(self.files(), self.before)
         # sudo takes the variable away. It is found in a program above.

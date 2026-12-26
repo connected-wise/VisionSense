@@ -34,6 +34,7 @@ public:
     double reopen_after = 5.0;           // s without a good frame until the device is opened again
     double retry_period = 0.5;           // s between attempts to open the device
     double time_request_period = 1.0;    // s
+    double time_request_quick = 0.02;    // s, until there are enough answers. One answer alone can be late by many ms
     unsigned command_repeats = 3;        // PROTOCOL.md: at most three times
     double command_timeout = 0.2;        // s until a repeat
     size_t tx_limit = 16384;             // bytes waiting. A frame that does not fit is dropped as a whole
@@ -99,6 +100,7 @@ private:
   rkp_rx_t rx_{};
   int64_t last_good_ = 0, next_time_req_ = 0;
   int64_t req_t1_ = 0;
+  bool quick() const;
   uint64_t req_id_ = 0;
   std::string last_error_;
 

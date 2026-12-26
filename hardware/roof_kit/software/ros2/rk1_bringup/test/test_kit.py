@@ -7,7 +7,7 @@ import yaml
 from ament_index_python.packages import PackageNotFoundError
 from launch import LaunchContext
 
-from rk1_bringup import kit
+from rk1_bringup import kit, recorder
 
 
 def test_choose():
@@ -97,6 +97,11 @@ def test_names_are_those_of_sensors_yaml():
         assert '{' not in t
     with pytest.raises(ValueError):
         kit.recording_topics(conf, 'none', s)
+
+
+def test_two_recordings_in_one_second(tmp_path):
+    paths = [recorder.new_folder(str(tmp_path), 'rk1_20270101T000000Z_front') for _ in range(3)]
+    assert len(set(paths)) == 3 and paths == sorted(paths)
 
 
 def test_height():

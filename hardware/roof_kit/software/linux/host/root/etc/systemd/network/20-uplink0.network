@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Cabin network. DHCP if the network has it. The fixed address is always there as
-# the way in for a computer on the same cable. It is a proposal, no document of
-# the kit gives one.
+# the way in for a computer on the same cable. It is a proposal. It must not lie
+# in the cabin network 192.168.50.0/24, where the router may have the .1, nor in
+# the sensor network 192.168.60.0/24.
 [Match]
 Name=uplink0
 
@@ -14,7 +15,7 @@ IPv6AcceptRA=no
 IPForward=no
 
 [Address]
-Address=192.168.50.1/24
+Address=192.168.61.1/24
 # Leaves the address alone if another device of the network has it.
 DuplicateAddressDetection=ipv4
 

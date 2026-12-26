@@ -72,6 +72,15 @@ class System:
         self.set_modes.append(mode)
         return True
 
+    def mode(self):
+        return self.set_modes[-1] if self.set_modes else 1
+
+    def drive_temperature(self):
+        return 45.0
+
+    def report(self, rule, limit, power):
+        pass
+
     def recording(self, on):
         self.records = on
 

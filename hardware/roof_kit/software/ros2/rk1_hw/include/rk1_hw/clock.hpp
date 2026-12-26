@@ -22,15 +22,21 @@ public:
     bool tai;           // the board clock is TAI, else time since the start of the board
   };
 
-  explicit ClockOffset(size_t window = 8) : window_(window) {}
+  explicit ClockOffset(size_t window = 8, int64_t coarse = 2500000) : window_(window), coarse_(coarse) {}
   void reset() {samples_.clear();}
   // t1 and t4 host monotonic, t2 and t3 board. False if the four times make no sense.
   bool add(int64_t t1, int64_t t2, int64_t t3, int64_t t4, bool tai);
+  // Until the window is full only a pair with an error below "coarse" counts. The first pair after a change of the board clock can be
+  // late by one or two periods of the camera trigger, and then every image would silently get the wrong edge. 2.5 ms is half of the
+  // window in which the camera nodes match.
   std::optional<Estimate> best() const;
+  // False after a start, a step or a change of the board clock, until the window is full again.
+  bool settled() const {return samples_.size() >= window_;}
 
 private:
   struct Sample {int64_t offset, delay; bool tai;};
   size_t window_;
+  int64_t coarse_;
   std::deque<Sample> samples_;
 };
 

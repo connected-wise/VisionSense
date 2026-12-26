@@ -6,6 +6,7 @@ This checks the host software against the protocol. It says nothing about the re
 import math
 import os
 import select
+import struct
 import threading
 import time
 import tty
@@ -16,8 +17,12 @@ TAI_MINUS_UTC = 37
 
 # rk_proto.py uses the names Event and HostState twice, first for the enum and then for the message. These are the enum values.
 EVENT_START = 1
+EVENT_STOP_PRESSED, EVENT_STOP_RELEASED = 20, 21
 EVENT_SHUTDOWN_REQUEST = 22
+EVENT_SERVICE_HOLD = 23
 HOST_STOPPING = 3
+SERVICE_KEY = 0x4B523153
+CAN_FRAME = struct.Struct('=IBB2x64s')      # struct canfd_frame of Linux
 
 
 def tai_ns():
@@ -73,6 +78,7 @@ class Pty:
 class Board:
     """What both boards have in common."""
     BOARD = None
+    HW_REV = 0
 
     def __init__(self, link):
         self.pty = Pty(link)
@@ -86,6 +92,9 @@ class Board:
         self.damage = 0                 # frames to damage
         self.drop = 0                   # frames to leave out, their numbers are used up
         self.silent = False
+        self.service = {}               # link -> end of its service mode
+        self.can = None                 # a socket that carries struct canfd_frame, RK-PWR only
+        self.can_rx = p.CanJoiner(self.BOARD, True)
         self.schema = p.SCHEMA
         self.parameters = {v[0]: [v[1], p.param_bits(v[1], v[2]), True] for v in p.PARAMETERS.values()}
         self.events = []
@@ -111,7 +120,11 @@ class Board:
     def every(self, period, function):
         self.jobs.append([period, time.monotonic() + period, function])
 
-    def send(self, message, at=None, flags=None):
+    def uart_alive(self):
+        return True
+
+    def send(self, message, at=None, flags=None, link=None):
+        """To every link, or only to the one that is named."""
         with self.lock:
             t, f = self.now()
             frame = p.Frame(message.ID, self.seq, t if at is None else at, message.pack(), f if flags is None else flags)
@@ -121,6 +134,14 @@ class Board:
             if self.drop:
                 self.drop -= 1
                 return
+            if self.can and link != 'uart':
+                for ident, data in p.can_split(frame, self.BOARD, False):
+                    try:
+                        self.can.send(CAN_FRAME.pack(ident | 1 << 31, len(data), 5, data))
+                    except OSError:     # nobody reads
+                        break
+            if link == 'can' or not self.uart_alive():
+                return
             wire = bytearray(frame.wire())
             if self.damage:
                 self.damage -= 1
@@ -129,7 +150,7 @@ class Board:
 
     # ---- messages of both boards
     def info(self):
-        self.send(p.Info(board=self.BOARD, hw_rev=65, reset_cause=p.ResetCause.POWER, slot=p.Slot.NO_LOADER, fw_major=0, fw_minor=1,
+        self.send(p.Info(board=self.BOARD, hw_rev=self.HW_REV, reset_cause=p.ResetCause.POWER, slot=p.Slot.NO_LOADER, fw_major=0, fw_minor=1,
                          fw_patch=2, build_id=0x51A, uid=bytes(range(12)), uptime_s=self.uptime_ns() // 10**9, schema=self.schema))
 
     def heartbeat(self):
@@ -148,28 +169,47 @@ class Board:
         self.events.append((t, f, e))
         self.send(e, t, f)
 
-    def on_frame(self, frame):
+    # ---- service mode counts for the link that opened it
+    def in_service(self, link):
+        return time.monotonic() < self.service.get(link, 0.0)
+
+    def service_allowed(self, link):
+        return True
+
+    def open_service(self, m, link):
+        if m.mode > 1 or (m.mode == 1 and (m.key != SERVICE_KEY or not 1 <= m.timeout_s <= 3600)):
+            return p.Result.BAD_VALUE
+        if m.mode == 1 and not self.service_allowed(link):
+            return p.Result.NOT_NOW
+        self.service[link] = time.monotonic() + m.timeout_s if m.mode else 0.0
+        return p.Result.OK
+
+    def on_frame(self, frame, link='uart'):
         message = frame.message()
         self.received.append((frame.type, message))
         info = type(message)
         if info is p.TimeReq:
             t, f = self.now()
-            self.send(p.TimeResp(t1=message.t1, t2=t, t3=self.now()[0]), flags=f)
+            self.send(p.TimeResp(t1=message.t1, t2=t, t3=self.now()[0]), flags=f, link=link)
         elif info is p.Get:
             self.get(message)
         elif info.ACK:
-            key = (frame.type, frame.seq)
+            key = (link, frame.type, frame.seq)
             old = self.commands.get(key)
             if old and time.monotonic() - old[0] < 1.0:
                 result = old[1]
             else:
-                result = self.command(message)
+                if link == 'can' and info is not p.Service and not self.in_service(link):
+                    result = p.Result.NOT_ALLOWED
+                else:
+                    with self.lock:
+                        result = self.open_service(message, link) if info is p.Service else self.command(message, link)
                 self.commands[key] = (time.monotonic(), result)
             if self.drop_acks:
                 self.drop_acks -= 1
             else:
-                self.send(p.Ack(acked_type=frame.type, result=result, acked_seq=frame.seq))
-        else:
+                self.send(p.Ack(acked_type=frame.type, result=result, acked_seq=frame.seq), link=link)
+        elif link == 'uart':
             self.other(message)
 
     def get(self, m):
@@ -181,7 +221,7 @@ class Board:
         else:
             self.send(p.Ack(acked_type=p.Get.ID, result=p.Result.UNKNOWN, acked_seq=0))
 
-    def command(self, m):
+    def command(self, m, link):
         if isinstance(m, p.ParamSet):
             limits = {v[0]: v for v in p.PARAMETERS.values()}.get(m.param_id)
             if not limits:
@@ -190,8 +230,6 @@ class Board:
                 return p.Result.BAD_VALUE
             self.parameters[m.param_id] = [limits[1], m.value, bool(m.store)]
             return p.Result.OK
-        if isinstance(m, p.Service):
-            return p.Result.OK if m.mode == 0 or m.key == 0x4B523153 else p.Result.BAD_VALUE
         if isinstance(m, p.EventLogReq):
             for t, f, e in self.events[m.first:]:
                 e.flags |= p.EventFlags.REPLAY
@@ -203,19 +241,32 @@ class Board:
         pass
 
     # ---- main loop
+    def read_can(self):
+        try:
+            ident, size, _, data = CAN_FRAME.unpack(self.can.recv(CAN_FRAME.size))
+        except (OSError, struct.error):
+            return
+        frame = self.can_rx.push(ident & 0x1fffffff, data[:size])
+        if frame:
+            self.on_frame(frame, 'can')
+
     def run(self):
         while not self.stop_event.is_set():
             now = time.monotonic()
             due = min((j[1] for j in self.jobs), default=now + 0.05)
+            ready = []
             if self.pty.master is None:
                 time.sleep(0.005)
             else:
                 try:
-                    select.select([self.pty.master], [], [], max(0.0, min(due - now, 0.05)))
+                    ready = select.select([self.pty.master] + [self.can] * bool(self.can), [], [], max(0.0, min(due - now, 0.05)))[0]
                 except (OSError, ValueError):
                     pass
             for frame in self.rx.push(self.pty.read()):
-                self.on_frame(frame)
+                if self.uart_alive():
+                    self.on_frame(frame)
+            if self.can in ready:
+                self.read_can()
             now = time.monotonic()
             for job in self.jobs:
                 if now >= job[1]:
@@ -236,7 +287,13 @@ class Board:
 
 
 class PowerBoard(Board):
+    """RK-PWR. The kit runs from the start. switch() plays the switch of the kit, loop the stop switch in the vehicle (None: not fitted)."""
     BOARD = p.Board.PWR
+    HW_REV = 66
+    STEP = {p.PowerState.STANDBY: 0, p.PowerState.STARTING: 2, p.PowerState.RUNNING: 4, p.PowerState.SERVICE_HOLD: 4,
+            p.PowerState.STOPPING: 5, p.PowerState.FAULT: 10}
+    HOLD_ASK = 600.0        # s, T_HOLD_ASK of the firmware
+    MOTION = 3.5            # s, T_MOTION of the firmware
 
     def __init__(self, link):
         self.state = p.PowerState.RUNNING
@@ -250,9 +307,18 @@ class PowerBoard(Board):
         self.outputs[p.Channel.CAMERA_A] = self.outputs[p.Channel.CAMERA_B] = p.ChannelStatus.OFF
         self.limit = (p.LimitRequest.NORMAL, 0, 0xffff)
         self.host = None
+        self.host_time = 0.0
         self.fans = [3000, 3000]
         self.shutdowns = []
+        self.loop = True
+        self.loop_seen = self.stop_pressed = False
+        self.wish = self.carrier = True     # the switch of the kit, and the power for the module
+        self.block = False              # the module has switched the kit off, so it waits for the switch
+        self.off_time = 0.5             # s from the shutdown to the next start, short here
+        self.hold_end = None            # end of the service hold, or of the request while the kit is off
+        self.next = None                # (time, function) of the next step by itself
         super().__init__(link)
+        self.every(0.05, self.tick)
         self.every(0.5, self.send_state)
         self.every(0.2, self.rails)
         self.every(0.5, self.channels)
@@ -275,19 +341,152 @@ class PowerBoard(Board):
         self.limit = (request, reason, 0xffff if watt is None else round(watt * 10))
         self.send_limit()
 
+    # ---- stop loop. The contact at J14 closes only with "motion permitted" and a closed loop
+    def loop_driven(self):
+        return self.state in (p.PowerState.RUNNING, p.PowerState.STOPPING) or self.held()
+
+    def loop_closed(self):
+        return self.loop is True and self.loop_driven()
+
+    def watch_loop(self):
+        if self.loop_closed():
+            self.loop_seen = True
+            if self.stop_pressed:
+                self.stop_pressed = False
+                self.event(EVENT_STOP_RELEASED, value=3000)
+                self.send_state()
+        elif not self.loop_driven():
+            self.stop_pressed = False
+        elif self.loop_seen and not self.stop_pressed:
+            self.stop_pressed = True
+            self.event(EVENT_STOP_PRESSED, severity=2)
+            self.send_state()
+
+    def motion_permitted(self):
+        h = self.host
+        return (h is not None and time.monotonic() - self.host_time <= self.MOTION and h.state in (1, 2)
+                and h.flags & p.HostFlags.PERMIT_MOTION and not h.flags & p.HostFlags.HOST_FAULT
+                and self.state == p.PowerState.RUNNING and not self.active_faults and self.loop_closed())
+
+    # ---- switch of the kit and service hold, rules of firmware/rk-pwr/README.md
+    def uart_alive(self):
+        return self.carrier             # the module and RK-NET have no power without it
+
+    def held(self):
+        return self.state == p.PowerState.SERVICE_HOLD and self.carrier
+
+    def service_allowed(self, link):
+        return link == 'uart' or self.held() or not self.carrier
+
+    def switch(self, on):
+        with self.lock:
+            self.wish, self.block = on, False
+            if on and not self.carrier:
+                self.start_kit()
+            elif not on and self.carrier:
+                self.stop_kit(p.PowerReason.PWR_EN_LOW)
+
+    def start_kit(self):
+        self.host, self.carrier, self.block = None, True, False
+        if self.hold_end is not None:
+            self.begin_hold()
+            return
+        for c, s in self.outputs.items():
+            if s == p.ChannelStatus.OFF and c not in (p.Channel.CAMERA_A, p.Channel.CAMERA_B):
+                self.outputs[c] = p.ChannelStatus.ON
+        self.next = time.monotonic() + 0.2, lambda: self.set_state(p.PowerState.RUNNING, p.PowerReason.PWR_EN_HIGH)
+        self.set_state(p.PowerState.STARTING, p.PowerReason.PWR_EN_HIGH)
+
+    def begin_hold(self):
+        self.hold_end = time.monotonic() + self.parameters[p.PARAMETERS['SERVICE_HOLD_LIMIT'][0]][1]
+        self.service.pop('can', None)       # the kit starts
+        for c, s in self.outputs.items():
+            if s != p.ChannelStatus.NOT_FITTED and c != p.Channel.CARRIER:
+                self.outputs[c] = p.ChannelStatus.OFF
+        self.event(EVENT_SERVICE_HOLD, severity=2, value=2)
+        self.set_state(p.PowerState.SERVICE_HOLD, p.PowerReason.SERVICE_HOLD)
+
+    def end_hold(self):
+        if self.hold_end is not None:
+            self.hold_end = None
+            self.event(EVENT_SERVICE_HOLD, severity=2, value=0)
+
+    def stop_kit(self, reason):
+        """In order: the module is asked, then the power goes off. With the wish to run still there the kit starts again."""
+        timeout = self.parameters[p.PARAMETERS['SHUTDOWN_TIMEOUT'][0]][1]
+        self.next = time.monotonic() + (timeout if self.host is not None else self.off_time), self.power_off
+        self.set_state(p.PowerState.STOPPING, reason, timeout)
+
+    def power_off(self):
+        self.end_hold()
+        self.service.pop('uart', None)
+        self.carrier = False
+        self.set_state(p.PowerState.STANDBY, self.reason)
+        self.next = (time.monotonic() + self.off_time, self.start_kit) if self.wish and not self.block else None
+
+    def service_hold(self, action, link):
+        if not self.in_service(link):
+            return p.Result.NOT_ALLOWED
+        if action == p.HoldAction.END:
+            if self.hold_end is None:
+                return p.Result.NOT_NOW
+            if self.held():
+                self.stop_kit(p.PowerReason.SERVICE_HOLD)
+            elif not self.carrier:
+                self.end_hold()
+                self.set_state(p.PowerState.STANDBY, self.reason)
+            return p.Result.OK
+        if action != p.HoldAction.START:
+            return p.Result.BAD_VALUE
+        if self.held():
+            return p.Result.NOT_NOW
+        if not self.carrier:
+            self.hold_end = time.monotonic() + self.HOLD_ASK
+            self.event(EVENT_SERVICE_HOLD, severity=2, value=1)
+            self.set_state(p.PowerState.SERVICE_HOLD, self.reason)
+            if self.wish:
+                self.start_kit()
+            return p.Result.OK
+        # Somebody has the UART in the place of the module, which has not said a word yet.
+        if link != 'uart' or self.host is not None or self.state not in (p.PowerState.STARTING, p.PowerState.RUNNING):
+            return p.Result.NOT_NOW
+        self.next = None
+        self.begin_hold()
+        return p.Result.OK
+
+    def tick(self):
+        with self.lock:
+            now = time.monotonic()
+            self.watch_loop()
+            if self.state == p.PowerState.SERVICE_HOLD and now >= self.hold_end:
+                if self.held():
+                    self.stop_kit(p.PowerReason.SERVICE_HOLD)
+                else:
+                    self.end_hold()
+                    self.set_state(p.PowerState.STANDBY, self.reason)
+            if self.next and now >= self.next[0]:
+                step, self.next = self.next[1], None
+                step()
+
     def send_state(self):
         i = p.PowerInputs
-        inputs = i.PWR_EN | i.IGNITION | i.LOOP_CLOSED | i.FE_PG | i.PG_A | i.PG_B | i.PG_12V | i.CAR_PG
-        if self.host is not None:
+        inputs = i.IGNITION | i.IGNITION_SEEN | (i.PWR_EN if self.wish else 0)
+        inputs |= i.FE_PG | i.PG_A | i.PG_B | i.PG_12V | i.CAR_PG if self.carrier else 0
+        inputs |= (i.LOOP_CLOSED if self.loop_closed() else 0) | (i.LOOP_SEEN if self.loop_seen else 0)
+        inputs |= i.SERVICE_MODE if self.in_service('uart') or self.in_service('can') else 0
+        if self.carrier and self.host is not None:
             inputs |= i.HOST_ALIVE
-            if self.host.flags & p.HostFlags.PERMIT_MOTION:
-                inputs |= i.MOTION_PERMITTED
+        if self.motion_permitted():
+            inputs |= i.MOTION_PERMITTED
+        timer, step = self.timer, self.STEP.get(self.state, 0)
+        if self.state == p.PowerState.SERVICE_HOLD:
+            timer, step = max(0, math.ceil(self.hold_end - time.monotonic())), step if self.held() else 0
         self.send(p.PwrState(state=self.state, reason=self.reason, inputs=int(inputs), faults=int(self.active_faults),
-                             faults_latched=int(self.latched), timer=self.timer, step=9, carrier_restarts=0))
+                             faults_latched=int(self.latched), timer=timer, step=step, carrier_restarts=0))
 
     def rails(self):
         self.send(p.PwrRails(battery=1360, battery_current=14200, input=1352, bus=23500, phase_a=4100, phase_b=4050, camera_bus=12010,
-                             ignition=1355, stop_loop=3000, vdda=3300, energy=self.uptime_ns() / 3.6e12 * 190))
+                             ignition=1355, stop_loop=3000 if self.loop_closed() else 0, vdda=3300, energy=self.uptime_ns() / 3.6e12 * 190))
 
     def channels(self):
         current = {p.Channel.LIDAR_A: 900, p.Channel.CARRIER: 5200, p.Channel.FAN_0: 150, p.Channel.FAN_1: 150,
@@ -306,13 +505,20 @@ class PowerBoard(Board):
 
     def other(self, message):
         if message.ID == 0x50:    # HOST_STATE
-            self.host = message
+            self.host, self.host_time = message, time.monotonic()
             for c in (p.Channel.CAMERA_A, p.Channel.CAMERA_B):
-                if self.outputs[c] == p.ChannelStatus.OFF and message.state in (1, 2) and not getattr(self, 'cameras_held', False):
+                if (self.state != p.PowerState.SERVICE_HOLD and self.outputs[c] == p.ChannelStatus.OFF and message.state in (1, 2)
+                        and not getattr(self, 'cameras_held', False)):
                     self.outputs[c] = p.ChannelStatus.ON
 
-    def command(self, m):
+    def command(self, m, link):
+        if isinstance(m, p.ServiceHold):
+            return self.service_hold(m.action, link)
+        if isinstance(m, p.Reset):
+            return p.Result.NOT_NOW     # the carrier is on, or a hold is asked for
         if isinstance(m, p.ChannelSet):
+            if self.held() and not self.in_service(link):
+                return p.Result.NOT_ALLOWED
             if m.channel > p.Channel.CAMERA_B:
                 return p.Result.NOT_ALLOWED
             if self.outputs[m.channel] == p.ChannelStatus.NOT_FITTED:
@@ -328,12 +534,22 @@ class PowerBoard(Board):
         if isinstance(m, p.Shutdown):
             self.shutdowns.append(m)
             self.event(EVENT_SHUTDOWN_REQUEST, value=m.action)
-            if m.action == p.ShutdownAction.CANCEL:
-                self.set_state(p.PowerState.RUNNING, p.PowerReason.HOST_REQUEST)
-            else:
+            if m.action != p.ShutdownAction.CANCEL:
+                if self.next and self.next[1] == self.power_off:    # the answer to a stop that this board has asked for
+                    self.next = time.monotonic() + self.off_time, self.power_off
+                    self.set_state(self.state, self.reason, m.timeout)
+                    return p.Result.OK
+                if self.hold_end is not None:
+                    self.block = m.action == p.ShutdownAction.POWER_OFF
+                    self.next = time.monotonic() + self.off_time, self.power_off
                 self.set_state(p.PowerState.STOPPING, p.PowerReason.HOST_REQUEST, m.timeout)
+            elif self.hold_end is not None:
+                self.next = None
+                self.set_state(p.PowerState.SERVICE_HOLD, p.PowerReason.SERVICE_HOLD)
+            else:
+                self.set_state(p.PowerState.RUNNING, p.PowerReason.HOST_REQUEST)
             return p.Result.OK
-        return super().command(m)
+        return super().command(m, link)
 
 
 class Track:
@@ -355,6 +571,7 @@ class Track:
 
 class NavBoard(Board):
     BOARD = p.Board.NAV
+    HW_REV = 65
     TRIGGER_WIDTH = 1000
 
     def __init__(self, link, state=p.TimeState.LOCKED, on_trigger=None, shift=0.0):
@@ -367,9 +584,10 @@ class NavBoard(Board):
         self.nav_faults = p.NavFaults(0)
         self.fix = p.Fix.RTK_FIXED
         self.trigger_on, self.trigger_rate = True, 30
-        self.next_edge = 0
+        self.edge_number = None             # number of the last edge since 1970
+        self.temperature = 41.0             # degC of the board
         self.skip_edges = 0
-        self.on_trigger = on_trigger
+        self.on_trigger = on_trigger        # (frame number, time of the real edge on the clock of this computer in s)
         self.rtcm = bytearray()
         super().__init__(link)
         self.every(0.005, self.imu)
@@ -422,13 +640,19 @@ class NavBoard(Board):
             self.second(second * 10**9, f)
         if not self.trigger_on:
             return
-        period = 10**9 / self.trigger_rate
         tai = tai_ns() + self.shift
         start = tai // 10**9 * 10**9
-        edge = start + round(math.floor((tai - start) / period) * period)
-        if edge == self.next_edge:
-            return
-        self.next_edge = edge
+        number = tai // 10**9 * self.trigger_rate + (tai - start) * self.trigger_rate // 10**9
+        # A busy computer lets this thread wait for longer than one period. The real board never loses an edge.
+        first = number if self.edge_number is None or not 0 < number - self.edge_number <= self.trigger_rate else self.edge_number + 1
+        if number != self.edge_number:
+            self.edge_number = number
+            for n in range(first, number + 1):
+                second, place = divmod(n, self.trigger_rate)
+                self.trigger(second * 10**9 + round(place * 10**9 / self.trigger_rate), t, tai, f)
+
+    def trigger(self, edge, t, tai, f):
+        real = (edge - self.shift - TAI_MINUS_UTC * 10**9) * 1e-9
         if not f:
             edge += t - tai
             if edge < 0:
@@ -449,7 +673,7 @@ class NavBoard(Board):
         if self.time_state == p.TimeState.HOLDOVER:
             flags |= p.TrigFlags.HOLDOVER
         if self.on_trigger:
-            self.on_trigger(self.frame, measured or edge)
+            self.on_trigger(self.frame, real)
         self.send(p.CamTrig(frame=self.frame, event_time=measured, width=self.TRIGGER_WIDTH, flags=int(flags)), at=edge, flags=f)
 
     def second(self, t, f):
@@ -463,7 +687,7 @@ class NavBoard(Board):
         s = p.NavStatus
         status = s.RAIL_3V3A_GOOD | s.GNSS_CONFIGURED | s.IMU_RUNNING
         status |= (s.TRIGGER_ON if self.trigger_on else 0) | (s.CORRECTIONS_FLOWING if self.rtcm else 0)
-        self.send(p.NavHealth(input=11900, board_temperature=4100, imu_temperature=3510, chip_temperature=4600, cn0_main=44, cn0_heading=42,
+        self.send(p.NavHealth(input=11900, board_temperature=round(100 * self.temperature), imu_temperature=3510, chip_temperature=4600, cn0_main=44, cn0_heading=42,
                               rf_flags=0, status=int(status), gnss_crc_errors=0, pps_rejected=0, gnss_resets=0, receiver_cpu=38,
                               receiver_error=0, receiver_temperature=5000))
 
@@ -471,10 +695,10 @@ class NavBoard(Board):
         if isinstance(message, p.Rtcm):
             self.rtcm += message.data
 
-    def command(self, m):
+    def command(self, m, link):
         if isinstance(m, p.TrigSet):
             if m.rate not in (10, 15, 20, 30) or not 100 <= m.width <= 5000:
                 return p.Result.BAD_VALUE
             self.trigger_on, self.trigger_rate = bool(m.enable), m.rate
             return p.Result.OK
-        return super().command(m)
+        return super().command(m, link)
