@@ -2,7 +2,7 @@
 
 Status: calculated with [board_temperatures.py](board_temperatures.py), one row per part in [board_temperatures.csv](board_temperatures.csv). Nothing was built or measured. No data sheet was opened for this page: ratings come from the BOM, the order code, search excerpts or memory. The CSV says which.
 
-Design case: 70 °C air in the closed space at 45 °C ambient, module at full power, battery at 13.5 V. Second case: 75 °C. The air estimate in [cooling.md](cooling.md) gives 66 / 69 °C at 45 °C ambient and 71 / 74 °C at 50 °C ambient (T4000 / T5000), with gap pads and an internal fan.
+Design case: 70 °C air in the closed space at 45 °C ambient, module at full power, battery at 13.5 V. Second case: 75 °C. The air estimate in [cooling.md](cooling.md) gives 66.7 / 69.5 °C at 45 °C ambient and 71.7 / 74.5 °C at 50 °C ambient (T4000 / T5000), with gap pads and an internal fan.
 
 ## Answer
 
@@ -27,11 +27,11 @@ Highest air in °C at which every fitted part stays inside its rating, T4000 / T
 | RK-PWR | 53 / 46 | 78 / 77 | **78 / 77** | U8, U28, U29, U30 (85 °C parts) |
 | RK-NAV | 62 / 62 | 73 / 73 | **74 / 74** | crystal Y1, fuse F1 |
 
-RK-PWR: the two large pads P10 and P11 are already planned in its DESIGN.md and in pod.py. With only these two it holds up to 72 / 70 °C. P12 brings the rest.
+RK-PWR: the two large pads P10 and P11 are planned in its DESIGN.md. With only these two it holds up to 72 / 70 °C. P12 brings the rest.
 
 ## Gap pads
 
-Kit coordinates in mm. The bosses are new aluminium blocks on the floor (top at z 46), the lid (underside at z 96) or the raised floor (z 50). None of them is in pod.py yet, except the raised floor for P10 and P11. Pad thickness is the thickness when pressed.
+Kit coordinates in mm. The bosses are aluminium blocks on the floor (top at z 46), the lid (underside at z 96) or the raised floor (z 50). They are part of the housing and of the lid in the pod CAD, in [body.py](body.py) and [top.py](top.py). There P1 is 27 x 26 mm (to y 93 on the board) and pad P14 on top of U11 is added, see [cooling.md](cooling.md). Pad thickness is the thickness when pressed.
 
 | Pad | For | Area on the board x / y | Kit x / y | Board side, z | Metal and boss height | Pad, W/mK | Heat (W, T5000) |
 |---|---|---|---|---|---|---|---:|
@@ -44,9 +44,9 @@ Kit coordinates in mm. The bosses are new aluminium blocks on the floor (top at 
 | P7 | RK-NET U1 | 36 to 62 / 36 to 60 | -35 to -11 / 49 to 75 | bottom, 54 | floor, 5 | 26 x 24 x 3, 3 | 1.1 |
 | P8 | RK-NET five CAN chips, U15, Y3 | 1 to 18 / 7.5 to 38 | -13 to 17.5 / 93 to 110 | bottom, 54 | floor, 6 | 17 x 30.5 x 2, 3 | 2.2 |
 | P9 | RK-CAM4 U7, on both boards | 18 to 44 / 34 to 52 | A: -24.7 to -6.7 / 137 to 163. B: 82 to 108 / -49 to -31 | bottom, 65.7 | shelf at z 61.7, no boss | 26 x 18 x 4, 3 | 1.4 |
-| P10 | RK-PWR both converter phases | 50 to 110 / 5 to 85 | -145 to -65 / -65 to -5 | bottom, 52 | raised floor, planned | 60 x 80 x 2, 3 | 10.7 |
-| P11 | RK-PWR Q1, Q2, Q3 | 110 to 146 / 38 to 62 | -122 to -98 / -101 to -65 | bottom, 52 | raised floor, planned | 36 x 24 x 2, 3 | 2.2 |
-| P12 | RK-PWR U13, L5, U28, U29 | 2 to 26 / 28.5 to 43.5 | -103.5 to -88.5 / 19 to 43 | bottom, 52 | floor, 4 | 24 x 15 x 2, 3 | 1.2 |
+| P10 | RK-PWR both converter phases | 50 to 110 / 5 to 85 | -145 to -65 / -73 to -13 | bottom, 52 | raised floor, 4 | 60 x 80 x 2, 3 | 10.7 |
+| P11 | RK-PWR Q1, Q2, Q3 | 110 to 146 / 38 to 62 | -122 to -98 / -109 to -73 | bottom, 52 | raised floor, 4 | 36 x 24 x 2, 3 | 2.2 |
+| P12 | RK-PWR U13, L5, U28, U29 | 2 to 26 / 28.5 to 43.5 | -103.5 to -88.5 / 11 to 35 | bottom, 52 | floor, 4 | 24 x 15 x 2, 3 | 1.2 |
 | P13 | RK-NAV receiver U4 | 22.2 to 45 / 11.6 to 28 | 5 to 21.4 / -15 to 7.8 | top, 200.4 | lidar plate, underside z 216, see below | 22.8 x 16.4, 1 + 1, 3 | 1.0 |
 | Drive | NVMe drive under RK-CAR | | -18.5 to 3.5 / -42 to 28 | underside, about 60.8 | floor, 12.8 | 22 x 70 x 2, **6** | 8.0 |
 
@@ -104,9 +104,9 @@ At 75 °C air these parts on RK-CAR are over by 1 to 4 K as well: load switches 
 
 **U11:** the hottest converter has only 7 vias within 2.5 mm of its middle. U12 and U13 have 17. More vias under U11 would help in the next board version. The effect was not calculated.
 
-**Fuses:** polymer fuses hold less current when hot. MF-NSMF050 holds 0.35 A at 60 °C, 0.32 A at 70 °C and 0.26 A at 85 °C (search). The 1812L050/30 on RK-NAV holds about 0.29 A at 70 °C and 0.23 A at 85 °C (third-party copy). RK-NAV takes 0.16 A, with peaks of 0.29 A. This current runs through both fuses, RK-NET F1 (78 °C) and RK-NAV F1 (81 °C). A long peak can open either. Take a larger hold current. The order code is open.
+**Fuses:** polymer fuses hold less current when hot. RK-NAV takes 0.16 A, with peaks of 0.29 A. This current runs through two fuses, RK-NET F1 (78 °C) and RK-NAV F1 (81 °C). The first choice of 0.5 A types would hold only 0.23 to 0.32 A at these temperatures. Both were changed: RK-NET F1 is MF-NSMF075/16X-2 with 0.75 A hold, RK-NAV F1 is 1812L110/33MR with 1.1 A hold at room temperature. The hold currents when hot stand in the design files of [RK-NET](../../electronics/rk-net/DESIGN.md) and [RK-NAV](../../electronics/rk-nav/DESIGN.md).
 
-**STM32G474CET6** (RK-PWR U33, RK-NAV U6): 85 °C ambient, 8 K and 6 K left. The CET3 version goes to 125 °C (exists by search, limit from memory).
+**STM32G474** (RK-PWR U33, RK-NAV U6): the CET6 version is good for 85 °C ambient, with 8 K left on RK-PWR and 6 K on RK-NAV. RK-NAV now has the CET3 version, 125 °C. RK-PWR still has CET6. CET3 is the better choice there too.
 
 **BOM error to check:** RK-CAM4 C21, C22, C24 and C25, GRM158R60J226ME01D. The BOM text says X6S, but R6 in the code means X5R, 85 °C (memory). This page uses 85 °C.
 
@@ -126,11 +126,11 @@ Ten hours a day are 3650 h a year. With pads the capacitors do not limit the lif
 
 | Item | Temperature, T4000 / T5000 (°C) | Limit (°C) | Result |
 |---|---|---|---|
-| Compute module, heat plate | 65 / 70, error about 5 K | 75 / 80 (search) | 10 K left |
+| Compute module, heat plate | 65 / 71, error about 4 K | 75 / 80 (search) | 10 / 9 K left |
 | NVMe drive, 8 W, pad 2 mm and 6 W/mK | 77 mean, 82 at the controller (A: 4 W on 15 x 15 mm) | 85 industrial, 70 standard (search) | Industrial grade only. 3 K left at the controller, holds up to 73 °C air |
 | NVMe drive, pad 3 mm and 3 W/mK | 81 mean, 96 at the controller | 85 | fails |
 | SFP+ module, 10GBASE-T, 2.5 W, with P4 | 78 / 79 | 85 industrial, 70 standard (search) | Industrial grade only, for example SFP-10G-T-I. 6 K left |
-| Lidar housing, 22 W, 300 cm² plate in the open air | 70 / 71 | 85, only with a mount that works as heat sink (search) | 14 K left. With 12 mm posts alone: 81 / 83, 2 K left |
+| Lidar housing, 22 W, 300 cm² plate in the open air | 70 / 72 | 85, only with a mount that works as heat sink (search) | 13 K left. With the posts alone (calculated with 12 mm, they have 13 mm): 81 / 83, 2 K left |
 | Camera modules, 2.4 W | 71 / 74 (A: 2 K/W to the body) | 85 (search) | 11 K left |
 | Radars, 7 W and 4 W | 71 / 74 (A: up to 5 K above the body) | 85 for the 169 type (search). 171 type: open | 11 K left |
 | Internal fan | 70 to 75, it stands in the box air | open | Take a fan rated for 85 °C. Many small fans end at 60 to 70 °C (memory) |
@@ -156,6 +156,8 @@ Assumptions with the largest effect, change at 70 °C air with pads, T5000:
 | Battery 13.5 V | 9.5 V | 138 | Q6 +10 K |
 
 With 40 % copper RK-CAR (T4000) holds up to 70 °C instead of 72 °C. The same happens with 10 W/m²K. With 1.5 times the resistance it holds up to 67 °C, then limited by U11. The other boards move by 1 K or less.
+
+**Not in the losses:** the copper loss of the tracks and planes, 2.1 W on RK-PWR at 9.5 V and 300 W, and at most 1.7 W on RK-CAR ([power_integrity.md](../../electronics/tests/power_integrity.md)). It spreads over the whole board. Its effect on the limits above was not calculated.
 
 Further assumptions: underside of the module 8 K above the air, drive 10 K, lid 2 to 4.5 K below the air, floor and body equal to the air, half of the vias connect copper layers, SFP+ cage 10 mm high, all five CAN buses at the worst-case loss.
 

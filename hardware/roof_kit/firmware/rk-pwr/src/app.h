@@ -44,7 +44,7 @@ typedef struct {
     app_next_t next;
     uint32_t shown_faults;
     uint16_t shown_inputs;
-    uint8_t shown_state;
+    uint8_t shown_state, shown_reason;
     rkp_pwr_limit_t shown_limit;
     bool restart, trial, can_seen, cab_seen, can_off;
 } app_t;

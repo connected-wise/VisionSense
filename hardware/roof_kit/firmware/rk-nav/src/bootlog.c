@@ -63,12 +63,12 @@ void bootlog_open(bootlog_t *b, const rk_flash_t *flash, uint32_t base)
     }
 }
 
-bool bootlog_begin(bootlog_t *b, uint32_t image_size, const uint8_t sha256[32], const uint8_t signature[64])
+bool bootlog_begin(bootlog_t *b, uint32_t image_size, const uint8_t sha256[32], const uint8_t signature[64], bool older_ok)
 {
     const rk_flash_t *f = b->flash;
     const unsigned area = b->area == 0 ? 1u : 0u;
     const uint32_t start = area_start(b, area);
-    bl_header_t h = {.magic = MAGIC, .sequence = b->area < 0 ? 1u : b->header.sequence + 1u, .image_size = image_size}, back;
+    bl_header_t h = {.magic = MAGIC, .sequence = b->area < 0 ? 1u : b->header.sequence + 1u, .image_size = image_size, .older_ok = older_ok ? 1u : 0u}, back;
 
     memcpy(h.sha256, sha256, sizeof h.sha256);
     memcpy(h.signature, signature, sizeof h.signature);

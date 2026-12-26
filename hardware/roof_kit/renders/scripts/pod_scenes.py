@@ -15,10 +15,16 @@ samples = int(sys.argv[4]) if len(sys.argv) > 4 else 32
 k = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
 sc.GLB = glb
 sc.GROUPS = ('skin', 'box', 'boards', 'sensors', 'mounts', 'crossbars', 'rails', 'cabling')
-st.reset(samples=samples, w=int(1600 * k), h=int(1000 * k), threads=2)
+w, h = (1200, 1500) if v == 'exploded' else (1600, 1000)
+st.reset(samples=samples, w=int(w * k), h=int(h * k), threads=2)
 bpy.context.scene.view_settings.look = 'AgX - Medium High Contrast'
 bpy.context.scene.view_settings.exposure = .45
 o = sc.load()
+
+
+# The levels of the exploded view: how far each layer goes up (m), first match counts
+LEVELS = [(.60, ('lidar_base', 'lidar_window', 'lidar_cap')), (.51, ('pod_dome', 'pod_seam')), (.34, ('gnss_a', 'gnss_p', 'gnss_t', 'rk_nav', 'nav_sma', 'lidar_p')),
+          (.23, ('pod_lid', 'pod_fins')), (.11, ('rk_', 'jetson', 'cam_shelf', 'fan_inside')), (0, ('',))]
 
 
 def hide(f):
@@ -39,31 +45,16 @@ for n, ob in o.items():
     for p in ob.data.polygons:
         p.use_smooth = True
 
-if v == 'compare':
-    hide(lambda n, g: g in ('crossbars', 'rails', 'cabling'))
-    for ob in o.values():
-        ob.location.y -= .42; ob.location.z -= .018
-    sc.GLB = os.environ['OLD_GLB']
-    old = sc.load()
-    lo = min((old[n].matrix_world @ Vector(c)).z for n in old if old[n]['grp'] == 'skin' for c in old[n].bound_box)
-    for n, ob in old.items():
-        if ob['grp'] in ('crossbars', 'frame'):
-            bpy.data.objects.remove(ob, do_unlink=True); continue
-        for p in ob.data.polygons:
-            p.use_smooth = True
-        ob.location.y += .50; ob.location.z -= lo
-    st.world('F6F8FA', 'D5DBE0', .95)
-    st.floor(-.001, catcher=True)
-    st.area('key', (2.4, -2.4, 3.0), (0, 0, .1), 2.4, 90)
-    st.area('fill', (-2.4, 2.4, 2.0), (0, 0, .1), 2.4, 30)
-    st.camera((3.6, -.55, 1.9), (0, .17, .06), 58)
-    st.render(out)
-    st.backdrop(out, out, 'F7F9FA', 'DDE3E8')
-elif v in ('front', 'rear', 'side', 'top', 'open'):
+if v in ('front', 'rear', 'side', 'top', 'open', 'exploded'):
     st.world('F6F8FA', 'D5DBE0', .95)
     if v == 'open':
         hide(lambda n, g: n.startswith(('pod_dome', 'pod_seam', 'pod_lid', 'pod_fins', 'gnss', 'lidar', 'rk_nav', 'nav_sma')) or g in ('crossbars', 'rails', 'cabling'))
         z = sc.box(list(o.values()))[0].z - .001
+    elif v == 'exploded':
+        hide(lambda n, g: g in ('crossbars', 'rails', 'cabling') or n.startswith(('pad_', 'gel_', 'cable', 'pod_lid_gland')))
+        for n, ob in o.items():
+            ob.location.z += next(up for up, names in LEVELS if n.lower().startswith(names))
+        z = -.06
     else:
         z = -.032
     st.floor(z, catcher=True)
@@ -71,7 +62,7 @@ elif v in ('front', 'rear', 'side', 'top', 'open'):
     st.area('fill', (-1.4, 1.0, 1.0), (0, 0, .1), 1.4, 9)
     st.area('rim', (-.9, -1.2, .7), (0, 0, .1), .7, 6)
     cam = {'front': ((1.25, -.86, .60), (0, 0, .105), 62), 'rear': ((-1.25, -.90, .58), (-.02, 0, .10), 60), 'side': ((0, -1.7, .30), (0, 0, .12), 62),
-           'top': ((0, -.001, 2.0), (0, 0, 0), 70), 'open': ((.42, -.62, .95), (0, 0, .03), 60)}[v]
+           'top': ((0, -.001, 2.0), (0, 0, 0), 70), 'open': ((.46, -.68, 1.04), (.005, 0, .05), 60), 'exploded': ((1.55, -1.45, 1.10), (0, 0, .44), 70)}[v]
     st.camera(*cam)
     st.render(out)
     st.backdrop(out, out, 'F7F9FA', 'DDE3E8')
@@ -79,6 +70,8 @@ else:
     import car
     bpy.context.scene.view_settings.exposure = -.1
     car.build()
+    bars = [sc.box([ob]) for n, ob in o.items() if n.lower().startswith('crossbar')]
+    car.towers([(lo.x + hi.x) / 2 * 1000 for lo, hi in bars], min(lo.z for lo, hi in bars) * 1000)
     dz = float(os.environ.get('POD_DZ', '0'))
     st.world('EEF3F7', 'C3CBD2', 1.0)
     st.floor(car.GROUND / 1000, color='D9DEE2')

@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Plays RK-PWR and RK-NAV on two pseudo terminals. See rk1_hw_sim/main.py."""
+import sys
+
+from rk1_hw_sim.main import main
+
+sys.exit(main())

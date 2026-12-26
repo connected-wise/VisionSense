@@ -35,7 +35,7 @@ static void make_image(uint8_t *out, const image_vector_t *v)
         }
         out[i] = w[i % 4u];
     }
-    const uint32_t info[7] = {RK_FW_MAGIC, v->board, 0, 0, 0, v->size, v->start};
+    const uint32_t info[7] = {RK_FW_MAGIC, v->board | v->version, v->patch, 0, 0, v->size, v->start};
     put32(out, 0x20002000u);
     put32(out + 4, v->start + 0x401u);
     for (unsigned i = 0; i < 7u; i++)
@@ -86,6 +86,7 @@ static void test_crypto(void)
 
 /* ------------------------------------------------------------------ the update as the host sends it */
 static uint32_t ms;
+static bool service; /* mode of the link when FW_BEGIN comes */
 
 static uint8_t send_begin(update_t *u, const image_vector_t *v, uint8_t target)
 {
@@ -95,7 +96,7 @@ static uint8_t send_begin(update_t *u, const image_vector_t *v, uint8_t target)
     memcpy(m.signature, v->signature, 64);
     const int n = rkp_fw_begin_encode(&m, buf, sizeof buf);
     CHECK(n > 0);
-    return update_command(u, RKP_ID_FW_BEGIN, buf, (size_t)n, ms);
+    return update_command(u, RKP_ID_FW_BEGIN, buf, (size_t)n, service, ms);
 }
 
 static uint8_t send_data(update_t *u, const uint8_t *image, uint32_t offset, uint32_t len)
@@ -105,7 +106,7 @@ static uint8_t send_data(update_t *u, const uint8_t *image, uint32_t offset, uin
     memcpy(m.data, image + offset, len);
     const int n = rkp_fw_data_encode(&m, buf, sizeof buf);
     CHECK(n > 0);
-    return update_command(u, RKP_ID_FW_DATA, buf, (size_t)n, ms);
+    return update_command(u, RKP_ID_FW_DATA, buf, (size_t)n, service, ms);
 }
 
 static uint8_t send_end(update_t *u, uint8_t action)
@@ -114,7 +115,7 @@ static uint8_t send_end(update_t *u, uint8_t action)
     const rkp_fw_end_t m = {.action = action};
     const int n = rkp_fw_end_encode(&m, buf, sizeof buf);
     CHECK(n > 0);
-    return update_command(u, RKP_ID_FW_END, buf, (size_t)n, ms);
+    return update_command(u, RKP_ID_FW_END, buf, (size_t)n, service, ms);
 }
 
 static uint8_t state(const update_t *u, uint8_t *error)
@@ -215,8 +216,8 @@ static void test_update(void)
     make_image(new_image, &images[3]);
     CHECK(transfer(&u, new_image, &images[3], false, &e) == RKP_FW_STATE_FAILED && e == RKP_FW_ERROR_WRONG_TARGET);
     uint8_t junk[3] = {0};
-    CHECK(update_command(&u, RKP_ID_FW_BEGIN, junk, 3, ms) == RKP_RESULT_BAD_VALUE && update_command(&u, RKP_ID_FW_DATA, junk, 3, ms) == RKP_RESULT_BAD_VALUE);
-    CHECK(update_command(&u, RKP_ID_FW_END, junk, 0, ms) == RKP_RESULT_BAD_VALUE && update_command(&u, RKP_ID_RESET, junk, 1, ms) == RKP_RESULT_UNKNOWN);
+    CHECK(update_command(&u, RKP_ID_FW_BEGIN, junk, 3, false, ms) == RKP_RESULT_BAD_VALUE && update_command(&u, RKP_ID_FW_DATA, junk, 3, false, ms) == RKP_RESULT_BAD_VALUE);
+    CHECK(update_command(&u, RKP_ID_FW_END, junk, 0, false, ms) == RKP_RESULT_BAD_VALUE && update_command(&u, RKP_ID_RESET, junk, 1, false, ms) == RKP_RESULT_UNKNOWN);
     CHECK(fl.misuse == 0u);
 }
 
@@ -231,7 +232,7 @@ static void prepare(const image_vector_t *was, const image_vector_t *next)
     flash_image(RUN, old_image, was->size);
     flash_image(DOWNLOAD, new_image, next->size);
     bootlog_open(&l, &fl_flash, LOG);
-    CHECK(bootlog_begin(&l, next->size, next->sha256, next->signature));
+    CHECK(bootlog_begin(&l, next->size, next->sha256, next->signature, service));
 }
 
 static bool in_run(const uint8_t *image, uint32_t size) { return memcmp(slot(RUN), image, size) == 0; }
@@ -302,9 +303,76 @@ static void test_loader(void)
     fl_new();
     bootlog_open(&l, &fl_flash, LOG);
     for (unsigned k = 0; k < 10u; k++) {
-        CHECK(bootlog_begin(&l, 1000u + k, images[0].sha256, images[0].signature) && bootlog_add(&l, BL_CONFIRMED, 0));
+        CHECK(bootlog_begin(&l, 1000u + k, images[0].sha256, images[0].signature, false) && bootlog_add(&l, BL_CONFIRMED, 0));
         bootlog_open(&l, &fl_flash, LOG);
         CHECK(l.header.image_size == 1000u + k && l.phase == BL_CONFIRMED && l.area == (int8_t)(k % 2u));
+    }
+    CHECK(fl.misuse == 0u);
+}
+
+/* An older image is refused, unless service mode was on when its FW_BEGIN came. The way back never asks for the version. */
+static void test_older(void)
+{
+    const image_vector_t *newer = &images[7], *older = &images[8]; /* 0.2.0 and 0.1.65535 */
+    static update_t u;
+    static bootlog_t l;
+    uint8_t e;
+
+    /* Over the link: it is refused before the boot loader hears of it. */
+    fl_new();
+    make_image(old_image, newer);
+    make_image(new_image, older);
+    flash_image(RUN, old_image, newer->size);
+    fl.low = DOWNLOAD;
+    start_update(&u, &l);
+    CHECK(transfer(&u, new_image, older, true, &e) == RKP_FW_STATE_FAILED && e == RKP_FW_ERROR_OLDER && l.area < 0);
+    CHECK(boot_decide(&loader) == BOOT_RUN);
+    CHECK(transfer(&u, old_image, newer, false, &e) == RKP_FW_STATE_READY); /* the same version once more is no step back */
+    /* The last FW_BEGIN counts, also when it only goes on after a break of the link. */
+    for (unsigned k = 0; k < 2u; k++) {
+        service = k == 0u;
+        CHECK(send_begin(&u, older, BOARD) == RKP_RESULT_OK);
+        erase_all(&u);
+        CHECK(send_data(&u, new_image, 0, 232) == RKP_RESULT_OK);
+        service = k != 0u;
+        CHECK(send_begin(&u, older, BOARD) == RKP_RESULT_OK && u.next_offset == 232u);
+        service = !service; /* what is on or off later changes nothing */
+        for (uint32_t at = 232u; at < older->size; at += 232u)
+            CHECK(send_data(&u, new_image, at, older->size - at < 232u ? older->size - at : 232u) == RKP_RESULT_OK);
+        CHECK(send_end(&u, RKP_FW_ACTION_VERIFY_AND_USE) == RKP_RESULT_OK);
+        for (unsigned i = 0; i < 200u && state(&u, NULL) == RKP_FW_STATE_VERIFYING; i++)
+            update_poll(&u, ++ms);
+        CHECK(k == 0u ? state(&u, &e) == RKP_FW_STATE_FAILED && e == RKP_FW_ERROR_OLDER : state(&u, &e) == RKP_FW_STATE_READY);
+    }
+    service = false;
+    fl.low = RUN;
+    CHECK(l.header.older_ok == 1u && boot_decide(&loader) == BOOT_TRIAL && in_run(new_image, older->size));
+    /* It is on trial like every other one, and the way back leads to the newer one. */
+    CHECK(boot_decide(&loader) == BOOT_TRIAL && boot_decide(&loader) == BOOT_TRIAL && boot_decide(&loader) == BOOT_PREVIOUS && in_run(old_image, newer->size));
+
+    /* The boot loader looks once more, whatever the firmware before it has allowed. */
+    prepare(newer, older);
+    CHECK(boot_decide(&loader) == BOOT_RUN && in_run(old_image, newer->size));
+    bootlog_open(&l, &fl_flash, LOG);
+    CHECK(l.phase == BL_REJECTED && l.arg == RKP_FW_ERROR_OLDER);
+    service = true;
+    prepare(newer, older);
+    CHECK(boot_decide(&loader) == BOOT_TRIAL && in_run(new_image, older->size) && in_run_and_confirm() && boot_decide(&loader) == BOOT_RUN);
+    service = false;
+
+    /* A new one that does not confirm itself goes back to a lower version. */
+    prepare(older, newer);
+    for (unsigned k = 0; k < BL_TRIALS; k++)
+        CHECK(boot_decide(&loader) == BOOT_TRIAL && in_run(new_image, newer->size));
+    CHECK(boot_decide(&loader) == BOOT_PREVIOUS && in_run(old_image, older->size));
+    /* A run slot without an image has no version, and the version of one that cannot start does not count. */
+    for (unsigned k = 0; k < 2u; k++) {
+        prepare(newer, older);
+        if (k == 0u)
+            CHECK(fl_erase(NULL, RUN) == 0);
+        else
+            memset(&fl.data[RUN - FL_BASE], 0, 8);
+        CHECK(boot_decide(&loader) == BOOT_TRIAL && in_run(new_image, older->size));
     }
     CHECK(fl.misuse == 0u);
 }
@@ -365,6 +433,7 @@ int main(void)
     test_crypto();
     test_update();
     test_loader();
+    test_older();
     test_power_cuts();
     printf("PASS test_boot, %lu checks\n", checks);
     return 0;

@@ -29,6 +29,7 @@ static ctl_config_t read_config(const rk_params_t *p)
                            .host_start_limit = rk_param_u32(p, RKP_PARAM_HOST_START_LIMIT) * 1000u,
                            .host_restarts = rk_param_u32(p, RKP_PARAM_HOST_RESTARTS),
                            .shutdown_timeout = rk_param_u32(p, RKP_PARAM_SHUTDOWN_TIMEOUT) * 1000u,
+                           .service_hold = rk_param_u32(p, RKP_PARAM_SERVICE_HOLD_LIMIT) * 1000u,
                            .battery_stop = (int32_t)rk_param_u32(p, RKP_PARAM_BATTERY_STOP),
                            .battery_start = (int32_t)rk_param_u32(p, RKP_PARAM_BATTERY_START),
                            .ignition_threshold = (int32_t)rk_param_u32(p, RKP_PARAM_IGNITION_THRESHOLD),
@@ -61,7 +62,7 @@ static rkp_pwr_state_t get_state(const app_t *a)
                                .carrier_restarts = p->k.carrier_restarts};
     hw_unlock(m);
     inputs |= a->ctl.cabin ? RKP_POWER_INPUTS_CABIN_UNIT : 0u;
-    inputs |= a->node.service ? RKP_POWER_INPUTS_SERVICE_MODE : 0u;
+    inputs |= rk_node_service(&a->node, ALL) ? RKP_POWER_INPUTS_SERVICE_MODE : 0u;
     rkp_pwr_state_t r = s;
     r.inputs = (uint16_t)inputs;
     return r;
@@ -162,12 +163,14 @@ static uint8_t start_again(app_t *a, app_next_t how)
 static uint8_t reset(app_t *a, uint8_t mode)
 {
     const uint32_t m = hw_lock();
-    const bool carrier = pwr_carrier_on(&a->ctl.pwr);
+    const bool carrier = pwr_carrier_on(&a->ctl.pwr), held = pwr_held(&a->ctl.pwr);
     const uint8_t step = a->ctl.pwr.k.step;
     hw_unlock(m);
 
     if (a->restart)
         return RKP_RESULT_BUSY;
+    if (held)
+        return RKP_RESULT_NOT_NOW; /* somebody writes into the module. The new program can wait until the hold is over */
     if (mode == RKP_RESET_MODE_NORMAL && a->update.state == RKP_FW_STATE_READY) {
         if (step != ST_RUN && step != ST_IDLE && step != ST_LOCKED)
             return RKP_RESULT_NOT_NOW; /* no restart while something switches */
@@ -209,8 +212,10 @@ static uint8_t command(void *ctx, unsigned link, const rkp_frame_t *f)
     case RKP_ID_CHANNEL_SET: {
         rkp_channel_set_t m;
         if (rkp_channel_set_decode(&m, p, f->len) == RKP_OK) {
+            const bool service = rk_node_service(&a->node, link);
             const uint32_t s = hw_lock();
-            r = pwr_channel_set(&a->ctl.pwr, m.channel, m.action);
+            /* In a service hold a sensor goes on only by hand, not because a program on the module wants it. */
+            r = pwr_held(&a->ctl.pwr) && !service ? (uint8_t)RKP_RESULT_NOT_ALLOWED : pwr_channel_set(&a->ctl.pwr, m.channel, m.action);
             hw_unlock(s);
         }
         return r;
@@ -224,6 +229,19 @@ static uint8_t command(void *ctx, unsigned link, const rkp_frame_t *f)
         }
         return r;
     }
+    case RKP_ID_SERVICE_HOLD: {
+        rkp_service_hold_t m;
+        if (rkp_service_hold_decode(&m, p, f->len) != RKP_OK)
+            return r;
+        if (!rk_node_service(&a->node, link))
+            return RKP_RESULT_NOT_ALLOWED; /* the module needs it as well */
+        if (a->restart)
+            return RKP_RESULT_BUSY;
+        const uint32_t s = hw_lock();
+        r = pwr_service_hold(&a->ctl.pwr, m.action, link == RK_LINK_UART);
+        hw_unlock(s);
+        return r;
+    }
     case RKP_ID_FAULT_CLEAR: {
         rkp_fault_clear_t m;
         if (rkp_fault_clear_decode(&m, p, f->len) != RKP_OK)
@@ -235,7 +253,7 @@ static uint8_t command(void *ctx, unsigned link, const rkp_frame_t *f)
     }
     case RKP_ID_FW_BEGIN: {
         rkp_fw_begin_t m;
-        return rkp_fw_begin_decode(&m, p, f->len) == RKP_OK ? update_begin(&a->update, &m, hw_millis()) : r;
+        return rkp_fw_begin_decode(&m, p, f->len) == RKP_OK ? update_begin(&a->update, &m, rk_node_service(&a->node, link), hw_millis()) : r;
     }
     case RKP_ID_FW_DATA: {
         rkp_fw_data_t m;
@@ -292,11 +310,18 @@ static void heartbeat(void *ctx, rkp_heartbeat_t *h)
         a->start.heartbeat(h);
 }
 
+/* The service bus leaves the pod, so anybody can plug something in there. While the module runs, only the module opens a service mode, and that
+   is its own. In a service hold nothing runs that could be disturbed, and the person at the bus must be able to end it. */
 static bool service_allowed(void *ctx, unsigned link)
 {
-    (void)ctx;
-    (void)link;
-    return true; /* the service bus ends in the locked part of the cable. The limits of the board hold in service mode too */
+    const app_t *a = ctx;
+
+    if (link != RK_LINK_CAN)
+        return true;
+    const uint32_t m = hw_lock();
+    const bool busy = pwr_carrier_planned(&a->ctl.pwr) && !pwr_held(&a->ctl.pwr);
+    hw_unlock(m);
+    return !busy;
 }
 
 static void param_changed(void *ctx, uint16_t id)
@@ -354,7 +379,7 @@ void app_init(app_t *a, const app_start_t *s)
     a->ctl.main_faults = a->main_faults;
     rk_evlog_init(&a->log, s->flash, s->log_base, s->log_pages);
 
-    a->config = (rk_node_config_t){.ctx = a, .board = RK_BOARD_ID, .hw_rev = 65, .has_can = true, .fw_major = s->fw_major, .fw_minor = s->fw_minor, .fw_patch = s->fw_patch,
+    a->config = (rk_node_config_t){.ctx = a, .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .has_can = true, .fw_major = s->fw_major, .fw_minor = s->fw_minor, .fw_patch = s->fw_patch,
                                    .build_id = s->build_id, .uart_send = uart_send, .can_send = can_send, .can_free = can_free, .now_ns = now_ns, .command = command, .get = get,
                                    .heartbeat = heartbeat, .service_allowed = service_allowed, .param_changed = param_changed};
     rk_node_init(&a->node, &a->config, &a->params, &a->log, s->reset_cause, s->slot, s->uid, now);
@@ -373,7 +398,7 @@ void app_init(app_t *a, const app_start_t *s)
     if (s->slot == RKP_SLOT_SLOT_TRIAL) {
         a->trial = true;
         rk_node_event(&a->node, RKP_EVENT_UPDATE, boot.tries, RKP_LEVEL_INFO, EVENT_UPDATE_TRIAL);
-    } else if (boot.result == BOOT_REVERTED || boot.result == BOOT_REFUSED) {
+    } else if (boot.result == BOOT_REVERTED || boot.result == BOOT_REFUSED || boot.result == BOOT_NO_WAY_BACK) {
         rk_node_event(&a->node, RKP_EVENT_UPDATE, 255, RKP_LEVEL_ERROR, boot.result);
         boot.result = BOOT_NOTHING; /* reported once */
         (void)boot_record_save(&boot_store, &boot);
@@ -418,8 +443,9 @@ static void send_all(app_t *a, uint32_t now)
     const rkp_pwr_limit_t l = get_limit(a);
 
     /* At once when something has changed. RKP_POWER_INPUTS holds the stop loop and "motion permitted". */
-    if (s.state != a->shown_state || s.faults != a->shown_faults || s.inputs != a->shown_inputs) {
+    if (s.state != a->shown_state || s.reason != a->shown_reason || s.faults != a->shown_faults || s.inputs != a->shown_inputs) {
         a->shown_state = s.state;
+        a->shown_reason = s.reason;
         a->shown_faults = s.faults;
         a->shown_inputs = s.inputs;
         RK_NODE_SEND(&a->node, ALL, PWR_STATE, pwr_state, &s);
@@ -445,7 +471,7 @@ static void do_update(app_t *a, uint32_t now)
     if (!a->trial)
         return;
     const uint32_t m = hw_lock();
-    const bool alive = ctl_host_alive(&a->ctl), healthy = a->ctl.adc_ok && a->ctl.expand.ok, module_on = a->ctl.pwr.k.step == ST_RUN && a->ctl.pwr.k.carrier == CAR_UP;
+    const bool alive = ctl_host_alive(&a->ctl), healthy = a->ctl.adc_ok && a->ctl.expand.ok, module_on = a->ctl.pwr.k.step == ST_RUN && a->ctl.pwr.k.carrier == CAR_UP && !pwr_held(&a->ctl.pwr);
     hw_unlock(m);
     if (!alive || !healthy)
         a->host_since = now;
@@ -468,6 +494,8 @@ app_next_t app_poll(app_t *a)
     const uint32_t now = hw_millis();
     pwr_event_t e;
 
+    if (!service_allowed(a, RK_LINK_CAN))
+        rk_node_service_end(&a->node, RK_LINK_CAN); /* the kit starts */
     receive(a, now);
     rk_node_tick(&a->node, now);
     for (unsigned i = 0; i < 8u; i++) {
@@ -491,7 +519,7 @@ app_next_t app_poll(app_t *a)
         faults |= RKP_POWER_FAULTS_FLASH;
     const uint32_t m = hw_lock();
     a->ctl.main_faults = faults;
-    a->ctl.service_active = a->can_seen || a->node.service || (a->update.state != RKP_FW_STATE_IDLE && a->update.state != RKP_FW_STATE_FAILED);
+    a->ctl.service_active = a->can_seen || rk_node_service(&a->node, ALL) || (a->update.state != RKP_FW_STATE_IDLE && a->update.state != RKP_FW_STATE_FAILED);
     a->ctl.cabin = a->cab_seen;
     a->ctl.main_seen = now;
     const bool sleep = a->ctl.out.sleep;

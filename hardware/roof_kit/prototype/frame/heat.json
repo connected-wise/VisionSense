@@ -1,0 +1,791 @@
+{
+ "post": {
+  "count": 9,
+  "posts without paste": {
+   "k_per_w_each": 5.735,
+   "k_per_w_all": 0.6373
+  },
+  "posts with heat paste": {
+   "k_per_w_each": 2.434,
+   "k_per_w_all": 0.2705
+  }
+ },
+ "cases": {
+  "standing in the sun, 25 C": {
+   "milled housing": {
+    "T4000": {
+     "plate_of_module_c": 45.13,
+     "margin_k": 29.87,
+     "box_air_c": 46.73,
+     "air_at_boards_c": {
+      "RK-CAR": 47.88,
+      "RK-NET": 47.29,
+      "RK-CAM4-A": 46.95,
+      "RK-CAM4-B": 47.05,
+      "RK-PWR": 47.69
+     },
+     "room_to_the_board_limits_k": 24.12,
+     "floor_c": 46.85,
+     "below_the_drive_c": 52.33,
+     "u11_with_top_pad_c": 83.22,
+     "pwr_q6_c": 67.06,
+     "lid_mean_c": 38.98,
+     "walls_c": [
+      45.87,
+      46.03,
+      46.28
+     ],
+     "balance_error_w": -0.0146
+    },
+    "T5000": {
+     "plate_of_module_c": 46.52,
+     "margin_k": 33.48,
+     "box_air_c": 47.4,
+     "air_at_boards_c": {
+      "RK-CAR": 48.56,
+      "RK-NET": 47.97,
+      "RK-CAM4-A": 47.63,
+      "RK-CAM4-B": 47.71,
+      "RK-PWR": 48.42
+     },
+     "room_to_the_board_limits_k": 22.44,
+     "floor_c": 47.49,
+     "below_the_drive_c": 53.16,
+     "u11_with_top_pad_c": 87.87,
+     "pwr_q6_c": 69.99,
+     "lid_mean_c": 39.65,
+     "walls_c": [
+      46.43,
+      46.6,
+      46.83
+     ],
+     "balance_error_w": -0.01474
+    }
+   },
+   "C2": {
+    "T4000": {
+     "plate_of_module_c": 46.06,
+     "margin_k": 28.94,
+     "box_air_c": 53.72,
+     "air_at_boards_c": {
+      "RK-CAR": 55.13,
+      "RK-NET": 54.32,
+      "RK-CAM4-A": 54.04,
+      "RK-CAM4-B": 54.47,
+      "RK-PWR": 55.08
+     },
+     "room_to_the_board_limits_k": 16.87,
+     "floor_c": 60.23,
+     "below_the_drive_c": 61.76,
+     "u11_with_top_pad_c": 90.04,
+     "pwr_q6_c": 77.91,
+     "lid_mean_c": 40.19,
+     "walls_c": [
+      38.9,
+      37.78,
+      36.13
+     ],
+     "balance_error_w": -0.02512
+    },
+    "T5000": {
+     "plate_of_module_c": 47.5,
+     "margin_k": 32.5,
+     "box_air_c": 54.55,
+     "air_at_boards_c": {
+      "RK-CAR": 55.98,
+      "RK-NET": 55.17,
+      "RK-CAM4-A": 54.88,
+      "RK-CAM4-B": 55.31,
+      "RK-PWR": 55.98
+     },
+     "room_to_the_board_limits_k": 15.02,
+     "floor_c": 61.21,
+     "below_the_drive_c": 62.78,
+     "u11_with_top_pad_c": 94.84,
+     "pwr_q6_c": 81.08,
+     "lid_mean_c": 40.91,
+     "walls_c": [
+      39.07,
+      38.02,
+      36.19
+     ],
+     "balance_error_w": -0.02548
+    }
+   },
+   "C2, underside and inside painted": {
+    "T4000": {
+     "plate_of_module_c": 45.55,
+     "margin_k": 29.45,
+     "box_air_c": 50.62,
+     "air_at_boards_c": {
+      "RK-CAR": 51.84,
+      "RK-NET": 51.16,
+      "RK-CAM4-A": 50.9,
+      "RK-CAM4-B": 51.25,
+      "RK-PWR": 51.56
+     },
+     "room_to_the_board_limits_k": 20.16,
+     "floor_c": 56.22,
+     "below_the_drive_c": 57.67,
+     "u11_with_top_pad_c": 86.99,
+     "pwr_q6_c": 73.92,
+     "lid_mean_c": 39.47,
+     "walls_c": [
+      38.35,
+      37.43,
+      36.06
+     ],
+     "balance_error_w": -0.02117
+    },
+    "T5000": {
+     "plate_of_module_c": 46.97,
+     "margin_k": 33.03,
+     "box_air_c": 51.36,
+     "air_at_boards_c": {
+      "RK-CAR": 52.6,
+      "RK-NET": 51.91,
+      "RK-CAM4-A": 51.64,
+      "RK-CAM4-B": 51.99,
+      "RK-PWR": 52.36
+     },
+     "room_to_the_board_limits_k": 18.4,
+     "floor_c": 57.06,
+     "below_the_drive_c": 58.56,
+     "u11_with_top_pad_c": 91.69,
+     "pwr_q6_c": 76.95,
+     "lid_mean_c": 40.16,
+     "walls_c": [
+      38.5,
+      37.65,
+      36.12
+     ],
+     "balance_error_w": -0.02144
+    }
+   },
+   "C2, no paste at the posts": {
+    "T4000": {
+     "plate_of_module_c": 45.78,
+     "margin_k": 29.22,
+     "box_air_c": 58.67,
+     "air_at_boards_c": {
+      "RK-CAR": 60.17,
+      "RK-NET": 59.32,
+      "RK-CAM4-A": 59.1,
+      "RK-CAM4-B": 59.78,
+      "RK-PWR": 59.9
+     },
+     "room_to_the_board_limits_k": 11.83,
+     "floor_c": 69.93,
+     "below_the_drive_c": 71.37,
+     "u11_with_top_pad_c": 96.33,
+     "pwr_q6_c": 87.31,
+     "lid_mean_c": 39.7,
+     "walls_c": [
+      39.97,
+      37.73,
+      36.11
+     ],
+     "balance_error_w": -0.03383
+    },
+    "T5000": {
+     "plate_of_module_c": 47.22,
+     "margin_k": 32.78,
+     "box_air_c": 59.57,
+     "air_at_boards_c": {
+      "RK-CAR": 61.09,
+      "RK-NET": 60.23,
+      "RK-CAM4-A": 60.0,
+      "RK-CAM4-B": 60.69,
+      "RK-PWR": 60.87
+     },
+     "room_to_the_board_limits_k": 9.913,
+     "floor_c": 71.03,
+     "below_the_drive_c": 72.53,
+     "u11_with_top_pad_c": 101.2,
+     "pwr_q6_c": 90.61,
+     "lid_mean_c": 40.42,
+     "walls_c": [
+      40.15,
+      37.96,
+      36.17
+     ],
+     "balance_error_w": -0.03431
+    }
+   }
+  },
+  "standing in the sun, 35 C": {
+   "milled housing": {
+    "T4000": {
+     "plate_of_module_c": 55.1,
+     "margin_k": 19.9,
+     "box_air_c": 56.7,
+     "air_at_boards_c": {
+      "RK-CAR": 57.87,
+      "RK-NET": 57.28,
+      "RK-CAM4-A": 56.92,
+      "RK-CAM4-B": 57.01,
+      "RK-PWR": 57.7
+     },
+     "room_to_the_board_limits_k": 14.13,
+     "floor_c": 56.85,
+     "below_the_drive_c": 62.34,
+     "u11_with_top_pad_c": 93.22,
+     "pwr_q6_c": 77.08,
+     "lid_mean_c": 48.97,
+     "walls_c": [
+      55.87,
+      56.04,
+      56.28
+     ],
+     "balance_error_w": -0.01443
+    },
+    "T5000": {
+     "plate_of_module_c": 56.49,
+     "margin_k": 23.51,
+     "box_air_c": 57.38,
+     "air_at_boards_c": {
+      "RK-CAR": 58.56,
+      "RK-NET": 57.97,
+      "RK-CAM4-A": 57.59,
+      "RK-CAM4-B": 57.67,
+      "RK-PWR": 58.44
+     },
+     "room_to_the_board_limits_k": 12.44,
+     "floor_c": 57.5,
+     "below_the_drive_c": 63.17,
+     "u11_with_top_pad_c": 97.87,
+     "pwr_q6_c": 80.01,
+     "lid_mean_c": 49.64,
+     "walls_c": [
+      56.44,
+      56.6,
+      56.84
+     ],
+     "balance_error_w": -0.01456
+    }
+   },
+   "C2": {
+    "T4000": {
+     "plate_of_module_c": 56.03,
+     "margin_k": 18.97,
+     "box_air_c": 63.68,
+     "air_at_boards_c": {
+      "RK-CAR": 65.11,
+      "RK-NET": 64.31,
+      "RK-CAM4-A": 63.99,
+      "RK-CAM4-B": 64.43,
+      "RK-PWR": 65.09
+     },
+     "room_to_the_board_limits_k": 6.889,
+     "floor_c": 70.23,
+     "below_the_drive_c": 71.75,
+     "u11_with_top_pad_c": 100.0,
+     "pwr_q6_c": 87.91,
+     "lid_mean_c": 50.17,
+     "walls_c": [
+      48.91,
+      47.8,
+      46.15
+     ],
+     "balance_error_w": -0.02483
+    },
+    "T5000": {
+     "plate_of_module_c": 57.47,
+     "margin_k": 22.53,
+     "box_air_c": 64.51,
+     "air_at_boards_c": {
+      "RK-CAR": 65.96,
+      "RK-NET": 65.16,
+      "RK-CAM4-A": 64.83,
+      "RK-CAM4-B": 65.27,
+      "RK-PWR": 66.01
+     },
+     "room_to_the_board_limits_k": 5.035,
+     "floor_c": 71.21,
+     "below_the_drive_c": 72.78,
+     "u11_with_top_pad_c": 104.8,
+     "pwr_q6_c": 91.09,
+     "lid_mean_c": 50.9,
+     "walls_c": [
+      49.08,
+      48.03,
+      46.21
+     ],
+     "balance_error_w": -0.02518
+    }
+   },
+   "C2, underside and inside painted": {
+    "T4000": {
+     "plate_of_module_c": 55.51,
+     "margin_k": 19.49,
+     "box_air_c": 60.58,
+     "air_at_boards_c": {
+      "RK-CAR": 61.82,
+      "RK-NET": 61.15,
+      "RK-CAM4-A": 60.85,
+      "RK-CAM4-B": 61.21,
+      "RK-PWR": 61.57
+     },
+     "room_to_the_board_limits_k": 10.18,
+     "floor_c": 66.22,
+     "below_the_drive_c": 67.67,
+     "u11_with_top_pad_c": 96.98,
+     "pwr_q6_c": 83.92,
+     "lid_mean_c": 49.45,
+     "walls_c": [
+      48.36,
+      47.44,
+      46.07
+     ],
+     "balance_error_w": -0.02094
+    },
+    "T5000": {
+     "plate_of_module_c": 56.93,
+     "margin_k": 23.07,
+     "box_air_c": 61.33,
+     "air_at_boards_c": {
+      "RK-CAR": 62.59,
+      "RK-NET": 61.9,
+      "RK-CAM4-A": 61.6,
+      "RK-CAM4-B": 61.95,
+      "RK-PWR": 62.37
+     },
+     "room_to_the_board_limits_k": 8.415,
+     "floor_c": 67.07,
+     "below_the_drive_c": 68.56,
+     "u11_with_top_pad_c": 101.7,
+     "pwr_q6_c": 86.96,
+     "lid_mean_c": 50.15,
+     "walls_c": [
+      48.51,
+      47.66,
+      46.14
+     ],
+     "balance_error_w": -0.0212
+    }
+   },
+   "C2, no paste at the posts": {
+    "T4000": {
+     "plate_of_module_c": 55.75,
+     "margin_k": 19.25,
+     "box_air_c": 68.63,
+     "air_at_boards_c": {
+      "RK-CAR": 70.15,
+      "RK-NET": 69.31,
+      "RK-CAM4-A": 69.05,
+      "RK-CAM4-B": 69.74,
+      "RK-PWR": 69.91
+     },
+     "room_to_the_board_limits_k": 1.848,
+     "floor_c": 79.93,
+     "below_the_drive_c": 81.37,
+     "u11_with_top_pad_c": 106.3,
+     "pwr_q6_c": 97.32,
+     "lid_mean_c": 49.69,
+     "walls_c": [
+      49.98,
+      47.74,
+      46.13
+     ],
+     "balance_error_w": -0.03348
+    },
+    "T5000": {
+     "plate_of_module_c": 57.19,
+     "margin_k": 22.81,
+     "box_air_c": 69.52,
+     "air_at_boards_c": {
+      "RK-CAR": 71.07,
+      "RK-NET": 70.22,
+      "RK-CAM4-A": 69.95,
+      "RK-CAM4-B": 70.65,
+      "RK-PWR": 70.89
+     },
+     "room_to_the_board_limits_k": -0.07106,
+     "floor_c": 81.04,
+     "below_the_drive_c": 82.53,
+     "u11_with_top_pad_c": 111.2,
+     "pwr_q6_c": 100.6,
+     "lid_mean_c": 50.41,
+     "walls_c": [
+      50.16,
+      47.98,
+      46.19
+     ],
+     "balance_error_w": -0.03394
+    }
+   },
+   "C2, no posts, for comparison": {
+    "T4000": {
+     "plate_of_module_c": 54.79,
+     "margin_k": 20.21,
+     "box_air_c": 85.88,
+     "air_at_boards_c": {
+      "RK-CAR": 87.74,
+      "RK-NET": 86.76,
+      "RK-CAM4-A": 86.68,
+      "RK-CAM4-B": 88.27,
+      "RK-PWR": 86.78
+     },
+     "room_to_the_board_limits_k": -15.74,
+     "floor_c": 113.9,
+     "below_the_drive_c": 115.1,
+     "u11_with_top_pad_c": 128.3,
+     "pwr_q6_c": 130.6,
+     "lid_mean_c": 47.92,
+     "walls_c": [
+      53.72,
+      47.45,
+      46.04
+     ],
+     "balance_error_w": -0.06332
+    },
+    "T5000": {
+     "plate_of_module_c": 56.22,
+     "margin_k": 23.78,
+     "box_air_c": 87.01,
+     "air_at_boards_c": {
+      "RK-CAR": 88.9,
+      "RK-NET": 87.9,
+      "RK-CAM4-A": 87.82,
+      "RK-CAM4-B": 89.42,
+      "RK-PWR": 87.98
+     },
+     "room_to_the_board_limits_k": -17.9,
+     "floor_c": 115.5,
+     "below_the_drive_c": 116.7,
+     "u11_with_top_pad_c": 133.5,
+     "pwr_q6_c": 134.3,
+     "lid_mean_c": 48.61,
+     "walls_c": [
+      53.95,
+      47.68,
+      46.1
+     ],
+     "balance_error_w": -0.06418
+    }
+   }
+  },
+  "standing in the sun, 45 C": {
+   "milled housing": {
+    "T4000": {
+     "plate_of_module_c": 65.07,
+     "margin_k": 9.93,
+     "box_air_c": 66.68,
+     "air_at_boards_c": {
+      "RK-CAR": 67.87,
+      "RK-NET": 67.29,
+      "RK-CAM4-A": 66.88,
+      "RK-CAM4-B": 66.97,
+      "RK-PWR": 67.72
+     },
+     "room_to_the_board_limits_k": 4.134,
+     "floor_c": 66.86,
+     "below_the_drive_c": 72.35,
+     "u11_with_top_pad_c": 103.2,
+     "pwr_q6_c": 87.1,
+     "lid_mean_c": 58.97,
+     "walls_c": [
+      65.88,
+      66.05,
+      66.29
+     ],
+     "balance_error_w": -0.01426
+    },
+    "T5000": {
+     "plate_of_module_c": 66.47,
+     "margin_k": 13.53,
+     "box_air_c": 67.35,
+     "air_at_boards_c": {
+      "RK-CAR": 68.56,
+      "RK-NET": 67.98,
+      "RK-CAM4-A": 67.56,
+      "RK-CAM4-B": 67.64,
+      "RK-PWR": 68.46
+     },
+     "room_to_the_board_limits_k": 2.444,
+     "floor_c": 67.51,
+     "below_the_drive_c": 73.18,
+     "u11_with_top_pad_c": 107.9,
+     "pwr_q6_c": 90.04,
+     "lid_mean_c": 59.63,
+     "walls_c": [
+      66.45,
+      66.61,
+      66.85
+     ],
+     "balance_error_w": -0.01439
+    }
+   },
+   "C2": {
+    "T4000": {
+     "plate_of_module_c": 66.0,
+     "margin_k": 9.004,
+     "box_air_c": 73.64,
+     "air_at_boards_c": {
+      "RK-CAR": 75.1,
+      "RK-NET": 74.31,
+      "RK-CAM4-A": 73.94,
+      "RK-CAM4-B": 74.39,
+      "RK-PWR": 75.12
+     },
+     "room_to_the_board_limits_k": -3.1,
+     "floor_c": 80.23,
+     "below_the_drive_c": 81.75,
+     "u11_with_top_pad_c": 110.0,
+     "pwr_q6_c": 97.92,
+     "lid_mean_c": 60.16,
+     "walls_c": [
+      58.92,
+      57.81,
+      56.17
+     ],
+     "balance_error_w": -0.02455
+    },
+    "T5000": {
+     "plate_of_module_c": 67.44,
+     "margin_k": 12.56,
+     "box_air_c": 74.48,
+     "air_at_boards_c": {
+      "RK-CAR": 75.96,
+      "RK-NET": 75.16,
+      "RK-CAM4-A": 74.78,
+      "RK-CAM4-B": 75.23,
+      "RK-PWR": 76.03
+     },
+     "room_to_the_board_limits_k": -4.956,
+     "floor_c": 81.22,
+     "below_the_drive_c": 82.79,
+     "u11_with_top_pad_c": 114.8,
+     "pwr_q6_c": 101.1,
+     "lid_mean_c": 60.89,
+     "walls_c": [
+      59.1,
+      58.05,
+      56.23
+     ],
+     "balance_error_w": -0.0249
+    }
+   },
+   "C2, underside and inside painted": {
+    "T4000": {
+     "plate_of_module_c": 65.48,
+     "margin_k": 9.521,
+     "box_air_c": 70.55,
+     "air_at_boards_c": {
+      "RK-CAR": 71.81,
+      "RK-NET": 71.14,
+      "RK-CAM4-A": 70.81,
+      "RK-CAM4-B": 71.18,
+      "RK-PWR": 71.58
+     },
+     "room_to_the_board_limits_k": 0.1879,
+     "floor_c": 76.23,
+     "below_the_drive_c": 77.67,
+     "u11_with_top_pad_c": 107.0,
+     "pwr_q6_c": 93.93,
+     "lid_mean_c": 59.44,
+     "walls_c": [
+      58.37,
+      57.46,
+      56.09
+     ],
+     "balance_error_w": -0.02071
+    },
+    "T5000": {
+     "plate_of_module_c": 66.9,
+     "margin_k": 13.1,
+     "box_air_c": 71.29,
+     "air_at_boards_c": {
+      "RK-CAR": 72.57,
+      "RK-NET": 71.9,
+      "RK-CAM4-A": 71.55,
+      "RK-CAM4-B": 71.92,
+      "RK-PWR": 72.39
+     },
+     "room_to_the_board_limits_k": -1.575,
+     "floor_c": 77.07,
+     "below_the_drive_c": 78.56,
+     "u11_with_top_pad_c": 111.7,
+     "pwr_q6_c": 96.97,
+     "lid_mean_c": 60.14,
+     "walls_c": [
+      58.53,
+      57.68,
+      56.16
+     ],
+     "balance_error_w": -0.02097
+    }
+   },
+   "C2, no paste at the posts": {
+    "T4000": {
+     "plate_of_module_c": 65.71,
+     "margin_k": 9.286,
+     "box_air_c": 78.59,
+     "air_at_boards_c": {
+      "RK-CAR": 80.14,
+      "RK-NET": 79.3,
+      "RK-CAM4-A": 78.99,
+      "RK-CAM4-B": 79.71,
+      "RK-PWR": 79.93
+     },
+     "room_to_the_board_limits_k": -8.138,
+     "floor_c": 89.93,
+     "below_the_drive_c": 91.38,
+     "u11_with_top_pad_c": 116.3,
+     "pwr_q6_c": 107.3,
+     "lid_mean_c": 59.68,
+     "walls_c": [
+      59.99,
+      57.76,
+      56.15
+     ],
+     "balance_error_w": -0.03313
+    },
+    "T5000": {
+     "plate_of_module_c": 67.16,
+     "margin_k": 12.84,
+     "box_air_c": 79.49,
+     "air_at_boards_c": {
+      "RK-CAR": 81.06,
+      "RK-NET": 80.22,
+      "RK-CAM4-A": 79.9,
+      "RK-CAM4-B": 80.61,
+      "RK-PWR": 80.91
+     },
+     "room_to_the_board_limits_k": -10.06,
+     "floor_c": 91.04,
+     "below_the_drive_c": 92.54,
+     "u11_with_top_pad_c": 121.2,
+     "pwr_q6_c": 110.6,
+     "lid_mean_c": 60.4,
+     "walls_c": [
+      60.18,
+      57.99,
+      56.21
+     ],
+     "balance_error_w": -0.03359
+    }
+   }
+  },
+  "one main fan stopped, 35 C": {
+   "milled housing": {
+    "T4000": {
+     "plate_of_module_c": 60.09,
+     "margin_k": 14.91,
+     "box_air_c": 60.71,
+     "air_at_boards_c": {
+      "RK-CAR": 61.89,
+      "RK-NET": 61.41,
+      "RK-CAM4-A": 60.89,
+      "RK-CAM4-B": 60.92,
+      "RK-PWR": 61.86
+     },
+     "room_to_the_board_limits_k": 10.11,
+     "floor_c": 60.55,
+     "below_the_drive_c": 66.03,
+     "u11_with_top_pad_c": 97.2,
+     "pwr_q6_c": 81.05,
+     "lid_mean_c": 53.57,
+     "walls_c": [
+      59.53,
+      59.71,
+      59.92
+     ],
+     "balance_error_w": -0.01345
+    },
+    "T5000": {
+     "plate_of_module_c": 61.79,
+     "margin_k": 18.21,
+     "box_air_c": 61.61,
+     "air_at_boards_c": {
+      "RK-CAR": 62.81,
+      "RK-NET": 62.34,
+      "RK-CAM4-A": 61.8,
+      "RK-CAM4-B": 61.81,
+      "RK-PWR": 62.84
+     },
+     "room_to_the_board_limits_k": 8.188,
+     "floor_c": 61.41,
+     "below_the_drive_c": 67.07,
+     "u11_with_top_pad_c": 102.1,
+     "pwr_q6_c": 84.21,
+     "lid_mean_c": 54.51,
+     "walls_c": [
+      60.32,
+      60.49,
+      60.69
+     ],
+     "balance_error_w": -0.01354
+    }
+   },
+   "C2": {
+    "T4000": {
+     "plate_of_module_c": 61.75,
+     "margin_k": 13.25,
+     "box_air_c": 68.59,
+     "air_at_boards_c": {
+      "RK-CAR": 70.07,
+      "RK-NET": 69.35,
+      "RK-CAM4-A": 68.88,
+      "RK-CAM4-B": 69.29,
+      "RK-PWR": 70.15
+     },
+     "room_to_the_board_limits_k": 1.932,
+     "floor_c": 75.17,
+     "below_the_drive_c": 76.64,
+     "u11_with_top_pad_c": 105.1,
+     "pwr_q6_c": 92.91,
+     "lid_mean_c": 55.59,
+     "walls_c": [
+      50.28,
+      49.83,
+      47.0
+     ],
+     "balance_error_w": -0.02476
+    },
+    "T5000": {
+     "plate_of_module_c": 63.53,
+     "margin_k": 16.47,
+     "box_air_c": 69.71,
+     "air_at_boards_c": {
+      "RK-CAR": 71.21,
+      "RK-NET": 70.49,
+      "RK-CAM4-A": 70.0,
+      "RK-CAM4-B": 70.41,
+      "RK-PWR": 71.36
+     },
+     "room_to_the_board_limits_k": -0.2092,
+     "floor_c": 76.43,
+     "below_the_drive_c": 77.95,
+     "u11_with_top_pad_c": 110.2,
+     "pwr_q6_c": 96.37,
+     "lid_mean_c": 56.63,
+     "walls_c": [
+      50.53,
+      50.18,
+      47.12
+     ],
+     "balance_error_w": -0.02512
+    }
+   }
+  }
+ },
+ "ambient at which the first board reaches its limit, standing in the sun, T4000 90 W, T5000 100 W": {
+  "milled housing": {
+   "T4000": 49.14,
+   "T5000": 47.44
+  },
+  "C2": {
+   "T4000": 41.9,
+   "T5000": 40.04
+  },
+  "C2, underside and inside painted": {
+   "T4000": 45.19,
+   "T5000": 43.42
+  },
+  "C2, no paste at the posts": {
+   "T4000": 36.85,
+   "T5000": 34.93
+  }
+ }
+}

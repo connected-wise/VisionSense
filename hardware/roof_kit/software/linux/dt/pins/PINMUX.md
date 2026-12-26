@@ -34,5 +34,5 @@
 | GPIO37 | A39 |  | open | unused | none | memory strap, not connected | frame sync |  |
 | GPIO38 | E59 |  | open | unused | none | memory strap, not connected | frame sync |  |
 | GPIO42 | F59 |  | open | unused | none | memory strap, not connected | frame sync |  |
-| FAN_PWM | K62 | pwm4 | assumed | output | none | J15 not used | module fan | public tree: pwm-fan on pwm@c6a0000 |
-| FAN_TACH | E54 |  | assumed | input | up | J15 not used | module fan | public tree: tachometer@810c5c0000 |
+| FAN_PWM | K62 | pwm4 | assumed | output | none | J15 inside fan, high is on | module fan | public tree: pwm-fan on pwm@c6a0000 |
+| FAN_TACH | E54 |  | assumed | input | up | J15 speed of the inside fan | module fan | public tree: tachometer@810c5c0000 |

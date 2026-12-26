@@ -32,16 +32,6 @@ static __NO_RETURN void jump(uint32_t addr)
     __builtin_unreachable();
 }
 
-/* Tells the program where it comes from and why the chip was reset. */
-static void leave_note(early_t *e, uint8_t slot, uint8_t go)
-{
-    e->k.slot = slot;
-    e->k.reset_cause = e->cause;
-    e->k.go = go;
-    e->k.loader = go == 0u ? 1u : 0u;
-    keep_save(KEEP_STORE, &e->k);
-}
-
 static __NO_RETURN void recover(early_t *e, bool asked)
 {
     fast();
@@ -86,7 +76,7 @@ int main(void)
     } else {
         if (e.go == GO_STAY)
             recover(&e, true);
-        slots_t s = {.flash = boot_flash(), .board = RK_BOARD_ID, .public_key = update_public_key, .alive = rk_iwdg_kick, .fast = fast};
+        slots_t s = {.flash = boot_flash(), .board = RK_BOARD_ID, .public_key = update_public_key, .alive = rk_iwdg_kick, .fast = fast, .no_try = e.go == GO_BUS};
         switch (boot_decide(&s)) {
         case BOOT_GO_TRIAL:
             slot = RKP_SLOT_SLOT_TRIAL;
@@ -102,11 +92,11 @@ int main(void)
             break;
         }
         if (s.worked) {
-            leave_note(&e, slot, GO_START);
+            handover_give(&e, KEEP_STORE, slot, GO_START);
             NVIC_SystemReset();
         }
     }
-    leave_note(&e, slot, 0);
+    handover_give(&e, KEEP_STORE, slot, 0);
     rk_iwdg_kick();
     jump(SLOT_RUN_ADDR);
 }

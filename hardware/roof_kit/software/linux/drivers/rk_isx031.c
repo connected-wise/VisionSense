@@ -26,6 +26,15 @@
 /* Time for a camera that was lost to come back before a start fails. */
 #define RK_ISX031_WAIT_LINK_MS	3000
 
+/*
+ * Programs read this to know if a frame belongs to an edge of the trigger.
+ * Set it at load time only for modules that come from their maker with the
+ * external trigger switched on.
+ */
+static bool external_trigger = RK_ISX031_TABLES_FILLED;
+module_param(external_trigger, bool, 0444);
+MODULE_PARM_DESC(external_trigger, "the cameras follow the trigger of RK-NAV");
+
 struct rk_isx031 {
 	struct tegracam_device tc_dev;
 	struct rk_gmsl *gmsl;
@@ -201,9 +210,9 @@ static int rk_isx031_probe(struct i2c_client *client)
 		return dev_err_probe(dev, err, "V4L2 sub-device\n");
 	}
 	rk_gmsl_set_restore(cam->gmsl, cam->link, rk_isx031_restore, cam);
-	if (!RK_ISX031_TABLES_FILLED)
+	if (!external_trigger)
 		dev_warn(dev,
-			 "no register tables: the camera is not on the trigger\n");
+			 "no register tables: camera runs on its own clock\n");
 	return 0;
 }
 

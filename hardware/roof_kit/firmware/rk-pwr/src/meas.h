@@ -22,7 +22,7 @@ typedef struct {
 /* Values that the maker of the chip has stored. */
 typedef struct {
     uint16_t vref;         /* counts at 3.0 V */
-    uint16_t temp30, temp110;
+    uint16_t temp30, temp130;
 } meas_factory_t;
 
 typedef struct {

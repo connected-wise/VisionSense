@@ -51,19 +51,23 @@
 		};
 	};
 
+	/* RK-CAR has no carrier ID memory for the start software. U54 is another
+	 * type on another bus, so it must not be named "cvb" here. The two
+	 * settings that skip the ID memory at the flash are in the README.
+	 */
 	eeprom-manager {
 		bus@0 {
 			/delete-node/ eeprom@1;
 		};
-#ifdef RK_HAVE_I2C2
-		bus@2 {
-			i2c-bus = <RK_I2C2_BUS>;
-			eeprom@1 {
-				slave-address = <0x50>;
-				label = "cvb";
-			};
-		};
-#endif
+	};
+
+	/* Inside fan of the pod on J15. 128 of 255 is the 50 % that
+	 * mechanical/pod/cooling.md asks for, also with a cold module. The
+	 * module temperature raises it over the trip points of the vendor.
+	 */
+	pwm-fan {
+		status = "okay";
+		cooling-levels = <128 160 192 224 255>;
 	};
 
 	rk_vcc: regulator-rk-vcc {
@@ -248,9 +252,13 @@
 				    "usb3-0", "usb3-2";
 		};
 
-		/* J15 is empty. The pod fans hang on RK-PWR. */
+		/* Fan on J15. The two outside fans hang on RK-PWR. */
+		pwm@c6a0000 {
+			status = "okay";
+		};
+
 		tachometer@810c5c0000 {
-			status = "disabled";
+			status = "okay";
 		};
 
 		/* NVMe fan and spare PWM of the developer kit. */
@@ -342,9 +350,7 @@ RK_I2C2_BUS {
 		label = "RK-CAR 5V_AON";
 	};
 
-	/* U54. AT24CS01 as designed. With the AT24CS02 of the audit use
-	 * atmel,24c02 and atmel,24cs02.
-	 */
+	/* U54, AT24CS01. Free for a serial number of the kit. */
 	eeprom@50 {
 		compatible = "atmel,24c01";
 		reg = <0x50>;

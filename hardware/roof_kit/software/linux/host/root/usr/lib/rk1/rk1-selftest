@@ -10,12 +10,12 @@ Give the names of functions to test only these: sudo rk1-selftest cameras radars
 """
 import argparse
 import concurrent.futures
-import configparser
 import glob
 import json
 import os
 import re
 import select
+import socket
 import subprocess
 import sys
 import termios
@@ -23,6 +23,8 @@ import time
 import tty
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk1_heat  # noqa: E402
+import rk1_time  # noqa: E402
 import rk_proto as p  # noqa: E402
 
 PASS, FAIL, SKIP = 'PASS', 'FAIL', 'SKIP'
@@ -79,6 +81,17 @@ class Kit:
             except OSError:
                 pass
         return False
+
+    def port_open(self, number):
+        """True if a program of this computer takes connections there."""
+        try:
+            socket.create_connection(('127.0.0.1', number), 1).close()
+            return True
+        except OSError:
+            return False
+
+    def now(self):
+        return time.time()
 
     def listen(self, name, seconds):
         """Frames that a board sends in this time."""
@@ -155,6 +168,8 @@ def power_board(k):
     state, heat, rails = last(frames, p.PwrState), last(frames, p.PwrThermal), last(frames, p.PwrRails)
     if not state:
         return FAIL, 'silent. Check the cable to RK-PWR and "journalctl -u rk1-powerd"'
+    if state.state == p.PowerState.SERVICE_HOLD:
+        return FAIL, f'service hold, {state.timer // 60} min left. The sensors have no power. End it with "service.py end" of the firmware RK-PWR'
     if state.state != p.PowerState.RUNNING:
         return FAIL, f'state {p.PowerState(state.state).name}'
     if state.faults:
@@ -177,8 +192,10 @@ def nav_board(k):
         return FAIL, 'silent. Check the cable to RK-NAV'
     beat, t, health = last(frames, p.Heartbeat), last(frames, p.TimeStatus), last(frames, p.NavHealth)
     imu = sum(f.type == 0x10 for f in frames) / 3
-    if beat and beat.faults:
-        return FAIL, f'faults: {names(p.NavFaults, beat.faults)}'
+    # Only rk_nav sends HOST_STATE to this board. It does not run now, so the board misses it after a minute.
+    faults = beat.faults & ~p.NavFaults.HOST_SILENT if beat else 0
+    if faults:
+        return FAIL, f'faults: {names(p.NavFaults, faults)}'
     if imu < 150:
         return FAIL, f'{imu:.0f} IMU messages per second instead of 200'
     if not t:
@@ -277,8 +294,10 @@ def pps(k):
 @check('time')
 def clocks(k):
     state = k.text('/run/rk1/time')
+    if state != 'locked' and not k.port_open(10110):
+        return FAIL, f'{state or "not ready"}, and the ROS node rk_nav does not run. Set [ros] in /etc/rk1/host.conf, or start hw.launch.py'
     if state is None:
-        return FAIL, 'rk1-time-ready has not finished. ts2phc needs PPS and the ROS node rk_nav'
+        return FAIL, 'rk1-time-ready has not finished. ts2phc needs PPS and a GNSS fix'
     code, out = k.run('chronyc', '-c', 'tracking')
     f = out.strip().split(',')
     if code or len(f) < 5:
@@ -288,7 +307,12 @@ def clocks(k):
     offset = abs(float(f[4]))
     if offset > 1e-4:
         return FAIL, f'the system clock is {offset * 1e6:.0f} us off'
-    return PASS if state == 'locked' else FAIL, f'{state}, system clock within {offset * 1e6:.1f} us' + ('' if state == 'locked' else '. The I210 clock runs without PPS')
+    if state != 'locked':
+        return FAIL, f'{state}, system clock within {offset * 1e6:.1f} us. The I210 clock runs without PPS'
+    days = rk1_time.days_left(k.now(), k.path(rk1_time.SYSTEM_LIST))
+    leap = '' if days is not None and days >= rk1_time.WARN_DAYS else \
+        f', leap second list of the system {"is missing" if days is None else f"ends in {days} days" if days >= 0 else "has ended"}, update tzdata'
+    return PASS, f'{state}, system clock within {offset * 1e6:.1f} us{leap}'
 
 
 @check('cameras')
@@ -315,6 +339,10 @@ def cameras(k):
             bad.append(f'camera {cam} ({board} link {n}): {state}, {hint}')
         else:
             up.append(cam)
+    busy = [cam for cam in up if k.in_use(f'/dev/rk_cam{cam}')]
+    if busy:
+        text = f'cameras {", ".join(map(str, busy))} are in use, so nothing was measured. Stop the ROS camera nodes, or start only hw.launch.py'
+        return (FAIL, '; '.join([*bad, text])) if bad else (SKIP, text)
     # All at the same time, because that is the load of the kit.
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         for cam, (code, out) in zip(up, pool.map(stream, up)):
@@ -356,14 +384,41 @@ def module(k):
     m = re.search(r'NV Power Mode:\s*(\S+)', out)       # output format of nvpmodel from memory
     if code or not m:
         return FAIL, 'nvpmodel does not answer'
-    conf = configparser.ConfigParser()
-    conf.read(k.path('/etc/rk1/host.conf'))
+    conf, _ = rk1_heat.read_config(k.path(rk1_heat.CONFIG))      # the check "heat" tells its mistakes
     t5000 = 'rk-car-t5000' in (k.text('/proc/device-tree/compatible') or '')
-    limit = conf.getfloat('power', 'normal_watt_t5000' if t5000 else 'normal_watt_t4000', fallback=70.0)
+    limit = rk1_heat.normal_watt(conf['power'] if conf.has_section('power') else {}, t5000)
     watt = re.search(r'(\d+)W', m[1])
     if not watt or float(watt[1]) > limit:
         return FAIL, f'power mode {m[1]} is above the {limit:.0f} W of host.conf'
     return PASS if t < 90000 else FAIL, f'{t / 1000:.0f} degC, mode {m[1]}'
+
+
+@check('heat estimate')
+def heat(k):
+    r = rk1_heat.Report.read(k.path(rk1_heat.REPORT))
+    if not r:
+        return FAIL, f'no fresh {rk1_heat.REPORT}. Look at "systemctl status rk1-powerd"'
+    if r['mistakes']:
+        return FAIL, rk1_heat.mistake_text(r['mistakes'])
+    s, text = rk1_heat.settings(k.path(rk1_heat.CONFIG)), rk1_heat.summary(r)
+    if r['drive'] is None:
+        return FAIL, 'no temperature of the drive, so nothing limits the recording. Name of the sensor: nvme'
+    if r['power'] is None:
+        return FAIL, 'no module power from the INA219 at SYS_VIN_HV'
+    hot = r['drive'] > s['drive_stop'] or (r['u11'] or 0) > s['u11_high']
+    return FAIL if hot or r['problem'] else PASS, text
+
+
+@check('inside fan')
+def fan(k):
+    # Name and file of the tachometer driver in the public sources of the vendor, pwm-tegra-tachometer.c.
+    for d in k.find('/sys/class/hwmon/hwmon*'):
+        if k.text(f'{d}/name') == 'pwm_tach':
+            rpm = k.number(f'{d}/rpm')
+            if rpm is None or rpm < 300:
+                return FAIL, 'stands still. Check the plug J15 of RK-CAR'
+            return PASS, f'{rpm:.0f} rpm'
+    return FAIL, 'no tachometer driver, load pwm-tegra-tachometer'
 
 
 @check('services')

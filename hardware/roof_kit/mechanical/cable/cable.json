@@ -4,175 +4,260 @@
   "y": -200.0,
   "z": 70.0
  },
- "hole": 40.0,
- "route_m": 1.56,
- "bundle_mm": [
-  17.6,
-  20.6,
-  41.2
- ],
+ "hole": 40.2,
+ "route_m": 1.57,
+ "bundle_mm": [17.6, 20.6, 41.2],
  "drop_v": {
-  "Battery in the trunk": {
+  "Battery in the trunk, 4.5 m": {
    "24.7 A": 0.331,
    "29.5 A": 0.386,
    "33.6 A": 0.44,
    "40.0 A": 0.537,
    "50.0 A": 0.655
   },
-  "Battery in front, 8 AWG all the way": {
-   "24.7 A": 0.537,
-   "29.5 A": 0.632,
-   "33.6 A": 0.72,
-   "40.0 A": 0.87,
-   "50.0 A": 1.072
-  },
-  "Battery in front, 25 mm2 after the split": {
-   "24.7 A": 0.447,
-   "29.5 A": 0.525,
-   "33.6 A": 0.597,
-   "40.0 A": 0.724,
-   "50.0 A": 0.889
+  "Longest cable, 6.0 m": {
+   "24.7 A": 0.42,
+   "29.5 A": 0.492,
+   "33.6 A": 0.56,
+   "40.0 A": 0.68,
+   "50.0 A": 0.833
   }
  },
+ "battery": {
+  "wires": "2 x 8 AWG for each pole, one tight bundle",
+  "max_length_m": 6.0,
+  "max_loop_uh": 4.0,
+  "loop_uh": {
+   "4.5 m": 2.24,
+   "6 m": 2.78
+  },
+  "fuse_a": {
+   "T4000": 40,
+   "T5000": 50
+  },
+  "fuse_from_post_m": 0.2,
+  "minus": "battery post"
+ },
  "lengths_mm": {
+  "W1a": [78, 130],
+  "W1b": [86, 140],
+  "W2": [100, 300],
+  "W3a": [64, 110],
+  "W3b": [111, 160],
+  "W4": [168, 220],
+  "W5": [285, 340],
+  "W6a": [196, 250],
+  "W6b": [265, 320],
+  "W7": [452, 670],
+  "W8": [372, 590],
+  "W9p": [102, 150],
+  "W9c": [18, 60],
+  "W9.0": [363, 430],
+  "W9.1": [326, 390],
+  "W9.2": [555, 630],
+  "W9.3": [181, 230],
+  "W9.4": [422, 490],
+  "W10a": [145, 200],
+  "W10b": [214, 270],
+  "W11": [332, 540],
+  "W12a": [163, 220],
+  "W12b": [347, 410],
+  "W13": [166, 220],
+  "W15.0": [201, 260],
+  "W15.1": [355, 420],
+  "W15.2": [93, 140],
+  "W15.3": [390, 450],
+  "W15.4": [547, 620],
+  "W15.5": [336, 400],
+  "W16a": [100, 150],
+  "W16b": [76, 130],
+  "W17": [176, 230]
+ },
+ "contacts": {
+  "43030-0007": 10,
+  "45750-3111": 8,
+  "105300-2100": 20,
+  "105300-1100": 18,
+  "105300-1200": 20,
+  "SSH-003T-P0.2-H": 16,
+  "50079-8000": 4
+ },
+ "pins": {
   "W1a": [
-   85,
-   130
+   ["L1", "1", "battery +", 12, ">"],
+   ["L2", "1", "battery +", 12, ">"]
   ],
   "W1b": [
-   93,
-   140
-  ],
-  "W2": [
-   100,
-   300
+   ["L3", "1", "ground", 0, "="],
+   ["L4", "1", "ground", 0, "="]
   ],
   "W3a": [
-   73,
-   120
+   ["S9", "1", "VSTBY", 5, "<"],
+   ["S3 and S8", "2", "ground", 0, "="],
+   ["S1", "3", "SVC_CAN_H", 5, "x"],
+   ["S2", "4", "SVC_CAN_L", 5, "x"],
+   ["S4", "5", "ESTOP_OUT", 5, "<"],
+   ["S5", "6", "ESTOP_RET", 5, ">"],
+   ["S7", "7", "PWR_EN", 5, ">"],
+   ["S6", "8", "IGN_SENSE", 12, ">"]
   ],
   "W3b": [
-   119,
-   170
+   ["S10", "1", "motion permitted A", 60, "x"],
+   ["S11", "2", "motion permitted B", 60, "x"]
   ],
   "W4": [
-   168,
-   220
+   ["S12", "A4 B9", "USB VBUS", 5, ">"],
+   ["S13", "A7", "USB D-", 3.3, "x"],
+   ["S14", "A6", "USB D+", 3.3, "x"],
+   ["S15", "A1", "ground", 0, "="],
+   ["S16", "shell", "screen", 0, "="]
   ],
   "W5": [
-   247,
-   300
+   ["1", "1", "23.5 V bus", 23.5, ">"],
+   ["2", "2", "-", "", ""],
+   ["3", "3", "23.5 V bus", 23.5, ">"],
+   ["4", "4", "ground", 0, "="],
+   ["5", "5", "-", "", ""],
+   ["6", "6", "ground", 0, "="]
   ],
   "W6a": [
-   222,
-   280
+   ["1", "1", "12 V cameras A", 12, ">"],
+   ["2", "2", "ground", 0, "="]
   ],
   "W6b": [
-   291,
-   350
+   ["1", "1", "12 V cameras B", 12, ">"],
+   ["2", "2", "ground", 0, "="]
   ],
   "W7": [
-   438,
-   510
+   ["1", "lidar supply -", "ground", 0, "="],
+   ["2", "lidar supply +", "lidar supply", 23.5, ">"],
+   ["3", "-", "-", "", ""],
+   ["4", "-", "-", "", ""]
   ],
   "W8": [
-   383,
-   450
+   ["1", "lidar DA+", "DA+", 0, "x"],
+   ["2", "lidar DA-", "DA-", 0, "x"],
+   ["3", "screen", "screen", 0, "="],
+   ["4", "lidar DC+", "DC+", 0, "x"],
+   ["5", "lidar DC-", "DC-", 0, "x"],
+   ["6", "lidar DB+", "DB+", 0, "x"],
+   ["7", "lidar DB-", "DB-", 0, "x"],
+   ["8", "screen", "screen", 0, "="],
+   ["9", "lidar DD+", "DD+", 0, "x"],
+   ["10", "lidar DD-", "DD-", 0, "x"]
   ],
   "W9p": [
-   103,
-   150
+   ["1", "R0 supply +", "supply R0", 23.5, ">"],
+   ["2", "R1 supply +", "supply R1", 23.5, ">"],
+   ["3", "R2 supply +", "supply R2", 23.5, ">"],
+   ["4", "R3 supply +", "supply R3", 23.5, ">"],
+   ["5", "R4 supply +", "supply R4", 23.5, ">"],
+   ["6", "R0 supply -", "ground", 0, "="],
+   ["7", "R1 supply -", "ground", 0, "="],
+   ["8", "R2 supply -", "ground", 0, "="],
+   ["9", "R3 supply -", "ground", 0, "="],
+   ["10", "R4 supply -", "ground", 0, "="],
+   ["11", "-", "-", "", ""],
+   ["12", "-", "-", "", ""]
   ],
   "W9c": [
-   19,
-   60
-  ],
-  "W9.0": [
-   292,
-   350
-  ],
-  "W9.1": [
-   275,
-   330
-  ],
-  "W9.2": [
-   541,
-   610
-  ],
-  "W9.3": [
-   149,
-   200
-  ],
-  "W9.4": [
-   400,
-   470
+   ["1", "R0 CAN_H", "R0 CAN_H", 5, "x"],
+   ["2", "R1 CAN_H", "R1 CAN_H", 5, "x"],
+   ["3", "R2 CAN_H", "R2 CAN_H", 5, "x"],
+   ["4", "R3 CAN_H", "R3 CAN_H", 5, "x"],
+   ["5", "R4 CAN_H", "R4 CAN_H", 5, "x"],
+   ["6", "R0 CAN_L", "R0 CAN_L", 5, "x"],
+   ["7", "R1 CAN_L", "R1 CAN_L", 5, "x"],
+   ["8", "R2 CAN_L", "R2 CAN_L", 5, "x"],
+   ["9", "R3 CAN_L", "R3 CAN_L", 5, "x"],
+   ["10", "R4 CAN_L", "R4 CAN_L", 5, "x"]
   ],
   "W10a": [
-   106,
-   160
+   ["1", "black", "ground", 0, "="],
+   ["2", "red", "fan supply", 23.5, ">"],
+   ["3", "yellow", "tacho", 5, "<"],
+   ["4", "brown", "PWM", 5, ">"]
   ],
   "W10b": [
-   121,
-   170
+   ["1", "black", "ground", 0, "="],
+   ["2", "red", "fan supply", 23.5, ">"],
+   ["3", "yellow", "tacho", 5, "<"],
+   ["4", "brown", "PWM", 5, ">"]
   ],
   "W11": [
-   295,
-   350
+   ["1", "1", "12 V RK-NAV", 12, ">"],
+   ["2", "2", "ground", 0, "="],
+   ["3", "3", "TX_P", 5, "<"],
+   ["4", "4", "TX_N", 5, "<"],
+   ["5", "5", "RX_P", 5, ">"],
+   ["6", "6", "RX_N", 5, ">"],
+   ["7", "7", "PPS_P", 5, "<"],
+   ["8", "8", "PPS_N", 5, "<"],
+   ["9", "9", "FSYNC_P", 5, "<"],
+   ["10", "10", "FSYNC_N", 5, "<"]
   ],
   "W12a": [
-   163,
-   220
+   ["1", "1", "FSYNC", 3.3, ">"],
+   ["2", "2", "ground", 0, "="],
+   ["3", "3, not connected", "screen", 0, "="],
+   ["4", "4", "-", "", ""]
   ],
   "W12b": [
-   347,
-   410
+   ["1", "1", "FSYNC", 3.3, ">"],
+   ["2", "2", "ground", 0, "="],
+   ["3", "3, not connected", "screen", 0, "="],
+   ["4", "4", "-", "", ""]
   ],
   "W13": [
-   152,
-   200
+   ["1", "1", "-", "", ""],
+   ["2", "2", "SUP_TX", 3.3, ">"],
+   ["3", "3", "SUP_RX", 3.3, "<"],
+   ["4", "4", "ground", 0, "="]
   ],
   "W15.0": [
-   213,
-   270
+   ["centre", "centre", "video and camera supply", 12, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W15.1": [
-   321,
-   380
+   ["centre", "centre", "video and camera supply", 12, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W15.2": [
-   271,
-   330
+   ["centre", "centre", "video and camera supply", 12, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W15.3": [
-   373,
-   440
+   ["centre", "centre", "video and camera supply", 12, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W15.4": [
-   608,
-   680
+   ["centre", "centre", "video and camera supply", 12, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W15.5": [
-   326,
-   390
+   ["centre", "centre", "video and camera supply", 12, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W16a": [
-   105,
-   160
+   ["centre", "centre", "GNSS and antenna supply", 3.3, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W16b": [
-   47,
-   90
+   ["centre", "centre", "GNSS and antenna supply", 3.3, ">"],
+   ["screen", "screen", "ground", 0, "="]
   ],
   "W17": [
-   382,
-   450
+   ["1", "black", "ground", 0, "="],
+   ["2", "red", "fan supply", 12, ">"],
+   ["3", "yellow", "tacho", 5, "<"],
+   ["4", "brown", "PWM", 5, ">"]
   ]
  },
  "view": {
   "R4, angle from its axis, middle of the radar": 73.4,
   "R4, angle from its axis, near edge of the radar": 64.7,
   "R4, half field of view": 65,
-  "R4, highest point of the cable up to clamp B inside its horizontal view, elevation": -14.0,
+  "R4, highest point of the cable up to clamp B inside its horizontal view, elevation": -13.4,
   "C3, angle of the plug from its axis": 61.1,
   "C3, half field of view": 59
  }

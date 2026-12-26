@@ -67,7 +67,7 @@ static void off(void)
     do {
         wake = board_off_wait();
         rk_iwdg_kick();
-    } while ((wake & WAKE_CAN) == 0u && !ctl_off_poll(&app.ctl));
+    } while (!ctl_off_poll(&app.ctl, (wake & WAKE_CAN) != 0u));
     NVIC_SystemReset();
 }
 

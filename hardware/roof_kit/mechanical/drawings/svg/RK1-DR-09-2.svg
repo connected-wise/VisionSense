@@ -1,0 +1,817 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>RK1-DR-09 2/3 Parts list</title>
+<style>
+@font-face{font-family:"Sheet";font-weight:400;src:url(data:font/woff;base64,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) format("woff")}
+@font-face{font-family:"Sheet";font-weight:600;src:url(data:font/woff;base64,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) format("woff")}
+text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</style><rect width="420" height="297" fill="#fff"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 287l390 0l0 -277l-390 0z" stroke="#111111" stroke-width="0.6"/>
+<path d="M68.75 290.5l0 -3.5M68.75 10l0 -3.5M117.5 290.5l0 -3.5M117.5 10l0 -3.5M166.25 290.5l0 -3.5M166.25 10l0 -3.5M215 290.5l0 -3.5M215 10l0 -3.5M263.75 290.5l0 -3.5M263.75 10l0 -3.5M312.5 290.5l0 -3.5M312.5 10l0 -3.5M361.25 290.5l0 -3.5M361.25 10l0 -3.5M16.5 240.83l3.5 0M410 240.83l3.5 0M16.5 194.67l3.5 0M410 194.67l3.5 0M16.5 148.5l3.5 0M410 148.5l3.5 0M16.5 102.33l3.5 0M410 102.33l3.5 0M16.5 56.17l3.5 0M410 56.17l3.5 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M225 287l185 0l0 -42l-185 0z" stroke="#111111" stroke-width="0.5" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M225 256l185 0M225 266.5l185 0M225 277l185 0M280 245l0 11M280 256l0 10.5M309 256l0 10.5M330 256l0 10.5M347 256l0 10.5M377 256l0 10.5M280 266.5l0 10.5M347 266.5l0 10.5M347 277l0 10" stroke="#111111" stroke-width="0.22"/>
+<path d="M24 20.88l124 0l0 -3.88l-124 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M24 17l124 0M24 20.88l124 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M24 24.75l124 0M24 28.63l124 0M24 32.5l124 0M24 36.38l124 0M24 40.26l124 0M24 44.13l124 0M24 48.01l124 0M24 51.88l124 0M24 55.76l124 0M24 59.64l124 0M24 63.51l124 0M24 67.39l124 0M24 71.26l124 0M24 75.14l124 0M24 79.02l124 0M24 82.89l124 0M24 86.77l124 0M24 90.64l124 0M24 94.52l124 0M24 98.4l124 0M24 102.27l124 0M24 106.15l124 0M24 110.02l124 0M24 113.9l124 0M24 117.78l124 0M24 121.65l124 0M24 125.53l124 0M24 129.4l124 0M24 133.28l124 0M24 137.16l124 0M24 141.03l124 0M24 144.91l124 0M24 148.78l124 0M24 152.66l124 0M24 156.54l124 0M24 160.41l124 0M24 164.29l124 0M24 168.16l124 0M24 172.04l124 0M24 175.92l124 0M24 179.79l124 0M24 183.67l124 0M24 187.54l124 0M24 191.42l124 0M24 195.3l124 0M24 199.17l124 0M24 206.16l124 0M24 210.04l124 0M24 213.91l124 0M24 217.79l124 0M24 221.66l124 0M24 225.54l124 0M24 229.42l124 0M24 233.29l124 0M24 237.17l124 0M24 241.04l124 0M24 244.92l124 0M24 248.8l124 0M24 252.67l124 0M24 256.55l124 0M24 260.42l124 0M24 264.3l124 0M24 268.18l124 0M24 272.05l124 0M24 275.93l124 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M24 279.8l124 0M24 17l0 262.8" stroke="#111111" stroke-width="0.3"/>
+<path d="M35.5 17l0 262.8M119.5 17l0 262.8M128 17l0 262.8M137 17l0 262.8" stroke="#111111" stroke-width="0.11"/>
+<path d="M148 17l0 262.8" stroke="#111111" stroke-width="0.3"/>
+<path d="M154 20.88l124 0l0 -3.88l-124 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M154 17l124 0M154 20.88l124 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M154 24.75l124 0M154 28.63l124 0M154 32.5l124 0M154 36.38l124 0M154 40.26l124 0M154 44.13l124 0M154 48.01l124 0M154 51.88l124 0M154 55.76l124 0M154 59.64l124 0M154 63.51l124 0M154 67.39l124 0M154 71.26l124 0M154 75.14l124 0M154 79.02l124 0M154 82.89l124 0M154 86.77l124 0M154 90.64l124 0M154 94.52l124 0M154 98.4l124 0M154 102.27l124 0M154 106.15l124 0M154 110.02l124 0M154 113.9l124 0M154 117.78l124 0M154 121.65l124 0M154 125.53l124 0M154 129.4l124 0M154 133.28l124 0M154 137.16l124 0M154 141.03l124 0M154 144.91l124 0M154 148.78l124 0M154 152.66l124 0M154 156.54l124 0M154 160.41l124 0M154 164.29l124 0M154 168.16l124 0M154 172.04l124 0M154 175.92l124 0M154 179.79l124 0M154 183.67l124 0M154 187.54l124 0M154 191.42l124 0M154 195.3l124 0M154 199.17l124 0M154 206.16l124 0M154 213.15l124 0M154 217.02l124 0M154 220.9l124 0M154 224.77l124 0M154 228.65l124 0M154 232.53l124 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M154 236.4l124 0M154 17l0 219.4" stroke="#111111" stroke-width="0.3"/>
+<path d="M165.5 17l0 219.4M249.5 17l0 219.4M258 17l0 219.4M267 17l0 219.4" stroke="#111111" stroke-width="0.11"/>
+<path d="M278 17l0 219.4" stroke="#111111" stroke-width="0.3"/>
+<path d="M284 20.88l124 0l0 -3.88l-124 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M284 17l124 0M284 20.88l124 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M284 24.75l124 0M284 28.63l124 0M284 32.5l124 0M284 36.38l124 0M284 40.26l124 0M284 44.13l124 0M284 48.01l124 0M284 51.88l124 0M284 55.76l124 0M284 59.64l124 0M284 63.51l124 0M284 67.39l124 0M284 71.26l124 0M284 75.14l124 0M284 79.02l124 0M284 82.89l124 0M284 86.77l124 0M284 90.64l124 0M284 94.52l124 0M284 98.4l124 0M284 102.27l124 0M284 106.15l124 0M284 110.02l124 0M284 113.9l124 0M284 117.78l124 0M284 121.65l124 0M284 125.53l124 0M284 129.4l124 0M284 133.28l124 0M284 137.16l124 0M284 141.03l124 0M284 144.91l124 0M284 148.78l124 0M284 152.66l124 0M284 159.65l124 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M284 163.52l124 0M284 17l0 146.52" stroke="#111111" stroke-width="0.3"/>
+<path d="M295.5 17l0 146.52M379.5 17l0 146.52M388 17l0 146.52M397 17l0 146.52" stroke="#111111" stroke-width="0.11"/>
+<path d="M408 17l0 146.52" stroke="#111111" stroke-width="0.3"/>
+</g>
+<text x="44.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="44.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="93.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="93.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="141.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="141.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="190.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="190.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="239.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="239.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="288.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="288.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="336.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="336.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="385.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="385.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="17.6" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="412.4" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="17.6" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="412.4" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="17.6" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="412.4" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="17.6" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="412.4" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="17.6" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="412.4" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="17.6" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="412.4" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="226.2" y="247.9" font-size="2.2" fill="#7a7a7a">Project</text>
+<text x="226.2" y="253.2" font-size="3.6" fill="#111111" class="b">VisionSense RK1 roof pod</text>
+<text x="281.2" y="247.9" font-size="2.2" fill="#7a7a7a">Title</text>
+<text x="281.2" y="253.2" font-size="4.3" fill="#111111" class="b">Parts list</text>
+<text x="226.2" y="258.9" font-size="2.2" fill="#7a7a7a">Drawing number</text>
+<text x="226.2" y="263.6" font-size="3.2" fill="#111111" class="b">RK1-DR-09</text>
+<text x="281.2" y="258.9" font-size="2.2" fill="#7a7a7a">Sheet</text>
+<text x="281.2" y="263.6" font-size="3.2" fill="#111111">2 of 3</text>
+<text x="310.2" y="258.9" font-size="2.2" fill="#7a7a7a">Revision</text>
+<text x="310.2" y="263.6" font-size="3.2" fill="#111111">A</text>
+<text x="331.2" y="258.9" font-size="2.2" fill="#7a7a7a">Size</text>
+<text x="331.2" y="263.6" font-size="3.2" fill="#111111">A3</text>
+<text x="348.2" y="258.9" font-size="2.2" fill="#7a7a7a">Date</text>
+<text x="348.2" y="263.6" font-size="3.2" fill="#111111">2026-12-25</text>
+<text x="378.2" y="258.9" font-size="2.2" fill="#7a7a7a">Main scale</text>
+<text x="378.2" y="263.6" font-size="3.2" fill="#111111">none</text>
+<text x="226.2" y="269.4" font-size="2.2" fill="#7a7a7a">Status</text>
+<text x="226.2" y="274.1" font-size="3.4" fill="#b3261e" class="b">NOT RELEASED, NOT BUILT</text>
+<text x="281.2" y="269.4" font-size="2.2" fill="#7a7a7a">General tolerances</text>
+<text x="281.2" y="274.1" font-size="3" fill="#111111">ISO 2768-mK, dimensions in mm</text>
+<text x="348.2" y="269.4" font-size="2.2" fill="#7a7a7a">Edges</text>
+<text x="348.2" y="274.1" font-size="3" fill="#111111">broken 0.2 to 0.5, no burrs</text>
+<text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
+<text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-000 pod with rails</text>
+<text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 53e11a9d</text>
+<text x="24.9" y="19.68" font-size="2.55" fill="#111111" class="b">RK1-</text>
+<text x="36.4" y="19.68" font-size="2.55" fill="#111111" class="b">Name</text>
+<text x="123.75" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Qty</text>
+<text x="132.5" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Step</text>
+<text x="142.5" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Sheet</text>
+<text x="24.9" y="23.55" font-size="2.55" fill="#111111" class="b">101</text>
+<text x="36.4" y="23.55" font-size="2.55" fill="#111111">Housing</text>
+<text x="123.75" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="142.5" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">03</text>
+<text x="24.9" y="27.43" font-size="2.55" fill="#111111" class="b">102</text>
+<text x="36.4" y="27.43" font-size="2.55" fill="#111111">Lid with fins</text>
+<text x="123.75" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="142.5" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">04</text>
+<text x="24.9" y="31.31" font-size="2.55" fill="#111111" class="b">103</text>
+<text x="36.4" y="31.31" font-size="2.55" fill="#111111">Cover sheet with side sheets</text>
+<text x="123.75" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="142.5" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="35.18" font-size="2.55" fill="#111111" class="b">104</text>
+<text x="36.4" y="35.18" font-size="2.55" fill="#111111">Lidar post</text>
+<text x="123.75" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="132.5" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="142.5" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="39.06" font-size="2.55" fill="#111111" class="b">105</text>
+<text x="36.4" y="39.06" font-size="2.55" fill="#111111">Lidar plate with collar</text>
+<text x="123.75" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">16</text>
+<text x="142.5" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="42.93" font-size="2.55" fill="#111111" class="b">106</text>
+<text x="36.4" y="42.93" font-size="2.55" fill="#111111">Antenna plate</text>
+<text x="123.75" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="142.5" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="46.81" font-size="2.55" fill="#111111" class="b">107</text>
+<text x="36.4" y="46.81" font-size="2.55" fill="#111111">RK-NAV cup</text>
+<text x="123.75" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="142.5" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="50.69" font-size="2.55" fill="#111111" class="b">108</text>
+<text x="36.4" y="50.69" font-size="2.55" fill="#111111">RK-NAV cover</text>
+<text x="123.75" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="142.5" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="54.56" font-size="2.55" fill="#111111" class="b">109</text>
+<text x="36.4" y="54.56" font-size="2.55" fill="#111111">Dome post</text>
+<text x="123.75" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="132.5" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="142.5" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="58.44" font-size="2.55" fill="#111111" class="b">110</text>
+<text x="36.4" y="58.44" font-size="2.55" fill="#111111">Dome</text>
+<text x="123.75" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">17</text>
+<text x="142.5" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">05</text>
+<text x="24.9" y="62.31" font-size="2.55" fill="#111111" class="b">111</text>
+<text x="36.4" y="62.31" font-size="2.55" fill="#111111">Intake mesh with frame</text>
+<text x="123.75" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="142.5" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="66.19" font-size="2.55" fill="#111111" class="b">112</text>
+<text x="36.4" y="66.19" font-size="2.55" fill="#111111">Spacer below the cover sheet</text>
+<text x="123.75" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="132.5" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="142.5" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="70.07" font-size="2.55" fill="#111111" class="b">113</text>
+<text x="36.4" y="70.07" font-size="2.55" fill="#111111">Spacer below the antenna plate</text>
+<text x="123.75" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="132.5" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="142.5" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="73.94" font-size="2.55" fill="#111111" class="b">114</text>
+<text x="36.4" y="73.94" font-size="2.55" fill="#111111">Cap for a dome screw</text>
+<text x="123.75" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="132.5" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">17</text>
+<text x="142.5" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">05</text>
+<text x="24.9" y="77.82" font-size="2.55" fill="#111111" class="b">115</text>
+<text x="36.4" y="77.82" font-size="2.55" fill="#111111">Seam strip</text>
+<text x="123.75" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="142.5" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="81.69" font-size="2.55" fill="#111111" class="b">116</text>
+<text x="36.4" y="81.69" font-size="2.55" fill="#111111">Camera holder 4 degrees</text>
+<text x="123.75" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="142.5" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="85.57" font-size="2.55" fill="#111111" class="b">117</text>
+<text x="36.4" y="85.57" font-size="2.55" fill="#111111">Camera holder 0 degrees</text>
+<text x="123.75" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="142.5" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="89.45" font-size="2.55" fill="#111111" class="b">118</text>
+<text x="36.4" y="89.45" font-size="2.55" fill="#111111">Camera holder 12 degrees</text>
+<text x="123.75" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="142.5" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="93.32" font-size="2.55" fill="#111111" class="b">119</text>
+<text x="36.4" y="93.32" font-size="2.55" fill="#111111">Camera window</text>
+<text x="123.75" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="132.5" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="142.5" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="97.2" font-size="2.55" fill="#111111" class="b">121</text>
+<text x="36.4" y="97.2" font-size="2.55" fill="#111111">Cap of a front camera well with dome post</text>
+<text x="123.75" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">14</text>
+<text x="142.5" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="101.07" font-size="2.55" fill="#111111" class="b">122</text>
+<text x="36.4" y="101.07" font-size="2.55" fill="#111111">Cap of a rear camera well with dome post</text>
+<text x="123.75" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">14</text>
+<text x="142.5" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="104.95" font-size="2.55" fill="#111111" class="b">123</text>
+<text x="36.4" y="104.95" font-size="2.55" fill="#111111">Cap of a side camera well</text>
+<text x="123.75" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">14</text>
+<text x="142.5" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="108.83" font-size="2.55" fill="#111111" class="b">124</text>
+<text x="36.4" y="108.83" font-size="2.55" fill="#111111">Light baffle on the lens</text>
+<text x="123.75" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="132.5" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="24.9" y="112.7" font-size="2.55" fill="#111111" class="b">126</text>
+<text x="36.4" y="112.7" font-size="2.55" fill="#111111">Carrier of the front radar</text>
+<text x="123.75" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="142.5" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="116.58" font-size="2.55" fill="#111111" class="b">127</text>
+<text x="36.4" y="116.58" font-size="2.55" fill="#111111">Carrier of a corner radar</text>
+<text x="123.75" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="132.5" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="142.5" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="120.45" font-size="2.55" fill="#111111" class="b">128</text>
+<text x="36.4" y="120.45" font-size="2.55" fill="#111111">Fan shroud</text>
+<text x="123.75" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="142.5" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="124.33" font-size="2.55" fill="#111111" class="b">129</text>
+<text x="36.4" y="124.33" font-size="2.55" fill="#111111">Rear grille</text>
+<text x="123.75" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="142.5" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="128.21" font-size="2.55" fill="#111111" class="b">131</text>
+<text x="36.4" y="128.21" font-size="2.55" fill="#111111">Camera shelf A</text>
+<text x="123.75" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="142.5" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="132.08" font-size="2.55" fill="#111111" class="b">132</text>
+<text x="36.4" y="132.08" font-size="2.55" fill="#111111">Camera shelf B</text>
+<text x="123.75" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="142.5" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">08</text>
+<text x="24.9" y="135.96" font-size="2.55" fill="#111111" class="b">133</text>
+<text x="36.4" y="135.96" font-size="2.55" fill="#111111">Spacer between RK-NET and RK-CAR</text>
+<text x="123.75" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">3</text>
+<text x="142.5" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">06</text>
+<text x="24.9" y="139.83" font-size="2.55" fill="#111111" class="b">134</text>
+<text x="36.4" y="139.83" font-size="2.55" fill="#111111">Plug in the cover sheet</text>
+<text x="123.75" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">5</text>
+<text x="132.5" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="142.5" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="24.9" y="143.71" font-size="2.55" fill="#111111" class="b">135</text>
+<text x="36.4" y="143.71" font-size="2.55" fill="#111111">Word mark, left</text>
+<text x="123.75" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="24.9" y="147.59" font-size="2.55" fill="#111111" class="b">136</text>
+<text x="36.4" y="147.59" font-size="2.55" fill="#111111">Word mark, right</text>
+<text x="123.75" y="147.59" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="147.59" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="24.9" y="151.46" font-size="2.55" fill="#111111" class="b">137</text>
+<text x="36.4" y="151.46" font-size="2.55" fill="#111111">Type plate</text>
+<text x="123.75" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="24.9" y="155.34" font-size="2.55" fill="#111111" class="b">138</text>
+<text x="36.4" y="155.34" font-size="2.55" fill="#111111">Laminate of the lever shoe</text>
+<text x="123.75" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="142.5" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="159.21" font-size="2.55" fill="#111111" class="b">139</text>
+<text x="36.4" y="159.21" font-size="2.55" fill="#111111">Steel cap of the lever shoe</text>
+<text x="123.75" y="159.21" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="159.21" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="142.5" y="159.21" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="163.09" font-size="2.55" fill="#111111" class="b">140</text>
+<text x="36.4" y="163.09" font-size="2.55" fill="#111111">Lid seal</text>
+<text x="123.75" y="163.09" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="163.09" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="142.5" y="163.09" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="166.97" font-size="2.55" fill="#111111" class="b">141</text>
+<text x="36.4" y="166.97" font-size="2.55" fill="#111111">Seal of a well cap</text>
+<text x="123.75" y="166.97" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="132.5" y="166.97" font-size="2.55" fill="#111111" text-anchor="middle">14</text>
+<text x="24.9" y="170.84" font-size="2.55" fill="#111111" class="b">142</text>
+<text x="36.4" y="170.84" font-size="2.55" fill="#111111">Glue bead of a window</text>
+<text x="123.75" y="170.84" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="132.5" y="170.84" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="24.9" y="174.72" font-size="2.55" fill="#111111" class="b">143</text>
+<text x="36.4" y="174.72" font-size="2.55" fill="#111111">Gap pads P1 to P14</text>
+<text x="123.75" y="174.72" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="174.72" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="142.5" y="174.72" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="178.59" font-size="2.55" fill="#111111" class="b">144</text>
+<text x="36.4" y="178.59" font-size="2.55" fill="#111111">Seal of the connector</text>
+<text x="123.75" y="178.59" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="178.59" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="142.5" y="178.59" font-size="2.55" fill="#111111" text-anchor="middle">(10)</text>
+<text x="24.9" y="182.47" font-size="2.55" fill="#111111" class="b">145</text>
+<text x="36.4" y="182.47" font-size="2.55" fill="#111111">Rubber pad below a radar</text>
+<text x="123.75" y="182.47" font-size="2.55" fill="#111111" text-anchor="middle">5</text>
+<text x="132.5" y="182.47" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="142.5" y="182.47" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="24.9" y="186.35" font-size="2.55" fill="#111111" class="b">146</text>
+<text x="36.4" y="186.35" font-size="2.55" fill="#111111">Foam in the trough below the fan shroud, set of 2</text>
+<text x="123.75" y="186.35" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="186.35" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="24.9" y="190.22" font-size="2.55" fill="#111111" class="b">147</text>
+<text x="36.4" y="190.22" font-size="2.55" fill="#111111">Tape below an antenna, set of 4</text>
+<text x="123.75" y="190.22" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="190.22" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="24.9" y="194.1" font-size="2.55" fill="#111111" class="b">148</text>
+<text x="36.4" y="194.1" font-size="2.55" fill="#111111">Clamp spring of a camera</text>
+<text x="123.75" y="194.1" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="132.5" y="194.1" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="24.9" y="197.97" font-size="2.55" fill="#111111" class="b">149</text>
+<text x="36.4" y="197.97" font-size="2.55" fill="#111111">Shim below the lever shoe, set of 0.05, 0.1, 0.1 and 0.2 mm</text>
+<text x="123.75" y="197.97" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="24.9" y="201.85" font-size="2.55" fill="#111111" class="b">150</text>
+<text x="36.4" y="201.85" font-size="2.55" fill="#111111">Shim plate 98 x 84 x 0.5 mm over the module, used when the gel gap is</text>
+<text x="36.4" y="204.96" font-size="2.55" fill="#111111">above 1.5 mm</text>
+<text x="123.75" y="201.85" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="24.9" y="208.84" font-size="2.55" fill="#111111" class="b">201</text>
+<text x="36.4" y="208.84" font-size="2.55" fill="#111111">Rail</text>
+<text x="123.75" y="208.84" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="208.84" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="208.84" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="212.71" font-size="2.55" fill="#111111" class="b">202</text>
+<text x="36.4" y="212.71" font-size="2.55" fill="#111111">Clamp over the rail</text>
+<text x="123.75" y="212.71" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="132.5" y="212.71" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="212.71" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="216.59" font-size="2.55" fill="#111111" class="b">203L</text>
+<text x="36.4" y="216.59" font-size="2.55" fill="#111111">Front hook, left</text>
+<text x="123.75" y="216.59" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="216.59" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="216.59" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="220.46" font-size="2.55" fill="#111111" class="b">203R</text>
+<text x="36.4" y="220.46" font-size="2.55" fill="#111111">Front hook, right</text>
+<text x="123.75" y="220.46" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="220.46" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="220.46" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="224.34" font-size="2.55" fill="#111111" class="b">204</text>
+<text x="36.4" y="224.34" font-size="2.55" fill="#111111">Liner of a hook, set of 4 pieces</text>
+<text x="123.75" y="224.34" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="224.34" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="224.34" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="228.22" font-size="2.55" fill="#111111" class="b">205L</text>
+<text x="36.4" y="228.22" font-size="2.55" fill="#111111">Rear stop, left</text>
+<text x="123.75" y="228.22" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="228.22" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="228.22" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="232.09" font-size="2.55" fill="#111111" class="b">205R</text>
+<text x="36.4" y="232.09" font-size="2.55" fill="#111111">Rear stop, right</text>
+<text x="123.75" y="232.09" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="232.09" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="232.09" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="235.97" font-size="2.55" fill="#111111" class="b">206</text>
+<text x="36.4" y="235.97" font-size="2.55" fill="#111111">Liner of a rear stop</text>
+<text x="123.75" y="235.97" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="235.97" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="235.97" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="239.84" font-size="2.55" fill="#111111" class="b">207L</text>
+<text x="36.4" y="239.84" font-size="2.55" fill="#111111">Lever base, left</text>
+<text x="123.75" y="239.84" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="239.84" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="239.84" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="243.72" font-size="2.55" fill="#111111" class="b">207R</text>
+<text x="36.4" y="243.72" font-size="2.55" fill="#111111">Lever base, right</text>
+<text x="123.75" y="243.72" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="243.72" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="243.72" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="247.6" font-size="2.55" fill="#111111" class="b">208</text>
+<text x="36.4" y="247.6" font-size="2.55" fill="#111111">Lever pin 10 mm</text>
+<text x="123.75" y="247.6" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="247.6" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="247.6" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="251.47" font-size="2.55" fill="#111111" class="b">209</text>
+<text x="36.4" y="251.47" font-size="2.55" fill="#111111">Cam</text>
+<text x="123.75" y="251.47" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="251.47" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="251.47" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="255.35" font-size="2.55" fill="#111111" class="b">210L</text>
+<text x="36.4" y="255.35" font-size="2.55" fill="#111111">Lever, left</text>
+<text x="123.75" y="255.35" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="255.35" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="255.35" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="259.22" font-size="2.55" fill="#111111" class="b">210R</text>
+<text x="36.4" y="259.22" font-size="2.55" fill="#111111">Lever, right</text>
+<text x="123.75" y="259.22" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="259.22" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="259.22" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="263.1" font-size="2.55" fill="#111111" class="b">211L</text>
+<text x="36.4" y="263.1" font-size="2.55" fill="#111111">Lever catch, left</text>
+<text x="123.75" y="263.1" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="263.1" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="263.1" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="266.98" font-size="2.55" fill="#111111" class="b">211R</text>
+<text x="36.4" y="266.98" font-size="2.55" fill="#111111">Lever catch, right</text>
+<text x="123.75" y="266.98" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="266.98" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="266.98" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="270.85" font-size="2.55" fill="#111111" class="b">212</text>
+<text x="36.4" y="270.85" font-size="2.55" fill="#111111">Stop pin 6 mm</text>
+<text x="123.75" y="270.85" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="270.85" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="270.85" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="274.73" font-size="2.55" fill="#111111" class="b">214</text>
+<text x="36.4" y="274.73" font-size="2.55" fill="#111111">Rear tie</text>
+<text x="123.75" y="274.73" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="132.5" y="274.73" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="274.73" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="24.9" y="278.6" font-size="2.55" fill="#111111" class="b">215</text>
+<text x="36.4" y="278.6" font-size="2.55" fill="#111111">End plate of the tie</text>
+<text x="123.75" y="278.6" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="132.5" y="278.6" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="142.5" y="278.6" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="19.68" font-size="2.55" fill="#111111" class="b">RK1-</text>
+<text x="166.4" y="19.68" font-size="2.55" fill="#111111" class="b">Name</text>
+<text x="253.75" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Qty</text>
+<text x="262.5" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Step</text>
+<text x="272.5" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Sheet</text>
+<text x="154.9" y="23.55" font-size="2.55" fill="#111111" class="b">216</text>
+<text x="166.4" y="23.55" font-size="2.55" fill="#111111">Insulation below the end plate</text>
+<text x="253.75" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="27.43" font-size="2.55" fill="#111111" class="b">217</text>
+<text x="166.4" y="27.43" font-size="2.55" fill="#111111">Rear catch hook</text>
+<text x="253.75" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="31.31" font-size="2.55" fill="#111111" class="b">218</text>
+<text x="166.4" y="31.31" font-size="2.55" fill="#111111">Release tab</text>
+<text x="253.75" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="35.18" font-size="2.55" fill="#111111" class="b">219</text>
+<text x="166.4" y="35.18" font-size="2.55" fill="#111111">Rubber pad</text>
+<text x="253.75" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="39.06" font-size="2.55" fill="#111111" class="b">220</text>
+<text x="166.4" y="39.06" font-size="2.55" fill="#111111">Rail end cap</text>
+<text x="253.75" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="262.5" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">(07)</text>
+<text x="154.9" y="42.93" font-size="2.55" fill="#111111" class="b">221</text>
+<text x="166.4" y="42.93" font-size="2.55" fill="#111111">Sleeve in the rail</text>
+<text x="253.75" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">16</text>
+<text x="262.5" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="46.81" font-size="2.55" fill="#111111" class="b">222</text>
+<text x="166.4" y="46.81" font-size="2.55" fill="#111111">Cable clamp</text>
+<text x="253.75" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">(07)</text>
+<text x="154.9" y="50.69" font-size="2.55" fill="#111111" class="b">223</text>
+<text x="166.4" y="50.69" font-size="2.55" fill="#111111">Spring and pin of the rear catch</text>
+<text x="253.75" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">(07)</text>
+<text x="154.9" y="54.56" font-size="2.55" fill="#111111" class="b">224</text>
+<text x="166.4" y="54.56" font-size="2.55" fill="#111111">Setting gauge for the rails</text>
+<text x="253.75" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="272.5" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="58.44" font-size="2.55" fill="#111111" class="b">225</text>
+<text x="166.4" y="58.44" font-size="2.55" fill="#111111">Shim of a rear stop, 0.5 mm nominal</text>
+<text x="253.75" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="62.31" font-size="2.55" fill="#111111" class="b">226</text>
+<text x="166.4" y="62.31" font-size="2.55" fill="#111111">Carrying grip, plate</text>
+<text x="253.75" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="272.5" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="66.19" font-size="2.55" fill="#111111" class="b">227</text>
+<text x="166.4" y="66.19" font-size="2.55" fill="#111111">Rubber below a grip, set of 2</text>
+<text x="253.75" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="272.5" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">(07)</text>
+<text x="154.9" y="70.07" font-size="2.55" fill="#111111" class="b">228</text>
+<text x="166.4" y="70.07" font-size="2.55" fill="#111111">Shims for a rear stop, set of 0.1, 0.2 and 0.5 mm</text>
+<text x="253.75" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="272.5" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">07</text>
+<text x="154.9" y="73.94" font-size="2.55" fill="#111111" class="b">301</text>
+<text x="166.4" y="73.94" font-size="2.55" fill="#111111">Lidar OS1</text>
+<text x="253.75" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">16</text>
+<text x="272.5" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="77.82" font-size="2.55" fill="#111111" class="b">302</text>
+<text x="166.4" y="77.82" font-size="2.55" fill="#111111">Front radar</text>
+<text x="253.75" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="272.5" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="81.69" font-size="2.55" fill="#111111" class="b">303</text>
+<text x="166.4" y="81.69" font-size="2.55" fill="#111111">Corner radar</text>
+<text x="253.75" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="262.5" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="272.5" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="85.57" font-size="2.55" fill="#111111" class="b">304</text>
+<text x="166.4" y="85.57" font-size="2.55" fill="#111111">Plug of a radar, angled type needed</text>
+<text x="253.75" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">5</text>
+<text x="262.5" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="154.9" y="89.45" font-size="2.55" fill="#111111" class="b">305</text>
+<text x="166.4" y="89.45" font-size="2.55" fill="#111111">Camera with lens</text>
+<text x="253.75" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="262.5" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="272.5" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="93.32" font-size="2.55" fill="#111111" class="b">306</text>
+<text x="166.4" y="93.32" font-size="2.55" fill="#111111">Angled coax jack at the camera, FAKRA code Z</text>
+<text x="253.75" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="262.5" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="154.9" y="97.2" font-size="2.55" fill="#111111" class="b">307</text>
+<text x="166.4" y="97.2" font-size="2.55" fill="#111111">Antenna for satellite navigation</text>
+<text x="253.75" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="272.5" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="101.07" font-size="2.55" fill="#111111" class="b">308</text>
+<text x="166.4" y="101.07" font-size="2.55" fill="#111111">Main fan 80 x 80 x 25 mm</text>
+<text x="253.75" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="272.5" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="104.95" font-size="2.55" fill="#111111" class="b">309</text>
+<text x="166.4" y="104.95" font-size="2.55" fill="#111111">Inside fan 60 x 60 x 25 mm</text>
+<text x="253.75" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="272.5" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="108.83" font-size="2.55" fill="#111111" class="b">310</text>
+<text x="166.4" y="108.83" font-size="2.55" fill="#111111">Connector for the car</text>
+<text x="253.75" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="272.5" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="154.9" y="112.7" font-size="2.55" fill="#111111" class="b">311</text>
+<text x="166.4" y="112.7" font-size="2.55" fill="#111111">Plug of the car cable</text>
+<text x="253.75" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">18</text>
+<text x="272.5" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="154.9" y="116.58" font-size="2.55" fill="#111111" class="b">312</text>
+<text x="166.4" y="116.58" font-size="2.55" fill="#111111">Car cable</text>
+<text x="253.75" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">18</text>
+<text x="272.5" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="154.9" y="120.45" font-size="2.55" fill="#111111" class="b">313</text>
+<text x="166.4" y="120.45" font-size="2.55" fill="#111111">Cable gland M12 x 1.5 for 3 to 6.5 mm</text>
+<text x="253.75" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="262.5" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="272.5" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="124.33" font-size="2.55" fill="#111111" class="b">314</text>
+<text x="166.4" y="124.33" font-size="2.55" fill="#111111">Cable gland M16 x 1.5</text>
+<text x="253.75" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="272.5" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="128.21" font-size="2.55" fill="#111111" class="b">315</text>
+<text x="166.4" y="128.21" font-size="2.55" fill="#111111">Cable gland M16 x 1.5 with insert for two cables</text>
+<text x="253.75" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="132.08" font-size="2.55" fill="#111111" class="b">316</text>
+<text x="166.4" y="132.08" font-size="2.55" fill="#111111">Pressure equalising membrane M12 x 1.5</text>
+<text x="253.75" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="135.96" font-size="2.55" fill="#111111" class="b">317</text>
+<text x="166.4" y="135.96" font-size="2.55" fill="#111111">Plug pair of a fan, sealed, M8, 4 ways</text>
+<text x="253.75" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="154.9" y="139.83" font-size="2.55" fill="#111111" class="b">318</text>
+<text x="166.4" y="139.83" font-size="2.55" fill="#111111">Threaded insert M4 x 6 for plastic</text>
+<text x="253.75" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="262.5" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="154.9" y="143.71" font-size="2.55" fill="#111111" class="b">319</text>
+<text x="166.4" y="143.71" font-size="2.55" fill="#111111">T-bolt M8 x 30 with 60 mm nut, washer, lock nut</text>
+<text x="253.75" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="262.5" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="272.5" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="147.59" font-size="2.55" fill="#111111" class="b">320</text>
+<text x="166.4" y="147.59" font-size="2.55" fill="#111111">Rivet nuts M6 and M5, stainless</text>
+<text x="253.75" y="147.59" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="147.59" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="154.9" y="151.46" font-size="2.55" fill="#111111" class="b">321</text>
+<text x="166.4" y="151.46" font-size="2.55" fill="#111111">Sling 25 mm polyester, 20 kN, with snap hook and slide buckle</text>
+<text x="253.75" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">18</text>
+<text x="272.5" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="155.34" font-size="2.55" fill="#111111" class="b">322</text>
+<text x="166.4" y="155.34" font-size="2.55" fill="#111111">Coax of a camera, 3.2 mm, both ends FAKRA</text>
+<text x="253.75" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="262.5" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="272.5" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="159.21" font-size="2.55" fill="#111111" class="b">323</text>
+<text x="166.4" y="159.21" font-size="2.55" fill="#111111">Flat cable 50 ways, 0.5 mm, 50 mm, contacts on opposite sides</text>
+<text x="253.75" y="159.21" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="159.21" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="154.9" y="163.09" font-size="2.55" fill="#111111" class="b">324</text>
+<text x="166.4" y="163.09" font-size="2.55" fill="#111111">Lidar cable</text>
+<text x="253.75" y="163.09" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="163.09" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="272.5" y="163.09" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="166.97" font-size="2.55" fill="#111111" class="b">325</text>
+<text x="166.4" y="166.97" font-size="2.55" fill="#111111">Cable of RK-NAV</text>
+<text x="253.75" y="166.97" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="166.97" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="272.5" y="166.97" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="170.84" font-size="2.55" fill="#111111" class="b">326</text>
+<text x="166.4" y="170.84" font-size="2.55" fill="#111111">Antenna cable, part of the antenna</text>
+<text x="253.75" y="170.84" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="262.5" y="170.84" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="154.9" y="174.72" font-size="2.55" fill="#111111" class="b">327</text>
+<text x="166.4" y="174.72" font-size="2.55" fill="#111111">Angled SMA plug, 13 mm high</text>
+<text x="253.75" y="174.72" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="174.72" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="154.9" y="178.59" font-size="2.55" fill="#111111" class="b">328</text>
+<text x="166.4" y="178.59" font-size="2.55" fill="#111111">Base for cable ties</text>
+<text x="253.75" y="178.59" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="262.5" y="178.59" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="182.47" font-size="2.55" fill="#111111" class="b">329</text>
+<text x="166.4" y="182.47" font-size="2.55" fill="#111111">Earth stud M5 x 20 with two nuts</text>
+<text x="253.75" y="182.47" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="182.47" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="186.35" font-size="2.55" fill="#111111" class="b">330</text>
+<text x="166.4" y="186.35" font-size="2.55" fill="#111111">Spacer M2.5, 8 mm, comes with the carrier</text>
+<text x="253.75" y="186.35" font-size="2.55" fill="#111111" text-anchor="middle">5</text>
+<text x="262.5" y="186.35" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="272.5" y="186.35" font-size="2.55" fill="#111111" text-anchor="middle">(09)</text>
+<text x="154.9" y="190.22" font-size="2.55" fill="#111111" class="b">331</text>
+<text x="166.4" y="190.22" font-size="2.55" fill="#111111">Heat gel, 7.5 W/mK or more</text>
+<text x="253.75" y="190.22" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="190.22" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="272.5" y="190.22" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="194.1" font-size="2.55" fill="#111111" class="b">332</text>
+<text x="166.4" y="194.1" font-size="2.55" fill="#111111">Dowel pin 3 x 8 mm for a camera holder</text>
+<text x="253.75" y="194.1" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="262.5" y="194.1" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="197.97" font-size="2.55" fill="#111111" class="b">333</text>
+<text x="166.4" y="197.97" font-size="2.55" fill="#111111">Stud M2.5 x 12 in the spacer below the SFP cage</text>
+<text x="253.75" y="197.97" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="197.97" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="154.9" y="201.85" font-size="2.55" fill="#111111" class="b">334</text>
+<text x="166.4" y="201.85" font-size="2.55" fill="#111111">Hexagon spacer M3 x 20 with stud 6 mm, stainless, for the covered</text>
+<text x="166.4" y="204.96" font-size="2.55" fill="#111111">corner of RK-PWR</text>
+<text x="253.75" y="201.85" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="201.85" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="154.9" y="208.84" font-size="2.55" fill="#111111" class="b">335</text>
+<text x="166.4" y="208.84" font-size="2.55" fill="#111111">Cable of a radar, sheath sealed and cut behind the gland, four single</text>
+<text x="166.4" y="211.95" font-size="2.55" fill="#111111">wires to the plug</text>
+<text x="253.75" y="208.84" font-size="2.55" fill="#111111" text-anchor="middle">5</text>
+<text x="262.5" y="208.84" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="154.9" y="215.82" font-size="2.55" fill="#111111" class="b">336</text>
+<text x="166.4" y="215.82" font-size="2.55" fill="#111111">Stud M2.5 x 10 in the covered floor boss of RK-NET</text>
+<text x="253.75" y="215.82" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="215.82" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="219.7" font-size="2.55" fill="#111111" class="b">337</text>
+<text x="166.4" y="219.7" font-size="2.55" fill="#111111">Plug screw M8 x 10 with seal in the threads of the grips, 5 Nm</text>
+<text x="253.75" y="219.7" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="262.5" y="219.7" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="154.9" y="223.58" font-size="2.55" fill="#111111" class="b">338</text>
+<text x="166.4" y="223.58" font-size="2.55" fill="#111111">Bow handle, 120 mm between the screws</text>
+<text x="253.75" y="223.58" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="272.5" y="223.58" font-size="2.55" fill="#111111" text-anchor="middle">(07)</text>
+<text x="154.9" y="227.45" font-size="2.55" fill="#111111" class="b">401</text>
+<text x="166.4" y="227.45" font-size="2.55" fill="#111111">RK-CAR with module</text>
+<text x="253.75" y="227.45" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="227.45" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="272.5" y="227.45" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="231.33" font-size="2.55" fill="#111111" class="b">402</text>
+<text x="166.4" y="231.33" font-size="2.55" fill="#111111">RK-NET</text>
+<text x="253.75" y="231.33" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="231.33" font-size="2.55" fill="#111111" text-anchor="middle">3</text>
+<text x="272.5" y="231.33" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="154.9" y="235.2" font-size="2.55" fill="#111111" class="b">403</text>
+<text x="166.4" y="235.2" font-size="2.55" fill="#111111">RK-PWR</text>
+<text x="253.75" y="235.2" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="262.5" y="235.2" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="272.5" y="235.2" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="284.9" y="19.68" font-size="2.55" fill="#111111" class="b">RK1-</text>
+<text x="296.4" y="19.68" font-size="2.55" fill="#111111" class="b">Name</text>
+<text x="383.75" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Qty</text>
+<text x="392.5" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Step</text>
+<text x="402.5" y="19.68" font-size="2.55" fill="#111111" text-anchor="middle" class="b">Sheet</text>
+<text x="284.9" y="23.55" font-size="2.55" fill="#111111" class="b">404</text>
+<text x="296.4" y="23.55" font-size="2.55" fill="#111111">RK-CAM4</text>
+<text x="383.75" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="392.5" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">7</text>
+<text x="402.5" y="23.55" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="284.9" y="27.43" font-size="2.55" fill="#111111" class="b">405</text>
+<text x="296.4" y="27.43" font-size="2.55" fill="#111111">RK-NAV</text>
+<text x="383.75" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="392.5" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="402.5" y="27.43" font-size="2.55" fill="#111111" text-anchor="middle">(02)</text>
+<text x="284.9" y="31.31" font-size="2.55" fill="#111111" class="b">501</text>
+<text x="296.4" y="31.31" font-size="2.55" fill="#111111">ISO 4762 M3 x 8, RK-PWR on its bosses</text>
+<text x="383.75" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">7</text>
+<text x="392.5" y="31.31" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="284.9" y="35.18" font-size="2.55" fill="#111111" class="b">502</text>
+<text x="296.4" y="35.18" font-size="2.55" fill="#111111">ISO 4762 M2.5 x 8, RK-NET on its bosses</text>
+<text x="383.75" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">3</text>
+<text x="392.5" y="35.18" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="284.9" y="39.06" font-size="2.55" fill="#111111" class="b">503</text>
+<text x="296.4" y="39.06" font-size="2.55" fill="#111111">ISO 4762 M2 x 16, RK-CAR through its 8 mm spacers</text>
+<text x="383.75" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="39.06" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="284.9" y="42.93" font-size="2.55" fill="#111111" class="b">504</text>
+<text x="296.4" y="42.93" font-size="2.55" fill="#111111">ISO 4762 M2.5 x 6, RK-CAR on the spacer above RK-NET</text>
+<text x="383.75" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="392.5" y="42.93" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="284.9" y="46.81" font-size="2.55" fill="#111111" class="b">505</text>
+<text x="296.4" y="46.81" font-size="2.55" fill="#111111">DIN 7984 M3 x 8, camera shelves on their bosses</text>
+<text x="383.75" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="46.81" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="284.9" y="50.69" font-size="2.55" fill="#111111" class="b">506</text>
+<text x="296.4" y="50.69" font-size="2.55" fill="#111111">ISO 4762 M4 x 35, inside fan</text>
+<text x="383.75" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="50.69" font-size="2.55" fill="#111111" text-anchor="middle">6</text>
+<text x="284.9" y="54.56" font-size="2.55" fill="#111111" class="b">507</text>
+<text x="296.4" y="54.56" font-size="2.55" fill="#111111">ISO 4762 M3 x 6, camera boards</text>
+<text x="383.75" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="54.56" font-size="2.55" fill="#111111" text-anchor="middle">7</text>
+<text x="284.9" y="58.44" font-size="2.55" fill="#111111" class="b">508</text>
+<text x="296.4" y="58.44" font-size="2.55" fill="#111111">DIN 7984 M3 x 6, bases for cable ties</text>
+<text x="383.75" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="392.5" y="58.44" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="284.9" y="62.31" font-size="2.55" fill="#111111" class="b">509</text>
+<text x="296.4" y="62.31" font-size="2.55" fill="#111111">ISO 4762 M2.5 x 8, camera holders in the wells</text>
+<text x="383.75" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="392.5" y="62.31" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="284.9" y="66.19" font-size="2.55" fill="#111111" class="b">510</text>
+<text x="296.4" y="66.19" font-size="2.55" fill="#111111">ISO 7380-1 M2 x 3, clamp spring of a camera</text>
+<text x="383.75" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="392.5" y="66.19" font-size="2.55" fill="#111111" text-anchor="middle">9</text>
+<text x="284.9" y="70.07" font-size="2.55" fill="#111111" class="b">511</text>
+<text x="296.4" y="70.07" font-size="2.55" fill="#111111">ISO 4762 M4 x 12, lid</text>
+<text x="383.75" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">22</text>
+<text x="392.5" y="70.07" font-size="2.55" fill="#111111" text-anchor="middle">10</text>
+<text x="284.9" y="73.94" font-size="2.55" fill="#111111" class="b">512</text>
+<text x="296.4" y="73.94" font-size="2.55" fill="#111111">ISO 10642 M4 x 10, fan shroud, from behind</text>
+<text x="383.75" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">5</text>
+<text x="392.5" y="73.94" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="284.9" y="77.82" font-size="2.55" fill="#111111" class="b">513</text>
+<text x="296.4" y="77.82" font-size="2.55" fill="#111111">ISO 7380-1 M4 x 35, inner screws of the fans</text>
+<text x="383.75" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="77.82" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="284.9" y="81.69" font-size="2.55" fill="#111111" class="b">514</text>
+<text x="296.4" y="81.69" font-size="2.55" fill="#111111">DIN 7984 M4 x 35, grille and outer corners of the fans</text>
+<text x="383.75" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="81.69" font-size="2.55" fill="#111111" text-anchor="middle">11</text>
+<text x="284.9" y="85.57" font-size="2.55" fill="#111111" class="b">515</text>
+<text x="296.4" y="85.57" font-size="2.55" fill="#111111">ISO 7380-1 M4 x 10, carrier of the front radar, from above</text>
+<text x="383.75" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="392.5" y="85.57" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="284.9" y="89.45" font-size="2.55" fill="#111111" class="b">516</text>
+<text x="296.4" y="89.45" font-size="2.55" fill="#111111">ISO 7380-1 M4 x 10, carriers of the corner radars, from above</text>
+<text x="383.75" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="89.45" font-size="2.55" fill="#111111" text-anchor="middle">13</text>
+<text x="284.9" y="93.32" font-size="2.55" fill="#111111" class="b">517</text>
+<text x="296.4" y="93.32" font-size="2.55" fill="#111111">ISO 7380-1 M3 x 10, caps of the camera wells</text>
+<text x="383.75" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">24</text>
+<text x="392.5" y="93.32" font-size="2.55" fill="#111111" text-anchor="middle">14</text>
+<text x="284.9" y="97.2" font-size="2.55" fill="#111111" class="b">518</text>
+<text x="296.4" y="97.2" font-size="2.55" fill="#111111">ISO 4026 M4 x 16, spacers of the cover sheet in the lid</text>
+<text x="383.75" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="97.2" font-size="2.55" fill="#111111" text-anchor="middle">12</text>
+<text x="284.9" y="101.07" font-size="2.55" fill="#111111" class="b">519</text>
+<text x="296.4" y="101.07" font-size="2.55" fill="#111111">ISO 10642 M3 x 8, antenna plates</text>
+<text x="383.75" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="101.07" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="284.9" y="104.95" font-size="2.55" fill="#111111" class="b">520</text>
+<text x="296.4" y="104.95" font-size="2.55" fill="#111111">ISO 7380-1 M3 x 6, frame of the intake mesh</text>
+<text x="383.75" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="392.5" y="104.95" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="284.9" y="108.83" font-size="2.55" fill="#111111" class="b">521</text>
+<text x="296.4" y="108.83" font-size="2.55" fill="#111111">ISO 4762 M3 x 20, RK-NAV, its cover and spacers below the lidar plate</text>
+<text x="383.75" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="108.83" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="284.9" y="112.7" font-size="2.55" fill="#111111" class="b">522</text>
+<text x="296.4" y="112.7" font-size="2.55" fill="#111111">ISO 4762 M3 x 8, cup around RK-NAV</text>
+<text x="383.75" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="392.5" y="112.7" font-size="2.55" fill="#111111" text-anchor="middle">15</text>
+<text x="284.9" y="116.58" font-size="2.55" fill="#111111" class="b">523</text>
+<text x="296.4" y="116.58" font-size="2.55" fill="#111111">ISO 10642 M5 x 16, lidar plate on its posts, beside the lidar</text>
+<text x="383.75" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="116.58" font-size="2.55" fill="#111111" text-anchor="middle">16</text>
+<text x="284.9" y="120.45" font-size="2.55" fill="#111111" class="b">524</text>
+<text x="296.4" y="120.45" font-size="2.55" fill="#111111">ISO 7380-1 M4 x 12, dome, with washer of 12 mm</text>
+<text x="383.75" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="120.45" font-size="2.55" fill="#111111" text-anchor="middle">17</text>
+<text x="284.9" y="124.33" font-size="2.55" fill="#111111" class="b">525</text>
+<text x="296.4" y="124.33" font-size="2.55" fill="#111111">ISO 4762 M3 x 10, connector for the car</text>
+<text x="383.75" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="124.33" font-size="2.55" fill="#111111" text-anchor="middle">1</text>
+<text x="284.9" y="128.21" font-size="2.55" fill="#111111" class="b">526</text>
+<text x="296.4" y="128.21" font-size="2.55" fill="#111111">ISO 10642 M6 x 55, hook, rear pair</text>
+<text x="383.75" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="128.21" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="132.08" font-size="2.55" fill="#111111" class="b">527</text>
+<text x="296.4" y="132.08" font-size="2.55" fill="#111111">ISO 4762 M6 x 60, hook, front pair</text>
+<text x="383.75" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="132.08" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="135.96" font-size="2.55" fill="#111111" class="b">528</text>
+<text x="296.4" y="135.96" font-size="2.55" fill="#111111">ISO 10642 M6 x 60, lever base and rear stop through the rail</text>
+<text x="383.75" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">8</text>
+<text x="392.5" y="135.96" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="139.83" font-size="2.55" fill="#111111" class="b">529</text>
+<text x="296.4" y="139.83" font-size="2.55" fill="#111111">ISO 7380-1 M6 x 16, rear tie on the rails, in rivet nuts M6</text>
+<text x="383.75" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="139.83" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="143.71" font-size="2.55" fill="#111111" class="b">530</text>
+<text x="296.4" y="143.71" font-size="2.55" fill="#111111">ISO 10642 M6 x 20, end plates of the rear tie</text>
+<text x="383.75" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="392.5" y="143.71" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="147.59" font-size="2.55" fill="#111111" class="b">531</text>
+<text x="296.4" y="147.59" font-size="2.55" fill="#111111">ISO 7380-1 M4 x 10, pivot of the lever catch, shoulder of 4 mm</text>
+<text x="383.75" y="147.59" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="392.5" y="147.59" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="151.46" font-size="2.55" fill="#111111" class="b">532</text>
+<text x="296.4" y="151.46" font-size="2.55" fill="#111111">ISO 7380-1 M5 x 12, cable clamps on the right rail, in rivet nuts M5</text>
+<text x="383.75" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">2</text>
+<text x="392.5" y="151.46" font-size="2.55" fill="#111111" text-anchor="middle">0</text>
+<text x="284.9" y="155.34" font-size="2.55" fill="#111111" class="b">533</text>
+<text x="296.4" y="155.34" font-size="2.55" fill="#111111">ISO 7380-1 M8 x 20, carrying grips in the side walls, only while the pod</text>
+<text x="296.4" y="158.45" font-size="2.55" fill="#111111">is carried</text>
+<text x="383.75" y="155.34" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="284.9" y="162.32" font-size="2.55" fill="#111111" class="b">534</text>
+<text x="296.4" y="162.32" font-size="2.55" fill="#111111">ISO 10642 M6 x 16, bow handle on the grip plate, from behind</text>
+<text x="383.75" y="162.32" font-size="2.55" fill="#111111" text-anchor="middle">4</text>
+<text x="284" y="171.07" font-size="2.55" fill="#111111">Step: first step of the assembly in which the part goes in, see sheet 3.</text>
+<text x="284" y="175.15" font-size="2.55" fill="#111111">Sheet: drawing RK1-DR with the dimensions of the part. In brackets: the drawing shows the part with its</text>
+<text x="284" y="178.47" font-size="2.55" fill="#111111">item number only.</text>
+<text x="284" y="182.55" font-size="2.55" fill="#111111">Made parts without a drawing of their own: the shape is in the STEP files in the folder pod/step. Cut strips,</text>
+<text x="284" y="185.86" font-size="2.55" fill="#111111">seals, word marks and the type plate have no STEP file.</text>
+</svg>

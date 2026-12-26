@@ -36,14 +36,36 @@ export TMPDIR=/run/tmp
 kit=/run/kit
 "$here/../install.sh" --root $kit >/dev/null || exit 1
 
+# Stands for the ROS node rk_nav. RK-NAV knows one leap second more than the
+# list of the system, so the list that ts2phc gets is a new one.
+python3 - "$here/../root/usr/lib/rk1" <<'EOF_NAV' &
+import socket, sys, time
+sys.path.insert(0, sys.argv[1])
+sys.dont_write_bytecode = True
+import rk1_time
+s = socket.create_server(('127.0.0.1', 10110))
+while True:
+    c, _ = s.accept()
+    for body in ('GNRMC,101112.00,A,,,,,,,251240,,,A', 'PRK1T,38,A,0,A'):
+        c.sendall(f'${body}*{rk1_time.checksum(body):02X}\r\n'.encode())
+EOF_NAV
+nav=$!
+python3 -c "import fcntl, socket, struct; fcntl.ioctl(socket.socket(), 0x8914, struct.pack('16sH', b'lo', 0x1041))"
 for p in ts2phc ptp4l; do
 	have $p "$p-rk1.conf" || continue
-	out=$(timeout 3 $p -f "$kit/etc/linuxptp/$p-rk1.conf" 2>&1)
+	run=$p
+	[ $p = ptp4l ] || run=$kit/usr/lib/rk1/rk1-ts2phc
+	out=$(timeout 5 "$run" -f "$kit/etc/linuxptp/$p-rk1.conf" 2>&1)
 	# The file is good if the program gets as far as the port, which is not here.
 	grep -q 'No such device' <<<"$out" &&
 		! grep -qiE 'unknown option|out of range|failed to parse|line [0-9]+' <<<"$out"
 	result "$p-rk1.conf" $? "$out"
 done
+kill $nav
+if have ts2phc "leap second list"; then
+	grep -q '	38$' /run/rk1/leap-seconds.list
+	result "leap second list from RK-NAV" $? "$(cat /run/rk1/leap-seconds.list)"
+fi
 if have chronyd rk1.conf; then
 	out=$(chronyd -p -f "$kit/etc/chrony/rk1.conf" 2>&1)
 	result "chrony rk1.conf" $? "$out"
@@ -81,7 +103,6 @@ fi
 if have pmc rk1-ptp-class && have ptp4l rk1-ptp-class; then
 	conf=$kit/etc/linuxptp/ptp4l-rk1.conf
 	sed -i 's/^time_stamping .*/time_stamping software/; s/^\[sens0\]/free_running 1\n[lo]/' $conf
-	python3 -c "import fcntl, socket, struct; fcntl.ioctl(socket.socket(), 0x8914, struct.pack('16sH', b'lo', 0x1041))"
 	timeout 8 ptp4l -f $conf >/dev/null 2>&1 &
 	sleep 1
 	out=$(for c in locked holdover free; do RK1_PTP_CONF=$conf $kit/usr/lib/rk1/rk1-ptp-class $c; done 2>&1 |

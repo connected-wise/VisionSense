@@ -2,12 +2,12 @@
 
 Reads the filled zones, tracks, vias and pads from rk-pwr.kicad_pcb, puts them on a grid and solves the current flow for
 each heavy path. Prints the voltage drop, the loss, the current in the busiest via and the highest current per millimetre
-of copper width (averaged over 1.5 mm). Exits with an error if a path is not connected or a limit is passed.
+of copper width (averaged over 1.5 mm). Checks that no lidar, radar or fan output hangs on a single via. Exits with an error if a path is not connected or a limit is passed.
 
     python check_copper.py [board.kicad_pcb] [--json FILE]
 
 Model: 70 um copper at 75 C (0.30 mOhm per square), vias with 25 um plating, component pads held at one potential.
-It is a DC model. It says nothing about AC current sharing in the hot loops.
+It is a DC model with the rms current of each state. It says nothing about AC current sharing in the hot loops.
 """
 import json
 import math
@@ -16,7 +16,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import uniform_filter
+from scipy.ndimage import label, uniform_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
@@ -31,6 +31,7 @@ RSQ = RHO / 70e-6
 LAYERS = {'F.Cu': 0, 'In1.Cu': 1, 'In2.Cu': 2, 'B.Cu': 3}
 GAP = [0.25, 1.0, 0.25]                                      # copper centre to copper centre, mm
 VIA_LIMIT, LIN_LIMIT = 2.0, 6.0                              # A per 0.3 mm via, A per mm of width
+NECK_LIMIT, NECK_W = 8.0, 0.1                                # A per mm in a short neck, if the whole path loses less than this many watts
 
 PCB = next((a for a in sys.argv[1:] if a.endswith('.kicad_pcb')), os.path.join(HERE, 'rk-pwr.kicad_pcb'))
 t = loads(open(PCB, encoding='utf-8').read())
@@ -99,8 +100,9 @@ def copper(net):
     return np.array([np.array(i) for i in img]), vs
 
 
-def solve(net, terms):
-    """terms: list of (list of refs, current in A); positive flows into the copper. The currents add up to zero."""
+def solve(net, terms, probe=None):
+    """terms: list of (list of refs, current in A); positive flows into the copper. The currents add up to zero.
+    probe: (part that is a term, part that is not): adds the voltage between the pads of the two in mV."""
     m, vs = copper(net)
     idx = -np.ones(m.shape, int)
     group = np.zeros(m.shape, int)
@@ -173,20 +175,56 @@ def solve(net, terms):
             mv = max(mv, (abs(v[a] - v[b]) * c * .3 / d, x, y))
     vt = [v[new[i]] for i in range(len(terms))]
     loss = sum(a * u for (_, a), u in zip(terms, vt))
-    return dict(drop_mv=(max(vt) - min(vt)) * 1e3, loss_w=loss, via_a=mv[0], via_at=mv[1:], a_per_mm=lin[0], at=(list(LAYERS)[lin[1]], round(lin[2], 1), round(lin[3], 1)))
+    more = {}
+    if probe:
+        k = next(i for i, (refs, _) in enumerate(terms) if probe[0] in refs)
+        p = next(p for p in pads if p['net'] == net and p['ref'] == probe[1])
+        c = px(p['x'], p['y'])
+        more['probe_mv'] = float(vmap[p['layers'][0], int(c[1]), int(c[0])] - vt[k]) * 1e3
+    return dict(**more, drop_mv=(max(vt) - min(vt)) * 1e3, loss_w=loss, via_a=mv[0], via_at=mv[1:], a_per_mm=lin[0], at=(list(LAYERS)[lin[1]], round(lin[2], 1), round(lin[3], 1)))
+
+
+def lone_vias(net, ref, conn):
+    """Vias without which the part and the connector are no longer joined. None: not joined at all."""
+    m, vs = copper(net)
+    lab = np.zeros(m.shape, int); n = 0
+    for l in range(4):
+        q, k = label(m[l]); lab[l] = np.where(q > 0, q + n, 0); n += k
+    at = lambda l, x, y: int(lab[l, min(NY - 1, int(y / G)), min(NX - 1, int(x / G))])
+
+    def joined(links):
+        par = list(range(n + 1))
+
+        def f(a):
+            while par[a] != a: a = par[a]
+            return a
+        for x, y, _ in links:
+            q = [f(k) for l in range(4) if (k := at(l, x, y))]
+            for k in q[1:]: par[f(k)] = f(q[0])
+        side = [{f(k) for p in pads if p['net'] == net and p['ref'] == e for l in p['layers'] if (k := at(l, p['x'] - OX, p['y'] - OY))} for e in (ref, conn)]
+        return bool(side[0] & side[1])
+    if not joined(vs): return None
+    return [(round(v[0], 1), round(v[1], 1)) for v in vs if v[2] < .9 and not joined([w for w in vs if w is not v])]
 
 
 IB = 33.6                                                    # battery current at 9.5 V and 300 W, calc.py
+IL, DUTY = 16.3, 0.61                                        # inductor current and duty of the boost stage in the same case
+I_CHG, I_DEL, I_BUCK = IL * DUTY ** .5, IL * (1 - DUTY) ** .5, 6.4 * .10 ** .5
 PATHS = [
     ('Battery to Q1, Q2', 'VBAT_RAW', [(['J1'], IB), (['Q1'], -IB / 2), (['Q2'], -IB / 2)]),
     ('Q1, Q2 to Q3', 'VSRC', [(['Q1'], IB / 2), (['Q2'], IB / 2), (['Q3'], -IB)]),
     ('Q3 to R201', 'VSNS_FE', [(['Q3'], IB), (['R201'], -IB)]),
     ('R201 to L1', 'VPROT', [(['R201'], IB), (['L1'], -IB)]),
     ('L1 to both phases', 'VIN_PWR', [(['L1'], IB), (['Q4'], -IB / 2), (['Q8'], -IB / 2)]),
-    ('Switch node 1, phase A', 'SW1_A', [(['Q4', 'Q5'], 16.3), (['L2'], -16.3)]),
-    ('Switch node 2, phase A', 'SW2_A', [(['L2'], 16.3), (['Q6', 'Q7'], -16.3)]),
-    ('Switch node 1, phase B', 'SW1_B', [(['Q8', 'Q9'], 16.3), (['L3'], -16.3)]),
-    ('Switch node 2, phase B', 'SW2_B', [(['L3'], 16.3), (['Q10', 'Q11'], -16.3)]),
+] + [p for ph, (hs, ls, bl, bh, ch, rs) in dict(A=('Q4', 'Q5', 'Q6', 'Q7', 'L2', 'R202'), B=('Q8', 'Q9', 'Q10', 'Q11', 'L3', 'R203')).items() for p in (
+    # one transistor per state. Boost at 9.5 V and 300 W: 16.3 A in the inductor, duty 0.61. Each path gets the rms current of its state
+    (f'{hs} to {ch}, on all the time', f'SW1_{ph}', [([hs], IL), ([ch], -IL)]),
+    (f'{ch} to {bl}, charge', f'SW2_{ph}', [([ch], I_CHG), ([bl], -I_CHG)]),
+    (f'{ch} to {bh}, deliver', f'SW2_{ph}', [([ch], I_DEL), ([bh], -I_DEL)]),
+    (f'{bl} to {rs}, charge', f'CS_{ph}', [([bl], I_CHG), ([rs], -I_CHG)]),
+    # buck at 26 V and 300 W: 6.4 A in the inductor, 10 % of the time through the low side
+    (f'{ls} to {ch}, buck at 26 V', f'SW1_{ph}', [([ls], I_BUCK), ([ch], -I_BUCK)]),
+    (f'{ls} to {rs}, buck at 26 V', f'CS_{ph}', [([rs], I_BUCK), ([ls], -I_BUCK)]))] + [
     ('Phase A output', 'VO_A', [(['Q7'], 6.4), (['R204'], -6.4)]),
     ('Phase B output', 'VO_B', [(['Q11'], 6.4), (['R205'], -6.4)]),
     ('Bus, both phases at their limit', '+23V5', [(['R204'], 8.3), (['R205'], 8.3), (['R206'], -11.0), (['U13'], -2.75), (['U16'], -2.0), (['U19'], -0.85)]),
@@ -204,7 +242,7 @@ for i in range(2): PATHS.append((f'Fan {i + 1} switch to J{9 + i}', f'+V_FAN{i}'
 for i in range(2): PATHS.append((f'Camera {"AB"[i]} switch to J{3 + i}', f'+V_CAM{i}', [([f'U{26 + i}'], 2.64), ([f'J{3 + i}'], -2.64)]))
 
 if __name__ == '__main__':
-    out, bad = [], []
+    out, bad, lone = [], [], []
     print(f'{"path":34s}{"net":10s}{"amps":>6s}{"drop mV":>9s}{"loss W":>8s}{"via A":>7s}{"A/mm":>6s}  busiest copper')
     for name, net, terms in PATHS:
         grid(0.1 if net.startswith('+V_') else 0.2)
@@ -214,12 +252,25 @@ if __name__ == '__main__':
             print(f'{name:34s}{net:10s}{amps:6.1f}   NOT CONNECTED'); bad.append(name); continue
         print(f'{name:34s}{net:10s}{amps:6.1f}{r["drop_mv"]:9.1f}{r["loss_w"]:8.2f}{r["via_a"]:7.2f}{r["a_per_mm"]:6.1f}  {r["at"][0]} at ({r["at"][1]}, {r["at"][2]})'
               + (f', via at ({r["via_at"][0]:.1f}, {r["via_at"][1]:.1f})' if r['via_a'] else ''))
-        if r['via_a'] > VIA_LIMIT or r['a_per_mm'] > LIN_LIMIT:
+        if r['via_a'] > VIA_LIMIT or r['a_per_mm'] > (NECK_LIMIT if r['loss_w'] < NECK_W else LIN_LIMIT):
             bad.append(name)
         out.append(dict(path=name, net=net, amps=amps, **r))
+    # R201: the pour between the pads and the sense taps NT1 and NT2 adds to the shunt
+    grid(0.1)
+    a = solve('VSNS_FE', [(['Q3'], IB), (['R201'], -IB)], ('R201', 'NT1'))['probe_mv']
+    b = solve('VPROT', [(['R201'], IB), (['L1'], -IB)], ('R201', 'NT2'))['probe_mv']
+    rs = 0.75 + (a - b) / IB
+    print(f'R201 as the taps see it: {a:.2f} mV before and {-b:.2f} mV after the pads at {IB} A, 0.750 mOhm become {rs:.3f} mOhm ({(rs / .75 - 1) * 100:+.1f} %)')
+    out.append(dict(path='R201 sense taps', r_effective_mohm=rs, tap_mv=[a, -b]))
     if '--json' in sys.argv:
         json.dump(out, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)
-    print(f'limits: {VIA_LIMIT} A in a 0.3 mm via, {LIN_LIMIT} A per mm of width')
+    # no sensor or fan output may hang on one via
+    for name, net, terms in PATHS:
+        if net.startswith(('+V_LIDAR', '+V_RADAR', '+V_FAN')):
+            q = lone_vias(net, terms[0][0][0], terms[1][0][0]); lone = lone + [(net, q)] if q != [] else lone
+    print('lidar, radar and fan outputs that hang on a single via:', lone or 'none')
+    if lone: bad.append('single via')
+    print(f'limits: {VIA_LIMIT} A in a 0.3 mm via, {LIN_LIMIT} A per mm of width, {NECK_LIMIT} A per mm in a path that loses less than {NECK_W} W')
     if bad:
         raise SystemExit('LIMIT PASSED OR OPEN: ' + ', '.join(bad))
     print('all paths inside the limits')

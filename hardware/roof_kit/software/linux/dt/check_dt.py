@@ -3,6 +3,7 @@
 """Check the built device trees of RK-CAR against the board facts.
 
 check_dt.py --spec spec.yaml --pins module-pins.csv --build OUT --test-build OUT/test
+            --gpio-header T264_DTS/include/kernel-t264/dt-bindings/gpio/tegra264-gpio.h
 
 The release build is checked for the parts that do not need open pins. The test
 build has made-up lines on the open pins, so it proves the structure of every
@@ -175,8 +176,7 @@ def rule_board(t, f):
            "/bus@0/ethernet@a808d10000", "/bus@0/ethernet@a808e10000",
            "/bus@0/mttcan@81102f0000", "/bus@0/mttcan@8110300000",
            "/bus@0/mttcan@8110330000", "/bus@0/mttcan@8110340000",
-           "/sound", "/tsc_sig_gen@c230000", "/bus@0/tachometer@810c5c0000",
-           "/bus@0/pwm@810c5f0000"]
+           "/sound", "/tsc_sig_gen@c230000", "/bus@0/pwm@810c5f0000"]
     gone = ["/regulator-vdd-12v", "/regulator-vdd-5v0-hdmi",
             "/regulator-vdd-3v3-dp", "/bus@0/i2c@810c640000/eeprom@56",
             "/bus@0/i2c@c600000/ina238@44",
@@ -198,6 +198,25 @@ def rule_board(t, f):
         yield "PCIe C2 still uses the power key as wake line"
     if not t.root.strings("compatible")[0].startswith("rk1,rk-car-t"):
         yield "compatible does not name the carrier"
+
+
+def rule_fan(t, f):
+    """The inside fan of the pod on J15 never runs below 50 %, and its speed can be read."""
+    fan = t.root.get("/pwm-fan")
+    pwm = t.ref(fan, "pwms")
+    if pwm is None or pwm.path != "/bus@0/pwm@c6a0000":
+        yield "the fan is not on the PWM of module pin K62"
+    for n in (fan, pwm, t.root.get("/bus@0/tachometer@810c5c0000")):
+        if n is not None and not n.enabled():
+            yield f"{n.path} is off"
+    levels = fan.cells("cooling-levels")
+    if levels[0] < 128 or levels != sorted(levels) or levels[-1] != 255:
+        yield f"cooling-levels {levels}: below 50 %, or not up to full speed"
+    maps = t.root.get("/thermal-zones/tj-thermal/cooling-maps")
+    top = max(n.cells("cooling-device")[2] for n in maps.kids.values()
+              if t.ref(n, "cooling-device") is fan)
+    if top != len(levels) - 1:
+        yield f"the trip points use level {top} of {len(levels)}"
 
 
 def rule_usb(t, f):
@@ -375,8 +394,8 @@ def rule_cameras(t, f):
             yield f"{cam['id']}: path in tegra-camera-platform"
 
 
-RULES = [rule_phandles, rule_addresses, rule_board, rule_usb, rule_can,
-         rule_i2c, rule_gpio, rule_cameras]
+RULES = [rule_phandles, rule_addresses, rule_board, rule_fan, rule_usb,
+         rule_can, rule_i2c, rule_gpio, rule_cameras]
 
 
 def u32(*v):
@@ -394,6 +413,8 @@ def damage(rule, t, f):
         bus.get("tpm@2e").props["reg"] = u32(0x20)
     elif rule is rule_board:
         get("/sound").props["status"] = b"okay\0"
+    elif rule is rule_fan:
+        get("/pwm-fan").props["cooling-levels"] = u32(77, 102, 140, 192, 255)
     elif rule is rule_usb:
         get(PADCTL + "/ports/usb3-0").props["nvidia,usb2-companion"] = u32(1)
     elif rule is rule_can:
@@ -424,8 +445,7 @@ def main():
     ap.add_argument("--pins", required=True)
     ap.add_argument("--build", required=True)
     ap.add_argument("--test-build", required=True)
-    ap.add_argument("--gpio-header", default="/opt/avkit/nv/t264-public-dts/"
-                    "include/kernel-t264/dt-bindings/gpio/tegra264-gpio.h")
+    ap.add_argument("--gpio-header", required=True)
     a = ap.parse_args()
     load_ports(a.gpio_header)
     facts = {"spec": yaml.safe_load(open(a.spec)),

@@ -1,4 +1,4 @@
-"""Lever arms, heading, GNSS outage, tolerance chain between lidar, IMU and cameras, thermal drift, reprojection error, seat on the car."""
+"""Lever arms, heading, sky behind the lidar, GNSS outage, tolerance chain between lidar, IMU and cameras, thermal drift, reprojection error, seat on the car."""
 import math
 
 import numpy as np
@@ -29,11 +29,15 @@ ALPHA = 23.6e-6              # 1/K, aluminium
 FAR = 1e9                    # mm, this step does not turn the part about this axis
 CAM_AXIS_DEG = 0.5           # +/- deg, optical axis against the camera body
 CAL = dict(angle_deg=0.05, pos_mm=5.0)             # result of a good calibration with targets, 1 sigma
-GRAD_BODY_K = 20.0           # K, warm lid against the cooler floor of the body
+GRAD_BODY_K = 20.0           # K between lid and floor of the body, taken high: cooling.json has less than half of it in every case with a running fan
 GRAD_POST_K = 5.0            # K, front posts against rear posts
 WARM_UP_K = 40.0             # K, calibration temperature to hot running
-SEAT_MM, PAD_MM = 0.5, 0.3   # +/- mm, play in the hooks and stops, uneven squeeze of the rubber pads
-HOOK_Y, SEAT_X = 2.0 * spec['mounting']['rails']['y'], 0.85 * spec['envelope']['length_x']
+SEAT_MM, PAD_MM = 0.3, 0.3   # +/- mm, uneven seat of the front lugs on their two stops, uneven squeeze of the rubber pads
+SIDE_MM = 0.2                # +/- mm, play of the left lug in its hook, comment of mounting.front_hooks in spec.yaml
+HOOK_Y = 164.0               # mm between the two front lugs, contact_points_m in mechanical/pod/strength.json
+PAD_Y, SEAT_X = 2.0 * spec['mounting']['rails']['y'], 0.85 * spec['envelope']['length_x']
+COLLAR_R, COLLAR_Z0 = 66.0, 191.0      # mm, cooling rings of the lidar plate in mechanical/pod/top.py: radius, lower end
+PHASE_Z = 10.4               # mm, where the antenna receives above the middle of its housing: 2 mm below its top, as in the CAD check
 # (step, length in mm over which it acts about x (roll), y (pitch), z (yaw), tolerance +/- mm, height in mm)
 CHAIN_LIDAR = [
     ('lidar base on the plate', (70, 70, 70), .05, PLATE_Z),
@@ -66,6 +70,27 @@ course = lambda v_kmh: R2D * VEL_RMS / (np.asarray(v_kmh) / 3.6)
 out['gnss'] = dict(antenna_distance_m=base, heading_rms_deg=HEAD, pitch_rms_deg=TILT_1M / base, lateral_error_m={str(d): d * math.tan(math.radians(HEAD)) for d in (50, 100, 150)}, antenna_1mm_deg=math.degrees(1e-3 / base),
                    course_rms_deg={str(v): float(course(v)) for v in (5, 10, 30, 50, 130)}, course_better_above_kmh=float(3.6 * R2D * VEL_RMS / HEAD), distance_for_0p15deg_m=HEAD * base / .15,
                    note='antennas in line with the car give heading and pitch, not roll')
+
+
+def sky(ant, low=10.0):
+    """Sky above an elevation that lidar and lidar plate hide from an antenna. Both are upright cylinders on the lidar axis. Returns a mask, elevations and weights."""
+    el, az = np.radians(np.arange(low + .25, 90, .5)), np.radians(np.arange(-179.75, 180, .5))
+    E, A = np.meshgrid(el, az, indexing='ij')
+    x, z = ant['pos'][0], ant['pos'][2] + PHASE_Z
+    b = x * np.cos(A)
+    hidden = np.zeros(E.shape, bool)
+    top = lid['pos'][2] - lid['body']['centre_above_base'] + lid['body']['height']
+    for r, z0, z1 in ((lid['body']['diameter'] / 2, PLATE_Z, top), (COLLAR_R, COLLAR_Z0, PLATE_Z)):
+        q = b * b - (x * x - r * r)
+        s = np.sqrt(np.maximum(q, 0))
+        hidden |= (q > 0) & (-b - s > 0) & (z + (-b - s) * np.tan(E) < z1) & (z + (-b + s) * np.tan(E) > z0)
+    return hidden, np.degrees(el), np.cos(E)
+
+
+share = lambda m: 100 * float((m * weight).sum() / weight.sum())
+(m0, elev, weight), (m1, _, _) = sky(ants[0]), sky(ants[1])
+out['sky'] = dict(above_deg=10, hidden_each_pct=share(m1), hidden_for_heading_pct=share(m0 | m1), highest_deg=float(elev[m1.any(1)].max()), width_at_30_deg=.5 * float(m1[np.argmin(abs(elev - 30))].sum()),
+                  note='heading needs satellites that both antennas see. Upright cylinders, no reflections, dome ignored')
 
 
 def outage(t, v):
@@ -108,8 +133,8 @@ post = math.degrees(ALPHA * GRAD_POST_K * POST_H / POST_X)
 out['drift'] = drift = dict(growth_mm=ALPHA * WARM_UP_K * x_cam, body_bend_deg=bend, post_tilt_deg=post, total_deg=math.hypot(bend, post))
 
 # ---------------------------------------------------------------- pod taken off and put back
-yaw, pitch, roll = (R2D * 2 * t / L for t, L in ((SEAT_MM, HOOK_Y), (PAD_MM, SEAT_X), (PAD_MM, HOOK_Y)))
-out['remount'] = dict(yaw_deg=yaw, pitch_deg=pitch, roll_deg=roll, shift_mm=SEAT_MM, lateral_at_100m_m=100 * math.tan(math.radians(yaw)), height_at_50m_m=50 * math.tan(math.radians(pitch)))
+yaw, pitch, roll = (R2D * 2 * t / L for t, L in ((SEAT_MM, HOOK_Y), (PAD_MM, SEAT_X), (PAD_MM, PAD_Y)))
+out['remount'] = dict(yaw_deg=yaw, pitch_deg=pitch, roll_deg=roll, shift_mm=SIDE_MM, lug_distance_mm=HOOK_Y, lateral_at_100m_m=100 * math.tan(math.radians(yaw)), height_at_50m_m=50 * math.tan(math.radians(pitch)))
 
 # ---------------------------------------------------------------- reprojection error of a lidar point in the image
 W = common['resolution'][0]
@@ -133,7 +158,7 @@ out['parallax'] = dict(camera_to_lidar_mm=off, angle_at_5m_deg=math.degrees(max(
 out['lidar_imu_effect_m_at_100m'] = dict(as_assembled=100 * math.tan(math.radians(float(mech['lidar_to_imu']['angle_1s_deg'].max()))), calibrated=100 * math.tan(math.radians(CAL['angle_deg'])))
 rows = lambda q: [dict(step=r[0], act_length_mm=[None if v == FAR else v for v in r[1]], tolerance_mm=r[2]) for r in q]
 out['assumptions'] = dict(calibration=CAL, gyro=GYRO, start_heading_deg=HEAD_START, wheel_scale=WHEEL_SCALE, velocity_rms_m_s=VEL_RMS, gradient_body_k=GRAD_BODY_K, gradient_posts_k=GRAD_POST_K, camera_axis_deg=CAM_AXIS_DEG,
-                          seat_mm=SEAT_MM, pad_mm=PAD_MM, samples=N, chain_lidar=rows(CHAIN_LIDAR), chain_camera=rows(CHAIN_CAM), chain_imu=rows(CHAIN_IMU))
+                          seat_mm=SEAT_MM, side_play_mm=SIDE_MM, pad_mm=PAD_MM, samples=N, chain_lidar=rows(CHAIN_LIDAR), chain_camera=rows(CHAIN_CAM), chain_imu=rows(CHAIN_IMU))
 
 # ---------------------------------------------------------------- figures
 fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.1))

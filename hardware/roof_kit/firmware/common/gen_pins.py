@@ -5,7 +5,7 @@
 Sources, all read at run time:
   nets          electronics/<board>/<board>.kicad_pcb (the finished board, checked against the schematic by its own build)
   pin names     the symbols stored inside the schematic sheets of the board
-  functions     electronics/<board>/DESIGN.md, section 12
+  functions     electronics/<board>/DESIGN.md, section 12, and the revision letter in the table at its top
   pin functions the KiCad library MCU_ST_STM32G4.kicad_sym (which peripheral and ADC channel a pin can have)
   AF numbers    general knowledge (AF below). For RK-NAV they are compared with the document, which also marks them so.
 
@@ -55,6 +55,10 @@ NAV_PINS = {
     'PA13': ('SYS', 0, 'SYS', ''), 'PA14': ('SYS', 0, 'SYS', ''), 'PG10': ('SYS', 0, 'SYS', ''), 'PF0': ('SYS', 0, 'SYS', ''), 'PF1': ('SYS', 0, 'SYS', ''),
     'PB8': ('SYS', 0, 'SYS', '')}
 UNUSED = ('AN', 0, 'AN', '')
+
+# Order codes with the same pins and the same memory. The last digit is the temperature range: 6 up to 85 deg C, 3 up to 125 deg C
+# (electronics/rk-nav/DESIGN.md, section 3.3, from search excerpts).
+MCU_TYPES = ('STM32G474CET6', 'STM32G474CET3')
 
 BOARDS = {
     'rk-pwr': dict(id=2, mcu='U33', crystal='Y1', pins=PWR_PINS, prefix='PWR'),
@@ -495,9 +499,10 @@ def main():
         folder, chk = args.electronics / board, Check(board)
         pads, value = read_board(folder / f'{board}.kicad_pcb')
         names, doc = read_symbols(folder), (folder / 'DESIGN.md').read_text()
-        chk.same('type of the microcontroller', 'STM32G474CET6', value[cfg['mcu']])
+        mcu = value[cfg['mcu']]
+        chk.true('type of the microcontroller', mcu in MCU_TYPES, f'{mcu} on the board, known are {", ".join(MCU_TYPES)}')
         bom = (folder / 'fab' / f'{board}-bom.csv').read_text()
-        chk.true('order code of the microcontroller in the BOM', re.search(rf'{cfg["mcu"]},STM32G474CET6,STM32G474CET6,', bom) is not None)
+        chk.true('order code of the microcontroller in the BOM', re.search(rf'{cfg["mcu"]},{mcu},{mcu},', bom) is not None, f'{mcu} on the board')
         if board in netlists:
             other = read_netlist(Path(netlists[board]))
             clean = lambda n: '' if n.startswith('unconnected-') else n
@@ -505,7 +510,10 @@ def main():
                 for num, n in other[ref].items():
                     chk.same(f'{ref} pin {num}, schematic netlist', clean(n), clean(pads[ref].get(num, '')))
         header, pins = {'rk-pwr': rk_pwr, 'rk-nav': rk_nav}[board](cfg, pads, value, names, functions, doc, chk)
-        header.d('RK_FLASH_BYTES', '(512u * 1024u)', 'STM32G474CET6: E means 512 KB')
+        rev = re.search(r'^\| Revision \| ([A-Z]),', doc, re.M)
+        chk.true('revision letter in the DESIGN.md', rev is not None, 'no row "| Revision | X, date"')
+        header.d('RK_HW_REV', f"'{rev.group(1)}'" if rev else '0', 'revision of the board, INFO.hw_rev')
+        header.d('RK_FLASH_BYTES', '(512u * 1024u)', f'{mcu}: E means 512 KB')
         path = args.out / f'{board.replace("-", "_")}_pins.h'
         for n in chk.notes:
             print('note ', n)

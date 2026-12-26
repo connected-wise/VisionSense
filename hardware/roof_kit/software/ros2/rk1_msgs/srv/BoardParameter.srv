@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Read or write one parameter of a board. Numbers and limits are in firmware/protocol/PROTOCOL.md.
+uint16 id
+bool write
+bool store          # also keep it in the flash
+float64 value       # used with write
+---
+bool success
+string message
+float64 value
+bool stored

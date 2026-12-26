@@ -4,6 +4,8 @@ Description=RK1 power board: heartbeat, power limit, orderly stop
 # Starts early, because RK-PWR restarts a carrier that stays silent for 180 s.
 After=dev-rk_pwr_uart.device nvpmodel.service
 Wants=dev-rk_pwr_uart.device
+# Never give up. Without this service RK-PWR restarts the module and locks it off after three restarts.
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=/usr/lib/rk1/rk1-powerd

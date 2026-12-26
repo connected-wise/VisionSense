@@ -4,8 +4,12 @@
 
 - sends HOST_STATE, so that RK-PWR sees a living host also without ROS
 - powers the module off when RK-PWR asks for it
-- sets the power mode of the module that PWR_LIMIT asks for
+- sets the power mode of the module, the lowest of host.conf, PWR_LIMIT and the heat rules in rk1_heat.py
 - shares the port: one other program can open /dev/rk_pwr and talk to the board
+- writes to /run/rk1/recording if that program records, for rk1-time-ready
+- writes the heat estimate to /run/rk1/heat, for the recorder and the self test
+
+A mistake in host.conf never ends it. The value in here counts then, and the mistake is in /run/rk1/heat.
 """
 import argparse
 import configparser
@@ -13,16 +17,19 @@ import glob
 import logging
 import os
 import pty
+import queue
 import re
 import select
 import signal
 import subprocess
 import sys
 import termios
+import threading
 import time
 import tty
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk1_heat  # noqa: E402
 import rk_proto as p  # noqa: E402
 
 log = logging.getLogger('rk1-powerd')
@@ -32,6 +39,10 @@ log = logging.getLogger('rk1-powerd')
 HOST_STATE = p.MESSAGES[0x50]
 STARTING, READY, RECORDING, STOPPING = range(4)
 
+# What counts if host.conf does not say it, or says it wrong. The limits of the module are in rk1_heat.NORMAL_WATT.
+POWER = {'device': '/dev/rk_pwr_uart', 'link': '/dev/rk_pwr', 'ready_without_ros': 'yes', 'shutdown_timeout': 60.0, 'client_grace': 40.0}
+RUN = '/run/rk1'
+
 NO_TIMER = 0xffff
 NO_TEMP = 0x7fff
 NO_VALUE = 0xffff
@@ -39,7 +50,10 @@ CLIENT_QUIET = 3.0      # s without HOST_STATE of the client until the service s
 ACK_WAIT, ACK_TRIES = 0.2, 4
 SEQ_KEEP = 2.0          # s, longer than all repeats of a command
 OS_STOP_WAIT = 20.0     # s from the client's SHUTDOWN to our own power off
+POWER_ENDS = (p.ShutdownAction.POWER_OFF, p.ShutdownAction.POWER_CYCLE)
+STATE_DELAY = 1.0       # s, a RUNNING that is older than the answer to SHUTDOWN can still be on its way
 READY_LIMIT = 90.0      # s after which the start of the system no longer delays READY
+MODE_CHECK = 30.0       # s between two looks at the power mode, somebody can change it by hand
 
 
 def read_text(path):
@@ -65,7 +79,7 @@ class System:
 
     def __init__(self, sysfs='/sys', dt='/proc/device-tree', nvpmodel_conf='/etc/nvpmodel.conf'):
         self.sysfs, self.dt, self.nvpmodel_conf = sysfs, dt, nvpmodel_conf
-        self.temp_path = self.power_path = None
+        self.temp_path = self.power_path = self.drive_path = None
 
     def module(self):
         text = read_text(f'{self.dt}/compatible')
@@ -89,12 +103,21 @@ class System:
         text = read_text(f'{self.power_path}/power1_input') if self.power_path else ''
         return int(text) / 1e6 if text.isdigit() else None
 
+    def drive_temperature(self):
+        """Celsius, the sensor that the NVMe standard calls composite. Name and file from drivers/nvme/host/hwmon.c of the kernel."""
+        self.drive_path = self.drive_path or self.find('class/hwmon/hwmon*', 'name', 'nvme')
+        text = read_text(f'{self.drive_path}/temp1_input') if self.drive_path else ''
+        if not re.fullmatch(r'-?\d+', text):
+            self.drive_path = None      # another number after the drive was away
+            return None
+        return int(text) / 1000
+
     def started(self):
         return run('systemctl', 'is-active', '--quiet', 'multi-user.target', timeout=5)[0] == 0
 
     def stopping_for_good(self):
         """True if this stop of the service belongs to a power off, not to a restart."""
-        out = run('systemctl', 'list-jobs', '--no-legend', '--plain', timeout=5)[1]
+        out = run('systemctl', 'list-jobs', '--no-legend', '--plain', timeout=2)[1]
         return bool(re.search(r'\b(poweroff|halt)\.target\s+start\b', out))
 
     def power_off(self):
@@ -115,8 +138,55 @@ class System:
         if code:
             log.error('nvpmodel -m %d: %s', mode, out.strip()[-200:])
             return False
+        return self.mode() == mode
+
+    def mode(self):
+        """Number of the power mode that is set, None if nvpmodel does not tell. It is the last word of the output, from memory."""
         out = run('nvpmodel', '-q')[1].split()
-        return bool(out) and out[-1] == str(mode)
+        return int(out[-1]) if out and out[-1].isdigit() else None
+
+    def report(self, rule, limit, power):
+        try:
+            rk1_heat.Report.write(rule, limit, power, f'{RUN}/heat')
+        except OSError as e:
+            log.error('%s/heat: %s', RUN, e)
+
+    def recording(self, on):
+        try:
+            os.makedirs(RUN, exist_ok=True)
+            with open(f'{RUN}/recording.new', 'w', encoding='ascii') as f:
+                f.write('yes\n' if on else 'no\n')
+            os.replace(f'{RUN}/recording.new', f'{RUN}/recording')
+        except OSError as e:
+            log.error('%s/recording: %s', RUN, e)
+
+
+class Background:
+    """Runs slow programs one after the other. nvpmodel and systemctl can take
+    seconds, and RK-PWR drops the permission to move after 3.5 s without a
+    HOST_STATE, so the loop never waits for them."""
+
+    def __init__(self):
+        self.jobs, self.results = queue.Queue(), queue.Queue()
+        threading.Thread(target=self.work, daemon=True).start()
+
+    def work(self):
+        while True:
+            job, then = self.jobs.get()
+            try:
+                self.results.put((then, job()))
+            except Exception as e:  # noqa: BLE001  a lost result would stop the service from asking again
+                log.error('%s: %s', type(e).__name__, e)
+                self.results.put((then, None))
+
+    def do(self, job, then=lambda result: None):
+        self.jobs.put((job, then))
+
+    def collect(self):
+        """Hands the results over, in the thread of the caller."""
+        while not self.results.empty():
+            then, result = self.results.get()
+            then(result)
 
 
 def choose_mode(modes, watt):
@@ -225,32 +295,54 @@ class Share:
 
 
 class Daemon:
-    def __init__(self, conf, system):
-        self.sys = system
-        self.port, self.share = Port(conf['device']), Share(conf['link'])
-        self.timeout = min(300, max(5, conf.getint('shutdown_timeout')))
-        self.grace = conf.getfloat('client_grace')
-        self.ready_alone = conf.getboolean('ready_without_ros')
+    def __init__(self, conf, system, heat=None, mistakes=()):
+        """conf, heat: the sections [power] and [heat] of host.conf, mistakes: what is wrong with the file itself.
+        No value may end the program. RK-PWR restarts a silent module and locks it off after three restarts."""
+        wrong = [*mistakes, *(f'[power] has no setting {name}' for name in conf if name not in POWER and name not in rk1_heat.NORMAL_WATT)]
+        self.sys, self.slow = system, Background()
+        self.port = Port(conf.get('device') or POWER['device'])
+        link = conf.get('link') or POWER['link']
+        try:
+            self.share = Share(link)
+        except OSError as e:
+            wrong.append(f'link = {link}: {e.strerror}')
+            self.share = Share(POWER['link'])
+        self.timeout = round(min(300, max(5, rk1_heat.number(conf, 'shutdown_timeout', POWER['shutdown_timeout'], wrong))))
+        self.grace = rk1_heat.number(conf, 'client_grace', POWER['client_grace'], wrong)
+        ready = conf.get('ready_without_ros', 'yes')
+        self.ready_alone = configparser.ConfigParser.BOOLEAN_STATES.get(ready.lower())
+        if self.ready_alone is None:
+            wrong.append(f'ready_without_ros = {ready} must be yes or no')
+            self.ready_alone = True
         self.module = system.module()
-        self.normal = conf.getfloat({p.ModuleType.T5000: 'normal_watt_t5000'}.get(self.module, 'normal_watt_t4000'))
+        t5000 = self.module == p.ModuleType.T5000
+        self.normal = rk1_heat.normal_watt(conf, t5000, wrong)
+        self.heat = rk1_heat.Power(rk1_heat.settings(section=heat or {}), t5000)
+        self.heat.mistakes = wrong + self.heat.mistakes
+        for text in filter(None, (rk1_heat.mistake_text(self.heat.mistakes), self.heat.problem())):
+            log.error('%s', text)
         self.board_rx, self.client_rx = p.Receiver(), p.Receiver()
         self.seq = 0
         self.swallowed = 0          # board frames that the client does not get
         self.seq_map = {}           # (type, sequence of the client) -> (our sequence, time)
-        self.back = {}              # (type, our sequence) -> (sequence of the client, time)
+        self.back = {}              # (type, our sequence) -> (sequence of the client, time, action of a SHUTDOWN)
         self.own = None             # own command that waits for its answer: [type, seq, wire, tries, next time]
         self.own_result = None
         self.has_client = False
         self.client_state_at = -1e9
-        self.client_stop_at = None
+        self.client_stop_at = None  # time of the answer to a SHUTDOWN of the client that ends the power
+        self.recording = None
         self.next_state = 0.0
-        self.is_started = False
+        self.is_started = self.asks_started = False
         self.t0 = time.monotonic()
-        self.stop_at = None         # power off by the service at this time
-        self.stop_why = self.stop_by = ''
+        self.asks = {}              # who asks for a stop: 'state' or 'limit' -> (time of the power off, reason)
         self.powering_off = False
         self.limit = None
+        self.asked_limit = self.normal      # of RK-PWR
+        self.next_heat, self.next_mode_check = 0.0, 0.0
+        self.mode = None                    # (watt, id) that belongs to the limit
         self.mode_fault = False
+        self.held = False                   # service hold of RK-PWR
         self.running = True
 
     # ------------------------------------------------------------- sending
@@ -293,13 +385,21 @@ class Daemon:
         return m
 
     def own_state(self, now):
-        if not self.is_started:
-            self.is_started = now - self.t0 > READY_LIMIT or self.sys.started()
+        if not self.is_started and not self.asks_started:
+            self.asks_started = True
+            self.slow.do(self.sys.started, self.on_started)
         state = READY if self.is_started and self.ready_alone else STARTING
-        if self.stop_at is not None:
+        if self.asks:
             state = STOPPING
         m = HOST_STATE(state=state, fan_request=255, module_temperature=NO_TEMP, module_power=NO_VALUE, vehicle_speed=NO_VALUE)
         self.send(m.ID, self.fill(m).pack())
+
+    def on_started(self, yes):
+        self.asks_started = False
+        now = time.monotonic()
+        self.is_started = bool(yes) or now - self.t0 > READY_LIMIT
+        if self.is_started:
+            self.next_state = now       # RK-PWR waits for READY
 
     # ------------------------------------------------------------- receiving
     def from_board(self, frame, now):
@@ -313,8 +413,11 @@ class Daemon:
             if not hit:
                 self.swallowed += 1
                 return
-            if ack.acked_type == p.Shutdown.ID and ack.result == p.Result.OK and self.client_stop_at is None:
-                self.client_stop_at = now
+            if ack.acked_type == p.Shutdown.ID and ack.result == p.Result.OK:
+                if hit[2] == p.ShutdownAction.CANCEL:
+                    self.client_stop_at = None
+                elif hit[2] in POWER_ENDS and self.client_stop_at is None:
+                    self.client_stop_at = now
             ack.acked_seq = hit[0]
             frame.payload = ack.pack()
         elif frame.type == p.PwrState.ID:
@@ -327,74 +430,117 @@ class Daemon:
             self.share.write(frame.wire())
 
     def from_client(self, frame, now):
-        payload = frame.payload
+        payload, action = frame.payload, None
         if frame.type == HOST_STATE.ID:
             self.client_state_at = now
-            payload = self.fill(HOST_STATE.unpack(payload)).pack()
-        elif frame.type == p.Shutdown.ID and p.Shutdown.unpack(payload).action == p.ShutdownAction.CANCEL:
-            self.client_stop_at = None
+            m = HOST_STATE.unpack(payload)
+            self.set_recording(m.state == RECORDING)
+            payload = self.fill(m).pack()
+        elif frame.type == p.Shutdown.ID:
+            action = p.Shutdown.unpack(payload).action
         key = (frame.type, frame.seq)
         known = self.seq_map.get(key)
         seq = known[0] if known and now - known[1] < SEQ_KEEP else None
         seq, _ = self.send(frame.type, payload, frame.flags, seq, frame.time_ns)
         self.seq_map[key] = (seq, now)
-        self.back[(frame.type, seq)] = (frame.seq, now)
+        self.back[(frame.type, seq)] = (frame.seq, now, action)
+
+    def set_recording(self, on):
+        if on != self.recording:
+            self.recording = on
+            self.sys.recording(on)
 
     def on_state(self, m, now):
         asks = m.state == p.PowerState.STOPPING and m.timer != NO_TIMER
-        if asks and self.stop_at is None and not self.powering_off:
+        if asks and 'state' not in self.asks and not self.powering_off:
             # The client closes its recordings first. Keep time for the operating system.
             wait = max(0.0, min(self.grace, m.timer - 30.0)) if self.has_client else 0.0
             reason = p.PowerReason(m.reason).name if m.reason in list(p.PowerReason) else m.reason
-            self.stop_at, self.stop_by, self.stop_why = now + wait, 'state', f'RK-PWR stops, {reason}'
-            log.warning('%s, %d s left%s', self.stop_why, m.timer, f', the client has {wait:.0f} s' if wait else '')
-        elif m.state == p.PowerState.RUNNING:
+            self.asks['state'] = now + wait, f'RK-PWR stops, {reason}'
+            log.warning('%s, %d s left%s', self.asks['state'][1], m.timer, f', the client has {wait:.0f} s' if wait else '')
+        elif m.state in (p.PowerState.RUNNING, p.PowerState.SERVICE_HOLD):
+            if self.client_stop_at is not None and now - self.client_stop_at > STATE_DELAY:
+                self.client_stop_at = None
             self.cancel('state')
+        held = m.state == p.PowerState.SERVICE_HOLD
+        if held != self.held:
+            self.held = held
+            log.warning(*('service hold of RK-PWR, %d min left. No sensor has power. Its end switches this computer off', m.timer // 60) if held else
+                        ('the service hold of RK-PWR is over',))
 
     def cancel(self, by):
-        if self.stop_at is not None and self.stop_by == by and self.client_stop_at is None and not self.powering_off:
+        """One of the two may take back its own request only."""
+        if by in self.asks and self.client_stop_at is None and not self.powering_off:
             log.warning('RK-PWR took the stop back')
-            self.stop_at = None
+            del self.asks[by]
 
     def on_limit(self, m, now):
         if m.request == p.LimitRequest.SHUT_DOWN:
-            if self.stop_at is None and not self.powering_off:
-                self.stop_at, self.stop_by = now + (min(self.grace, 20.0) if self.has_client else 0.0), 'limit'
-                self.stop_why = 'RK-PWR limit: the module must stop'
-                log.warning(self.stop_why)
+            if 'limit' not in self.asks and not self.powering_off:
+                self.asks['limit'] = now + (min(self.grace, 20.0) if self.has_client else 0.0), 'RK-PWR limit: the module must stop'
+                log.warning(self.asks['limit'][1])
             return
         self.cancel('limit')
-        watt = self.normal
-        if m.request == p.LimitRequest.REDUCE and m.module_power != NO_VALUE:
-            watt = min(watt, m.module_power / 10)
-        self.set_limit(watt)
+        # A value counts with NORMAL too. RK-PWR sends the 100 W of the T5000 that way.
+        self.asked_limit = self.normal if m.module_power == NO_VALUE else min(self.normal, m.module_power / 10)
+        self.next_heat = now
+
+    def check_heat(self, now):
+        """Once per second, and at once when RK-PWR sends a limit."""
+        if now < self.next_heat:
+            return
+        self.next_heat = now + 1.0
+        drive, power = self.sys.drive_temperature(), self.sys.power()
+        modes = self.sys.modes()
+        limit = self.heat.step(now, drive, power, self.asked_limit, modes[0][0] if modes else 0)
+        self.set_limit(limit)
+        self.sys.report(self.heat, limit, power)
+        if now >= self.next_mode_check and self.mode:
+            self.next_mode_check = now + MODE_CHECK
+            wanted = self.mode
+            self.slow.do(self.sys.mode, lambda found: self.on_mode(found, wanted))
+
+    def on_mode(self, found, wanted):
+        """Somebody may choose less power by hand, but not more."""
+        if found is None or found == wanted[1] or self.mode != wanted:
+            return
+        watt = {i: w for w, i in self.sys.modes()}.get(found)
+        if watt is None or watt > self.mode[0]:
+            log.warning('power mode %d is above the limit of %.0f W and is set back', found, self.limit)
+            watt, self.limit = self.limit, None
+            self.set_limit(watt)
 
     def set_limit(self, watt):
         if watt == self.limit:
             return
         self.limit = watt
-        mode = choose_mode(self.sys.modes(), watt)
+        self.mode = mode = choose_mode(self.sys.modes(), watt)
+        self.next_mode_check = time.monotonic() + MODE_CHECK
         if not mode:
             log.error('no power modes found, the module runs without the limit of %.0f W', watt)
             self.mode_fault = True
             return
-        self.mode_fault = not self.sys.set_mode(mode[1]) or mode[0] > watt
-        log.log(logging.ERROR if self.mode_fault else logging.INFO, 'limit %.0f W: power mode %d with %d W %s',
-                watt, mode[1], mode[0], 'is not enough or was not taken' if self.mode_fault else 'is set')
+
+        def done(good):
+            self.mode_fault = not good or mode[0] > watt
+            log.log(logging.ERROR if self.mode_fault else logging.INFO, 'limit %.0f W: power mode %d with %d W %s',
+                    watt, mode[1], mode[0], 'is not enough or was not taken' if self.mode_fault else 'is set')
+        self.slow.do(lambda: self.sys.set_mode(mode[1]), done)
 
     # ------------------------------------------------------------- stop
     def check_stop(self, now):
         if self.powering_off:
             return
         late = self.client_stop_at is not None and now - self.client_stop_at > OS_STOP_WAIT
-        if late or (self.stop_at is not None and now >= self.stop_at):
-            log.warning('power off: %s', self.stop_why or 'the client told RK-PWR to stop')
+        first = min(self.asks.values(), default=None)
+        if late or (first and now >= first[0]):
+            log.warning('power off: %s', first[1] if first else 'the client told RK-PWR to stop')
             self.powering_off = True
             self.own_state(now)
             if self.client_stop_at is None:
                 self.tell_board()
-            os.sync()
-            self.sys.power_off()
+            self.slow.do(self.sys.power_off)
+            self.slow.do(os.sync)       # in case RK-PWR takes the power before systemd gets to it
 
     def tell_board(self):
         """SHUTDOWN and its answer. RK-PWR then waits for the end of the system instead of a silent host."""
@@ -430,6 +576,7 @@ class Daemon:
     def step(self):
         now = time.monotonic()
         self.port.open(now)
+        self.slow.collect()
         client = self.share.client()
         if client != self.has_client:
             log.info('a client %s %s', 'has opened' if client else 'has left', self.share.link)
@@ -437,36 +584,41 @@ class Daemon:
         if now >= self.next_state:
             self.next_state = now + 1.0
             if now - self.client_state_at > CLIENT_QUIET:
+                self.set_recording(False)
                 self.own_state(now)
             for table in (self.seq_map, self.back):
                 for key in [k for k, v in table.items() if now - v[1] > SEQ_KEEP]:
                     del table[key]
         self.repeat_command(now)
+        self.check_heat(now)
         self.check_stop(now)
         self.wait(0.05 if self.own else 0.1)
 
     def run(self):
-        self.set_limit(self.normal)
         while self.running:
             self.step()
-        if self.port.fd is not None and not self.powering_off and self.client_stop_at is None and self.sys.stopping_for_good():
-            log.info('the system goes down, telling RK-PWR')
-            self.powering_off = True
-            self.own_state(time.monotonic())
-            self.tell_board()
+        if self.port.fd is not None and not self.powering_off and self.client_stop_at is None:
+            answer, end = [], time.monotonic() + 2.5
+            self.slow.do(self.sys.stopping_for_good, answer.append)
+            while not answer and time.monotonic() < end:
+                self.step()
+            if answer and answer[0] and not self.powering_off:
+                log.info('the system goes down, telling RK-PWR')
+                self.powering_off = True
+                self.own_state(time.monotonic())
+                self.tell_board()
         self.share.close()
         self.port.close()
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('--config', default='/etc/rk1/host.conf')
+    a.add_argument('--config', default=rk1_heat.CONFIG)
     args = a.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(message)s')
-    conf = configparser.ConfigParser()
-    if not conf.read(args.config):
-        sys.exit(f'{args.config}: cannot read')
-    d = Daemon(conf['power'], System())
+    conf, mistakes = rk1_heat.read_config(args.config)
+    power, heat = (conf[s] if conf.has_section(s) else {} for s in ('power', 'heat'))
+    d = Daemon(power, System(), heat, mistakes)
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: setattr(d, 'running', False))
     d.run()

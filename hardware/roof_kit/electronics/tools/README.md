@@ -4,10 +4,10 @@ One Python file per board describes parts, nets, placement and copper. `kigen` w
 the result. The generated project opens in KiCad like any other and can be edited by hand from there.
 
     cd hardware/roof_kit/electronics/tools
-    PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py --to sch      # seconds: schematic, netlist check, ERC, PDF
-    PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py --to place    # placement images
-    PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py --to route    # autoroute, pour, DRC, images
-    PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py               # everything plus fab outputs
+    PYTHONPATH=. python3 -m kigen.build ../rk-nav/rk_nav.py --to sch      # seconds: schematic, netlist check, ERC, PDF
+    PYTHONPATH=. python3 -m kigen.build ../rk-nav/rk_nav.py --to place    # placement images
+    PYTHONPATH=. python3 -m kigen.build ../rk-nav/rk_nav.py --to route    # autoroute, pour, DRC, images
+    PYTHONPATH=. python3 -m kigen.build ../rk-nav/rk_nav.py               # everything plus fab outputs
 
 What a build does: writes the schematic, exports KiCad's own netlist and compares every net with the source, runs ERC,
 places parts, routes the listed differential pairs, autoroutes the rest with Freerouting, pours copper, adds stitching
@@ -18,6 +18,27 @@ vias, runs DRC with schematic parity, then writes gerbers, drill, placement, BOM
 
 KiCad 10 with its libraries, the Antmicro hardware-components library, Freerouting 2.x with Java 25, and Python 3.11+ with
 numpy, matplotlib and pillow. Paths come from the `KIGEN_*` environment variables at the top of `build.py` and `libs.py`.
+
+The defaults of these variables are folders of our machine, set your own:
+
+| Variable | Is the path of | Used by |
+|---|---|---|
+| `KIGEN_KICAD_ROOT` | the folder `share/kicad` of KiCad 10, with `symbols` and `footprints` | all boards made with these tools |
+| `KIGEN_ANT` | Antmicro hardware-components | the same |
+| `KIGEN_FREEROUTING` | the file `freerouting.jar` | the same |
+| `RKCAM4_UPSTREAM`, `RKCAM4_ANT_HOST` | Antmicro gmsl-deserializer, hardware-components | `rk-cam4/scripts` |
+| `RKCAR_UPSTREAM` | Antmicro jetson-agx-thor-baseboard. The folder hardware-components must lie beside it | `rk-car/scripts` |
+| `CARRIER_PCB` | the board file `jetson-agx-thor-baseboard.kicad_pcb` | `rk-net/check_mating.py` |
+
+The function `inner` in `build.py` also names two folders of our machine, for the wrapper below. Change them there if yours differ.
+
+KiCad runs behind the command `k10`. It is our own wrapper and **not in this repository**. It shows the repository as `/work`, the Antmicro designs as `/ref` and one folder for
+temporary files as `/scratch`. Name that folder before you build:
+
+    export KIGEN_SCRATCH=/path/that/k10/mounts/as/scratch
+
+Without the variable the tools use the folder `kigen-scratch` in the temporary folder of the system. They stop with a message if KiCad
+does not see it.
 
 ## Finding parts
 
@@ -68,7 +89,8 @@ def build():
 - `b.spacing` adds distance between automatically placed parts (default 0.1 mm). Raise it when routing fails.
 - `make_symbol(...)` and `make_footprint(...)` define parts missing from both libraries, used as `local:NAME`. Cite the source
   of every pin table in the board file.
-- Stackups: 4L, 4L-2oz, 6L, 6L-2oz, see `stackups.py`.
+- Stackups: 4L, 4L-2oz, 6L, 6L-2oz, see `stackups.py`. `z=False` in a stackup says that no line needs a target impedance. The job file
+  for the board maker then says so too. 4L-2oz has it.
 
 ## Order codes of passive parts
 
@@ -100,7 +122,7 @@ over temperature instead of 15 %. Lines marked "(memory)" are not checked. Look 
 
 To add a line: choose the part, add the line, then run
 
-    /opt/avkit/venv/bin/python kigen/passives.py
+    python3 kigen/passives.py
 
 It decodes the order codes of Bourns, YAGEO, Vishay, Panasonic, Murata, TDK, Samsung and KEMET and compares size, value, tolerance,
 voltage and dielectric with the line. It exits with 1 on a difference and names the codes that it cannot read.

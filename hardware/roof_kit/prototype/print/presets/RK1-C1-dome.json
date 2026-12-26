@@ -1,0 +1,22 @@
+{
+    "type": "process",
+    "name": "RK1 C1 dome (not tried)",
+    "inherits": "0.20mm Standard @BBL H2C",
+    "print_settings_id": "RK1 C1 dome (not tried)",
+    "version": "02.09.00.89",
+    "from": "User",
+    "wall_loops": "4",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "seam_position": "aligned",
+    "brim_type": "outer_only",
+    "brim_width": "12",
+    "brim_object_gap": "0",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_threshold_angle": "30",
+    "support_top_z_distance": "0.2",
+    "support_on_build_plate_only": "1"
+}

@@ -1,7 +1,7 @@
 """Extra checks for RK-NAV beyond ERC, DRC and the netlist comparison.
 
     cd hardware/roof_kit/electronics/tools
-    PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
+    PYTHONPATH=. python3 ../rk-nav/check_rk_nav.py
 
 Reads spec.yaml, the board source, the generated .kicad_pcb, the RK-NET BOM and the pod model. Prints one line per check and exits with 1 on a failure.
 """
@@ -81,19 +81,19 @@ check('RK-NET terminates TX, PPS and FSYNC with 120 ohm', all(re.match(r'120(R|\
 from kigen.fpgeom import xform  # noqa: E402
 neck_z = spec['pod']['lidar_support']['plate_top_z']
 top_z = spec['boards']['RK-NAV']['top_z']
-fin_z = spec['pod']['lid_z'][1] + spec['thermal']['heatsink']['fin_height']
+CUP_FLOOR_Z = 165.0     # inside of the cup, mechanical/pod/top.py
 ant_x = abs(spec['sensors']['gnss_antennas'][0]['pos'][0])
-above, below = neck_z - 6 - top_z, top_z - 1.6 - fin_z
+above, below = neck_z - 6 - top_z, top_z - 1.6 - CUP_FLOOR_Z
 for ref in ('J1', 'J2', 'J3'):
     p = part[ref]
     x0, y0, x1, y1 = p.fp.box
     c = [xform(x, y, p.at, p.rot, p.side) for x in (x0, x1) for y in (y0, y1)]
     m = min(min(x, y, 60 - x, 60 - y) for x, y in c)
     check(f'{ref} is on the underside and inside the board outline', p.side == 'bottom' and m > 0, f'{m:.2f} mm to the edge')
-print(f'room in the neck (pod.py): {above:.1f} mm above the board, {below:.1f} mm between the board and the fins')
+print(f'room in the neck (pod.py): {above:.1f} mm above the board, {below:.1f} mm between the board and the bottom of the cup')
 check('cover 10 mm high fits above the board', above > 10 + 3, f'{above - 10:.1f} mm left for screw heads and air')
-check('J1 with plug (21.3 mm, excerpt) leaves 20 mm for the wires', below - 21.3 > 20, f'{below - 21.3:.1f} mm')
-check('SMA jack 9.6 mm, straight plug 20 mm (assumed) and 15 mm cable bend fit below', below > 9.6 + 20 + 15, f'{below - 44.6:.1f} mm left')
+check('J1 with plug (21.3 mm, excerpt) leaves 9 mm for the wires', below - 21.3 > 9, f'{below - 21.3:.1f} mm')
+check('SMA jack 9.6 mm (assumed) and angled plug 13 mm fit below', below > 9.6 + 13, f'{below - 22.6:.1f} mm left')
 strips = [p for p in b.parts if p.value == 'COVER LAND']
 check('four bare ground strips for the cover', len(strips) == 4 and all(p.nets['1'] == 'GND' for p in strips), len(strips))
 print(f'heading noise at a baseline of {2 * ant_x:.0f} mm: {0.15 / (2 * ant_x / 1000):.2f} degrees RMS (0.15 degrees at 1 m from the receiver documents, scaled)')

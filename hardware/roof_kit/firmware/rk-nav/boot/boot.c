@@ -6,6 +6,7 @@
 #include "ed25519.h"
 #include "rk_fw_info.h"
 #include "rk_proto.h"
+#include "rk_version.h"
 #include "sha256.h"
 
 #define TRIES 3u
@@ -54,7 +55,10 @@ static uint8_t examine(const boot_t *b, const bl_header_t *h)
     if (!boot_image_ok(b, b->download, &size) || size != h->image_size)
         return RKP_FW_ERROR_WRONG_TARGET;
     b->alive(b->ctx);
-    return ed25519_verify(b->key, h->sha256, sizeof h->sha256, h->signature) ? RKP_FW_ERROR_NONE : RKP_FW_ERROR_SIGNATURE;
+    if (!ed25519_verify(b->key, h->sha256, sizeof h->sha256, h->signature))
+        return RKP_FW_ERROR_SIGNATURE;
+    /* When the run slot holds no image that can start, any good one is better than none. */
+    return h->older_ok == 0u && boot_image_ok(b, b->run, NULL) && rk_version_older(b->flash, b->download, b->run) ? RKP_FW_ERROR_OLDER : RKP_FW_ERROR_NONE;
 }
 
 /* Copies one page and compares it. */

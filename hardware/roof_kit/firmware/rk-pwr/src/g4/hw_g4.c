@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "board.h"
+#include "rk_chip_temp.h"
 
 #define I2C_LIMIT 600u /* us for one transfer. The longest takes 130 us at 400 kHz */
 #define ADC_LIMIT 2000u
@@ -16,7 +17,7 @@ static bool wait_us(volatile const uint32_t *reg, uint32_t mask, uint32_t value,
 
 /* ------------------------------------------------------------------ converters */
 /* Injected sequences of four channels, because every channel has its own result register then and no DMA is needed. ADC1 and ADC2 change
-   between two lists, ADC3 has one. VREFINT on ADC1 channel 18 and the temperature sensor on ADC1 channel 16: (memory). */
+   between two lists, ADC3 has one. VREFINT on ADC1 channel 18 and the temperature sensor on ADC1 channel 16: stm32g4xx_ll_adc.h of the maker. */
 #define ADC1_VSENSE 16u
 #define ADC1_VREFINT 18u
 #define SEQ(a, b, c, d) \
@@ -64,9 +65,9 @@ static bool adc_init(void)
 
 meas_factory_t board_factory(void)
 {
-    /* Addresses and conditions (30 C, 110 C, 3.0 V): (memory). They are not in the device header. */
-    const volatile uint16_t *vref = (const volatile uint16_t *)0x1fff75aau, *t30 = (const volatile uint16_t *)0x1fff75a8u, *t110 = (const volatile uint16_t *)0x1fff75cau;
-    return (meas_factory_t){.vref = *vref, .temp30 = *t30, .temp110 = *t110};
+    const volatile uint16_t *vref = (const volatile uint16_t *)RK_CAL_VREF_ADDR, *t30 = (const volatile uint16_t *)RK_CAL_TEMP30_ADDR;
+    const volatile uint16_t *t130 = (const volatile uint16_t *)RK_CAL_TEMP130_ADDR;
+    return (meas_factory_t){.vref = *vref, .temp30 = *t30, .temp130 = *t130};
 }
 
 bool hw_adc_read(meas_raw_t *r)

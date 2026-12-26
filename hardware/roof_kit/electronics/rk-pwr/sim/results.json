@@ -1134,5 +1134,494 @@
     "rides_through": true
    }
   ]
+ },
+ "cable_300w_9.5v_20mohm": {
+  "title": "300 W, 9.5 V, 20 mOhm",
+  "stable_up_to_uh": 4.5,
+  "swings_from_uh": 5,
+  "rows": [
+   {
+    "cable_uh": 3,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.03081813000000011,
+    "swing_at_end_v": 8.000000129015916e-08,
+    "vin_min": 8.97037482,
+    "vin_max": 9.40237293,
+    "stable": true
+   },
+   {
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.18932404999999974,
+    "swing_at_end_v": 8.000000129015916e-08,
+    "vin_min": 8.9138622,
+    "vin_max": 9.45357328,
+    "stable": true
+   },
+   {
+    "cable_uh": 4.5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.6991221499999991,
+    "swing_at_end_v": 0.00032290000000045893,
+    "vin_min": 8.75419568,
+    "vin_max": 9.71054456,
+    "stable": true
+   },
+   {
+    "cable_uh": 5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 7.80705633,
+    "swing_at_end_v": 7.80516998,
+    "vin_min": 4.96987362,
+    "vin_max": 13.1477188,
+    "stable": false
+   },
+   {
+    "cable_uh": 5.5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 8.660059949999999,
+    "swing_at_end_v": 8.659871809999999,
+    "vin_min": 4.50748942,
+    "vin_max": 13.4450818,
+    "stable": false
+   },
+   {
+    "cable_uh": 6,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 9.52140171,
+    "swing_at_end_v": 9.52055552,
+    "vin_min": 3.81194708,
+    "vin_max": 13.7198727,
+    "stable": false
+   },
+   {
+    "cable_uh": 6.5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 10.2400051,
+    "swing_at_end_v": 10.239622279999999,
+    "vin_min": 3.55214858,
+    "vin_max": 14.0258405,
+    "stable": false
+   },
+   {
+    "cable_uh": 7,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 10.82360351,
+    "swing_at_end_v": 10.80613298,
+    "vin_min": 3.23048489,
+    "vin_max": 14.1378142,
+    "stable": false
+   },
+   {
+    "cable_uh": 8,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 31.59495656,
+    "swing_at_end_v": 22.675517250000002,
+    "vin_min": 1.50641163,
+    "vin_max": 34.4609897,
+    "stable": false
+   }
+  ]
+ },
+ "cable_263w_9.5v_20mohm": {
+  "title": "263 W, 9.5 V, 20 mOhm",
+  "stable_up_to_uh": 5,
+  "swings_from_uh": 5.5,
+  "rows": [
+   {
+    "cable_uh": 3,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 0.01956082000000059,
+    "swing_at_end_v": 7.000000046275545e-08,
+    "vin_min": 9.0214689,
+    "vin_max": 9.43071373,
+    "stable": true
+   },
+   {
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 0.08940586000000117,
+    "swing_at_end_v": 7.000000046275545e-08,
+    "vin_min": 8.96946585,
+    "vin_max": 9.43358917,
+    "stable": true
+   },
+   {
+    "cable_uh": 4.5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 0.29423446999999925,
+    "swing_at_end_v": 7.000000046275545e-08,
+    "vin_min": 8.94383866,
+    "vin_max": 9.59914943,
+    "stable": true
+   },
+   {
+    "cable_uh": 5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 0.6991441999999992,
+    "swing_at_end_v": 0.00016886999999954355,
+    "vin_min": 8.77760771,
+    "vin_max": 9.76779844,
+    "stable": true
+   },
+   {
+    "cable_uh": 5.5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 4.46648249,
+    "swing_at_end_v": 8.058792819999999,
+    "vin_min": 5.37715869,
+    "vin_max": 13.4560523,
+    "stable": false
+   },
+   {
+    "cable_uh": 6,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 9.00424912,
+    "swing_at_end_v": 9.00869296,
+    "vin_min": 4.48887723,
+    "vin_max": 14.0918601,
+    "stable": false
+   },
+   {
+    "cable_uh": 6.5,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 9.764068609999999,
+    "swing_at_end_v": 9.7600244,
+    "vin_min": 4.095166,
+    "vin_max": 14.5448153,
+    "stable": false
+   },
+   {
+    "cable_uh": 7,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 10.39501625,
+    "swing_at_end_v": 10.39547484,
+    "vin_min": 3.68152297,
+    "vin_max": 14.8352824,
+    "stable": false
+   },
+   {
+    "cable_uh": 8,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "load_w": 263,
+    "swing_after_push_v": 11.68157128,
+    "swing_at_end_v": 11.68421762,
+    "vin_min": 2.76918292,
+    "vin_max": 15.4185675,
+    "stable": false
+   }
+  ]
+ },
+ "cable_300w_9.5v_35mohm": {
+  "title": "300 W, 9.5 V, 35 mOhm",
+  "stable_up_to_uh": 6,
+  "swings_from_uh": 6.5,
+  "rows": [
+   {
+    "cable_uh": 3,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.001993619999998586,
+    "swing_at_end_v": 1.400000009255109e-07,
+    "vin_min": 8.94462561,
+    "vin_max": 9.36539925,
+    "stable": true
+   },
+   {
+    "cable_uh": 4,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.026776390000000205,
+    "swing_at_end_v": 1.400000009255109e-07,
+    "vin_min": 8.8865174,
+    "vin_max": 9.43494208,
+    "stable": true
+   },
+   {
+    "cable_uh": 4.5,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.08248908000000021,
+    "swing_at_end_v": 1.400000009255109e-07,
+    "vin_min": 8.85751237,
+    "vin_max": 9.49156086,
+    "stable": true
+   },
+   {
+    "cable_uh": 5,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.15579046999999946,
+    "swing_at_end_v": 1.400000009255109e-07,
+    "vin_min": 8.82826457,
+    "vin_max": 9.50383883,
+    "stable": true
+   },
+   {
+    "cable_uh": 5.5,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.17697109000000033,
+    "swing_at_end_v": 1.300000000981072e-07,
+    "vin_min": 8.7989389,
+    "vin_max": 9.41857553,
+    "stable": true
+   },
+   {
+    "cable_uh": 6,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.0176363300000002,
+    "swing_at_end_v": 3.290000000433224e-06,
+    "vin_min": 8.76933044,
+    "vin_max": 9.42143718,
+    "stable": true
+   },
+   {
+    "cable_uh": 6.5,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 8.419720770000001,
+    "swing_at_end_v": 8.41755989,
+    "vin_min": 5.05340643,
+    "vin_max": 13.4765254,
+    "stable": false
+   },
+   {
+    "cable_uh": 7,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 9.238305350000001,
+    "swing_at_end_v": 9.23757307,
+    "vin_min": 4.28709533,
+    "vin_max": 13.7736078,
+    "stable": false
+   },
+   {
+    "cable_uh": 8,
+    "cable_mohm": 35,
+    "battery_v": 9.5,
+    "load_w": 300,
+    "swing_after_push_v": 10.57078264,
+    "swing_at_end_v": 10.47938093,
+    "vin_min": 3.39618171,
+    "vin_max": 14.0939318,
+    "stable": false
+   }
+  ]
+ },
+ "cable_300w_13.5v_20mohm": {
+  "title": "300 W, 13.5 V, 20 mOhm",
+  "stable_up_to_uh": 6.5,
+  "swings_from_uh": 7,
+  "rows": [
+   {
+    "cable_uh": 3,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.009136800000000278,
+    "swing_at_end_v": 0.0,
+    "vin_min": 13.1427203,
+    "vin_max": 13.4357122,
+    "stable": true
+   },
+   {
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.03933360000000086,
+    "swing_at_end_v": 0.0,
+    "vin_min": 13.1107826,
+    "vin_max": 13.453287,
+    "stable": true
+   },
+   {
+    "cable_uh": 4.5,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.05934380000000061,
+    "swing_at_end_v": 0.0,
+    "vin_min": 13.095701,
+    "vin_max": 13.4397989,
+    "stable": true
+   },
+   {
+    "cable_uh": 5,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.1358505000000001,
+    "swing_at_end_v": 0.0,
+    "vin_min": 13.080913,
+    "vin_max": 13.5109612,
+    "stable": true
+   },
+   {
+    "cable_uh": 5.5,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.2726033999999995,
+    "swing_at_end_v": 0.0,
+    "vin_min": 13.0463675,
+    "vin_max": 13.6098678,
+    "stable": true
+   },
+   {
+    "cable_uh": 6,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.4459561000000001,
+    "swing_at_end_v": 5.200000000371574e-06,
+    "vin_min": 12.9782002,
+    "vin_max": 13.6724985,
+    "stable": true
+   },
+   {
+    "cable_uh": 6.5,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.5727748999999989,
+    "swing_at_end_v": 0.0018636999999994686,
+    "vin_min": 12.9646365,
+    "vin_max": 13.6748744,
+    "stable": true
+   },
+   {
+    "cable_uh": 7,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 0.6744278000000001,
+    "swing_at_end_v": 0.28679070000000095,
+    "vin_min": 12.9632908,
+    "vin_max": 13.6632121,
+    "stable": false
+   },
+   {
+    "cable_uh": 8,
+    "cable_mohm": 20,
+    "battery_v": 13.5,
+    "load_w": 300,
+    "swing_after_push_v": 8.384950609999999,
+    "swing_at_end_v": 8.385527739999999,
+    "vin_min": 8.91290012,
+    "vin_max": 18.4268661,
+    "stable": false
+   }
+  ]
+ },
+ "cable_peak_4uh": {
+  "title": "1 ms module peak with a cable loop of 4 uH and 20 mOhm",
+  "rows": [
+   {
+    "module": "T5000",
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "bus_min": 22.6818553,
+    "vin_min": 6.15869916,
+    "vin_max": 11.6069056,
+    "rides_through": true
+   },
+   {
+    "module": "T5000",
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 10.5,
+    "bus_min": 23.0559571,
+    "vin_min": 7.11360089,
+    "vin_max": 13.0746291,
+    "rides_through": true
+   },
+   {
+    "module": "T5000",
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 12,
+    "bus_min": 23.1539356,
+    "vin_min": 8.67958182,
+    "vin_max": 14.8011037,
+    "rides_through": true
+   },
+   {
+    "module": "T4000",
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 9.5,
+    "bus_min": 23.2546806,
+    "vin_min": 7.53507813,
+    "vin_max": 11.1704972,
+    "rides_through": true
+   },
+   {
+    "module": "T4000",
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 10.5,
+    "bus_min": 23.2838542,
+    "vin_min": 8.77183274,
+    "vin_max": 11.2137584,
+    "rides_through": true
+   },
+   {
+    "module": "T4000",
+    "cable_uh": 4,
+    "cable_mohm": 20,
+    "battery_v": 12,
+    "bus_min": 23.3114719,
+    "vin_min": 10.5206931,
+    "vin_max": 12.5311535,
+    "rides_through": true
+   }
+  ]
  }
 }

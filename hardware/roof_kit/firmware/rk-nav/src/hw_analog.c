@@ -1,15 +1,16 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* ADC1 for the input voltage and the chip, I2C1 for the TMP102. Both are polled from the main loop and give up after a limit. */
 #include "hw.h"
+#include "rk_chip_temp.h"
 #include "rk_nav_pins.h"
 #include "rk_port.h"
 
-/* MEM: inner channels of ADC1 and the places of the factory calibration. */
+/* Inner channels of ADC1, from stm32g4xx_ll_adc.h of the maker. */
 #define CHANNEL_CHIP 16u
 #define CHANNEL_REFERENCE 18u
-#define CAL_REFERENCE (*(const volatile uint16_t *)0x1fff75aau)
-#define CAL_30 (*(const volatile uint16_t *)0x1fff75a8u)
-#define CAL_130 (*(const volatile uint16_t *)0x1fff75cau)
+#define CAL_REFERENCE (*(const volatile uint16_t *)RK_CAL_VREF_ADDR)
+#define CAL_30 (*(const volatile uint16_t *)RK_CAL_TEMP30_ADDR)
+#define CAL_130 (*(const volatile uint16_t *)RK_CAL_TEMP130_ADDR)
 #define LIMIT_US 200u
 
 static bool wait_adc(volatile const uint32_t *reg, uint32_t mask, uint32_t value)

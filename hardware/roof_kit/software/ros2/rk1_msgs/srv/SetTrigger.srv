@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Common camera trigger of RK-NAV.
+bool enable
+uint8 rate          # Hz: 10, 15, 20 or 30
+float32 width       # s, 0.0001 to 0.005
+float32 phase       # s after the PPS
+---
+bool success
+string message

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "rk_fw_info.h"
+#include "rk_version.h"
 
 static void set_state(update_t *u, uint8_t state, uint8_t error)
 {
@@ -30,7 +31,7 @@ void update_init(update_t *u, bootlog_t *log, uint32_t slot, uint32_t slot_bytes
     }
 }
 
-static uint8_t begin(update_t *u, const uint8_t *payload, size_t len, uint32_t now_ms)
+static uint8_t begin(update_t *u, const uint8_t *payload, size_t len, bool older_ok, uint32_t now_ms)
 {
     rkp_fw_begin_t m;
 
@@ -47,6 +48,7 @@ static uint8_t begin(update_t *u, const uint8_t *payload, size_t len, uint32_t n
         return RKP_RESULT_BAD_VALUE;
     }
     u->last_ms = now_ms;
+    u->older_ok = older_ok;
     if ((u->state == RKP_FW_STATE_RECEIVING || u->state == RKP_FW_STATE_ERASING) && u->image_size == m.image_size &&
         memcmp(u->sha256, m.sha256, sizeof u->sha256) == 0) { /* the same image again: go on after a break of the link */
         memcpy(u->signature, m.signature, sizeof u->signature);
@@ -113,11 +115,11 @@ static uint8_t end(update_t *u, const uint8_t *payload, size_t len, uint32_t now
     return RKP_RESULT_OK;
 }
 
-uint8_t update_command(update_t *u, uint8_t type, const uint8_t *payload, size_t len, uint32_t now_ms)
+uint8_t update_command(update_t *u, uint8_t type, const uint8_t *payload, size_t len, bool older_ok, uint32_t now_ms)
 {
     switch (type) {
     case RKP_ID_FW_BEGIN:
-        return begin(u, payload, len, now_ms);
+        return begin(u, payload, len, older_ok, now_ms);
     case RKP_ID_FW_DATA:
         return data(u, payload, len, now_ms);
     case RKP_ID_FW_END:
@@ -169,7 +171,9 @@ void update_poll(update_t *u, uint32_t now_ms)
             return;
         sha256_end(&u->hash, got);
         uint8_t e = memcmp(got, u->sha256, sizeof got) != 0 ? (uint8_t)RKP_FW_ERROR_HASH : check_info(u);
-        if (e == RKP_FW_ERROR_NONE && !bootlog_begin(u->log, u->image_size, u->sha256, u->signature))
+        if (e == RKP_FW_ERROR_NONE && !u->older_ok && rk_version_older(u->flash, u->slot, u->app_start))
+            e = RKP_FW_ERROR_OLDER;
+        if (e == RKP_FW_ERROR_NONE && !bootlog_begin(u->log, u->image_size, u->sha256, u->signature, u->older_ok))
             e = RKP_FW_ERROR_FLASH;
         set_state(u, e == RKP_FW_ERROR_NONE ? RKP_FW_STATE_READY : RKP_FW_STATE_FAILED, e);
     } else if (u->state == RKP_FW_STATE_RECEIVING && now_ms - u->last_ms > UPDATE_TIMEOUT_MS) {
