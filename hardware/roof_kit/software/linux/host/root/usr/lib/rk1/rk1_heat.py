@@ -16,7 +16,7 @@ import time
 CONFIG = '/etc/rk1/host.conf'
 REPORT = '/run/rk1/heat'
 
-# Highest power mode if host.conf has none. The T5000 stays at 100 W until U11 is measured. 70 W is the T4000 in the system design.
+# Highest power mode if host.conf has none. The T5000 stays at 100 W until the four tests in docs/system-design.md, section 13, have passed. 70 W is the T4000 in the system design.
 NORMAL_WATT = {'normal_watt_t4000': 70.0, 'normal_watt_t5000': 100.0}
 
 RULES = {

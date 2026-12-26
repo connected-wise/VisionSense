@@ -273,20 +273,22 @@ The two antennas are 236 mm apart, so the heading has an error of about 0.64° r
 
 ## 10. Heat
 
-The limits come from [cooling.md](../mechanical/pod/cooling.md#what-the-firmware-has-to-do). They are calculated. Four programs share the work:
+The limits come from [cooling.md](../mechanical/pod/cooling.md#what-the-firmware-has-to-do). They are calculated. Four programs and the kernel share the work:
 
 | Program | Watches | Does |
 |---|---|---|
 | RK-PWR | Its three thermistors | 10 W less every 30 s above 95 °C, stop above 110 °C |
 | RK-PWR | Main fans | One stands: 86 W (T4000) or 100 W (T5000). Both stand: 30 W, and stop after 30 s if the car stands. Above 50 km/h it may go on with 60 or 80 W |
-| RK-PWR | Air at its board, cold | Less power above 70 °C. 90 W while the fans rest because of cold |
+| RK-PWR | Air at its board | Less power above 70 °C |
+| RK-PWR | Module temperature, cold | The main fans start above 5 °C and rest again below 0 °C. 90 W at most while they rest |
+| Kernel | Module temperature | Inside fan on RK-CAR: 50 % from the start, faster from 74 °C (T4000) or 80 °C (T5000) |
 | `rk1-powerd` | Drive and module power, from which it estimates converter U11 | Less power in steps. T5000 never above 100 W |
 | `recorder` | Drive | Half of the images above 79 °C, no recording above 82 °C |
 | `heat_guard` | RK-NAV below the lidar | Lidar to standby above 82 °C, off above 85 °C |
 
 RK-PWR only asks for less power. `rk1-powerd` chooses the mode with `nvpmodel`. The [full table](../software/linux/README.md#heat-rules) has the steps back. "Half of the images" counts for every reader of the recorded image topic, so a perception node on `image_half` gets 15 Hz too.
 
-An unknown speed counts as standing. RK-PWR gets the speed from `/rk1/nav/velocity`. Set `module` in `rk1_hw.yaml` to T4000 or T5000, else RK-PWR uses the lower limit. One rule is not settled: firmware and cooling design disagree about the fans in the cold ([system-design.md](system-design.md#10-cooling)).
+An unknown speed counts as standing. RK-PWR gets the speed from `/rk1/nav/velocity`. Set `module` in `rk1_hw.yaml` to T4000 or T5000, else RK-PWR uses the lower limit. No program knows the temperature of the outside air. The main fans are rated from -20 °C (EX), so do not start the pod below that ([system-design.md](system-design.md#10-cooling)).
 
 ## 11. Faults and messages
 

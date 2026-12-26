@@ -1,6 +1,6 @@
 # RK1 engineering analysis
 
-This page covers what the compact pod sees, its data, power, timing and calibration. Every number comes from a script in this folder that reads [spec.yaml](../spec/spec.yaml). Nothing was built or measured.
+This page covers what the compact pod sees, its data, power, timing and calibration. The numbers come from the scripts in this folder, which read [spec.yaml](../spec/spec.yaml), or from the [CAD folder](../mechanical/README.md) where the text says so. Nothing was built or measured.
 
 Heat and strength are calculated next to the CAD model: [cooling.md](../mechanical/pod/cooling.md) and [strength.md](../mechanical/pod/strength.md).
 
@@ -13,7 +13,7 @@ Values marked "assumed" are engineering judgement. Datasheet values come from se
 | What does the pod not see? | The road close to the car. On an SUV the cameras and the lidar together see all of it from 2.7 m in front, 4.7 m behind and 2.9 m beside the car. On a van from 8.4, 9.6 and 5.1 m |
 | Is that worse than a rig with sensors at the roof edges? | Yes. Unseen road within 5 m of the SUV: 77 m² with the pod, 16 m² with the same sensors at the roof edges |
 | How far does it see? | A person at 68 m with the lidar and at 152 m with the long range cameras |
-| Is there enough power? | Yes. T5000 draws 248 W of 300 W on the main bus and 28 A from the battery at 9.5 V |
+| Is there enough power? | Yes. With all parts at full load a T5000 at 130 W takes 256 W of 300 W on the main bus and 29 A from the battery at 9.5 V |
 | Do the data paths fit? | Yes. The busiest CSI-2 port runs at 56 %. Classic CAN is too slow for the radars, they need CAN FD |
 | Is the timing good enough? | Lidar, cameras and IMU: yes. Radar: not by this estimate, 5.9 ms against a limit of 5 ms |
 | What limits the heading? | The antennas stand only 236 mm apart: 0.64° rms. Above 10 km/h the direction of travel is more accurate |
@@ -31,7 +31,7 @@ Script: [coverage.py](coverage.py).
 | Hatchback | cameras | 3.7 / 6.4 / 2.2 | 0.3 / 1.7 / 1.5 | 70 | 50 |
 | Hatchback | lidar | 2.1 / 4.4 / 3.6 | 0.0 / 1.0 / 1.2 | 69 | 50 |
 | Hatchback | camera or lidar | 2.1 / 4.4 / 2.2 |  | 55 | 40 |
-| SUV | cameras | 4.6 / 7.0 / 2.9 | 1.1 / 2.3 / 2.6 | 91 | 63 |
+| SUV | cameras | 4.6 / 7.0 / 2.9 | 1.1 / 2.3 / 2.6 | 92 | 63 |
 | SUV | lidar | 2.7 / 4.7 / 4.1 | 0.2 / 1.3 / 1.6 | 90 | 62 |
 | SUV | camera or lidar | 2.7 / 4.7 / 2.9 |  | 77 | 53 |
 | Van | cameras | 13.1 / 14.3 / 5.1 | 5.8 / 7.1 / 5.2 | 148 | 100 |
@@ -42,14 +42,25 @@ A distance counts from the bumper or the door. From there on every spot is seen 
 
 What sets the limits:
 
-- **Roof edges.** They hide the road from the cameras to the front, the rear and the sides, and from the lidar to the rear. On a van the pod stands 1.7 m from both ends of the roof, so nothing sees the road within 8 m in front of it.
+- **Roof edges.** They hide the road from the cameras to the front, the rear and the sides, and from the lidar to the rear. On a van the pod stands 1.7 m from both ends of the roof, so nothing sees the road within 8.4 m in front of it.
 - **Lowest lidar beam.** It points 22° down and reaches the road 5.0 m from the lidar on the SUV. Beside the car this limits the lidar and not the roof.
-- **Rails.** Their ends stand 0.28 m in front of the pod and hide a strip of road from camera C0. On the SUV C0 sees the full width of the car from 4.6 m instead of 2.9 m. The rear camera C4 has the same rails in its view, but the roof edge hides more. The lidar looks over the rails.
+- **Rails and clamps.** The rails end 0.28 m in front of the pod and as far behind it. They hide a strip of road from camera C0. On the SUV C0 sees the full width of the car from 4.6 m. With front ends cut to x 420 mm it would be 2.9 m. The rear camera C4 has the same rails in its view, but the roof edge hides more. The lidar looks over the rails.
+- **Distance of the crossbars.** At 600 mm the bars stand in the view of the side cameras. The road beside the SUV is then seen from 4.1 m instead of 2.9 m. 940 mm give the same as 760 mm, only C0 alone sees from 5.1 m.
 - **Radars.** They look level, so they need distance. A 1.0 m tall child comes into their view 2.9 m in front of the SUV, 4.5 m behind and 5.9 m beside it. The corner radars have an ultra-short range mode with a taller beam. With it the lowest visible height 4 m beside the SUV is 0.9 m.
 
 ![Lowest height that is visible at each distance](figures/coverage_visible_height.png)
 
-Read this figure as follows: beside an SUV the cameras see everything above 1.1 m at a distance of 2 m, and the lidar everything above 0.8 m. A child that stands there is in the lidar data, but only with the top 16 cm.
+Read this figure as follows: beside an SUV the cameras see everything above 1.1 m at a distance of 2 m, and the lidar everything above 0.8 m. A child that stands there is in the lidar data, but only with the top 16 cm. The curves show the highest hidden spot at each distance. At 3 m the end of a crossbar still hides spots up to 0.9 m from the cameras beside the front of the SUV, although they see the road there from 2.9 m on.
+
+### The pod in its own views
+
+| Part in the view | C0 | C4 | C2, C3 | C1, C5 | R0 | R1 to R4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rails and clamps, this model, crossbars 600 to 940 mm apart (%) | 9 to 11 | 9 to 11 | 0 | 0 | 7 to 8 | 1 |
+
+This is the share of the image, for a radar of its field of view. The [CAD check](../mechanical/README.md#checks) also has the hooks, stops and levers. It gives 10 to 11 % for C0 and C4 and 8 % for R0.
+
+The CAD check also covers the housing, which is not in this model. The pod itself takes 0.2 % of the image of C0, 2.8 % of C2, 2.6 % of C3 and 0.9 % of C4, all in the corners. C1, C5 and the radars see no part of it. The lowest lidar beam passes 2.6 mm above the dome. Mask the parts in the software.
 
 ### Compared with a spread-out rig, and what a customer can do
 
@@ -60,15 +71,15 @@ Read this figure as follows: beside an SUV the cameras see everything above 1.1 
 | Pod as specified | 2.1 / 4.4 / 2.2, 55 m² | 2.7 / 4.7 / 2.9, 77 m² | 8.4 / 9.6 / 5.1, 139 m² |
 | Crossbars 100 mm higher | 2.3 / 3.3 / 1.4, 35 m² | 2.9 / 3.4 / 1.8, 48 m² | 6.2 / 7.4 / 3.3, 111 m² |
 | Van: pod on the front bars |  |  | 3.6 / 15.4 / 5.1, 125 m² |
-| Rails cut to 840 mm | 2.1 / 4.4 / 2.2, 55 m² | 2.7 / 4.7 / 2.9, 77 m² | 8.4 / 9.6 / 5.1, 139 m² |
+| Rails end at x 420 mm in front | 2.1 / 4.4 / 2.2, 55 m² | 2.7 / 4.7 / 2.9, 77 m² | 8.4 / 9.6 / 5.1, 139 m² |
 | Pod and four cameras on the car body | 0.3 / 0.1 / 1.3, 6 m² | 0.3 / 0.1 / 1.7, 8 m² | 0.3 / 0.1 / 2.2, 14 m² |
 | Same sensors at the roof edges | 1.4 / 0.9 / 0.7, 12 m² | 1.7 / 1.5 / 0.8, 16 m² | 1.2 / 1.6 / 1.1, 17 m² |
 | Same sensors at the roof edges, with two near-field lidars | 1.4 / 0.9 / 0.4, 10 m² | 1.7 / 1.5 / 0.4, 12 m² | 1.2 / 1.6 / 0.3, 10 m² |
 
 1. **Add short range sensors on the car body.** Four wide cameras in the grille, the tailgate and the mirrors leave 8 m² unseen on the SUV, less than the spread-out rig. Read the car's own parking cameras or ultrasonic sensors, or connect cameras to the customer's computer. Camera board B has two free ports, but the pod has no connector outside for them.
-2. **Raise the crossbars by 100 mm.** This cuts the unseen area on the SUV from 77 to 48 m². The loads on taller feet were not calculated.
+2. **Raise the crossbars by 100 mm.** This cuts the unseen area on the SUV from 77 to 48 m². The kit then stands 100 mm higher. The forces on the taller feet of the roof rack were not calculated.
 3. **On a van, choose which end matters.** On bars near the front of the roof the view in front starts at 3.6 m instead of 8.4 m. Behind the van it starts at 15.4 m instead of 9.6 m.
-4. **Cut the rails to 840 mm** if the crossbars are 760 mm apart or less. This gives C0 a free view. It does not change what camera and lidar see together.
+4. **Keep the rails 980 mm long.** At 940 mm crossbar distance the clamps end flush with the rails, and the rear ends hold the cable clamps. Front ends cut to x 420 mm fit crossbars up to 800 mm apart and help only camera C0. They do not change what camera and lidar see together.
 5. **Have a person check around the car before it drives off.** Without extra sensors this is a rule, not advice.
 
 The compact pod also has two advantages. Camera and lidar sit 0.23 m apart in plan instead of 0.6 to 1.2 m, so both see nearly the same side of an object. And the calibration between the sensors stays when the pod is taken off the car.
@@ -86,6 +97,7 @@ The compact pod also has two advantages. Camera and lidar sit 0.23 m apart in pl
 
 - Hatchback and van are generic shapes with assumed sizes: 4.28 m long and 1.46 m high, 4.97 m and 1.95 m. The crossbars are 85 mm above the roof in all cases.
 - The roofs are flat. If the SUV roof falls 40 mm to its rear edge, the lidar sees the road from 4.0 m behind the car instead of 4.7 m. A van with a level roof gets no such gain.
+- Hooks, levers, dome and windows are not in the model. Rails, clamps, crossbars and the body of the pod are.
 - Mirrors, a roof aerial and roof boxes are missing. Anything on the roof higher than the crossbars costs view.
 - The distances over the roof edge agree with a calculation by hand within 16 mm.
 
@@ -136,30 +148,30 @@ Script: [data.py](data.py).
 - **Two cameras per CSI-2 port is right.** Three would take 85 % of 1.5 Gbit/s per lane, the highest rate users report as working. Board B uses one port for C4 and C5, the other one is free.
 - **Radar.** Classic CAN at 500 kbit/s carries 70 targets per cycle at most. The sizes used are 16 bytes per target and a 55 ms cycle, both assumed.
 - **Uplink.** Raw YUV422 from all cameras leaves 7 % of the 10 Gbit/s link. ROS 2 message overhead can use that up. Send NV12 or fewer frames.
-- **Recording.** The lidar uses 254 Mbit/s, the cameras 8.5 Gbit/s. A 4 TB drive holds 0.9 h of raw data or 21 h with H.265 at 0.25 bit per pixel (assumed).
+- **Recording.** The lidar uses 254 Mbit/s, the cameras 8.5 Gbit/s. A 4 TB drive holds 0.9 h of raw data or 21 h with H.265 at 0.25 bit per pixel (assumed). The drive in the [parts list](../bom/README.md) has 1 TB, a quarter of that.
 - **Encoder.** Six streams are 1.07 times one 4K stream at 60 Hz. The T4000 has one encoder and the T5000 two. Measure the T4000 before you promise six compressed streams.
 
 ![Lidar load on RK-NET and recording time](figures/data_network_storage.png)
 
 ## 4. Power
 
-Script: [power.py](power.py). "Worst" is the budget in the spec with all parts at full load at the same time.
+Script: [power.py](power.py). "Worst" is the budget in the spec with all parts at full load at the same time, plus the fan inside the housing at full speed (6.7 W, search excerpt). Its normal 50 % take 0.7 W ([cooling.md](../mechanical/pod/cooling.md)).
 
 | Power (W) | T4000, idle | T4000, typical | T4000, worst | T5000, idle | T5000, typical | T5000, worst |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Module | 25 | 70 | 90 | 35 | 120 | 130 |
-| Input of the carrier, with drive, SFP+, RK-NET and RK-NAV | 43 | 96 | 125 | 54 | 149 | 167 |
-| Main bus, 23.5 V | 76 | 164 | 206 | 87 | 216 | 248 |
-| **At the pod connector** | 83 | 176 | 222 | 94 | 232 | 267 |
-| Turned into heat on the boards | 52 | 113 | 145 | 63 | 169 | 190 |
+| Input of the carrier, with drive, SFP+, RK-NET and RK-NAV | 44 | 97 | 132 | 54 | 150 | 174 |
+| Main bus, 23.5 V | 77 | 164 | 214 | 88 | 217 | 256 |
+| **At the pod connector** | 84 | 177 | 230 | 95 | 233 | 275 |
+| Turned into heat on the boards | 53 | 114 | 153 | 64 | 170 | 198 |
 
 ![Power by group](figures/power_budget.png)
 
 | Output, worst case | Limit | T4000 | T5000 |
 | --- | ---: | ---: | ---: |
-| Main bus | 300 W | 206 W, 69 % | 248 W, 83 % |
-| Main bus with window heaters | 300 W | 226 W, 75 % | 268 W, 89 % |
-| Output to the carrier | 11 A | 5.31 A, 48 % | 7.10 A, 65 % |
+| Main bus | 300 W | 214 W, 71 % | 256 W, 85 % |
+| Main bus with window heaters | 300 W | 233 W, 78 % | 275 W, 92 % |
+| Output to the carrier | 11 A | 5.63 A, 51 % | 7.42 A, 67 % |
 | Module rail, 15.9 V | 9.5 A | 5.66 A, 60 % | 8.18 A, 86 % |
 | Camera bus, 12 V | 5 A | 1.48 A, 30 % | 1.48 A, 30 % |
 | Camera output, board A | 2.64 A | 0.94 A, 36 % | 0.94 A, 36 % |
@@ -168,17 +180,18 @@ Script: [power.py](power.py). "Worst" is the budget in the spec with all parts a
 | Fan output, each | 1.09 A | 0.37 A, 34 % | 0.37 A, 34 % |
 | Standby, 5 V | 1 A | 0.40 A, 40 % | 0.40 A, 40 % |
 
+- **The T5000 is limited to 100 W** until converter U11 on RK-CAR and the 1 ms peak have been tested ([system design](../docs/system-design.md#13-limits), section 13). Its worst case is then 224 W on the main bus, 241 W at the pod connector and 25 A at 9.5 V. The tables show the full 130 W.
 - Six window heaters of 3 W are an option. They add 19 W on the main bus and still fit.
-- The module may draw 200 W (T4000) or 330 W (T5000) for 1 ms. The carrier input then takes 10 or 16 A. The hardware limit of that output is 24 to 31 A, and capacitors carry the bus. The simulation is in [RK-PWR](../electronics/rk-pwr/DESIGN.md).
+- The module may draw 200 W (T4000) or 330 W (T5000) for 1 ms. The carrier input then takes 11 or 16 A. The hardware limit of that output is 24 to 31 A, and capacitors carry the bus. The simulation is in [RK-PWR](../electronics/rk-pwr/DESIGN.md).
 
-Battery cable with two 8 AWG wires for each pole, copper at 60 °C, resistances as in the [cable design](../mechanical/cable/README.md):
+Battery cable with two 8 AWG wires for each pole, copper at 60 °C, resistances as in the [cable design](../mechanical/cable/README.md). Its longest cable of 6.0 m does not reach a battery in the engine bay of the reference car:
 
 | Worst case | Current at 9.5 V (A) | Drop at 9.5 V (V) | Drop at 13.8 V (V) | Battery voltage for 9.5 V at the pod (V) |
 | --- | ---: | ---: | ---: | ---: |
-| T4000, battery in the trunk, 4.5 m | 24.2 | 0.32 | 0.22 | 9.8 |
-| T4000, battery in front, 8.0 m | 24.7 | 0.54 | 0.36 | 10.0 |
-| T5000, battery in the trunk, 4.5 m | 29.2 | 0.38 | 0.26 | 9.9 |
-| T5000, battery in front, 8.0 m | 30.1 | 0.65 | 0.43 | 10.1 |
+| T4000, battery in the trunk, 4.5 m | 25.1 | 0.34 | 0.23 | 9.8 |
+| T4000, longest cable allowed, 6.0 m | 25.3 | 0.43 | 0.29 | 9.9 |
+| T5000, battery in the trunk, 4.5 m | 30.1 | 0.39 | 0.27 | 9.9 |
+| T5000, longest cable allowed, 6.0 m | 30.5 | 0.51 | 0.34 | 10.0 |
 
 - The 9.5 V for full power count at the pod. With a weak battery the control software should lower the module power before the voltage gets there.
 - With the pod off and firmware that uses the stop mode, the battery loses 1.1 mA. At that current 12 Ah last 455 days, and the car itself (30 mA assumed) empties the battery first.
@@ -186,14 +199,16 @@ Battery cable with two 8 AWG wires for each pole, copper at 60 °C, resistances 
 
 ## 5. Heat and strength
 
-These two were calculated for the pod in the CAD folder. This page does not repeat them.
+Both were calculated for the pod in the CAD folder. This table only shows the main results.
 
 | Result | Value | Source |
 | --- | --- | --- |
-| Module plate at 50 °C and full sun, car standing, T4000 / T5000 | 70 / 75 °C, limit 75 / 80 °C. The margin of 5 K equals the error of the estimate | [cooling.md](../mechanical/pod/cooling.md) |
-| One fan stopped | the module must go down to 86 W (T4000). The T5000 stays at 100 W anyway until the loss of U11 on RK-CAR has been measured. With one fan the pod could cool 115 W of it | [cooling.md](../mechanical/pod/cooling.md) |
-| Forces on each hook and lever while driving | 380 N or less | [strength.md](../mechanical/pod/strength.md) |
-| Rail, first mode on crossbars at 760 mm distance | 18 Hz | [strength.md](../mechanical/pod/strength.md) |
+| Module plate at 50 °C and full sun, car standing, T4000 / T5000 at 130 W | 70 / 76 °C, limit 75 / 80 °C, error about 4 K | [cooling.md](../mechanical/pod/cooling.md) |
+| Highest ambient for full power, T4000 / T5000 at 100 W | 49 / 48 °C. RK-CAR sets it, not the plate | [cooling.md](../mechanical/pod/cooling.md) |
+| One main fan stopped, T4000 / T5000 | the module goes down to 86 / 100 W, later 115 W for the T5000. The plate reaches its limit at 88 / 117 W (50 °C) | [cooling.md](../mechanical/pod/cooling.md) |
+| Highest pull in driving at one hook / one lever | 388 / 295 N | [strength.md](../mechanical/pod/strength.md) |
+| First mode on crossbars 600 to 940 mm apart | 19 to 17 Hz | [strength.md](../mechanical/pod/strength.md) |
+| Crash with 15 g, clamps against sliding on the crossbars | safety 1.1 at 4 Nm, 1.7 at 6 Nm | [strength.md](../mechanical/pod/strength.md) |
 
 ## 6. Timing
 
@@ -236,7 +251,8 @@ Script: [calibration.py](calibration.py). The design poses of all sensors are in
 
 ![Heading error over speed, and drift without GNSS](figures/calibration_gnss.png)
 
-- The spec gives 0.64° rms, scaled from a value for 1 m antenna distance. At 100 m this is 1.1 m to the side. The antennas stand on both sides of the metal lidar, which was not taken into account. Measure this first on a prototype.
+- The spec gives 0.64° rms, scaled from a value for 1 m antenna distance. At 100 m this is 1.1 m to the side. This holds for open sky.
+- **The lidar stands between the antennas.** It hides 12 % of the sky above 10° from each of them, up to 56° elevation ([CAD](../mechanical/README.md)). The heading needs satellites that both antennas see, so it loses about 24 % of the sky (calculated here, lidar and plate as cylinders). Reflections at the lidar come on top. Measure the heading first on a prototype, with the lidar in place.
 - An error of 1 mm in the antenna position turns the heading by 0.24°.
 - **Use the direction of travel above 10 km/h.** With a velocity error of 0.03 m/s (assumed) it gives 0.12° at 50 km/h. The antennas are needed for standing and slow driving. 1.0 m of antenna distance would be needed for 0.15°, so this cannot be cured inside the pod.
 - The antenna line runs along the car. It gives heading and pitch (1.1° rms), not roll. Roll comes from the IMU.
@@ -260,8 +276,8 @@ The table shows how far a lidar point lands from its place in the image (1 sigma
 
 - **As assembled the sensors do not fit together.** The optical axis of a camera may be 0.5° off its housing (assumed), and this decides the result. The mechanical parts add 0.07° on the lidar side. Calibrate each pod with targets.
 - **Calibrated** means 0.05° and 5 mm, a good result with targets (assumed).
-- **Pod hot.** The lid gets warmer than the floor and bends the body. With 20 K between them (assumed) the cameras turn by 0.05° against the lidar. The difference is as large as the calibration error itself. Calibrate with the pod warm.
-- **Pod taken off and put back.** The sensors keep their places to each other. The pod can sit up to 0.2° differently on the car with 0.5 mm of play in the hooks (assumed). Check the heading of the pod against the direction of travel after each mounting.
+- **Pod warm.** Lid and floor do not have the same temperature, which bends the body. With a running fan the floor is 8 K warmer at most ([cooling.json](../mechanical/pod/cooling.json)). For 20 K, taken high on purpose, the cameras turn by 0.05° against the lidar. That is as large as the calibration error itself. Calibrate with the pod warm.
+- **Pod taken off and put back.** The sensors keep their places to each other. The pod can sit up to 0.2° differently on the car, if the front lugs sit up to 0.3 mm unevenly on their stops, to either side (assumed). Check the heading of the pod against the direction of travel after each mounting.
 - **IMU to lidar.** As assembled 0.3° (1 sigma), or 0.5 m at 100 m. The IMU sits on RK-NAV right below the lidar plate, so the distance is only 60 mm.
 
 ## 8. Requirements
@@ -270,23 +286,24 @@ The table shows how far a lidar point lands from its place in the image (1 sigma
 
 | Requirement | Value | Result | Detail | Source |
 | --- | --- | --- | --- | --- |
-| Height above the crossbar | 296.2 mm | met | lidar top at 296.2 mm | spec.yaml |
+| Height above the crossbar | 300 mm | met | lidar top at 296.2 mm | spec.yaml |
 | A camera, a radar and the lidar in every direction | 360° | met | overlap of neighbours 28° or more. Not close to the car, section 1 | coverage.py |
+| Mass of the pod | 17 kg, target | **not met** | 17.10 kg in the CAD, about 0.25 kg of wires, glue and coats on top | mechanical |
 | Blind zone near the car | no value in the spec | open | 77 m² of road within 5 m of the SUV unseen | coverage.py |
 | Camera data | 6 x 30 fps | met | 56 % of a CSI-2 port | data.py |
 | Radar data link | CAN FD | open | the maker has to confirm the target list on CAN FD | data.py |
 | Uplink | 10GBASE-T | partly | raw YUV422 of all sensors takes 93 % | data.py |
-| Main bus | 300 W | met | T5000 248 W, 268 W with window heaters | power.py |
+| Main bus | 300 W | met | T5000 256 W, 275 W with window heaters | power.py |
 | Module rail | 9.5 A | met | T5000 8.2 A | power.py |
-| Battery fuse | 40 A / 50 A | met | 58 and 56 % of the rating at 9.5 V | power.py |
-| Full power from 9.5 V | at the pod | partly | the battery needs 9.8 to 10.1 V because of the cable | power.py |
+| Battery fuse | 40 A / 50 A | met | 60 and 58 % of the rating at 9.5 V | power.py |
+| Full power from 9.5 V | at the pod | partly | the battery needs 9.8 to 10.0 V because of the cable | power.py |
 | Lidar, camera and IMU to UTC | 10, 50, 100 µs | met | 1.5, 22 and 15 µs | timing.py |
 | Radar to UTC | 5,000 µs | **not met** | sum 5,912 µs, root of squares 3,379 µs, all estimates | timing.py |
 | Hold-over without GNSS | 69 s lidar, 155 s camera | met | 69 and 155 s at 0.5 K per minute | timing.py |
-| Heading | 0.64° rms | open | scaled from a value for 1 m antenna distance, not measured | calibration.py |
-| Module plate at 50 °C in the sun | 75 / 80 °C | met | 70 / 75 °C. The margin of 5 K equals the error of the estimate | cooling.md |
-| First mode on crossbars | 16 Hz | met | 18 Hz at 760 mm crossbar distance | strength.md |
-| Shock 500 m/s² | safety 3 | **not met** | rails 1.5 to 2.1 on rigid bars | strength.md |
+| Heading | 0.64° rms | open | scaled from a value for 1 m, for open sky. The lidar hides 12 % of the sky from each antenna | calibration.py |
+| Module plate at 50 °C in the sun | 75 / 80 °C | met | 70 / 76 °C. That leaves 4.9 / 4.3 K, with an error of about 4 K | cooling.md |
+| First mode on crossbars | 16 Hz | met | 19 to 17 Hz at 600 to 940 mm crossbar distance, bar stiffness assumed | strength.md |
+| Shock 500 m/s², pod alone on a fixture | safety 3 | **not met** | front lugs 1.2, rear toes 1.3. The levers do not carry it. The fixture must hold the body and is not designed | strength.md |
 | IP67, storage at -40 and +85 °C, cable faults | as in the spec | open | needs parts and tests | test plan |
 
 ## 9. Open points
@@ -294,17 +311,16 @@ The table shows how far a lidar point lands from its place in the image (1 sigma
 | Point | What to do |
 | --- | --- |
 | Blind zone near the car | Put a limit for each class of car into the spec, and decide whether the pod gets an outside connector for two more cameras |
-| Rails in the view of C0 | Offer 840 mm rails for crossbars up to 760 mm apart. Moving C0 sideways only moves the hidden strip |
+| Rails in the views of C0, C4 and R0 | No limit is set. Mask them in the images and ask the radar maker what metal at the edge of the view of R0 does |
 | Radar time stamps | Ask the maker for the delay, or measure it with a moving target |
 | Radar target list on CAN FD | Get it in writing. Keep 100BASE-T1 as the second path |
-| Heading with 236 mm antenna distance | Test on a roof before any function depends on it |
-| Glass windows in front of the wide lenses | Reflections and the loss at the edge of the image were not calculated |
-| Fields of view through the housing | This analysis uses roof, rails and crossbars. For the housing only the lowest lidar beam over the dome was calculated, 2.6 mm clear ([mechanical](../mechanical/README.md)). Check the camera and radar fields against the window frames and hooks in the CAD |
+| Heading with 236 mm antenna distance and the lidar in between | Test on a roof before any function depends on it |
+| Glass windows in front of the wide lenses | Reflections and the loss at the edge of the image were not calculated. The lens is not chosen, its pupil may sit 5 mm behind its front at most ([mechanical](../mechanical/README.md)) |
 
 ## Rebuild
 
 ```
-python analysis/run_all.py              all scripts, about 2 minutes
+python analysis/run_all.py              all scripts, about 3 minutes, up to 7 on a busy machine
 python analysis/run_all.py power report  one script, then this page
 ```
 

@@ -40,9 +40,9 @@ The pod records and computes sensor data. It is for professional teams with a tr
 | Speed | 130 km/h, or the lower limit of car or bars. Loads are calculated to 160 km/h |
 | Speed where people can step on the road | 65 km/h for tests of automated functions (advice, calculated) |
 | Air | -20 to +45 °C at full module power, to +55 °C with less. Storage -40 to +85 °C |
-| Car | 12 V, minus on the body. Crossbars **760 mm** apart, about 4 mm more or less, rated for 65 kg or more. Way of the cable to the battery 6.0 m at most |
+| Car | 12 V, minus on the body. Crossbars **600 to 940 mm** apart, rated for 65 kg or more. Way of the cable to the battery 6.0 m at most |
 | Switch off | Ignition wire or off switch fitted. Without both the pod runs until the battery is at 11.5 V (our choice, the owner decides) |
-| Module | 100 W or less until the bench test of converter U11 has passed |
+| Module | 100 W or less. The [system design](system-design.md#13-limits), section 13, names the four tests and the two changes that a T5000 needs for more |
 
 The word "prototype" does not protect the maker. NHTSA opened the defect case [PE26007](https://static.nhtsa.gov/odi/inv/2026/INOA-PE26007-17274.pdf) in September 2026 on an aftermarket driving device (excerpt).
 
@@ -71,31 +71,35 @@ Sources: [RK-PWR](../electronics/rk-pwr/DESIGN.md) sections 3.9 and 3.10, [its f
 |---|---|---|
 | Computer hangs | Contact opens within 3.5 s, fault message, fans at full speed | No restart by the power board. Only a computer that never started is restarted, three times at most |
 | Supervisor hangs | Watchdog restarts it after 0.5 s, the contact opens | One chip carries it all |
-| Load dump, 101 V | Input shuts off and starts again. The computer reboots | Three events without a quiet hour between them lock the kit off |
+| Load dump, 101 V | Input shuts off and starts again. The computer reboots | Ten losses of the bus in a row lock the kit off. The count ends after 10 minutes of good running |
+| Over-voltage on the 23.5 V bus | The cut at 24.7 V acts in hardware, then the kit starts again | Three events without a quiet hour between them lock the kit off |
 | Battery below 11.5 V for 60 s | Orderly shutdown (proposed value), **but only if the board has not seen the ignition since it got power** | With the ignition on and the engine off the pod only reports it. It runs until the input stops at about 7.9 V and the car does not start any more |
 | One main fan stops | Module power goes down to 86 W (T4000) or 100 W (T5000) | Small margin at 50 °C |
-| Both fans stop, car stands | Orderly shutdown within 2 minutes | Plate reaches its limit in 3.7 to 4.7 minutes at 45 °C |
+| Both fans stop, car stands | Orderly shutdown within 2 minutes | Plate reaches its limit in 3.0 to 4.0 minutes at 45 °C and in 1.4 to 2.0 minutes at 50 °C, counted at full power. The firmware asks for 30 W at once |
 | A sensor stops | `/rk1/health` goes to ERROR, the software takes back its request, the contact opens | Works only while the health node runs. A wrong but regular sensor is not seen |
 | GNSS lost | Time runs on, state "holdover" | Position ends |
-| One lever opens | Other lever and hooks hold, safety 2.7 at the toe | Driver must stop |
+| One lever opens | Other lever and hooks hold, safety 3.7 at the toe and 2.8 at the right front lug | Below the required 3, so the driver must stop |
 
 ## 4. Roof load, holding, height and handling
 
-The forces are calculated in [strength.md](../mechanical/pod/strength.md) with 17 kg. The required safety in driving is 3 against yield.
+The forces are calculated in [strength.md](../mechanical/pod/strength.md) with 18 kg for the pod. The required safety in driving is 3 against yield.
 
 | Point | Result |
 |---|---|
-| Worst pull in driving | 378 N per hook, 289 N per lever |
-| Preload | 1,200 N per lever, 4.2 times that pull, 2.1 times with one lever open |
-| Rear toe | Safety 3.9, with the other lever open 2.7 |
-| Crash, 15 g forward | Clamp feet hold with a slip safety of 1.2 only. Keep them metal on metal, eight M8 at 4 Nm |
-| Both levers open | Pod lifts at 189 km/h, with a gust at 117, in the worst case at 62. The rear catch then holds 577 N of 1,730 N |
-| Sling | 3.5 kN pull at 20 mm slack, the design load of its lug. **20 mm is a hard limit** |
-| Not calculated | Fatigue, creep of the liners, hail, flutter of the dome, noise |
+| Worst pull in driving | 388 N per hook, 295 N per lever |
+| Preload | 1,200 N per lever, 4.1 times that pull, 2.0 times with one lever open |
+| Rear toe | Safety 5.5, with the other lever open 3.7 |
+| Front lugs | Safety 3.8 left and 3.5 right, with one lever open 3.0 and 2.8 |
+| Clamps on the crossbars | Safety 1.8 against yield, from tightening alone. Eight M8 at 4 Nm, metal on metal, no plastic below |
+| Crash, 15 g forward | **Slip safety of the clamps only 1.1 at 4 Nm.** At 6 Nm it is 1.7, but the clamps keep only 1.2 against yield and the lip of the slot carries 128 MPa. The sling is the second hold |
+| Both levers open | Pod lifts at 198 km/h, with a gust at 126, in the worst case at 68. The rear catch then holds 590 N of 1,770 N |
+| Sling | At 20 mm slack 6.8 kN with crossbars 600 mm apart, 5.3 kN at 760 mm, 4.5 kN at 940 mm. Its lug keeps a safety of 1.6 at 6.8 kN. **Pull it tight, 20 mm is a hard limit** |
+| Flutter of the dome edge | Cannot be excluded for a hot dome at 160 km/h with a gust. Check it on the first dome |
+| Not calculated | Fatigue, creep of the liners, the lever itself, hail, wind noise, a pod that is not centred between the bars |
 
-The sling does not hold a crossbar that comes off the car. The model changed after this calculation (shoes, pads, lever parts), so it must be run again.
+The sling does not hold a crossbar that comes off the car.
 
-**Roof load.** Pod 16.74 kg, rails 5.20 kg, cable part 0.62 kg ([CAD](../mechanical/README.md), calculated. spec.yaml still has older masses). With crossbars of 8 kg (assumed) this is about **31 kg** (our sum). strength.md has 29.9 kg, because its rails weigh only 3.4 kg. The lowest limit of car, bars and feet counts. Under a limit of 34 kg almost nothing is left.
+**Roof load.** Pod 17.10 kg and about 0.25 kg of wires, glue and coats, rails 5.11 kg, cable part 0.62 kg ([CAD](../mechanical/README.md), calculated). With crossbars of 8 kg (assumed) this is about **31 kg** (our sum). strength.md has 31.9 kg, because it takes 18 kg for the pod. The lowest limit of car, bars and their feet counts. Under a limit of 34 kg only 2 to 3 kg are left.
 
 **Height.** The pod ends 296 mm above the bars. The table takes bars 85 mm above the roof (calculated). The first three cars are those of the [analysis](../analysis/README.md), the last one is an assumed high van. Measure each car.
 
@@ -106,12 +110,12 @@ The sling does not hold a crossbar that comes off the car. The model changed aft
 
 US parking garages must give [7 ft, 2.134 m](https://regulations.justia.com/states/massachusetts/780-cmr/chapter-4/section-406/subsection-406-2), of clear height (excerpt, one state). Above 3 m Great Britain asks for a [height notice in the cab](https://www.legislation.gov.uk/uksi/1986/1078/regulation/10) (excerpt).
 
-**Transport.** A drop of 100 mm on the bare lugs breaks the pod: 343 g, safety 0.57 at the rear toes. They bend from about 30 mm on. So:
+**Transport.** A drop of 100 mm on the bare lugs breaks the pod: 478 g on both rear toes with a safety of 0.62, or 338 g on one toe with 0.44. They bend from about 40 mm on. So:
 
 - The pod always stands in a foam cradle that carries the body, not the lugs. About 10 mm of foam brings the load to 50 g (estimate). The cradle is not designed yet.
 - After a fall without it, a workshop checks toes and lugs before the next drive.
 
-**Lifting.** The NIOSH method starts from [23 kg](https://cdc.gov/niosh/ergonomics/about/RNLE.html) and allows nothing for hands [above 175 cm](https://stacks.cdc.gov/view/cdc/110725/cdc_110725_DS1.pdf) (excerpts). On the reference car the hands end at 1.8 to 1.9 m, so each person needs a stable platform. The pod lies 0.75 m inside the side of the car. That is more than the longest reach of the method, 63 cm. With 63 cm and a 40 cm platform it allows about 6 kg per person, and each of two persons carries 8.4 kg (calculated, a guide only). **So two persons are not enough by this method.** The [installation guide](installation-guide.md) allows it only for the rare fitting of a prototype, with a third person who helps. A hoist, handles, a loading aid or a lighter pod is an open decision of the owner.
+**Lifting.** The NIOSH method starts from [23 kg](https://cdc.gov/niosh/ergonomics/about/RNLE.html) and allows nothing for hands [above 175 cm](https://stacks.cdc.gov/view/cdc/110725/cdc_110725_DS1.pdf) (excerpts). On the reference car the hands end at 1.8 to 1.9 m, so each person needs a stable platform. The pod lies 0.75 m inside the side of the car. That is more than the longest reach of the method, 63 cm. With 63 cm and a 40 cm platform it allows about 6 kg per person, and each of two persons carries about 8.7 kg (calculated, a guide only). **So two persons alone are not enough by this method.** The pod is lifted by two persons and a hoist, or by three persons, until a trial has shown that two are enough. Two grips screw onto the side walls for the lift (safety 3.4, calculated), with holes for the shackles of a hoist. The [installation guide](installation-guide.md) has the steps.
 
 ## 5. Electrical safety
 
@@ -123,7 +127,7 @@ US parking garages must give [7 ft, 2.134 m](https://regulations.justia.com/stat
 | Two 8 AWG wires per pole in one tight bundle, 6.0 m at most | The limit of the loop is 4 µH, from 5 µH on the input swings (simulated). Many cars with the battery in the engine bay do not fit |
 | Minus to the battery post, never to the body | The body as return opens the loop |
 | Both minus contacts stay in use. Isolated USB adapter at the service port | If both open, 30 A look for a way through signal wires |
-| No socket of the car as supply | Sockets often give [120 W](https://www.mazda.ca/en/digital-owners-manual/2024/mx-5/contents/67150100.html) (excerpt). The pod takes up to 267 W |
+| No socket of the car as supply | Sockets often give [120 W](https://www.mazda.ca/en/digital-owners-manual/2024/mx-5/contents/67150100.html) (excerpt). The pod takes up to 275 W |
 
 **The housing is battery minus and must not touch the car.** Plastic liners, laminate plates and rubber pads insulate it at eleven places. The sling is polyester. If plus and minus are swapped, the housing is battery plus. A second contact with the body is then a short circuit. The input survives -14 V by design, not tested.
 
@@ -132,7 +136,7 @@ US parking garages must give [7 ft, 2.134 m](https://regulations.justia.com/stat
 1. **Polarity,** at the first plug on each car and after each work on the cable: battery voltage at the plug, plus on L1 and L2.
 2. **Housing to car,** at each fitting of the pod and after each work on rails, hooks or pads. Pod on the car, cable unplugged: resistance from the housing to bare metal of the body and to a crossbar. Dry it must be 1 MΩ or more (our choice). If not, look for worn liners, metal dirt and rubber that conducts.
 
-The second check comes at each fitting because dirt on the rails can bridge the insulation. How often it is needed is our choice, the owner decides. The [installation guide](installation-guide.md) has the steps, sections 4 and 5.
+The second check comes at each fitting because dirt on the rails can bridge the insulation. It works only with the cable unplugged, so nobody can do it at each start of the engine. The [RK-PWR document](../electronics/rk-pwr/DESIGN.md), section 3.1, has the same rule. How often to measure is our choice, the owner decides. The [installation guide](installation-guide.md) has the steps, sections 4 and 5.
 
 **Battery drain** (calculated): switched off, the pod draws 1.1 mA. A running T5000 at typical load uses 12 Ah in 37 minutes.
 
@@ -172,11 +176,11 @@ Nobody has made an EMC forecast. EMC was not part of the [hardware audit](hardwa
 
 ## 8. Temperature and water
 
-At 45 °C air in the sun the module plate reaches 64 °C (T4000) or 70 °C (T5000 at 130 W), limits 75 and 80 °C ([cooling.md](../mechanical/pod/cooling.md), calculated). Converter U11 is at 104 or 122 °C, limit 125 °C, and a finer model gives about 8 °C more. That is why the 100 W limit exists. In the cold the main fans stay off and the module gets 90 W at most. The rule is not settled: the firmware starts the fans above 5 °C at the module and stops them below 0 °C, cooling.md asks for a start by the temperature of the drive and of RK-NAV.
+At 45 °C air in the sun the module plate reaches 65 °C (T4000) or 71 °C (T5000 at 130 W), limits 75 and 80 °C ([cooling.md](../mechanical/pod/cooling.md), calculated, error about 4 °C). Converter U11 is at 103 or 122 °C, limit 125 °C, and a finer model gives about 8 °C more at 130 W. That is why the 100 W limit exists. In the cold the main fans rest until the module has passed 5 °C and rest again below 0 °C. While they rest, the module gets 90 W at most. The fans are rated from -20 °C (excerpt), and the firmware does not measure the outside air. So do not start the pod below -20 °C.
 
 The touch temperature was not calculated. The plate below the fins may reach 80 °C. **Treat fins and cover as hot.** Wait 30 minutes after switching off (our choice).
 
-IP67 is a target for the closed space with the boards. The rest gets wet by design: fins, fan bay, radar pockets and the space below the dome. Ten drains of 6 mm must stay open. Weak points: the car plug (a dealer states IP66 only), a missing cap, the lid seal after each opening, and the cable at the tailgate, which needs a drip loop. No car wash and no pressure washer with the pod on the car.
+IP67 is a target for the closed space with the boards. The rest gets wet by design: fins, fan bay, radar pockets and the space below the dome. Ten drains of 6 mm in the floor and six slots of 16 x 4.5 mm in the side walls must stay open. Weak points: the car plug (a dealer states IP66 only), a missing cap, the lid seal after each opening, and the cable at the tailgate, which needs a drip loop. No car wash and no pressure washer with the pod on the car.
 
 ## 9. Hazards and tests
 
@@ -191,7 +195,7 @@ IP67 is a target for the closed space with the boards. The rest gets wet by desi
 | H5 | Short through the car body | Swapped wires, worn liner | Eleven insulated places, two meter checks of section 5 | Nothing watches it in use | Meter, T5 |
 | H6 | Input swings, computer restarts | Cable too long or poles apart | 6.0 m, one bundle | The test has no reserve | RK-PWR step 13 |
 | H7 | Over-voltage destroys parts | Load dump, restart into a charged bus (audit PWR-2, unclear) | Input switch, clamp D113 | Simulated only | RK-PWR steps 9, 19 |
-| H8 | U11 overheats | Load above 100 W, pad missing | 100 W limit, pad P14 | Loss is an estimate | RK-CAR step 7 |
+| H8 | U11 overheats | Load above 100 W, pad P14 missing | 100 W limit, pad P14 | Loss is an estimate | RK-CAR step 7, then U11 at 130 W on a [plate at 75 °C](manufacturing-and-test.md#heat-test) |
 | H9 | Module loses supply at its peak | T5000 with a weak battery | 100 W limit | 12 V needed in the worst case | RK-PWR step 14, then RK-CAR step 14 |
 | H10 | Burn | Fins in the sun, fan failure | Cover sheet, label | Value not known | T6 |
 | H11 | Water at the boards | Seal, cap, blocked drain | Seals, drains, membrane | No water sensor | T7 |
@@ -202,14 +206,14 @@ IP67 is a target for the closed space with the boards. The rest gets wet by desi
 | H16 | Late reaction to a hung computer | 3.5 s limit | Own watch in the drive-by-wire system | Up to 126 m | T10 |
 | H17 | Flat battery, car does not start | Pod left running, ignition on with the engine off, no ignition wire | Ignition wire or off switch. Stop below 11.5 V, only while the ignition was not seen | **Ignition on and engine off: nothing stops the pod before 7.9 V.** Old battery | Current in the off state, run down with the ignition on |
 | H18 | Attack over network or service port | No login on the dashboard, open ports | Section 13 | Most items open | T11 |
-| H19 | Injury while lifting | 16.7 kg at roof height | Two people, platforms, a third person | Weight and reach are over the NIOSH value, section 4 | Trial with a dummy, choice of a loading aid |
+| H19 | Injury while lifting | About 17.4 kg at roof height | Two people and a hoist, or three people. Grips, platforms | Weight and reach are over the NIOSH value for two people, section 4 | Trial with a dummy |
 | H20 | Driver distracted | Live view, fault finding | No driver display, second person | Discipline | Review |
 | H21 | Safety part of the car disabled | Cable in an airbag path, lamp or aerial covered | Way through the tailgate | Each car differs | Check sheet |
 | H22 | People recorded without a legal basis | Six cameras | Section 12 | Operator's duty | Review |
 
 | Test | What | Level | Pass |
 |---|---|---|---|
-| T1 | Roof load, [ISO 11154](https://webstore.ansi.org/preview-pages/ISO/preview_ISO+11154-2023.pdf) (excerpt), plus pull tests of hook, toe, rear catch and sling lug | Standard, 17 kg. Catch 1,730 N, lug 3.5 kN | No yield, feet move less than 1 mm |
+| T1 | Roof load, [ISO 11154](https://webstore.ansi.org/preview-pages/ISO/preview_ISO+11154-2023.pdf) (excerpt), plus pull tests of hook, toe, rear catch and sling lug | Standard, 18 kg. Catch 1,770 N, lug 6.8 kN | No yield, clamps move less than 1 mm |
 | T2 | [City Crash](https://www.tuvsud.com/fr-fr/services/marques-de-certification-des-produits/ps-cert/certification-mark-for-roof-racks) (excerpt) with a dummy pod | 15 g in our design | Pod stays on the bars |
 | T3 | Road, torque check after 50 km, then each 1,000 km | 5,000 km (our choice) | Nothing loose |
 | T4 | Drop in the cradle. Vibration and shock of the pod on a fixture | 100 mm. [ISO 16750-3](https://cdn.standards.iteh.ai/samples/58049/7b18ead72b7f4b4e97f72f4b8fd8d185/ISO-16750-3-2012.pdf) Test IV, 27.1 m/s² rms, 8 h per axis. 500 m/s², 6 ms | No crack, full function |
@@ -325,7 +329,7 @@ The software does not help yet. We found no blur, no deletion by age and no encr
 | Is the pod under the Cyber Resilience Act? | EU lawyer |
 | Laser class report for the OS1 REV8. Maker or distributor for the FDA? | Ouster, laser consultant |
 | Export class of the pod | Export lawyer |
-| Load cases of ISO 11154 and profile of ISO 16750-3 for a 17 kg pod | Accredited lab |
+| Load cases of ISO 11154 and profile of ISO 16750-3 for an 18 kg pod | Accredited lab |
 | Permit for recording only, and data protection papers | State authority, operator's lawyer |
 | Turkey: roof, data protection, laser, tests | Local lawyer |
 | Product liability and test insurance | Insurer |
@@ -333,11 +337,11 @@ The software does not help yet. We found no blur, no deletion by age and no encr
 ## 16. Before a pod goes on a car
 
 - [ ] All open tests of the [hardware audit](hardware-audit.md) passed. Until then the module stays at 100 W and no pod goes on a car.
-- [ ] T1, T4 (drop) and T5 passed. strength.md calculated again with the final parts.
+- [ ] T1, T4 (drop) and T5 passed. T-slot of this crossbar checked against the torque of the clamps (at 6 Nm its lip carries 128 MPa).
 - [ ] Radar letter and laser report in hand.
-- [ ] Crossbars 760 mm apart. Ignition wire or off switch fitted and tried.
+- [ ] Crossbars 600 to 940 mm apart. Ignition wire or off switch fitted and tried.
 - [ ] Meter checks of section 5 written down, polarity for this car, housing to car for this fitting.
-- [ ] Labels on the pod: mass, two people and platforms, 130 km/h, hot surface, fuse size, FCC IDs of the radars, laser label visible, "Prototype. Not for sale."
+- [ ] Labels on the pod: mass, two people with a hoist or three people, 130 km/h, hot surface, fuse size, FCC IDs of the radars, laser label visible, "Prototype. Not for sale."
 - [ ] Label of section 3 at the stop switch. Height label in the driver's view.
 - [ ] Hazard table reviewed by somebody who did not write it.
 

@@ -203,7 +203,7 @@ The simulation of RK-PWR (rk-pwr/DESIGN.md section 3.6) gives these lowest volta
 | T5000, the same low limit, and the over-voltage cut of RK-PWR at its low end of 24.08 V, battery below 12 V | **the bus collapses**, 2.4 to 7.4 V at the carrier input | **the computer restarts** |
 
 - No part of RK-CAR changes the last two rows. Another value for R251 would only move the enable point of U75. It would not help U11.
-- **The last row is the larger risk.** Test it on the bench with the load step of section 14, step 14, at 9.5 V, 10.5 V and 12 V battery. Pass limit: 19 V at J2 of the carrier. If a board fails, add bus capacitance on RK-PWR or keep the module at a lower power. Until U11 is measured the module stays at 100 W anyway (section 12).
+- **The last row is the larger risk.** Test it on the bench with the load step of section 14, step 14, at 9.5 V, 10.5 V, 12 V and 13.5 V battery. Pass limit: 19 V at J2 of the carrier. If a board fails, add bus capacitance on RK-PWR or keep the module at a lower power. The module stays at 100 W anyway until the four tests in section 13 of the [system design](../../docs/system-design.md) have passed.
 
 **Soft start.** With 3.3 mF the upstream 3 ms ramp would hit the current limit and lag by 3.8 V. With 6 ms the converter peaks at 11.6 A, below the limit (SIM).
 
@@ -1017,7 +1017,7 @@ In the closed pod S6 cannot be reached. A running system can go to recovery by s
   The limit is 125 °C.
 
   1. **Gap pads on both sides of U11 for both modules:** P1 under the board and P14 on top, to the lid (mechanical/pod). Without P14 even a T4000 may pass the limit.
-  2. **The module stays at 100 W or less** until the loss of U11 is measured.
+  2. **The module stays at 100 W or less** until the four tests in section 13 of the [system design](../../docs/system-design.md) have passed.
   3. **First bench step after the supplies work: measure the loss and the case temperature of U11** (section 14, step 7).
   4. **More vias need a new routing.** U11 has 4 vias in its ground pads (pads 25 and 27, pin 3) and none in the VCC pad. U12 and U13 have 14 to 16. No free place was found inside pads 25, 26 and 27: tracks on B.Cu, pairs on In7 and parts on the bottom side are in the way. Vias and the top pad together would give about 121 °C at 5.7 W (CALC). That is work for the next layout.
   5. Do not change R20 to lower the switching frequency. The resistor value for 300 kHz is not confirmed, and the current ripple would grow.

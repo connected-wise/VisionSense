@@ -123,7 +123,7 @@ BOUGHT = [  # number, name, pattern, maker, order code, basis
     ('334', 'Hexagon spacer M3 x 20 with stud 6 mm, stainless, for the covered corner of RK-PWR', r'rk_pwr_post', '', '', 'OPEN'),
     ('335', 'Cable of a radar, sheath sealed and cut behind the gland, four single wires to the plug', r'radar_cable_r\d', 'made to length', 'mechanical/cable', 'OPEN'),
     ('336', 'Stud M2.5 x 10 in the covered floor boss of RK-NET', r'rk_net_pin', 'any', 'ISO 4026 M2.5 x 10', 'DS'),
-    ('337', 'Plug screw M8 x 10 with seal in the threads of the grips', r'lift_plugs', '', 'ISO 4026 M8 x 10', 'ASM'),
+    ('337', 'Plug screw M8 x 10 with seal in the threads of the grips, 5 Nm', r'lift_plugs', '', 'ISO 4026 M8 x 10', 'ASM'),
     ('338', 'Bow handle, 120 mm between the screws', r'grip_handle_\d', '', '', 'OPEN'),
     ('331', 'Heat gel, 7.5 W/mK or more', r'gel_module', '', '', 'OPEN'),
     ('332', 'Dowel pin 3 x 8 mm for a camera holder', r'camera_pins', '', 'ISO 8734', 'ASM'),

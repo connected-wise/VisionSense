@@ -9,7 +9,7 @@
 | EX | read in a search excerpt, not checked in the data sheet |
 | EST | estimate |
 
-If a number here differs from [spec.yaml](../spec/spec.yaml) or from the document of a board, the other file counts. The masses are an exception, see section 3.
+If a number here differs from [spec.yaml](../spec/spec.yaml) or from the document of a board, the other file counts.
 
 ## 1. What it is and for whom
 
@@ -28,8 +28,8 @@ There are two variants with the same boards, housing and sensors:
 
 | The customer gets | The customer provides |
 |---|---|
-| Pod with all sensors, computer and drive | Car with two aluminium crossbars: T-slot of 20 to 24 mm, **760 mm apart** (about 4 mm more or less, CAD), rated for 65 kg or more |
-| Two rails that stay on the crossbars, with hooks, stops and levers | Check of the roof load for this car, about 31 kg with the crossbars (CALC) |
+| Pod with all sensors, computer and drive | Car with two aluminium crossbars: T-slot of 20 to 24 mm, **600 to 940 mm apart** (CAD), rated for 65 kg or more. No drilling |
+| Two rails that stay on the crossbars, with hooks, stops and levers | Check of the roof load for this car, about 31 kg with crossbars of 8 kg (CALC) |
 | One cable of 4.5 m with fuse holder and branches for network, service, stop and ignition | 12 V battery that the cable reaches within 6.0 m, and a point for the ignition wire or an off switch |
 | Sling with 20 kN strength, length set for the car | Trained driver, permission for the test |
 | Firmware, Linux setup and ROS 2 packages: sensor data, time, health, recorder | Driving software, and correction data for GNSS if centimetres are needed |
@@ -37,13 +37,14 @@ There are two variants with the same boards, housing and sensors:
 
 **Setup.** Once for each car: rails on the crossbars, cable to the battery. After that:
 
-1. Put the front lugs into the hooks, with the rear raised by about 6 degrees.
-2. Lower the rear until the catch snaps.
+1. Screw on the two grips. Two persons and a hoist, or three persons, lift the pod.
+2. Put the front lugs into the hooks, with the rear raised by about 6 degrees. Lower the rear until the catch snaps.
 3. Close two levers until their catches snap.
-4. Clip in the sling.
+4. Clip in the sling and pull its buckle tight.
 5. Plug in the cable. The pod starts at once.
+6. Take off the grips.
 
-Before step 5 a meter check shows that the housing does not touch the car. Lifting the pod is over the value of the NIOSH method for two persons, so the way to lift it is an open decision, section 15.
+Before step 5 a meter check shows that the housing does not touch the car. Two persons alone lift more than the NIOSH method allows at this height. That stays the rule until a trial shows that two are enough.
 
 The [installation guide](installation-guide.md) has the details. Off the car the pod needs a cradle, because the lugs reach 39 mm below its floor.
 
@@ -53,24 +54,23 @@ The [installation guide](installation-guide.md) has the details. Off the car the
 |---|---|---|
 | Pod, length x width | 420 x 400 mm | CAD |
 | Top of the lidar above the crossbars | 296 mm, limit 300 mm | CAD |
-| Area seen from above, compared with the first wide concept (1080 x 1120 mm) | 14 % | CALC |
-| Pod | 16.7 kg, limit 17 kg | CAD volume, bought parts partly EST |
-| Rails with levers, feet and screws | 5.2 kg | CAD volume |
-| Power at the pod connector, T4000: idle / typical / worst | 83 / 176 / 222 W | CALC |
-| Power at the pod connector, T5000 at 130 W: idle / typical / worst | 94 / 232 / 267 W | CALC |
-| The same, T5000 at 100 W, worst | 233 W | CALC by hand, formula of power.py |
-| Battery current at 9.5 V, worst, T4000 / T5000 at 130 W | 24 / 29 A | CALC |
+| Pod | 17.10 kg, and about 0.25 kg of wires, glue and coats that are not drawn. **Target 17 kg, missed by about 0.35 kg** | CAD volume, bought parts and the 0.25 kg EST |
+| Rails with levers, clamps and screws | 5.11 kg | CAD volume |
+| Power at the pod connector, T4000: idle / typical / worst | 84 / 177 / 230 W | CALC |
+| Power at the pod connector, T5000 at 130 W: idle / typical / worst | 95 / 233 / 275 W | CALC |
+| The same, T5000 at 100 W, worst | 241 W | CALC |
+| Battery current at 9.5 V with 4.5 m of cable, worst, T4000 / T5000 at 130 W | 25 / 30 A | CALC |
 | Drain with the kit off | 1.1 mA | CALC, needs the sleep mode of the firmware |
 | Supply range | 9 to 16 V, full power from 9.5 V at the pod | CALC |
 | Lidar, dark target of 10 % | 90 m, 360 x 44 degrees | EX |
 | Person found by lidar / long range cameras / wide cameras | 68 / 152 / 40 m | CALC, detection limits assumed |
-| Heading from the two antennas, car standing | 0.64 degrees rms | scaled from a value for 1 m, EST |
+| Heading from the two antennas, car standing, open sky | 0.64 degrees rms | scaled from a value for 1 m, EST. The lidar hides part of the sky, section 7 |
 | Ambient for full module power, in the sun | -20 to 45 °C, T5000 at 100 W | CALC |
 | Ambient with lower power / storage | up to 55 °C / -40 to 85 °C | target |
 | Speed | 130 km/h, strength calculated for 160 km/h | CALC |
 | Sealing of the space with the boards | IP67 | target, not tested |
 
-The masses come from [mechanical/README.md](../mechanical/README.md). spec.yaml still shows the older model with 15.5 kg and 3.4 kg.
+The power figures come from [power.py](../analysis/power.py). They contain the inside fan: 0.7 W at its normal 50 % (CALC) and 6.7 W at full speed in the worst case (EX).
 
 ## 4. Block diagram
 
@@ -95,6 +95,7 @@ flowchart LR
     C2["Cameras C4, C5"]
     A["Two GNSS antennas"]
     F["Two main fans"]
+    FI["Inside fan"]
   end
   FUSE --> CON
   CON -- "battery" --> PWR
@@ -111,6 +112,7 @@ flowchart LR
   PWR -- "UART" --- NET
   NET -- "PCIe, SPI, UART" --- CAR
   CAR -- "12 V" --> NET
+  CAR -- "12 V" --> FI
   NET -- "12 V" --> NAV
   L -- "1000BASE-T" --- NET
   R -- "CAN FD" --- NET
@@ -143,7 +145,7 @@ The kit needs no unit in the cabin. An older plan for one (RK-CAB) is paused.
 | T4000 as standard | Less heat. In a published table it reaches 66 to 92 % of the T5000 on five models ([table](https://www.edge-ai-vision.com/2026/01/accelerate-ai-inference-for-edge-and-robotics-with-nvidia-jetson-t4000-and-nvidia-jetpack-7-1/), EX) | T5000 in every kit. It stays the option on the same boards |
 | Change an open carrier design | A new carrier with a 699 pin module connector is the largest risk in the electronics | Carrier from zero |
 | 23.5 V bus | Half the current of 12 V. The radars accept 32 V at most, and the input protection of the carrier opens at 25.3 V | 12 V bus, 48 V bus |
-| Two fans in a wet duct | With both fans stopped and the car standing, the module plate would settle at 133 °C or more (CALC) | Pod without fans |
+| Two fans in a wet duct | With both fans stopped and the car standing, the module plate would settle at 134 °C or more (CALC) | Pod without fans |
 | One round connector, MIL-DTL-38999 | Battery, 10 Gbit/s network and all small signals in one plug | Two or three plugs, tables in the [cable document](../mechanical/cable/README.md) |
 | Cameras with 3 MP and built-in image processing | They need no tuning of raw images | 8 MP raw cameras with about twice the data |
 | CAN FD, one channel for each radar | Classic CAN would need 251 % of its time (CALC) | Classic CAN. 100BASE-T1 stays the second path if the radar maker cannot confirm CAN FD |
@@ -174,6 +176,7 @@ The cameras are Sony ISX031 types with 1920 x 1536 pixels at 30 images per secon
 - Lidar, at least one camera and at least one radar see every direction. The wide cameras overlap by 28 degrees at each corner.
 - The camera set follows a [public driving dataset](https://nvidia.github.io/ncore/conversions/pai/pai.html), with one wide rear camera in place of its two rear side cameras.
 - The radars look out of open pockets, without a cover.
+- The lidar hides 11.9 % of the sky above 10 degrees from each of the two antennas (CAD). For the heading both antennas must see a satellite, so about 24 % of the sky is lost there (CALC). Measure the effect with the lidar in place.
 - Above 10 km/h the direction of travel is a better heading than the two antennas.
 - Where people can step on the road, the [analysis](../analysis/README.md) advises 65 km/h at most, for a wet road and a trained driver.
 
@@ -192,7 +195,7 @@ Battery, fuse, one cable, RK-PWR. On RK-PWR the current passes a surge stopper w
 
 A battery in the trunk or below the rear seats fits. A battery in the engine bay needs 6 to 7.6 m on the reference car (EST). **Such a car is allowed only if the measured way is 6.0 m or less.**
 
-**The housing is connected to battery minus.** Plastic liners, laminate and rubber pads keep it off the metal of the car. Two checks with a meter belong to it: the polarity at the cable, at the first plug on each car and after work on the cable, and the resistance from housing to car at each fitting of the pod. How often is a proposal, the owner decides.
+**The housing is connected to battery minus.** Plastic liners, laminate and rubber pads keep it off the metal of the car. Two checks with a meter belong to it: the polarity at the cable, at the first plug on each car and after work on the cable, and the resistance from housing to car at each fitting of the pod, before the cable goes in. With the cable plugged in, the meter always shows a connection, so a check at each start is not possible. How often to measure is our choice, the owner decides.
 
 ## 9. Data and time chain
 
@@ -221,35 +224,36 @@ RK-NAV makes the time. Its pulse once per second (PPS) sets the clock of the net
 
 Heat in the pod: 204 W with T4000, 249 W with T5000 at 130 W (CALC).
 
-1. The module passes its heat through 0.6 mm of gel into the lid, a 10 mm plate with fins of 36 mm.
+1. The module passes its heat through 1.0 mm of gel (nominal, measured in every unit) into the lid, a 10 mm plate with fins of 36 mm.
 2. Two 80 mm fans pull air in below the front edge of the dome, over the fins and out at the rear, 80 m³/h (CALC, 20 % error).
 3. Inside the closed space, gap pads bring the heat of the boards to floor and lid. One small fan moves the air.
 
 | Car standing in the sun, module at 90 / 130 W | 45 °C | 50 °C | Limit |
 |---|---:|---:|---:|
-| Module plate | 64 / 70 °C | 69 / 75 °C | 75 / 80 °C (EX) |
+| Module plate | 65 / 71 °C | 70 / 76 °C | 75 / 80 °C (EX) |
+| Module plate, T5000 at 100 W | 66 °C | 71 °C | 80 °C (EX) |
 | Air inside | 67 / 69 °C | 72 / 74 °C | 70 °C, target at 45 °C |
 
-The error is about 4 K, so the margin of 5 K at 50 °C is thin. Above 45 °C the recording rate must go down, because the drive gets too warm.
+The error is about 4 K, so the margin of 4 to 5 K at 50 °C is thin. RK-CAR sets the ambient limit, not the plate: full power holds up to about 49 °C with the T4000 and 48 °C with the T5000 at 100 W. Between 45 and 50 °C the recording rate must go down as well, because the drive gets too warm.
 
 - **One main fan stops:** the pod runs on, module at 86 W (T4000) or 100 W (T5000).
-- **Both stop and the car stands:** the plate reaches its limit in about 4 minutes. The kit shuts down in order within 2 minutes.
-- **In the cold** the main fans stay off, and the module is limited to 90 W. The rule is not settled. Today the firmware starts the fans above 5 °C at the module and stops them below 0 °C. cooling.md asks for this: with the sensor on RK-NAV below -18 °C at power-on the fans stay off until the drive has 60 °C or this sensor 0 °C. The firmware rule can start the fans in air below -20 °C, for which they are not rated. The owners of firmware and cooling must agree on one rule.
+- **Both stop and the car stands:** the plate reaches its limit in 4.0 / 3.0 minutes at 45 °C and 2.0 / 1.4 minutes at 50 °C, counted at full power and with the heat stored in the lid only. The firmware asks for 30 W at once and starts the shutdown after 30 s. It ends within 2 minutes.
+- **In the cold** the main fans rest until the module has passed 5 °C, and rest again below 0 °C. While they rest, the module gets 90 W at most. They are rated from -20 °C (EX), the lowest ambient of the kit. Nothing in the firmware measures the outside air, so **do not start the kit below -20 °C**.
 
 All cases are in [cooling.md](../mechanical/pod/cooling.md), the parts on the boards in [board-temperatures.md](../mechanical/pod/board-temperatures.md).
 
 ## 11. On the roof, and how the supply behaves
 
-Two front hooks and two rear levers hold the pod on the rails. Each lever presses 1200 N down (CALC). A catch at the rear snaps by itself and holds the pod if both levers are open. The sling is the last hold. It goes to the crossbar, with 20 mm slack at most.
+Two front hooks and two rear levers hold the pod on the rails. Each lever presses 1200 N down (CALC). A catch at the rear snaps by itself and holds the pod if both levers are open. The sling is the last hold. It goes to the crossbar, pulled tight, with 20 mm slack at most.
 
 | Load (CALC) | Result |
 |---|---|
-| Worst driving case: 160 km/h with gust, pothole, acceleration | 378 N on a hook, 289 N on a lever. The preload is 4.2 times that, 2.1 times with one lever open |
-| Crash with 15 g | The clamp feet hold with a safety of 1.2 against slipping |
-| Lowest vibration mode on the crossbars | 18 Hz at 760 mm distance, 16 Hz required |
-| Drop of 100 mm on the bare lugs | Not survived. Use the cradle |
+| Worst driving case: 160 km/h with gust, pothole, acceleration | 388 N on a hook, 295 N on a lever. The preload is 4.1 times that, 2.0 times with one lever open |
+| Crash with 15 g | The clamps on the crossbars hold with a safety of only 1.1 against slipping at 4 Nm. At 6 Nm it is 1.7, but the clamps then keep only 1.2 against yield. The sling is the second hold |
+| Lowest vibration mode on the crossbars | 19 Hz at 600 mm distance, 18 Hz at 760 mm, 17 Hz at 940 mm, 16 Hz required |
+| Drop of 100 mm on the bare lugs | Not survived, the lugs bend from about 40 mm on. Use the cradle |
 
-[strength.md](../mechanical/pod/strength.md) has all cases. It is older than the last changes of levers and front pads and uses rails of 3.4 kg, so it must run again.
+[strength.md](../mechanical/pod/strength.md) has all cases, calculated with 18 kg for the pod.
 
 Supply events (CALC, times from the firmware):
 
@@ -296,7 +300,7 @@ Rules that follow:
 
 ## 13. Limits
 
-- **T5000 at 100 W.** The converter U11 on RK-CAR feeds the module. Nobody has measured its loss. At 130 W and 45 °C it would reach 122 °C with a gap pad on its top and 137 °C without, limit 125 °C. A second model gives about 8 K more. The firmware and the power service hold 100 W until [bring-up step 7 of RK-CAR](../electronics/rk-car/DESIGN.md) has shown less than 3 W loss and less than 110 °C.
+- **T5000 at 100 W.** The converter U11 on RK-CAR feeds the module. Nobody has measured its loss. At 130 W and 45 °C it would reach 122 °C with a gap pad on its top and 136 °C without, limit 125 °C. A second model gives about 8 K more. The limit may be lifted only after four tests have passed: step 7 of [RK-CAR](../electronics/rk-car/DESIGN.md) (loss of U11), U11 at 130 W on a [plate at 75 °C](manufacturing-and-test.md#heat-test), and the 1 ms peak in step 14 of [RK-PWR](../electronics/rk-pwr/DESIGN.md) and in step 14 of RK-CAR. No test lifts it by itself: it is fixed in the firmware of RK-PWR (`POWER_T5000`) and set in `host.conf` of the module, and both must be changed.
 - **Peak of the T5000.** The module may draw 330 W for 1 ms. If three tolerances are at their bad end, the battery needs 12 V or more. Below that the computer restarts (CALC).
 - **No kit goes into a car** before the tests in the [hardware audit](hardware-audit.md) have passed.
 - Hooks and levers do not carry the shock test of the specification. The pod needs its own fixture for it.
@@ -310,16 +314,16 @@ Ranked by how much of the design has to change if the test fails.
 |---:|---|---|---|
 | 1 | No finished driver for this camera chain exists, and the camera settings are missing | Answer of the camera maker, then one camera on [RK-CAM4](../electronics/rk-cam4/DESIGN.md), steps 7 and 8 | Images for 10 minutes without link errors, trigger delay known |
 | 2 | The link between network chip and switch on RK-NET has never been tried | [RK-NET](../electronics/rk-net/DESIGN.md) step 8. The boards after RK-CAR wait for it, only RK-PWR may come earlier | 1000 Mbit/s for 24 h without errors, 100 cold starts |
-| 3 | U11 gets too hot | RK-CAR step 7 | Below 3 W at 5.7 A, below 110 °C |
+| 3 | U11 gets too hot | RK-CAR step 7, then U11 at 130 W on a [plate at 75 °C](manufacturing-and-test.md#heat-test) | Below 3 W at 5.7 A and below 110 °C. On the plate below 125 °C with reserve |
 | 4 | Supply: load dump, input that swings, restart, module peak | [RK-PWR](../electronics/rk-pwr/DESIGN.md) steps 9, 13, 14, 19 | No damage, no swing with 5 µH, input below 45 V. Module peak: RK-PWR alone keeps its bus above 18 V. With RK-CAR (its step 14) 19 V or more at the carrier |
 | 5 | Cooling is weaker than calculated | Metal lid, fans and a heater of 90 and 130 W in place of the module | Plate below 75 / 80 °C at the highest ambient |
-| 6 | Pod comes loose, or the car roof carries less | Samples of lever and catch, pull test, vibration mode on real crossbars, roof load of each car | Calculated forces with their safety, 16 Hz or more |
+| 6 | Pod comes loose, or the car roof carries less | Samples of lever and catch, pull test, vibration mode on real crossbars, roof load of each car | Calculated forces with their safety, no slip at the clamps, 16 Hz or more |
 | 7 | Water gets in | Spray, then immersion of the closed pod | IP67 |
 | 8 | Someone relies on the pod close to the car | Measure the unseen zone on a real car with a dummy of 1.0 m | Distances as in section 12 or better, rules in the guide |
 | 9 | Radar without CAN FD, or with late data | Answer of the maker, then measure the delay | Targets over CAN FD, delay within the limit that the owner sets |
 | 10 | Housing touches the car body | Meter: polarity at the first plug on each car, housing to car at each fitting | Right polarity, no connection |
 | 11 | Own electronics disturb GNSS or a radio | [RK-NAV](../electronics/rk-nav/DESIGN.md) step 16, first EMC measurement | No limit is set yet. First comparison: the same antennas 1 m away from the pod |
-| 12 | Heading is too coarse | RK-NAV step 10 | About 0.64 degrees rms |
+| 12 | Heading is too coarse | RK-NAV step 10, then again below the lidar | About 0.64 degrees rms |
 
 The procedures belong in the [test plan](manufacturing-and-test.md).
 
@@ -331,9 +335,10 @@ The procedures belong in the [test plan](manufacturing-and-test.md).
 | Near zone | Accept the rules of section 12, or add an outside connector for two more cameras. The inputs are free |
 | Which cars | Limit for the unseen zone of each class. A van loses most of its near view |
 | Module of the first pod | The parts list has a T5000, held at 100 W. T4000 is the standard variant |
-| Wires from RK-PWR to RK-CAR | A post of RK-CAR stands in front of the plug, so four of six wires fit. Confirm 5.5 A for each contact, or move the post |
-| Crossbar distance and length of the rails | The CAD has feet for 760 mm only. The first plan was 600 to 940 mm. Either add places for feet and cable clamps on the 980 mm rails, or stay at 760 mm and shorten them to 840 mm. The short ones free the view of the front camera |
-| Lifting | 16.7 kg at 1.8 to 1.9 m, 0.75 m inside the side of the car, is over the NIOSH value for two persons (CALC). Hoist, handles, loading aid or a lighter pod |
+| Mass | Accept about 17.35 kg, or save 0.35 kg for the target of 17 kg |
+| Torque of the clamps on the crossbars | 4 Nm with a slip safety of 1.1 in the crash, or 6 Nm with 1.7, if the slot of the real crossbar carries 128 MPa at its lip |
+| Rail ends in the view | They cover 10 to 11 % of the image of C0 and C4 and 8 % of the view of R0 (CAD). Accept it, or cut the front ends to x 420 mm. Such rails fit crossbars up to 800 mm apart and help C0. The rear ends hold the cable clamps and stay. The [analysis](../analysis/README.md) advises to keep 980 mm |
+| Lifting | Two persons and a hoist, or three persons. A trial on a car decides if two persons are enough |
 | Low battery with the ignition on | Leave it as a message, or let the pod stop in order also then |
 | Switching off | Make ignition wire or off switch a must for each kit, as the guide proposes, or not |
 | Meter check of the housing | At each fitting, as the guide proposes, or less often |

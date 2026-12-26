@@ -6,7 +6,8 @@ from common import plt
 
 spec = c.load_spec()
 P = spec['power']
-B, eff = P['budget_w'], P['efficiency']
+INSIDE_FAN = dict(run=0.72, full=6.72)      # W, inside fan on J15 of RK-CAR: at the 50 % that it always runs at (mechanical/pod/cooling.json), at full speed (search excerpt). The budget of the spec has no line for it
+B, eff = {'inside_fan': INSIDE_FAN['full'], **P['budget_w']}, P['efficiency']
 S, C = spec['sensors'], spec['compute']
 VARS, MODES, VB = ('T4000', 'T5000'), ('idle', 'typical', 'worst'), (9.5, 12.0, 13.8)
 
@@ -18,16 +19,17 @@ CAR_OWN_MA = 30            # drain of the parked car itself
 # Cable, same values as mechanical/cable/cable.py: ohm per metre at 60 C, contact pair, all lugs in the loop, fuse in V at its rating.
 K60 = 1 + 0.00393 * 40
 R8, R_CONTACT, R_JOINTS, FUSE_V = 2.06e-3 * K60, 26e-3 / 46, 0.5e-3, 65e-3
-CABLES = {'battery in the trunk, 4.5 m': 4.5, 'battery in front, 6.0 m': 6.0}     # one way, two 8 AWG wires for each pole
+CABLES = {'battery in the trunk, 4.5 m': 4.5, 'longest cable allowed, 6.0 m': float(P['battery_wiring']['max_length_m'])}     # one way, two 8 AWG wires for each pole
+T5000_NOW_W = 100          # W, limit of the T5000 until converter U11 on RK-CAR has been measured (mechanical/pod/cooling.md)
 L0W = S['lidar']['units'][0]['power_w']
 LOAD = {
     'idle': {'module': {'T4000': 25, 'T5000': 35}, 'carrier_other': 4, 'nvme': 1, 'sfp_10gbase_t': 2.5, 'rk_net': 5, 'rk_nav': 2.5,
-             'lidar': L0W['typ'], 'radar': 10, 'cameras': 3, 'camera_boards': 2, 'fans': 3, 'supervisor_and_cabin': 1.5},
+             'lidar': L0W['typ'], 'radar': 10, 'cameras': 3, 'camera_boards': 2, 'fans': 3, 'supervisor_and_cabin': 1.5, 'inside_fan': INSIDE_FAN['run']},
     'typical': {'module': {v: C[v]['power_default_w'] for v in VARS}, 'carrier_other': 5, 'nvme': 4, 'sfp_10gbase_t': 2.5, 'rk_net': 6, 'rk_nav': 3,
-                'lidar': L0W['typ'], 'radar': B['radar'], 'cameras': B['cameras'], 'camera_boards': B['camera_boards'], 'fans': 10, 'supervisor_and_cabin': 1.5},
+                'lidar': L0W['typ'], 'radar': B['radar'], 'cameras': B['cameras'], 'camera_boards': B['camera_boards'], 'fans': 10, 'supervisor_and_cabin': 1.5, 'inside_fan': INSIDE_FAN['run']},
     'worst': B,
 }
-BOARDS = ('carrier_other', 'nvme', 'sfp_10gbase_t', 'rk_net', 'rk_nav')       # fed through the rails of the carrier
+BOARDS = ('carrier_other', 'nvme', 'sfp_10gbase_t', 'rk_net', 'rk_nav', 'inside_fan')       # fed through the rails of the carrier
 
 
 def get(mode, key, var):
@@ -35,14 +37,14 @@ def get(mode, key, var):
     return float(v[var] if isinstance(v, dict) else v)
 
 
-def budget(var, mode, heaters_w=0.0):
-    g = lambda k: get(mode, k, var)
+def budget(var, mode, heaters_w=0.0, module_w=None):
+    g = lambda k: float(module_w) if k == 'module' and module_w else get(mode, k, var)
     carrier = g('module') / eff['module_buck'] + sum(g(k) for k in BOARDS) / eff['carrier_rails']
     cam12 = g('cameras') + g('camera_boards') + heaters_w
     bus = carrier + cam12 / eff['camera_buck'] + g('lidar') + g('radar') + g('fans')
     stby = g('supervisor_and_cabin')
     batt = bus / eff['main_converter'] + stby / EFF_STBY
-    load = sum(get(mode, k, var) for k in B) + heaters_w
+    load = sum(g(k) for k in B) + heaters_w
     return dict(load_w=load, carrier_input_w=carrier, module_rail_w=g('module'), module_rail_a=g('module') / P['module_rail']['v'], camera_bus_w=cam12, camera_bus_a=cam12 / P['camera_bus']['v'],
                 lidar_w=g('lidar'), radar_w=g('radar'), fans_w=g('fans'), main_bus_w=bus, main_bus_a=bus / P['main_bus']['v'], standby_w=stby, standby_a=stby / P['standby']['v'],
                 battery_w=batt, losses_w=batt - load, heat_in_box_w=batt - g('lidar') - g('radar') - g('cameras') - g('fans') - heaters_w)
@@ -58,6 +60,8 @@ def solve(p, vb, m, fuse):
 res = {v: {m: budget(v, m) for m in MODES} for v in VARS}
 fuse = P['battery_fuse_a']
 current = {v: {m: {f'{vb}': dict(at_pod_terminals_a=res[v][m]['battery_w'] / vb, **{k: solve(res[v][m]['battery_w'], vb, L, fuse[v]) for k, L in CABLES.items()}) for vb in VB} for m in MODES} for v in VARS}
+now = budget('T5000', 'worst', module_w=T5000_NOW_W)
+now['current_9v5_a'] = now['battery_w'] / P['battery']['full_power_from_v']
 need = {v: {k: next(x for x in np.arange(9.5, 12, .01) if solve(res[v]['worst']['battery_w'], x, L, fuse[v])['pod_v'] >= P['battery']['full_power_from_v']) for k, L in CABLES.items()} for v in VARS}
 fuse_chk = {}
 for v in VARS:
@@ -103,7 +107,7 @@ engine_off = {v: {m: ah / (res[v][m]['battery_w'] / 12.0) * 60 for m in MODES} f
 # ---------------------------------------------------------------- figures
 fig, ax = plt.subplots(figsize=(10.4, 4.1))
 parts = [('Module', c.BLUE, ('module',)), ('Carrier, drive, SFP+', c.ORANGE, ('carrier_other', 'nvme', 'sfp_10gbase_t')), ('Other boards', c.AQUA, ('rk_net', 'rk_nav', 'camera_boards', 'supervisor_and_cabin')),
-         ('Sensors', c.YELLOW, ('lidar', 'radar', 'cameras')), ('Fans', c.PINK, ('fans',)), ('Conversion loss', c.GREEN, None)]
+         ('Sensors', c.YELLOW, ('lidar', 'radar', 'cameras')), ('Fans', c.PINK, ('fans', 'inside_fan')), ('Conversion loss', c.GREEN, None)]
 ys, names, y = [], [], 0
 for v in VARS:
     for m in MODES:
@@ -125,7 +129,7 @@ ax.grid(axis='y', visible=False)
 fig.legend(*ax.get_legend_handles_labels(), loc='outside upper left', ncols=6, columnspacing=1.3, handlelength=1.0, handletextpad=.5)
 c.save(fig, 'power_budget')
 
-out = dict(budget=res, current=current, battery_v_for_full_power=need, fuse=fuse_chk, rails_worst=rails, window_heaters=heaters, module_peak=peak, standby=stby, engine_off_minutes=engine_off,
+out = dict(budget=res, t5000_at_100_w=now, inside_fan_w=INSIDE_FAN, current=current, battery_v_for_full_power=need, fuse=fuse_chk, rails_worst=rails, window_heaters=heaters, module_peak=peak, standby=stby, engine_off_minutes=engine_off,
            cable_loop_mohm={v: {k: 1e3 * (L * R8 + R_CONTACT + R_JOINTS + FUSE_V / fuse[v]) for k, L in CABLES.items()} for v in VARS}, modes=LOAD,
            assumptions=dict(standby_efficiency=EFF_STBY, copper_c=60, fuse_continuous_share=AUTO_SHARE, car_own_drain_ma=CAR_OWN_MA, battery_ah=BATT_AH, battery_share=BATT_SHARE))
 c.write_results('power', out)

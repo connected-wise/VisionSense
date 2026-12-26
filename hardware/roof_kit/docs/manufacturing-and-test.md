@@ -23,11 +23,11 @@ The lists in [bom](../bom/README.md) follow these stages.
 1. Incoming checks
 2. Board tests, programming, serial numbers
 3. Bench test of the board set with all sensors and the real inside cables
-4. Assembly up to the lid, leak test 1
+4. Assembly up to the lid with the gel gap measured, leak test 1
 5. Fans, radars, antennas, lidar, dome
 6. Insulation test, first start in the pod
 7. Heat test at full load, burn-in
-8. Short vibration check, leak test 2
+8. Short vibration check, leak test 2, water check
 9. Calibration with the pod warm
 10. End of line test, records, foam cradle
 
@@ -42,7 +42,7 @@ Fabrication after IPC-6012 class 2, plating in the holes of RK-PWR class 3. Asse
 | Check | Pass | If not |
 |---|---|---|
 | Revision on the print | RK-PWR must be revision B | Do not power the board |
-| Papers of the maker | Impedance within 10 %, cut through a filled via, copper thickness of RK-PWR, electrical test of each board | Ask before assembly |
+| Papers of the maker | Impedance within 10 % and a cut through a filled via, both not for RK-PWR. Copper thickness of RK-PWR. Electrical test of each board | Ask before assembly |
 | X-ray, first lot | Parts listed in the order guide, above all J1 and J18 of RK-CAR | Back to the assembler |
 | Look | Pin 1, polarity, empty places | Correct before power |
 | RK-CAR values | R24 2.2 kΩ, R41 499 kΩ, R251 4.99 kΩ, R288 100 kΩ, R308 10 kΩ, R165 and R174 10 kΩ and fitted. SW2, R307, U65, U33 and BT1 empty | Correct before power |
@@ -51,30 +51,38 @@ Fabrication after IPC-6012 class 2, plating in the holes of RK-PWR class 3. Asse
 
 ### Milled and formed parts
 
-There are no released drawings yet. All fits and threads are in the [mechanical document](../mechanical/README.md). Measure on each part:
+The [drawings](../mechanical/drawings/README.md) have 33 sheets with all sizes. **They are not released.** Fits and threads are also in the [mechanical document](../mechanical/README.md). Measure on each part:
 
 | Part | Measure | Pass |
 |---|---|---|
 | Housing | Land for the lid | Flat within 0.1 mm, Ra 1.6, no step of the coating |
 | Housing | Raised floors for the gap pads. Window seats | ±0.1 mm to the board bosses. Flat within 0.05 mm |
+| Housing | Threads in the floor and from the wet side, four M8 in the side walls | Depth as drawn, flat hole bottom in the floor. 2 mm of metal or more left to the other side |
+| Housing | Ten drains of 6 mm in the floor, six slots 16 x 4.5 mm in the side walls | Open, no burr |
 | Lid | Groove. Pedestal to seal face | 3.6 ±0.05 x 2.3 ±0.05 mm. ±0.1 mm |
-| Dome | Wall, ultrasonic gauge | 3 mm, at the corners 2.5 mm or more |
-| Hooks | Channel with plastic liners | 26.4 mm, no crack |
+| Dome | Wall, ultrasonic gauge. Trim edge | 3 mm, at the corners 2.5 mm or more. ±0.5 mm |
+| Dome, first sample | Wall in the eight dimples of the screws | No limit yet. A hand formula gives about 1.2 mm |
+| Hooks | Channel with plastic liners. Lugs of the pod | 26.4 mm, no crack. Left 26 mm, right 24 mm |
+| Setting gauge RK1-224 | Width of the plate. Outside of its two ends, inside between them | 191.1 to 191.2 mm. 190.1 to 190.2 mm, 137.8 to 137.9 mm |
 | All | Threads by gauge, earth and seal faces bare | No chips, no coating |
 
 ### Cables
 
 A cable shop makes the crimps and pull tests of samples. Test every wire, also for shorts to its neighbours and the screen. The contact lists are in the [cable design](../mechanical/cable/README.md).
 
+- **W7, W8 and W11, lid harness:** they come without their lower plugs. The plugs do not pass the glands of the lid, see section 6.
 - **W7, lidar supply:** contact 1 is ground, contact 2 is +23.5 V. Measure the polarity at the lidar end before the lidar is plugged in.
 - **W5, computer supply:** four wires, contacts 2 and 5 stay empty.
 - **W11, RK-NAV:** gold contacts on both ends.
-- **Radar branches:** 120 Ω at each radar end.
+- **Radar branches:** 120 Ω at each radar end. The end of the sheath behind the gland is closed tight, or water runs through the cable into the box.
+- **Antenna cables:** angled SMA plugs at RK-NAV, 13 mm high at most. Straight ones have no room (C).
 - **Car cable:** first piece of each kind on an LCR meter at 10 kHz, lugs shorted, fuse in place, measured at the plug. Pass at 3.4 µH or less (C).
 
 ### Sensors and module
 
 Note serial number and firmware. Run each sensor on the bench: lidar full circle, camera sharp to the corners, radar target list on CAN FD, receiver with heading. Two sources disagree on the order code of this receiver, see G10 in the [source register](source-register.csv).
+
+First camera of each lens: barrel 15.2 mm or less at the front, entrance pupil at most 5 mm behind the front of the lens and 0.5 mm off its axis. The front face and the underside of the module must bear 15 N from the clamp spring.
 
 ## 4. Board tests
 
@@ -102,7 +110,7 @@ Full list: [RK-CAR](../electronics/rk-car/DESIGN.md), section 14. Steps 1 to 9 r
 | Start chain | PWR_BTN low about 3 s after power-on, for 0.07 to 0.19 s, again after each interruption | Timer parts of the start circuit | all |
 | Supplies with help wires | SYS_VIN_HV 15.9 V, then all other rails | R41, R251, then the converter | all |
 | Load step on SYS_VIN_HV | T4000: 5.7 A, then 12.6 A for 1 ms, above 15.5 V. T5000: 8.2 A, then 20.8 A, above 14.5 V | Loop parts of U11, no module on this board | all |
-| **Loss of U11** with pads P1 and P14 on metal, 20 minutes | Below 3 W at 5.7 A, case below 110 °C | The limit of 100 W stays or goes down | first |
+| **Loss of U11** with pads P1 and P14 on metal, 20 minutes | Below 3 W at 5.7 A, case below 110 °C | The limit of 100 W stays or goes down. A pass alone does not lift it, see the [heat test](#heat-test) | first |
 | Over-voltage switch | Off at 24.5 to 26.5 V, back at 23.3 to 25.5 V. Never above 26.5 V | Divider of the switch | all |
 | Off state | VIN_PWR_ON below 0.3 V, also at 60 °C. SYS_VIN_HV below 100 mV after 5 s | R24, discharge transistor | all, 60 °C first |
 | Module start, limit 5 A | TP85 above 2.0 V, console text at 115200 baud | Compare the timing with the design guide of the module | all |
@@ -128,7 +136,7 @@ Full list: [RK-NET](../electronics/rk-net/DESIGN.md), section 11.
 
 ### RK-PWR, revision B
 
-Full list: [RK-PWR](../electronics/rk-pwr/DESIGN.md), section 11. **No computer module is connected before the restart test has passed. J2 stays empty while JP1 is closed.**
+Full list: [RK-PWR](../electronics/rk-pwr/DESIGN.md), section 11. **No computer module is connected before the restart test has passed. No carrier at J2 while JP1 is closed.** Only the electronic load of step 14 may be there.
 
 | Test | Pass | If not | Boards |
 |---|---|---|---|
@@ -194,27 +202,38 @@ Full list: [RK-NAV](../electronics/rk-nav/DESIGN.md), section 11. Finish the tes
 
 ## 6. Assembly
 
-Work at an ESD-safe place, with the pod in a cradle that carries the body and not the lugs. Screws, torques and thread lock are in [parts.csv](../mechanical/pod/parts.csv), numbers RK1-501 to RK1-532. Step numbers are those of the [mechanical document](../mechanical/README.md).
+Work at an ESD-safe place, with the pod in a cradle that carries the body and not the lugs. The numbers in brackets are screws, RK1-501 to RK1-534, with size, torque and thread lock in [parts.csv](../mechanical/pod/parts.csv). Step numbers are those of the [mechanical document](../mechanical/README.md).
 
 | Step | Work | Check |
 |---:|---|---|
-| 1 | Windows, connector, glands, membrane, inserts, shoes into the housing | Glue gap 0.3 mm, full hardening time |
-| 2 | RK-PWR with P10 to P12, slid in below the land. Battery lugs 2.2 Nm | **Its plugs go in now.** Ohms from housing to J101: connected |
-| 3 | RK-NET with P6 to P8, screws loose | |
-| 4 | Pads P1 to P3, drive with pads, RK-CAR straight down on RK-NET. Then the 10 mm post, then tighten both boards | No bending while pressing. Nothing below C405 to C407. **No screw in H1 and H13** |
+| Bench | Lead the lidar cable (W7, W8) and the RK-NAV cable (W11) through the loose glands of the lid. Then fit their lower plugs | Contact 1 of W7 is ground |
+| 1 | Windows, connector (525, 0.8 Nm), glands, membrane, inserts, shoes, stud RK1-336 for RK-NET, bases for cable ties (508, 0.6 Nm), plug screws RK1-337 (5 Nm, our choice) in the threads of the grips | Glue gap 0.3 ±0.1 mm, full hardening time |
+| 2 | Lid beside the housing, on the left. RK-PWR with P10 to P12, slid 27 mm to the rear below the land. Seven screws (501, 0.8 Nm) and the hexagon spacer RK1-334 at the covered corner. Battery lugs 2.2 Nm | **All its plugs go in now, also J5 for the lidar.** Ohms from housing to J101: connected |
+| 3 | RK-NET with P6 to P8 on its spacer and its stud, **three screws loose**. Plugs J2 (lidar) and J7 (RK-NAV) from the lid | |
+| 4 | Pads P1 to P3, drive with the pad below and the foam on its back. **Both flat cables into the underside of RK-CAR.** RK-CAR without the module straight down on RK-NET, tighten it (503 at 0.25 Nm, 504 at 0.45 Nm). Then the three screws of RK-NET (502, 0.45 Nm) | No bending while pressing. Nothing below C405 to C407. **No screw in H1 and H13.** Measure the room between the post of RK-CAR and plug J2 of RK-PWR, 0.4 mm in the CAD |
 | 5 | Module | Even force, screws crosswise |
-| 6, 7 | Camera shelves, inside fan, RK-CAM4 with P9 | |
-| 8 | Flat cables, wires, coax | Bend radius of a coax 30 mm or more. Cap or tape on the free plugs J16 and J17 of RK-CAR |
-| 9 | Cameras in their holders | Holder forward against the pin, then tighten |
+| 6, 7 | Camera shelves (505, 0.8 Nm), inside fan (506, 1 Nm), RK-CAM4 with P9 (507, 0.8 Nm) | |
+| 8 | Flat cables on the camera boards, wires, coax | Bend radius of a coax 30 mm or more. Cap or tape on the free plugs J16 and J17 of RK-CAR |
+| 9 | Each camera into its holder with the clamp spring RK1-148 (510, 0.2 Nm). Holders into their wells from above (509, 0.45 Nm) | No force on the lens. The spring screws must not stand out towards the camera, 0.2 mm remain. Holder forward against the pin, then tighten |
 | | **Power test with open lid**, laboratory supply, temporary cooler on the module, rear fans plugged in (P) | On RK-PWR D21 to D26 light, red D27 stays dark. Six pictures |
-| 10 | New cord seal. Gel in 8 to 10 thin beads. P4, P5, P14. Lid crosswise over 5 minutes, 22 screws at 2 Nm | First unit: measure the gel gap, nominal 0.6 mm. The module takes 10 N at most (C) |
+| 10 | **Measure the gel gap first, see below.** New cord seal. Gel in 8 to 10 thin beads. P4, P5, P14. Lid down, pull its three cables up through the loose glands. 22 screws (511, 2 Nm, no thread lock) crosswise over 5 minutes. Then the gland nuts from above | The module takes 10 N at most (C). 150 mm of extra cable lie as a flat loop above the lid |
 | | After 24 h tighten the lid screws again to 2 Nm. Then **leak test 1** | Section 7 |
-| 11, 12 | Fans, shroud, grille, cover sheet, lidar posts | Fans turn, air goes to the rear |
-| 13, 14 | Radars on carriers, caps of the camera wells | Rubber pad below each radar, 1 mm gap around it |
-| 15 | Mesh, antennas, RK-NAV with cup on the lidar plate | J1, J2, J3 plugged before the board is screwed on. J2 is the rear antenna. **Type of the SMA plugs is open, see section 13** |
-| 16 | Lidar on its plate, plate on the posts, 3.5 Nm | Polarity of W7 measured before |
-| 17 | Dome, 8 screws at 0.5 Nm, caps | Ten drains open |
-| 18 | On test rails: levers, catch, sling | Closing force of both levers. Set 1,200 N on the pod with shims of 0.1 mm |
+| 11 | Shroud (512, 1 Nm), fans and grille (513 and 514, 0.8 Nm), from behind | Fans turn, air goes to the rear |
+| 12 | Spacers (518, 1 Nm, strong thread lock), cover sheet, lidar posts | Seats of the posts clean and dry, no paste |
+| 13, 14 | Radars on carriers, from outside (515 and 516, 1.5 Nm). Caps of the camera wells (517, 0.9 Nm) | Rubber pad below each radar, 1 mm gap around it, at R0 3 mm at the ends |
+| 15 | Dome posts, mesh (520, 0.6 Nm), antennas (519, 0.8 Nm), RK-NAV with cup on the lidar plate (521 and 522, 0.8 Nm) | J1, J2, J3 plugged before the board is screwed on. J2 is the rear antenna. Angled SMA plugs |
+| 16 | Lidar on its plate, plate on the posts (523, 3.5 Nm) | Polarity of W7 measured at its open end before |
+| 17 | Dome, 8 screws with 12 mm washer (524, 0.5 Nm), caps | Ten drains and six slots open. 1.5 mm or more to every part inside (C) |
+| 0, 18 | Rails (526 to 532) set up on test bars as in the [installation guide](installation-guide.md#4-prepare-the-car-once). Pod on, levers, catch, sling | Gap behind both rear lugs 0.5 ±0.1 mm. Force of both levers, see below |
+
+**Gel gap, in every unit.** Nominal 1.0 mm between module plate and pedestal, up to 0.8 mm more or less (assumed tolerances).
+
+1. Put three small balls of soft putty on the module plate. Lay on the lid without the cord, tighten four screws, take it off and measure the putty.
+2. Above 1.5 mm: glue the shim plate RK1-150 (0.5 mm) to the pedestal with the same gel.
+3. 0.4 to 1.5 mm: go on.
+4. Below 0.4 mm: **do not close the lid.** Mill the pedestal or find the wrong part.
+
+**Force of the levers.** 1,200 N down for each lever, measured once with a load cell of 5 kN on a block that stands in for the toe. At the same time read with a spring scale the pull at the end of the arm when it passes its highest point. Set the same pull on the pod with the shims RK1-149 of 0.05, 0.1 and 0.2 mm below the shoe. 0.05 mm changes the force by about 250 N (C, from an assumed stiffness).
 
 The gap pads must be very soft (0.06 MPa or less). Harder ones bend the boards too far (C). Put a strain gauge on the first RK-CAR, beside module connector and drive: limit 500 µm/m, calculated 480.
 
@@ -222,18 +241,33 @@ The gap pads must be very soft (0.06 MPa or less). Harder ones bend the boards t
 
 ### Leak test
 
-1. Take the membrane out. Screw a test adapter M12 x 1.5 into its hole. Close the pod connector with its sealed cap.
+1. Take the membrane out and screw a test adapter M12 x 1.5 into its hole. It sits in the wall behind radar R3. For leak test 2 the dome and radar R3 must come off. Close the pod connector with its sealed cap.
 2. Raise the inside to 20 kPa above the room (T). The lid was calculated for 44 kPa.
 3. Wait until pressure and temperature are stable. 1 K of change gives 0.4 kPa (C), so keep hands, sun and draught away.
 4. Close the valve and record the loss for 5 minutes (P).
 
-**There is no limit yet.** Find it with the first pods: leak test, immersion in a laboratory, leak test again. For orientation: 1 Pa/s is about 3.6 cm³ of air per minute at 6.1 l of free space (C). If a pod leaks, search with leak spray at lid, windows, glands, caps and connector. Then put the membrane back.
+**There is no limit yet.** Find it with the first pods: leak test, immersion in a laboratory, leak test again. For orientation: 1 Pa/s is about 3.6 cm³ of air per minute at 6.0 l of free space (C). If a pod leaks, search with leak spray at lid, windows, glands, caps and connector. On the first housings look also at the steps of the floor, which has four heights (z 46, 60, 74 and 85), and at the blind threads from the wet side. Then put the membrane back.
 
 The cup around RK-NAV is a second closed space. It has no test hole yet (open).
 
+### Water check
+
+First pods (P). Rain gets below the dome and into the radar pockets by design. It leaves through ten drains of 6 mm in the floor and six slots at lid level in the side walls.
+
+1. Finished pod level on the test rails. Spray it from above and from all sides.
+2. Let it run dry. Take the dome off, soak up the water that stays and weigh it.
+3. Repeat with the pod tilted by 5 degrees to the front, to the rear and to each side.
+
+| Position | Calculated | Pass |
+|---|---:|---:|
+| Level | 9.7 ml | 25 ml |
+| Tilted by 5 degrees | 11.3 to 14.7 ml | 40 ml |
+
+The limits are those of [check.py](../mechanical/pod/check.py). With more water look for a closed drain. No fog may show behind the windows, and the leak rate must be the same as before.
+
 ### Insulation test
 
-The housing is battery minus and must stay insulated from the car. Put the pod on the test rails, let the rear catch snap, then close both levers. Leave the cable off.
+The housing is battery minus and must stay insulated from the car. The barrier lies at eleven places, the [strength document](../mechanical/pod/strength.md) lists them. Put the pod on the test rails, let the rear catch snap, then close both levers. Leave the cable off.
 
 | Measure | Pass |
 |---|---|
@@ -242,7 +276,7 @@ The housing is battery minus and must stay insulated from the car. Put the pod o
 | Housing to L3 and L4 | Connected |
 | L1 and L2 to housing | No short |
 
-If the first value is low, look at the liners of hooks and stops, the laminate below the steel caps, the catch and the pads. Rubber with carbon black can conduct. Use no high voltage between battery plus and housing.
+If the first value is low, look at the liners of hooks and stops, the laminate below the steel caps, the catch and the pads. Rubber with carbon black can conduct. Use no high voltage between battery plus and housing. On the car the first measurement is repeated at each lift, see the [installation guide](installation-guide.md#5-put-the-pod-on).
 
 ### Heat test
 
@@ -251,34 +285,38 @@ First pods only, before a road test. The first two rows need no complete pod.
 | Test | Pass |
 |---|---|
 | Lid with cover sheet and fans on a heater of 98 x 84 mm, 90 and 130 W, with two fans and with one | Pedestal as in [cooling.md](../mechanical/pod/cooling.md) within its error of 4 K |
-| RK-CAR with pads and drive on a plate at 75 °C, U11 loaded with 100 W, then 130 W | U11 below 125 °C with reserve. **Only this test may lift the 100 W limit** |
-| Pod in a chamber at 45 °C, full load, until stable, with 1,000 W/m² of light if possible | Plate below 75 °C (T4000) or 80 °C (T5000), inside air 70 °C or less, drive 79 °C or less |
+| RK-CAR with drive and pads P1 to P5 and P14 on a plate at 75 °C, U11 loaded with 100 W, then 130 W | U11 below 125 °C with reserve |
+| Pod in a chamber at 45 °C, full load, until stable, with 1,000 W/m² of light if possible | Plate below 75 °C (T4000) or 80 °C (T5000), calculated 65 and 71 °C. Inside air 70 °C or less, drive 79 °C or less |
 | The same with one main fan off | Power goes down by itself to 86 W or 100 W |
 | Both main fans off | The pod starts an orderly shut-down within 2 minutes |
-| Start at -20 °C after a night in the cold | Starts without help |
+| Start at -20 °C after a night in the cold | Starts without help. The main fans rest until the module has passed 5 °C, and the module gets 90 W at most until then |
+
+**The 100 W limit of the T5000** may be lifted only after four tests have passed: step 7 of RK-CAR, U11 at 130 W on the plate at 75 °C, step 14 of RK-PWR and step 14 of RK-CAR. No test lifts it by itself. It takes new firmware for RK-PWR (`POWER_T5000` in [limits.h](../firmware/rk-pwr/src/limits.h)) and a new `normal_watt_t5000` in `/etc/rk1/host.conf`.
 
 If a value is too high, check gel, pads, fan direction and mesh, and lower the power limit until the cause is found. **Every pod:** 60 minutes of full load at room temperature without a fault or reduced power, temperatures like the first five pods.
 
 ### Vibration test
 
-**Laboratory, first pods.** Random vibration after ISO 16750-3 Test IV, 27.1 m/s² rms, 8 h for each axis, then shock with 500 m/s² for 6 ms. The fixture clamps the **body** at the front lugs and the side walls, because hooks and levers do not carry the shock (C). It is not designed yet.
+**Laboratory, first pods.** Random vibration after ISO 16750-3 Test IV, 27.1 m/s² rms, 8 h for each axis, then shock with 500 m/s² for 6 ms. The fixture must hold the **body** itself, because levers and rear toes do not carry the shock (C). It is not designed yet.
 
-Lead measuring wires through the hole of the membrane. The pod runs at 13.5 V during the test. **Watch the supply. A loose contact shows there first:**
+Lead measuring wires through the hole of the membrane, behind radar R3. The pod runs at 13.5 V during the test. **Watch the supply. A loose contact shows there first:**
 
 | Watch | Pass |
 |---|---|
 | Battery current, 23.5 V bus, voltage at J2 of RK-CAR, 10,000 samples per second or more (P) | Bus 23.0 to 23.9 V, no gap, no restart |
 | Error counters of cameras, Ethernet and CAN, PPS count | No new errors |
 | Event log of both boards | No `CHANNEL_TRIP`, `CARRIER_PG` or `PPS_MISSING` |
-| First mode of the lidar before and after | 60 Hz or more. Calculated 226 Hz. Change below 5 % (T) |
+| First mode of the lidar before and after | 60 Hz or more. Calculated 214 Hz along and 223 Hz across. Change below 5 % (T) |
 
-Afterwards check screws, plugs, lugs, leak rate and camera angles (change below 0.1°, T). If the supply had gaps, look first at W5, J2 of RK-PWR and the battery lugs.
+Afterwards check screws, plugs, lugs and leak rate. If the supply had gaps, look first at W5, J2 of RK-PWR and the battery lugs.
+
+**Cameras, first unit:** calibrate, then shake and heat the pod, then calibrate again. If a camera has moved by more than 5 pixels, the clamp spring is not enough and the camera module needs its own screws.
 
 **Every pod:** a short sweep at low level or a hammer test. First mode within 5 % of the first good pod (T).
 
 ## 8. Calibration
 
-Run the pod for one hour before (C, time constant). A warm lid turns the cameras against the lidar by up to 0.05° (C). The accept limits are targets.
+Run the pod for one hour before (C, time constant). Lid and floor do not have the same temperature, and this turns the cameras against the lidar: 0.05° at a difference of 20 K. The calculation has 8 K at most with a running fan (C). The accept limits are targets.
 
 | Step | Set-up | Accept |
 |---|---|---|
@@ -289,7 +327,7 @@ Run the pod for one hour before (C, time constant). A warm lid turns the cameras
 | Heading of the antennas | Known line under open sky, 10 minutes | Offset stored. Scatter about 0.64° rms |
 | Time | PPS, camera trigger, lidar, IMU | Lidar 10 µs, camera 50 µs, IMU 100 µs. Radar 5 ms, not met in the calculation (5.9 ms) |
 
-Before calibration the error is about 6 pixels in the wide and 25 pixels in the long range cameras (C). If a camera is far worse, look at its holder and pin. The files go to `/etc/rk1/calibration/` on the pod and into the record. Calibrate again after a camera, its holder, the lidar or its plate was out.
+Before calibration the error is about 6 pixels in the wide and 25 pixels in the long range cameras (C). If a camera is far worse, look at its holder, pin and clamp spring. The files go to `/etc/rk1/calibration/` on the pod and into the record. Calibrate again after a camera, its holder, a radar, the lidar or its plate was out.
 
 ## 9. Burn-in and end of line test
 
@@ -299,16 +337,17 @@ Before calibration the error is about 6 pixels in the wide and 25 pixels in the 
 
 | Test | Pass |
 |---|---|
-| Polarity and insulation | Section 7 |
+| Polarity at the plug of the car cable, insulation | Battery voltage, positive, L1 to L3 and L2 to L4. Insulation as in section 7 |
 | `rk1-selftest`, all 19 functions | No FAIL. Its limits: supplies of RK-CAR within 5 %, IMU 150 messages per second or more, PPS every second, system clock within 100 µs, module below 90 °C |
 | Cameras | 30 ±1 frames per second on six cameras, 10 minutes, no error. No dirt or light spot on a dark target |
 | Lidar, radars | 10 Hz, full circle. Five buses ERROR-ACTIVE, a reflector on the right side of each |
 | GNSS | Fix and heading under open sky, signal values recorded |
 | Fans | All three turn. Stop a rear one: `FAN_0` or `FAN_1` appears |
-| Power | Compare with 83 / 94 W idle and 176 / 232 W typical (T4000 / T5000 at 130 W, C). Limit from the first five pods |
+| Power | Compare with 84 / 95 W idle and 177 / 233 W typical (T4000 / T5000 at 130 W, C). Limit from the first five pods |
 | Start, ignition, off lead, stop loop | Starts when it is plugged in, with the ignition off. After the ignition was on once: shut-down in order 60 s after ignition off. Off lead closed: shut-down in order, stays off. Off current 5 mA or less. J14 opens with the stop loop |
-| Lever, catch, sling | Both levers snap, slack 20 mm or less |
-| Mass | 17 kg or less, on the label |
+| Levers, catch, sling | 1,200 N for each lever, pull at the arm noted. Gap behind the rear lugs 0.5 ±0.1 mm. Both levers and the rear catch snap, the release tab opens the catch. Sling pulled tight, 20 mm of slack at most |
+| Grips | Both grips go on with four M8 screws at 10 Nm. After that the plug screws RK1-337 close the threads, 5 Nm |
+| Mass | Weigh the pod and write **the measured value** on the label. Expected about 17.35 kg (C). That misses the target of 17 kg by about 0.35 kg. The strength was calculated with 18 kg: **do not release a pod above 18 kg** |
 
 ## 10. Tests in a laboratory
 
@@ -321,7 +360,10 @@ The full matrix is in [compliance and safety](compliance-and-safety.md).
 | Water and dust, target IP67 | Closed pod | After vibration and temperature cycles. The connector is listed with IP66 (E) |
 | Heat with sun, storage at -40 and +85 °C, damp heat, salt spray | First pods | |
 | EMC, radio with five radars, static discharge | First pods | Make a first scan with stage C2 |
-| Load on rails, hooks, levers and crossbars | Rails with a dummy of 17 kg | Rear catch at 1,730 N, sling lug at 3.5 kN |
+| Load on rails, hooks, levers and crossbars | Rails with a dummy of 18 kg, crossbars 600 and 940 mm apart | Slip of the clamps in the crash: safety only 1.1 at 4 Nm (C) |
+| Rear catch | Housing, or a test piece with the same nose | 1,770 N upward, the design load. 590 N in driving with both levers open (C) |
+| Sling with its lug | Housing, or a test piece with the same lug | 6.8 kN, the pull at 20 mm of slack with crossbars 600 mm apart. Safety of the lug against yield 1.6 (C) |
+| Carrying grips | Housing | 230 N on each side, twice the weight in uneven hands (C) |
 
 ## 11. Records
 
@@ -338,18 +380,16 @@ The signing keys are not in this record.
 
 | Group | Parts |
 |---|---|
-| Wear parts, each pod | Rear fans, inside fan, intake mesh, fuse, sling, plastic liners and pads, dome screws and caps |
-| For each opening of the lid | Cord seal, gel, gap pads |
-| Workshop | One camera of each lens with holder, one radar of each type with carrier, windows with glue, one dome, RK-PWR, RK-NAV, inside cables, car cable |
+| Wear parts, each pod | Rear fans, inside fan, intake mesh, fuse, sling, plastic liners and pads, shims RK1-149 and RK1-228, dome screws and caps, plug screws RK1-337 |
+| For each opening of the lid | Cord seal, gel, pads P4, P5 and P14. With RK-CAR out also P1 to P3 and the pads of the drive, with RK-NET P6 to P8, with RK-PWR P10 to P12 |
+| Workshop | One camera of each lens with holder and clamp spring, one radar of each type with carrier, windows with glue, one dome, RK-PWR, RK-NAV, inside cables, car cable |
 | Exchange only at the maker | RK-CAR with module, RK-NET, lidar |
 
 Quantities are in the lists of [bom](../bom/README.md). After an exchange repeat the programming, the self-test, the leak test and, for sensors, the calibration.
 
 ## 13. Open points
 
-- Missing: drawings of the milled parts, hole patterns of lidar, radars, antennas and cameras.
+- Missing: hole patterns of lidar, radars, antennas and cameras. The drawings are not released before they are in.
 - Limits for leak rate, insulation, signal in the closed pod, temperatures and lever force need the first units.
-- Not designed: test adapters for boards and leak test, vibration fixture, test rails, target room, cradle.
-- **SMA plugs at RK-NAV.** The [board document](../electronics/rk-nav/DESIGN.md) asks for straight plugs, because angled ones hit each other or the posts. The CAD and the parts list have angled plugs of 13 mm, because below the board there is no room for straight ones. Try both on the first board in the cup, then choose. Do not order in quantity before.
-- Gauge bar of 200.0 mm for the rails, with a tolerance for distance and height of the rails at the pod.
-- Rule for the rear fans in the cold: firmware and [cooling design](../mechanical/pod/cooling.md) differ. The start at -20 °C in section 7 tests the rule that is chosen.
+- Not designed: test adapters for boards and leak test, block for the load cell, vibration fixture, test bars for the rails, target room, cradle.
+- The pod misses the mass target of 17 kg by about 0.35 kg. The owner decides if the target or the pod changes.

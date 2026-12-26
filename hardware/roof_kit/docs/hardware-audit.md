@@ -64,7 +64,7 @@ Revision B holds these changes. Revision A was never ordered.
 | Finding | Weight | Verdict | What was changed | What is left |
 |---|---|---|---|---|
 | SYS-1: the lidar plug fitted the camera output, and the radar plug fitted RK-NET and RK-NAV | major | confirmed | J5 to J7 have 2 x 2 contacts, J8 has 2 x 6. The plug check passes with the colours | Drawing of 105314-1112 |
-| SYS-2: no room in front of J8 | major | confirmed | Decision: RK-PWR moves 8 mm in the pod, then 10.8 mm are free. spec.yaml has the new place | Try a real plug before the housing is made |
+| SYS-2: no room in front of J8 | major | confirmed | RK-PWR stands 8 mm further to the right in the pod, so 10.8 mm are free. spec.yaml and the CAD have this place | Try a real plug before the housing is made |
 | SYS-3: the bring-up text said "release" CAR_OFF, which keeps the carrier off | minor | confirmed | Text: drive it low | - |
 | SYS-10: with JP1 closed the carrier can restart by itself | minor | confirmed | Rule: nothing on J2 while JP1 is used | - |
 | PWR-1: a long cable loop makes the converter oscillate at low battery | major | confirmed | Limit 4 µH for the loop. Plus and minus run in one bundle to the battery, 6.0 m at most | Cable test. A car with the battery in the engine bay may need a longer way. That is open |
@@ -76,14 +76,14 @@ Revision B holds these changes. Revision A was never ordered.
 | PWR-7: three different wire and fuse sizes in the documents | minor | confirmed | Two 8 AWG wires per pole. Fuse 40 A (T4000) or 50 A (T5000) within 0.2 m of the battery | Same numbers in all documents |
 | FAB-5: 0.16 mm tracks in 70 µm copper | minor | confirmed | Order note | The maker confirms |
 | PI-1: the current reading at R201 was 4 % high | minor | confirmed | Taps moved. It now acts as 0.752 mΩ | Calibrate at 20 A |
-| PI-2: 2.1 W of copper loss were missing in the heat report of the pod | minor | confirmed | Named in the board documents | Add it to the report |
+| PI-2: 2.1 W of copper loss are missing in the heat report of the pod | minor | confirmed | Named in [power_integrity.md](../electronics/tests/power_integrity.md) | Named in [board-temperatures.md](../mechanical/pod/board-temperatures.md). Calculate the temperatures again with it |
 | PI-3: sensor outputs on single vias, the same at U5 of RK-NET | minor | confirmed | A second via beside each on both boards | - |
 | PI-4: the text named the wrong spot as the tightest copper | minor | confirmed | Text and [check_copper.py](../electronics/rk-pwr/check_copper.py) | - |
 
 Two points from the second check:
 
 - The enable line could reach 5.6 V at parts rated 5.5 V. D114 holds it down.
-- **T5000 only:** with three tolerances at their bad end, the 1 ms peak needs a battery of 12 V or more. Below that the bus collapses and the computer restarts (simulated). The module stays at 100 W or less until step 14 has shown the real peak.
+- **T5000 only:** with three tolerances at their bad end, the 1 ms peak needs a battery of 12 V or more. Below that the bus collapses and the computer restarts (simulated). Step 14 of both boards must show the real peak before a T5000 gets more than 100 W.
 
 ## RK-CAM4
 
@@ -107,9 +107,9 @@ Two points from the second check:
 | Finding | Weight | Verdict | What was changed | What is left |
 |---|---|---|---|---|
 | FAB-6: finish, impedance and copper weight wrong in the job files | minor | confirmed | Corrected on all five boards. In6 of RK-CAR has 18 µm | - |
-| SYS-5: older guides describe another kit | minor | confirmed | - | Rewrite or mark them. Correct the fuse first |
-| SYS-7: the housing is connected to battery minus. Reversed wires could short through the car body | major | confirmed | Decision: insulate the housing from the car. The rule is in the document of RK-PWR, section 3.1 | Two checks before each start, see below |
-| SYS-12: seven small contradictions between documents | minor | confirmed | Corrected in the board documents and in spec.yaml | The older system design still names the old plugs of RK-PWR J5 to J8 |
+| SYS-5: older guides describe another kit | minor | confirmed | All guides in this folder are written for the pod | - |
+| SYS-7: the housing is connected to battery minus. Reversed wires could short through the car body | major | confirmed | Decision: insulate the housing from the car. The CAD has plastic at eleven places, [strength.md](../mechanical/pod/strength.md) lists them | Two checks with a meter, see below |
+| SYS-12: seven small contradictions between documents | minor | confirmed | Corrected in the board documents, in spec.yaml and in the system design | - |
 | SYS-13: which board to start first | none | confirmed | The order is in [ordering.md](../electronics/ordering.md) | - |
 
 ## Points from the last check before the order
@@ -152,13 +152,15 @@ One new point came up in the last run of the wiring test: the free connectors J1
 | Start input | RK-PWR | [Bring-up](../electronics/rk-pwr/DESIGN.md) step 5 at 70 °C | Above 2.6 V with J11 open |
 | Restart into a charged bus (PWR-2) | RK-PWR | Step 9: 13 V, 5 W load, pull EN_UVLO low for 2 ms. No module connected | Input below 45 V |
 | Cable loop (PWR-1) | RK-PWR | Step 13: 5 µH and 20 mΩ in series, 9.5 V, 263 W | Input does not swing. The test has no reserve |
-| Peak of the module | RK-PWR, RK-CAR | Step 14 at 9.5, 10.5 and 12 V battery | 19 V or more at J2 of RK-CAR |
+| Peak of the module | RK-PWR, RK-CAR | Step 14 of RK-PWR with an electronic load, then step 14 of RK-CAR at 9.5, 10.5, 12 and 13.5 V battery | RK-PWR alone: bus above 18 V. With RK-CAR: 19 V or more at its J2 |
 | Current reading | RK-PWR | One point at 20 A for each board | Factor stored |
 | Load dump and short pulses | RK-PWR | Step 19 on a pulse generator | No damage |
 | Camera supply order | RK-CAM4 | [Bring-up](../electronics/rk-cam4/DESIGN.md) step 11 | Camera boards go off before the carrier |
-| Housing against the car | kit | Meter before the first plug: polarity, and resistance from housing to roof with the kit unplugged | Right polarity, no connection |
+| Housing against the car | kit | Meter: polarity at the plug, at the first plug on each car and after work on the cable. Resistance from housing to car at each fitting, with the cable unplugged | Right polarity, no connection |
 
 Until these tests are done, the module stays at 100 W or less, and no kit goes into a car.
+
+**They do not lift the 100 W limit of the T5000 alone.** U11 must also pass at 130 W on a [plate at 75 °C](manufacturing-and-test.md#heat-test). Then it takes new firmware for RK-PWR (`POWER_T5000`) and a new value in `host.conf`.
 
 ## Limits of the audit
 

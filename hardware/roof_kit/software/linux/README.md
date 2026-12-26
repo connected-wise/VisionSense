@@ -182,7 +182,7 @@ sudo rk1-selftest
 
 1. The address that the DHCP server of the cabin network gives. The kit asks with the MAC address of the port.
 2. A computer with 192.168.61.2/24 on the same cable, then `ssh <user>@192.168.61.1`.
-3. The console on J7 of RK-CAR with 115200 baud. J7 is inside the pod.
+3. The console on J7 of RK-CAR with 115200 baud. The car cable leads it out to a USB-A plug.
 
 If another device has 192.168.61.1, the kit does not use this address.
 
@@ -287,7 +287,7 @@ RK-PWR watches its own three thermistors, the fans and the cold. Three parts hav
 
 | Reading | What happens | By |
 |---|---|---|
-| T5000, always | 100 W at most until U11 has been measured. This is the built-in value too, so a missing `host.conf` or a mistake in it does not lift it. The service looks at `nvpmodel` every 30 s and takes back a stronger mode that somebody set by hand. A weaker one stays | `rk1-powerd` |
+| T5000, always | 100 W at most until the four tests in section 13 of the system design have passed. This is the built-in value too, so a missing `host.conf` or a mistake in it does not lift it. The service looks at `nvpmodel` every 30 s and takes back a stronger mode that somebody set by hand. A weaker one stays | `rk1-powerd` |
 | U11 above 118 degC. Estimate: 0.95 x drive + 0.387 x module power - 3 | 5 W less every 30 s until it is below 115 degC. The first step goes down from the highest power of the last 30 s. Later 5 W more every 60 s | `rk1-powerd` |
 | Drive above 79 degC | Half of the recorded images. If the drive is still above it after 5 minutes, 10 W less for the module | Recorder, `rk1-powerd` |
 | Drive above 82 degC | The recording ends and the files are closed. No new one until the drive is below it | Recorder |
@@ -301,7 +301,7 @@ RK-PWR watches its own three thermistors, the fans and the cold. Three parts hav
 - The drive temperature is `temp1_input` of the kernel sensor `nvme`. If it is missing, the last measures stay and the self-test and the diagnostics say so.
 - Lidar standby was tried with a stand-in for the driver, never with a lidar.
 - If the module power is missing, the limit stands in for it in the estimate. The self-test and the diagnostics say so.
-- RK-PWR asks for the same 100 W by itself. This limit is a constant of its firmware (`POWER_T5000` in [limits.h](../../firmware/rk-pwr/src/limits.h)), no parameter changes it. After a measurement of U11 both have to change: `host.conf` and the firmware of RK-PWR.
+- RK-PWR asks for the same 100 W by itself. This limit is a constant of its firmware (`POWER_T5000` in [limits.h](../../firmware/rk-pwr/src/limits.h)), no parameter changes it. Both have to change after the four tests in section 13 of the [system design](../../docs/system-design.md): `host.conf` and the firmware of RK-PWR.
 
 `rk1-powerd` writes its state to `/run/rk1/heat` every second. The other two read it there.
 

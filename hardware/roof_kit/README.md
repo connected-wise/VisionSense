@@ -1,5 +1,7 @@
 # VisionSense RK1 roof pod
 
+![The pod from the front, rendered from the CAD model](renders/pod-front.jpg)
+
 This folder holds the complete design of a compact roof pod for testing automated driving. One sealed aluminium box of 420 x 400 mm sits on the crossbars of a car. It holds a lidar, six cameras, five radars, GNSS and a Jetson T4000 or T5000 module. Setup: pod on, two levers, sling, one cable.
 
 **State, December 2026: design on paper. Nothing has been built, measured or certified.** Boards, housing and cable exist as files. The firmware and the software ran only on a PC. A trained driver must stay in control of the car. No kit goes into a car before the tests in the [hardware audit](docs/hardware-audit.md) have passed.
@@ -11,23 +13,23 @@ Start with the [system design](docs/system-design.md). It has the main numbers, 
 | Question | File |
 |---|---|
 | How does the pod work, what are its limits? | [docs/system-design.md](docs/system-design.md) |
-| Which number counts? | [spec/spec.yaml](spec/spec.yaml), the source for CAD, scripts and software. For a board its own document comes first. The masses are older than the CAD, see [mechanical/README.md](mechanical/README.md) |
+| Which number counts? | [spec/spec.yaml](spec/spec.yaml), the source for CAD, scripts and software. For a board its own document comes first |
 | What was wrong on the boards, what is still open? | [docs/hardware-audit.md](docs/hardware-audit.md) |
 | Boards | [RK-CAR](electronics/rk-car/DESIGN.md) computer carrier, [RK-NET](electronics/rk-net/DESIGN.md) network and clock, [RK-PWR](electronics/rk-pwr/DESIGN.md) supply, [RK-CAM4](electronics/rk-cam4/DESIGN.md) cameras, [RK-NAV](electronics/rk-nav/DESIGN.md) position and time |
-| Housing, rails, assembly, parts | [mechanical/README.md](mechanical/README.md), [parts list](mechanical/pod/parts.csv) |
+| Housing, rails, assembly, parts | [mechanical/README.md](mechanical/README.md), [parts list](mechanical/pod/parts.csv), [drawings](mechanical/drawings/README.md) |
 | Heat and strength | [cooling.md](mechanical/pod/cooling.md), [strength.md](mechanical/pod/strength.md) |
 | Car connector, car cable, inside wiring | [mechanical/cable/README.md](mechanical/cable/README.md) |
 | View, range, data, power, timing | [analysis/README.md](analysis/README.md) |
 | Programs of the two microcontrollers | [firmware/README.md](firmware/README.md) |
 | Linux and ROS 2 | [software/README.md](software/README.md), [software/linux/README.md](software/linux/README.md). [docs/software-integration.md](docs/software-integration.md) is the guide for the people who write the driving software: topics, frames, time, recording, updates and keys |
+| How to build the first one, step by step | [prototype/README.md](prototype/README.md): guide with values and gates, and [print files](prototype/print/README.md) for the Bambu Lab H2C |
 | What to buy, and when | [bom/README.md](bom/README.md) |
 | How to order the boards | [electronics/ordering.md](electronics/ordering.md) |
 | How to build and test a kit | [docs/manufacturing-and-test.md](docs/manufacturing-and-test.md) |
 | How to put it on a car | [docs/installation-guide.md](docs/installation-guide.md) |
 | Rules and safety | [docs/compliance-and-safety.md](docs/compliance-and-safety.md) |
+| How it looks | [renders/README.md](renders/README.md): pictures of the pod, open, pulled apart and on a car |
 | Where the outside facts come from | [docs/source-register.csv](docs/source-register.csv) has most of them. The rest are linked in the documents |
-
-The pictures of the pod are being made again. Those in `renders/concept` show an earlier shape with the connector at the rear.
 
 ## Send to a board maker
 
@@ -50,7 +52,7 @@ In the lists of [bom](bom/README.md), buy only lines with `now` in the column `r
 |---|---|
 | All bare boards | The connector pair between RK-CAR and RK-NET mated by hand, long lead parts secured, answers of the board maker |
 | RK-NET, RK-NAV and RK-PWR in addition | Maker drawings of their Nano-Fit headers |
-| Metal housing, rails and other machined parts | Released drawings, hole patterns of the sensors, fit of the printed model |
+| Metal housing, rails and other machined parts | Fit of the printed model, and the points that [mechanical/README.md](mechanical/README.md#open) wants settled first, for example the hole patterns of the sensors. The drawings are good for a quote, they are not released |
 | Milled housing for the road, formed dome, coated windows | Heat, water and vibration checks of the workshop pod |
 | Contacts and wire of the car cable | Maker drawing of insert 25-17 |
 | More than one sensor of each kind | First tests on the bench |
@@ -65,9 +67,10 @@ All commands start in this folder. They calculate and compare files. They do not
 | Order files of the boards | `python3 electronics/tests/fab_check.py` | 40 s |
 | Fast signals | `python3 electronics/tests/signal_integrity.py` | 5 min |
 | Cable list against the boards | `python3 mechanical/cable/check_wires.py` | seconds |
-| Model of the pod: gaps, views, water, screws | `python3 mechanical/pod/check.py` | 4 min |
-| View, data, power, timing | `python3 analysis/run_all.py` | 2 min |
+| Model of the pod: gaps, views, water, screws | `python3 mechanical/pod/check.py` | 6 min |
+| View, data, power, timing | `python3 analysis/run_all.py` | 3 min, up to 7 on a busy machine |
 | Firmware, common part and protocol | `make -C firmware/common` | |
+| Firmware of the two boards | `make -C firmware/rk-pwr` and `make -C firmware/rk-nav` | 8 min for RK-PWR |
 | Linux part | `make -C software/linux check` | |
 | Buying lists | `python3 bom/build_bom.py` | seconds |
 

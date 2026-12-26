@@ -4,11 +4,19 @@
 
 Marks: (C) calculated, not measured. (E) from a search excerpt or a cited page. (P) proposal of this guide without a source. (F) read in the firmware, not tried on hardware. (K) general practice from memory, without a source: the manual of the car counts.
 
-Two rails with hooks and levers stay on the crossbars. The daily job is: pod on, two levers, sling, one cable. Preparing a car is a workshop job, done once.
+Two rails with hooks and levers stay on the crossbars. The daily job is: **pod on, two levers, sling, one cable.** Each lift also needs the carrying grips and one check with a meter. Preparing a car is a workshop job, done once.
+
+| When | Steps | Who |
+|---|---|---|
+| **Workshop,** once for each car and after work on rails, sling, cable or battery | Rails, gap at the rear stops, force of the levers, length of the sling, cable, fuse, polarity (section 4). First start and self-test (sections 6 and 7) | Technician |
+| **Each lift** of the pod | Grips on, pod on, two levers, sling, housing to car with a meter, cable, grips off (section 5). A short drive to compare the heading (section 8) | Two persons and a hoist, or three persons |
+| **Every day while the pod stays on the car** | Look at levers, sling, plug and lenses (section 11, first row). No tool, no meter | Driver |
 
 ## 1. Rules
 
-- **Two persons lift the pod,** one on each side.
+- **Two persons and a hoist, or three persons, lift the pod,** until a trial has shown that two are enough.
+- **Hold the pod only at the two carrying grips.** They go on before each lift and come off before the drive.
+- **Two checks with a meter.** Polarity at the plug: before the first plug on each car and after work on cable or battery. Housing to car: at each lift, before you plug in.
 - **Never unplug a running kit.** The contacts are not made to break 20 to 30 A. Section 10 says how to switch it off and how to check that it is off.
 - **The pod starts as soon as it is plugged in,** also with the ignition off (F). The large load follows about 10 s later, so lock the plug at once.
 - **A kit needs its ignition wire or an off switch** (P). Without both nobody can switch it off at the car, see section 6.
@@ -23,51 +31,87 @@ Two rails with hooks and levers stay on the crossbars. The daily job is: pod on,
 | Point | Needed |
 |---|---|
 | Crossbars | Aluminium with T-slot on top, 70 to 90 mm wide, rated for 65 kg or more |
-| T-slot | 20 to 24 mm, [both sizes are common](https://www.thule.com/en-gr/cargo-carrier/cargo-accessories/thule-t-track-adapter-696-6-_-696600) (E). Order T-bolts that fit the bar |
-| Distance between the bars | **760 mm** from middle to middle. The play of the bolts takes about 4 mm more or less (C, from the CAD). The feet have fixed holes in the rails, so other distances do not fit today. See the open points |
+| T-slot | 20 to 24 mm, [both sizes are common](https://www.thule.com/en-gr/cargo-carrier/cargo-accessories/thule-t-track-adapter-696-6-_-696600) (E). The CAD assumes 22 mm. Order M8 T-bolts with a 60 mm long nut that fit the bar |
+| Distance between the bars | **600 to 940 mm** from middle to middle. The clamps slide on the rails, nothing is drilled. At 940 mm they end flush with the ends of the rails (C) |
 | Bars above the roof | 85 mm on the reference car. Lower bars cost [view near the car](../analysis/README.md) |
 | 12 V battery | The cable from plug to battery is **6.0 m long at most**. That fits a battery in or below the trunk or below the rear seats. The way to the engine bay is 6 to 7.6 m on the reference car (estimate) |
 | Tailgate | The seal must close over a flat cable of 45 x 7 mm |
 | Battery | 12 V, minus on the body. No kit on a 24 V or 48 V supply |
 
-**Roof load.** Pod 16.7 kg, rails 5.2 kg, cable on the roof 0.6 kg: 22.5 kg (C). With crossbars of 8 kg (assumed) the sum is about 31 kg. The lowest driving limit of car, bars and feet counts. One rack allows [65 kg](https://digitalassets.tesla.com/tesla-contents/image/upload/model_3_roof_rack_owners_manual_en), one SUV [34 or 46 kg](https://www.autoroamer.com/posts/toyota-rav4-roof-rack-weight-capacity.html), depending on the version (E). At 34 kg only 3 kg are left.
+**Roof load.** The pod weighs about 17.35 kg: 17.10 kg in the CAD and about 0.25 kg that is not drawn. The rails weigh 5.11 kg (C). The strength was calculated with 18 kg for the pod. That gives **23.3 kg** on the crossbars, and **31.9 kg** with a rack of 8 kg (assumed) and the cable on the roof. The lowest driving limit of car, bars and feet counts. 2 kg are left at a limit of 34 kg, 18 kg at 50 kg, 43 kg at 75 kg. One rack allows [65 kg](https://digitalassets.tesla.com/tesla-contents/image/upload/model_3_roof_rack_owners_manual_en), one SUV [34 or 46 kg](https://www.autoroamer.com/posts/toyota-rav4-roof-rack-weight-capacity.html), depending on the version (E).
 
 **Height.** Total height = top of the crossbars above ground + 296 mm. The reference car comes to 2.06 m. Measure your car, add 10 mm (P) and put the number on a label in view of the driver. Some garages have only [2.13 m](https://www.portland.gov/ppd/code-policy/building-official-determinations/bod-06-01-parking-garage-headroom) (E). Great Britain asks for a [height notice](https://www.legislation.gov.uk/uksi/1986/1078/regulation/10) above 3 m, which a high van can reach (E).
 
 ## 3. Tools
 
-- Torque wrenches 0.5 to 10 Nm, hexagon keys 2 to 5 mm, key for the M8 nuts, steel rule, calliper
-- Gauge bar for the rails, 200.0 mm long, flat ends (P, no drawing yet)
+Parts of the kit that do not stay on the car: setting gauge RK1-224, two carrying grips RK1-226 with bow handles and four screws M8 x 20, shims RK1-228 for the rear stops, shims RK1-149 for the levers. The four plug screws RK1-337 close the threads of the grips during the drive.
+
+For the workshop:
+
+- Torque wrenches 0.5 to 10 Nm, hexagon keys 2 to 5 mm, key for the M8 nuts, steel rule, calliper, feeler gauges
+- Load cell of 5 kN with a block that stands in for the rear toe of the pod, spring scale
 - Multimeter with thin probes that do not widen the sockets of the plug
-- Insulated tools for the battery
-- Two stable platforms of about 40 cm, foam cradle, cable clips, paper strips, water hose
+- Insulated tools for the battery, cable clips, paper strips, water hose
 - Computer with Ethernet, USB isolator for the service console
+
+For each lift:
+
+- Hoist with four shackles and long slings or a spreader, or a third person
+- Stable platforms of about 40 cm, foam cradle, the multimeter
+- Torque wrench for 5 and 10 Nm, with hexagon bits of 4 mm (plug screws) and 5 mm (screws of the grips)
 
 ## 4. Prepare the car once
 
 ### Rails
 
-1. Clean the bars. Lay the rails on them, hooks to the front, the front bar and the rear bar equally far from the middle of the rails. Fit the rear tie loosely.
-2. Set the inner sides of the rails to **200 ±0.3 mm**, in front with the gauge bar just ahead of the hooks, at the rear with the tie. The front has no tie, so the gauge bar stays in until step 5. Tighten the tie: screws on the rails 6 Nm, end plates 8 Nm.
-3. Put the rails in the middle of the car, parallel to its long axis. One rail 1 mm ahead of the other turns the pod by 0.24 degrees (C). The tops of both rails must be level with each other.
-4. The clamp feet stand metal on metal. Plastic below them creeps and the bolts get loose.
-5. Tighten the eight M8 T-bolts by hand, two at each crossing. Set the pod on **without the cable**, as in section 5, and close both levers, so that the pod itself lines up the rails. Then tighten the bolts crosswise to **4 Nm**. More torque can bend the slot of a soft bar (C). Take the gauge bar out.
-6. Take the pod off and set it on again. It must go in without force, and both levers must close with the same force. If not, loosen the bolts and repeat. This trial fit is a proposal (P), nobody has tried it.
-7. Look at the plastic parts at hooks, rear stops, levers and tie. They insulate the pod. None may be missing or cracked.
-8. Mark every bolt with paint. Pull each rail by hand in all directions. Nothing may move.
+1. Clean the bars and measure their distance from middle to middle. Slide the two clamps of each rail and their T-bolts to this distance, equally far from the middle of the rail. Screw the rear tie between the rails: screws on the rails 6 Nm, end plates 8 Nm.
+2. Lay the rails on the bars, hooks to the front, in the middle of the car and parallel to its long axis. Tighten the eight nuts by hand only.
+3. Lay the setting gauge RK1-224 into both front hooks, against their stops. It sets the inner sides of the rails to **200 ±0.3 mm** and brings both hooks to the same place along the car. At the rear the tie does this. From front to rear the rails may be twisted against each other by 0.5 mm at most.
+4. Tighten the eight nuts crosswise to **4 Nm**. Take the gauge out. It must come out by hand. If it jams, loosen the nuts and repeat.
+5. Put the pod on **without the cable**, as in section 5, and close both levers. Measure the gap behind both rear lugs with a feeler gauge. Set it to **0.5 ±0.1 mm** with the shims RK1-228 of 0.1, 0.2 and 0.5 mm behind the liners of the rear stops.
+6. Look at the plastic parts at hooks, rear stops, levers and tie. They insulate the pod. None may be missing or cracked.
+7. Mark every nut with paint. Pull each rail by hand in all directions. Nothing may move.
+
+The clamps stand **metal on metal**. Plastic below them creeps, and the bolts get loose. In a crash of 15 g the clamps hold by friction, with a safety of only 1.1 at 4 Nm (C). 6 Nm give 1.7, but then the clamps keep only 1.2 against yield and the lip of the slot carries 128 instead of 85 MPa. Use 6 Nm only if the maker of the bar allows it.
+
+### Force of the levers
+
+Each lever must press the pod down with **1,200 N** (C). Measure it once for each lever:
+
+1. Pod off. Stand the load cell with its block in the place of the rear toe and close the lever.
+2. Read the load cell. At the same time pull the end of the arm with the spring scale and note the pull when it passes its highest point.
+3. Put the pod on and compare this pull. Correct it with the shims RK1-149 below the laminate of the lever shoe. 0.05 mm changes the force by about 250 N (C, from an assumed stiffness).
+
+Write the pull of both levers into the record of the car. Section 11 says when to check it again.
 
 ### Sling
 
-The sling stays on the car, in a loop round the rear crossbar. Its hook goes into the lug at the rear of the pod. The way from the lug to the bar is only about 15 cm (C, from the CAD), so a sling of fixed length is far too long. Take one with a length lock, or have one made for the car, with the same strength of 20 kN. Set the length once: with the hook in the lug, pinch the webbing into a fold. The fold may be 10 mm high at most, which is 20 mm of slack.
+The sling stays on the car, in a loop round the rear crossbar. Its snap hook goes into the lug at the rear of the pod, 50 mm right of the middle. A slide buckle beside the bar sets the length. Set it once on the car, with the pod on and both levers closed. **Pull the buckle tight.** 20 mm of slack is the hard limit: pinch the webbing, a fold of 10 mm is 20 mm of slack.
+
+| Distance of the bars | Free length from the hook to the bar (C) | Pull if the pod comes loose, 10 mm of slack (C) | 20 mm of slack (C) |
+|---:|---:|---:|---:|
+| 600 mm | 51 mm | 5.0 kN | 6.8 kN |
+| 760 mm | 129 mm | 4.0 kN | 5.3 kN |
+| 940 mm | 219 mm | 3.4 kN | 4.5 kN |
+
+The sling is rated for 20 kN. The lug on the pod is the weak point: at 6.8 kN its safety against yield is 1.6, at 5.0 kN it is 2.1 (C).
 
 ### Cable
 
-1. Bolt clamp A to the outer side of the right rail (3.5 Nm). It takes all pull. Leave 40 mm of slack between plug and clamp. Clamp B sits further back on the same rail.
+1. Bolt clamps A and B to the outer side of the right rail (3.5 Nm), into the two rivet nuts that the clamp of the rear crossbar leaves free. See the table below. Clamp A takes all pull. Leave 40 mm of slack between plug and clamp A.
 2. Lead the cable over the roof with three flat clips, 250 mm apart, to the lower corner of the tailgate opening.
 3. Lay the flat part over the edge of the roof, the battery wires side by side in the order **plus, minus, plus, minus**. Make a drip loop inside.
 4. Bend radius: 90 mm fixed, 180 mm where the cable moves. Put a wear sleeve on the cable at the edge of the roof and in the tailgate (P).
 5. Keep away from airbags. Their place [differs from car to car](https://support.blackboxmycar.com/en-US/installing-dash-cam-with-airbags-inside-a-pillar-220021) (E).
 6. Close the tailgate on paper strips. If one pulls out easily beside the cable, choose another place. Then spray the seal with a hose. No water may get in.
+
+| Distance of the bars | Clamp A, behind the middle of the rail | Clamp B |
+|---:|---:|---:|
+| 600 mm | 390 mm | 458 mm |
+| 760 mm | 322 mm | 458 mm |
+| 940 mm | 322 mm | 390 mm |
+
+At some distances between these all three rivet nuts are free. Then take the two at the rear.
 
 Inside the car the four battery wires stay **one tight bundle, tied every 100 mm, up to the battery posts**, with no other cable between plus and minus. With a wide loop the input of the pod can swing (simulated). See the [cable design](../mechanical/cable/README.md).
 
@@ -101,7 +145,7 @@ Read the manual of the car first. Steps with (K) are general practice.
 
 ### Checks before the first plug
 
-Do these once on each car and after every work on the cable. The pod is not needed. The contact names belong to this project. The label on the cable must give the matching cavities.
+Do these once on each car, and again after every work on the cable or the battery. If you do not know who worked on the car, measure too. The pod is not needed. The contact names belong to this project. The label on the cable must give the matching cavities.
 
 | Check | How | Pass |
 |---|---|---|
@@ -111,25 +155,26 @@ Do these once on each car and after every work on the cable. The pod is not need
 
 ## 5. Put the pod on
 
-**Lift.** The pod weighs 16.7 kg. On the reference car the hands end 1.8 to 1.9 m above ground, and the pod lies 0.75 m inside the side of the car (C). The [lifting method of NIOSH](https://cdc.gov/niosh/ergonomics/about/RNLE.html) ends at a height of 1.75 m, so nobody lifts from the ground. From a 40 cm platform, with the longest reach of the method (63 cm), it gives about 6 kg per person (C). Two persons carry 8.4 kg each, and the real reach is longer than 63 cm. **So lifting by hand is over the value of the method, also with two persons.** It is meant only for the rare fitting of a prototype, with a third person who helps. For regular fitting use a hoist. This is an open decision of the owner.
+**Weight and reach.** The pod weighs about 17.35 kg. With the grips on, the hands are 1.88 m above ground on the reference car and 0.70 m inside the side of the car (C). The [lifting method of NIOSH](https://cdc.gov/niosh/ergonomics/about/RNLE.html) ends at a height of 1.75 m, so nobody lifts from the ground. From a 40 cm platform, with the longest reach of the method (63 cm), it gives about 6 kg per person (C). Two persons would carry 8.7 kg each, and the real reach is longer than 63 cm. **So two persons alone are over the value of the method.** Use two persons and a hoist, or three persons, until a trial has shown that two are enough.
 
-The pod has no handles. Hold it below the lower edge of the left and right side, never at lidar, dome, connector or grille.
+**Grips.** One grip RK1-226 with a bow handle on each side, on two screws M8 x 20 at 10 Nm. Never take longer screws, the threads end blind in the wall. The grips keep a safety of 3.4 with twice the weight and uneven hands (C). A hoist takes the four upper holes with shackles. Its slings must keep off the dome. Never hold the pod at lidar, dome, connector or grille.
 
-**Who does what** (P). Person A stands at the right side of the car, where the cable is. Person B stands at the left side. Each has a platform and closes the lever on his side. Person A also does the sling and the plug. The lug of the sling and the release tab lie in the middle of the rear edge, 0.90 to 0.95 m inside the side of the car (C). On the reference car nobody gets closer from behind, because the car goes on for about 2 m behind it. **Nobody has tried to reach them.** Try it first with a dummy of the same weight and size.
+**Who does what** (P). Person A stands at the right side of the car, where the cable is. Person B stands at the left side. Each has a platform and closes the lever on his side. Person A also does the sling and the plug. A third person helps at the rear edge. The lug of the sling and the release tab lie there, 0.90 to 0.95 m inside the side of the car (C). On the reference car nobody gets closer from behind, because the car goes on for about 2 m behind it. **Nobody has tried to reach them.** Try it first with a dummy of the same weight and size.
 
-1. Park on level ground, out of the wind, parking brake on. Levers open. An open lever stands up and shows its orange side. The plug hangs in its clip on the rail.
-2. Hooks and lugs must be clean and free of ice.
-3. Together: lift the pod out of its cradle, the rear about 6 degrees higher than the front. Put the front lugs into the hooks and push forward.
-4. Take the fingers off the rails. Lower the rear until the catch in the middle **snaps**. Pull up at the rear: it must hold.
-5. Each on his side: close the lever until its catch **snaps**. No orange side may be visible.
-6. Person A: hook the sling into the lug at the rear of the pod. Pinch the webbing: a fold of 10 mm at most, which is **20 mm of slack**. With more slack the pull in a failure is higher than the lug can take (C).
-7. **Stop: measure housing to car.** The cable is still unplugged. Ohms from the shell of the pod connector to bare metal of the body and to a crossbar. Pass: no connection, 1 MΩ or more when dry (P). If the value is low, do not plug in. Look for metal dirt, a missing plastic part or conductive rubber.
-8. Person A: take the caps off, look for water and bent contacts, plug in and turn until it locks, without a pause. The pod starts now.
-9. Switch the ignition on once. Only from then on does the pod follow the ignition (F).
+1. **Grips on.** Pod in its cradle. Take the four plug screws RK1-337 out of the side walls and screw on both grips.
+2. Park on level ground, out of the wind, parking brake on. Levers open. An open lever stands up and shows its orange side. The plug hangs in its clip on the rail. Hooks and lugs must be clean and free of ice.
+3. **Pod.** Lift it out of the cradle, the rear about 6 degrees higher than the front. Put the front lugs into the hooks and push forward. The left hook guides the pod, the right one has more play.
+4. Take the fingers off the rails. Lower the rear until the catch in the middle **snaps**. Pull up at the rear: it must hold. Only then unhook the hoist.
+5. **Two levers.** Each on his side: close the lever until its catch **snaps**. No orange side may be visible.
+6. **Sling.** Person A: hook it into the lug and pull the slide buckle tight. **20 mm of slack at most.** With more slack the pull in a failure is higher than the lug is made for (C).
+7. **Stop: measure housing to car.** The cable is still unplugged. Ohms from the shell of the pod connector to bare metal of the body and to a crossbar. Pass: no connection, 1 MΩ or more when dry (P). If the value is low, do not plug in. Look for metal dirt, a missing plastic part or conductive rubber. The first time on a car, also measure the polarity at the plug, section 4.
+8. **Cable.** Person A: take the caps off, look for water and bent contacts, plug in and turn until it locks, without a pause. The pod starts now.
+9. **Grips off.** Close the four threads with the plug screws RK1-337, 5 Nm (our choice, not calculated).
+10. Switch the ignition on once. Only from then on does the pod follow the ignition (F).
 
-Step 7 belongs to **each** fitting of the pod, because dirt on the rails can bridge the insulation. With the cable plugged in the meter always shows a connection, because housing and body are both battery minus. The rule is a proposal, the owner decides.
+Steps 1, 7 and 9 belong to **each lift**. While the pod stays on the car and plugged in, nobody repeats them. Step 7 is needed because dirt on the rails can bridge the insulation. With the cable plugged in the meter always shows a connection, because housing and body are both battery minus. The [supply board](../electronics/rk-pwr/DESIGN.md), section 3.1, gives the reason for both checks: with swapped wires the housing is battery plus, and a second way from the housing to the car is then a short circuit. How often to measure is a proposal, the owner decides.
 
-If a lever closes without clear force or does not reach its catch, do not drive. The shims below its contact need work.
+If a lever closes without clear force or does not reach its catch, do not drive. The workshop measures its force again, see section 4.
 
 ## 6. Start and stop
 
@@ -204,8 +249,8 @@ A calibrated warm pod should be right within 1.3 pixels in the wide cameras C0, 
 | Speed | 130 km/h, less if car or bars ask for it |
 | Where people can step on the road | 65 km/h, with a safety driver (C) |
 | Wind | The strength was calculated with gusts of 72 km/h. No driving in stronger gusts (P) |
-| Levers | Both closed. With both open the pod starts to lift at 117 km/h in a gust, in the worst estimate at 62 km/h (C). Then only catch and sling hold it |
-| Before driving off | **A person looks around the car.** The pod does not see the road within 2.7 m in front, 4.7 m behind and 2.9 m beside the reference car (C) |
+| Levers | Both closed. With both open the pod starts to lift at 198 km/h without wind, at 126 km/h with a gust of 72 km/h, in the worst estimate at 68 km/h (C). Then only catch and sling hold it |
+| Before driving off | Grips off, their threads closed. **A person looks around the car.** The pod does not see the road within 2.7 m in front, 4.7 m behind and 2.9 m beside the reference car (C) |
 | Car wash, jet cleaner | Never with the pod on. No water test was done |
 | Temperature | Full power from -20 to +45 °C, reduced up to +55 °C (C). Storage -40 to +85 °C (target) |
 
@@ -213,12 +258,13 @@ A calibrated warm pod should be right within 1.3 pixels in the wide cameras C0, 
 
 1. Switch the kit off: ignition on once, if it was not on since plugging in. Then ignition off, or close the off switch. **Wait 3 minutes.**
 2. Check that it is off: the pod no longer answers to `ping 192.168.61.1`. Turning rear fans mean that it is still on. Standing fans prove nothing, they also stand in a cold pod that runs. If it still answers, log in, `sudo poweroff` and wait another minute. The pod has no lamp for this, see the open points.
-3. Person A: unplug. Put the caps on both halves. Hang the plug into its clip on the rail. Unhook the sling.
-4. Each on his side: open the lever and hold the pod.
-5. Push the orange tab in the middle of the rear edge **down** and keep it down (C, from the CAD). Lift the rear about 6 degrees, pull the pod 22 mm back and lift it off. One hand is at the tab at this moment, so a third person helps here until a trial has shown a better way.
-6. Put it straight into the **foam cradle**. The cradle carries the body. The lugs reach 39 mm below the floor and hang free. They bend after a fall of about 30 mm (C).
+3. Take the four plug screws out and screw on the grips, as in section 5. Hook in the hoist, if you use one.
+4. Person A: unplug. Put the caps on both halves. Hang the plug into its clip on the rail. Unhook the sling.
+5. Each on his side: open the lever and hold the pod.
+6. Push the orange tab in the middle of the rear edge **down** and keep it down (C, from the CAD). Lift the rear about 6 degrees, pull the pod 22 mm back and lift it off. One hand is at the tab at this moment, so this step needs the hoist or the third person.
+7. Put it straight into the **foam cradle**. The cradle carries the body. The lugs reach 39 mm below the floor and hang free. The rear toes bend after a fall of about 40 mm on the bare lugs (C).
 
-Transport the pod only in the cradle, upright, strapped down, lidar covered. The rails may stay on the car. Change the height label.
+Transport the pod only in the cradle, upright, strapped down, lidar covered. When the grips come off, close their threads with the plug screws, 5 Nm. The rails may stay on the car. Change the height label.
 
 ## 11. Care
 
@@ -226,12 +272,13 @@ Intervals are proposals unless a source is given.
 
 | When | What |
 |---|---|
-| Before each drive | **Both** levers and catches closed, slack of the sling, plug locked. Lidar, windows and radars clean |
+| Before each drive | **Both** levers and catches closed, sling tight, plug locked, grips off. Lidar, windows and radars clean |
 | After the first 50 km, then every month or 1,000 km | T-bolts at 4 Nm, paint marks. A rack maker asks for [every month or 1,000 km](https://www.manualslib.de/manual/1146464/Suzuki-99176-70T00.html?page=15), a maker of roof tents for [every 100 miles](https://tentbox.com/blogs/help-guides/tentbox-user-guidelines) (E) |
-| Every week in use | Wash by hand with water, mild soap and a soft cloth. Free the drains in the floor. Look at the grille and at the cable in the tailgate |
+| After the first day, after 1,000 km, then every three months | Pull at the end of each lever, compared with the record of the car. The plastic parts creep, nobody has measured how much. If the pull has fallen by a fifth, add a shim of 0.05 mm |
+| Every week in use | Wash by hand with water, mild soap and a soft cloth. Free the ten drains in the floor and the six slots in the side walls. Look at the grille and at the cable in the tailgate |
 | Every month, more often with dust | Intake mesh: 8 caps and dome screws (0.5 Nm), dome up over the lidar, 2 screws (0.6 Nm), wash, dry |
-| Each fitting of the pod | Housing to car as in section 5, step 7 |
-| Every year | Sling without cuts or stiff webbing. Plastic at hooks and levers, their screws (8 Nm), contacts of the plug. Distance and height of the rails with the gauge bar. Self-test and calibration |
+| Each lift | Housing to car, section 5, step 7 |
+| Every year | Sling without cuts or stiff webbing. Plastic at hooks and levers, their screws (8 Nm), contacts of the plug. Resistance of the minus wires. Rails with the gauge RK1-224, gap behind the rear lugs 0.5 ±0.1 mm. Self-test and calibration |
 | Lid opened | Workshop job: new cord seal, new gel, leak test, see [manufacturing and test](manufacturing-and-test.md) |
 
 ## 12. Faults
@@ -247,14 +294,15 @@ Intervals are proposals unless a source is given.
 | `HOST_SILENT` | The computer sends no message to RK-PWR. If it never spoke within 3 minutes after a start, the board restarts it, three times at most. If it falls silent later, the board only reports it (F) | Wait 10 minutes. Then log in and look at `rk1-powerd` |
 | `CARRIER_LOCKED` | The restarts failed. The computer stays off until the ignition or the off switch was off and on again (F) | Ignition off for 3 minutes, start again. If it comes back: workshop |
 | `FAN_0`, `FAN_1` | A rear fan stands. Power drops to 86 W (T4000) or 100 W (T5000) | Clean the grille, replace the fan. With both fans lost the pod shuts down when the car stands |
-| Rear fans stand in the cold, no fault | Normal. Today the firmware starts them above 5 °C at the module and stops them below 0 °C. The [cooling design](../mechanical/pod/cooling.md) asks for another rule, see the open points | None |
+| Rear fans stand in the cold, no fault | Normal. They start when the module passes 5 °C and stop below 0 °C. While they stand, the module gets 90 W at most (F) | None |
 | `HOT`, `TOO_HOT` | Sun, dirty mesh | Shade, clean the mesh |
 | `CHANNEL_TRIP` | An output for lidar, radar, camera or fan took too much current | Ignition off and on once. Then workshop |
 | Self-test: lidar, a radar or a camera fails | Supply, plug, cable | Follow the text of the self-test. Dome off, look at the plug |
 | `GNSS_SILENT`, `ANTENNA_MAIN`, `ANTENNA_HEADING`, `PPS_MISSING` | No open sky, antenna cable | Open sky first, then workshop |
 | `PPS_NOISE` | Many extra pulses on the wire of the GNSS time pulse: loose plug or interference. The board stops listening for up to a second | Workshop: check the cable and the plug |
 | Heading wrong by 180 degrees | Antenna plugs swapped | Workshop |
-| Rear catch does not snap | Lugs not fully in the hooks, ice, dirt | Pod off, clean, try again |
+| Rear catch does not snap | Lugs not fully in the hooks, ice, dirt, no gap at the rear stops | Pod off, clean, try again. Then measure the gap, section 4 |
+| Some water below the dome | Normal after rain. Up to 15 ml can stay there (C) | Free the drains |
 | Water or fog behind a window | Leak | Workshop, leak test |
 | Hum from the front edge of the dome | Loose screw, edge flutters | Slow down, check the dome screws |
 
@@ -264,17 +312,16 @@ All fault names are in the [protocol](../firmware/protocol/PROTOCOL.md). `/rk1/e
 
 For the owner:
 
-- **Rails for other bar distances.** They fit 760 mm only. The first plan was 600 to 940 mm. This needs more holes for the feet, a new place for the cable clamps and a check of the rail ends.
-- **Lifting.** Two persons are over the value of the NIOSH method. Choose a hoist, handles, a loading aid or a lighter pod.
+- **Lifting.** Two persons alone are over the value of the NIOSH method. Choose the hoist, or show in a trial that two or three persons can do it.
+- **T-bolts with 4 or 6 Nm.** The bar decides, see section 4. At 4 Nm the safety against sliding in a crash is only 1.1 (C).
 - **Battery with the ignition on and the engine off.** Should the pod also stop at low battery then?
 - **Ignition wire or off switch** as a must for each kit.
-- **How often to measure housing to car.** This guide says at each fitting.
+- **How often to measure.** This guide says: housing to car at each lift, polarity at the first plug on a car and after work on cable or battery.
 
 For the design:
 
-- The guide needs a trial with two technicians on two cars, first with a dummy of the weight and size of the pod. Main question: does somebody reach the sling lug and the release tab? A longer release cord to the side and handles would help.
-- No tolerance is given for the distance and the height of the rails at the pod. The gauge bar has no drawing.
+- The guide needs a trial with technicians on two cars, first with a dummy of the weight and size of the pod. Main question: does somebody reach the sling lug and the release tab? A longer release cord to the side would help.
+- The force of the levers, the creep of the liners and the pull at the arm were not measured on samples.
 - The limit of 1 MΩ from housing to car is a choice. Wet and dirty pods were not measured.
-- Sling with length lock, T-bolts, clip for the free plug, cradle and off switch are not chosen. The plug has no cavity numbers yet.
+- T-bolts, sling with buckle, bow handles, clip for the free plug and off switch are not chosen. The cradle is not designed. The plug has no cavity numbers yet.
 - Nothing on the outside shows that the pod is on. Nothing warns the driver of an open lever.
-- Start of the rear fans in the cold: firmware and cooling design have different rules.

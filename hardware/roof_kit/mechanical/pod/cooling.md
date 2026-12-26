@@ -1,6 +1,6 @@
 # Cooling of the pod: estimate
 
-Status: calculated with [cooling.py](cooling.py), all values in [cooling.json](cooling.json). Nothing was built or measured. The script reads the geometry from [pod.py](pod.py), the pads and part losses from [board_temperatures.py](board_temperatures.py), and runs in about 12 minutes. The air model is a flow network, not CFD. Last run: on the pod with the corrections of the independent check, see [What changed](#what-changed). Values are given for T4000 / T5000 (90 / 130 W). **T5000 is limited to 100 W until U11 has been measured.** The 130 W columns show what the cooling can do later.
+Status: calculated with [cooling.py](cooling.py), all values in [cooling.json](cooling.json). Nothing was built or measured. The script reads the geometry from [pod.py](pod.py), the pads and part losses from [board_temperatures.py](board_temperatures.py), and runs in about 12 minutes. The air model is a flow network, not CFD. Last run: on the pod with the corrections of the independent check, see [What changed](#what-changed). Values are given for T4000 / T5000 (90 / 130 W). **T5000 is limited to 100 W until the four tests in section 13 of the [system design](../../docs/system-design.md) have passed.** The 130 W columns show what the cooling can do later.
 
 ## Answer
 
@@ -38,7 +38,7 @@ Module at full power, sun 1000 W/m², car standing, unless the row says otherwis
 
 ## Start at -20 °C
 
-The main fans are rated from -20 °C (search excerpt). Below that they stay off.
+The main fans are rated from -20 °C (search excerpt). They start only when the module is above 5 °C, see [the table for the firmware](#what-the-firmware-has-to-do).
 
 | Main fans off, -20 °C | T4000 | T5000 |
 |---|---:|---:|
@@ -86,7 +86,7 @@ The last column needs all pads and the new parts of the board check. RK-CAR is l
 
 ## Module power held
 
-Standing in the sun. The smaller of plate limit and U11 limit counts, and 100 W for T5000 until U11 has been measured.
+Standing in the sun. The smaller of plate limit and U11 limit counts, and 100 W for T5000 until the four tests named at the end of this page have passed.
 
 | Ambient (°C) | U11 without P14 (W) | U11 with P14 (W) | Plate (W) | **Allowed now, with P14 (W)** | T5000 later, if the test confirms the model (W) |
 |---:|---:|---:|---:|---:|---:|
@@ -119,7 +119,7 @@ Against the last run of the model the line reads 1.1 K low on average and 2.5 K 
 
 | Reading | Action |
 |---|---|
-| T5000, always | Power limit of 100 W until U11 has been measured |
+| T5000, always | Power limit of 100 W until the four tests have passed |
 | U11 estimate above 118 °C | Lower the module power in steps of 5 W until it is below 115 °C |
 | P14 not fitted, T5000 | Do not run it. For a bench test: 90 W, up to 45 °C |
 | Drive above 79 °C | Halve the recording rate, then lower the module power by 10 W. Above 82 °C stop recording and close the files. The controller is about 5 K hotter than the mean surface. It is assumed that the sensor of the drive shows the mean surface |
@@ -218,4 +218,4 @@ Change at 50 °C when one assumption is wrong:
 
 **Not covered:** noise, ice, leaves and salt in the fins, uneven flow at the front fin edge, hot spots inside the module, tolerance of the pad gaps, solar load on the lidar.
 
-**First test:** lid with fins, cover sheet, grille and both fans on a 98 x 84 mm heater at 90 and 130 W, with both fans and with one. **Second test:** RK-CAR with the drive, pads P1 to P5 and P14 on a plate held at 75 °C, converter U11 loaded with 100 W and then 130 W, thermocouple on U11. Only this test may lift the 100 W limit.
+**First test:** lid with fins, cover sheet, grille and both fans on a 98 x 84 mm heater at 90 and 130 W, with both fans and with one. **Second test:** RK-CAR with the drive, pads P1 to P5 and P14 on a plate held at 75 °C, converter U11 loaded with 100 W and then 130 W, thermocouple on U11. The 100 W limit for T5000 goes only after four tests: this one, step 7 and step 14 of RK-CAR, and step 14 of RK-PWR (section 13 of the [system design](../../docs/system-design.md)).

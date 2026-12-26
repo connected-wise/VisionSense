@@ -73,7 +73,7 @@ class Rules(unittest.TestCase):
             self.skipTest('no mechanical/pod/cooling.md')
         with open(path, encoding='utf-8') as f:
             text = f.read().split('## What the firmware has to do')[1].split('\n## ')[0]
-        for line in ('**U11 (with P14) = 0.95 x drive temperature + 0.387 x module power - 3 °C**', 'Power limit of 100 W until U11 has been measured',
+        for line in ('**U11 (with P14) = 0.95 x drive temperature + 0.387 x module power - 3 °C**', 'Power limit of 100 W until the four tests have passed',
                      'U11 estimate above 118 °C | Lower the module power in steps of 5 W until it is below 115 °C',
                      'For a bench test: 90 W, up to 45 °C', 'Drive above 79 °C | Halve the recording rate, then lower the module power by 10 W. Above 82 °C stop',
                      'RK-NAV TMP102 above 82 °C | Set the lidar to standby', 'Above 85 °C switch it off'):
