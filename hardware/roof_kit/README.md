@@ -4,6 +4,8 @@
 
 This folder holds the complete design of a compact roof pod for testing automated driving. One sealed aluminium box of 420 x 400 mm sits on the crossbars of a car. It holds a lidar, six cameras, five radars, GNSS and a Jetson T4000 or T5000 module. Setup: pod on, two levers, sling, one cable.
 
+**Change of direction, 26 December 2026: this version has too many costly parts. A simpler one is in [rev-c](rev-c/README.md), so far as a concept. Do not order parts from the lists below for now.**
+
 **State, December 2026: design on paper. Nothing has been built, measured or certified.** Boards, housing and cable exist as files. The firmware and the software ran only on a PC. A trained driver must stay in control of the car. No kit goes into a car before the tests in the [hardware audit](docs/hardware-audit.md) have passed.
 
 Start with the [system design](docs/system-design.md). It has the main numbers, the reasons, the limits, the risks and the open decisions.
