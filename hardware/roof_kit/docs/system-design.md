@@ -267,7 +267,7 @@ Supply events (CALC, times from the firmware):
 | Load dump up to 101 V (battery comes off while the alternator charges) | The bus shuts off and comes back within 0.6 s. The computer stays off for at least 10 s, then restarts |
 | Load dump limited to 35 V by the alternator | Runs through |
 | Wrong polarity, -14 V | Blocked |
-| Computer silent for 180 s after the start | Supply off and on again, three times at most |
+| Computer silent for 180 s after the start | Supply off and on again, three times at most. Not during a service hold, which keeps the computer on for [flashing](../software/linux/README.md#flashing) |
 
 **The stop loop is not a safety function.** It has one channel. Opening it opens the contact "motion permitted" and reports it. Computer and sensors run on. Without a stop switch the kit runs and the contact stays open.
 

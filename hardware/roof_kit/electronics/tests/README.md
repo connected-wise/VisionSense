@@ -61,7 +61,7 @@ Exit code 1 means a fault, 0 means none. power_integrity.py prints numbers and h
 
 **Plugs in the wrong place.** The script reads the number of contacts, the colour and the plating from the order code of each Nano-Fit header (black or natural, tin or gold). Two connectors can be mixed up when their plugs have the same number of contacts and the same colour. For each such pair it compares the two pinouts contact by contact. More than 5 V on a contact that expects something else is a `FAIL`. The rule that natural and black do not mate is from the words of the maker in a search excerpt.
 
-**Result of the present files:** 31 connections with 288 contacts, 1925 checks passed, 0 `FAIL`, 8 `WARN`. The selftest finds all 14 faults. `--sch` compares 9552 pins of five boards, none is different.
+**Result of the present files:** 31 connections with 288 contacts, 1915 checks passed, 0 `FAIL`, 8 `WARN`. The selftest finds all 14 faults. `--sch` compares 9552 pins of five boards, none is different.
 
 | WARN | What to do |
 |---|---|

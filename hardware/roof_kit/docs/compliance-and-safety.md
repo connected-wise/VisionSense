@@ -294,7 +294,7 @@ The software does not help yet. We found no blur, no deletion by age and no encr
 | Point | State today |
 |---|---|
 | Dashboard | **Not safe.** The [server of the repository](../../../src/dashboard_server.cpp) listens on all networks, port 8080, without login and without TLS. The [bridge launch file](../software/README.md) can start it. Do not start it on a shared network |
-| Uplink port | Takes an address by DHCP and also has 192.168.50.1/24. SSH and ROS 2 (UDP, no login) answer there. No firewall is described. Use a separate network for the pod |
+| Uplink port | Takes an address by DHCP and also has 192.168.61.1/24. SSH and ROS 2 (UDP, no login) answer there. No firewall is described. Use a separate network for the pod |
 | USB console and service CAN | Both leave the pod in the car cable. Anyone at the plug can use them. Close the free ends |
 | Firmware of RK-PWR and RK-NAV | Images are signed (Ed25519). **The default key is public in this repository.** Before a board leaves the desk, build with `RELEASE=1` and an own key. The tools write the private key without a password, so keep the file offline |
 | Older firmware with a valid signature | The [protocol](../firmware/protocol/PROTOCOL.md) refuses an older version, unless service mode is open on the same link. The check is in the source of both boards, RK-PWR and RK-NAV. It was tested on a computer only |

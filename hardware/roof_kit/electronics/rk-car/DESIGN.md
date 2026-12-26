@@ -120,11 +120,11 @@ Power budget (CALC, module and drive figures assumed from their ratings, convert
 | 10GBASE-T SFP+ module | 3 W | 3 W |
 | RK-NET with RK-NAV (rk-net/calc.py) | 9.6 W | 9.6 W |
 | Hub, TPM, logic, flat cables | 5 W | 5 W |
-| Inside fan on J15, 12 V, 0.26 A | 3 W | 3 W |
-| Input power at J2 | 132 W | 176 W |
-| Input current at 23.5 V | 5.6 A | 7.5 A |
+| Inside fan on J15, 12 V, 0.56 A at most (EX) | 6.7 W | 6.7 W |
+| Input power at J2 | 136 W | 180 W |
+| Input current at 23.5 V | 5.8 A | 7.7 A |
 
-The limit is 11 A continuous at J2. One Mini-Fit Jr pin pair is rated 9 A or less depending on the wire (MEM). J2 has three pairs.
+The limit is 11 A continuous at J2. One Mini-Fit Jr pin pair is rated 9 A or less depending on the wire (MEM). J2 has three pairs. The pod uses two of them, contacts 1, 3, 4 and 6, because a post of this board stands in front of the middle pair of RK-PWR J2. That is 5.5 A for each contact at 11 A.
 
 ### 4.2 Input protection
 
@@ -312,7 +312,7 @@ The simulated press comes once each time +5V_AON and +3V3_AON return.
 - U72 must see a clean low level. After a dip of a few milliseconds C226 is not empty and the delay gets shorter (EX [6]). Then R308 has less time as well.
 - The pause alone does not empty SYS_VIN_HV (section 4.3). The delay of U72 does that.
 
-After switching on, wait 6 s for the module supply. Then wait for the UART heartbeat. Proposed limit: 180 s, then one restart, at most three in a row.
+After switching on, wait 6 s for the module supply. Then wait for the UART heartbeat. Proposed limit: 180 s, then one restart, at most three in a row. A module in recovery mode sends no heartbeat, so flashing needs the service hold of RK-PWR, see the [steps](../../software/linux/README.md#flashing).
 
 S5 on the board also starts it by hand. In the closed pod only RK-PWR can do it.
 
@@ -616,7 +616,7 @@ The tables are written by [scripts/pin_tables.py](scripts/pin_tables.py) from th
 | 4 to 6 | GND |  |  |
 <!-- end J2 -->
 
-Use 16 AWG for all six wires, or the largest wire that the RK-PWR cable list gives.
+Use 16 AWG. In the pod contacts 2 and 5 stay empty, see W5 in the [harness table](../../mechanical/cable/README.md).
 
 ### 9.2 J11, cameras of RK-CAM4 A, Würth 68715014522, 50 way, 0.5 mm, bottom side
 

@@ -132,7 +132,7 @@ One new point came up in the last run of the wiring test: the free connectors J1
 
 | Test | Result |
 |---|---|
-| Wiring between boards | 1925 checks right, 0 faults, 8 warnings, explained in [electronics/tests](../electronics/tests/README.md). Fourteen faults put in on purpose were all found |
+| Wiring between boards | 1915 checks right, 0 faults, 8 warnings, explained in [electronics/tests](../electronics/tests/README.md). Fourteen faults put in on purpose were all found |
 | Order files | All five zip files match their boards and a fresh plot. No feature is outside what makers list. No fitted part lacks an order code |
 | Fast signals | All interfaces in use are inside the assumed limits. Three service or free nets of RK-CAR are just outside |
 | Supply copper | Highest loss 2.1 W on RK-PWR, at most 10 K above the air. No neck or via is overloaded |

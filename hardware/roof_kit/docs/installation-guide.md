@@ -146,11 +146,11 @@ If a lever closes without clear force or does not reach its catch, do not drive.
 
 **Kit without ignition wire and without off switch.** It runs day and night until the battery is at 11.5 V, so this guide does not allow it (P). If you meet such a kit: log in, `sudo poweroff`. It then stays off until the battery is connected again (F). Wait 3 minutes, take the fuse out, then unplug.
 
-**Network.** The pod asks for an address by DHCP and also has the fixed address 192.168.50.1. It gives no address to your computer. Set your computer by hand to 192.168.50.2, mask 255.255.255.0, then:
+**Network.** The pod asks for an address by DHCP and also has the fixed address 192.168.61.1. It gives no address to your computer. Set your computer by hand to 192.168.61.2, mask 255.255.255.0, then:
 
 ```bash
-ping 192.168.50.1
-ssh <user>@192.168.50.1
+ping 192.168.61.1
+ssh <user>@192.168.61.1
 ```
 
 The start of the ROS 2 nodes is in the [software guide](../software/README.md). Do not use the launch script of the main repository.
@@ -212,7 +212,7 @@ A calibrated warm pod should be right within 1.3 pixels in the wide cameras C0, 
 ## 10. Switch it off, take it off, carry it
 
 1. Switch the kit off: ignition on once, if it was not on since plugging in. Then ignition off, or close the off switch. **Wait 3 minutes.**
-2. Check that it is off: the pod no longer answers to `ping 192.168.50.1`. Turning rear fans mean that it is still on. Standing fans prove nothing, they also stand in a cold pod that runs. If it still answers, log in, `sudo poweroff` and wait another minute. The pod has no lamp for this, see the open points.
+2. Check that it is off: the pod no longer answers to `ping 192.168.61.1`. Turning rear fans mean that it is still on. Standing fans prove nothing, they also stand in a cold pod that runs. If it still answers, log in, `sudo poweroff` and wait another minute. The pod has no lamp for this, see the open points.
 3. Person A: unplug. Put the caps on both halves. Hang the plug into its clip on the rail. Unhook the sling.
 4. Each on his side: open the lever and hold the pod.
 5. Push the orange tab in the middle of the rear edge **down** and keep it down (C, from the CAD). Lift the rear about 6 degrees, pull the pod 22 mm back and lift it off. One hand is at the tab at this moment, so a third person helps here until a trial has shown a better way.

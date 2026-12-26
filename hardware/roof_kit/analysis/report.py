@@ -148,7 +148,7 @@ def compliance():
         ('Radar to UTC', f"{n(b['radar']['limit_us'])} µs", MET if b['radar']['meets'] else NOT, f"sum {n(b['radar']['sum_us'])} µs, root of squares {n(b['radar']['rss_us'])} µs, all estimates", 'timing.py'),
         ('Hold-over without GNSS', '69 s lidar, 155 s camera', MET, f"{n(ho['lidar'])} and {n(ho['camera'])} s at 0.5 K per minute", 'timing.py'),
         ('Heading', f"{spec['sensors']['gnss']['heading_rms_deg']}° rms", OPEN, 'scaled from a value for 1 m antenna distance, not measured', 'calibration.py'),
-        ('Module plate at 50 °C in the sun', '75 / 80 °C', MET if min(th[v]['margin_k'] for v in VAR) >= 0 else NOT, f"{n(th['T4000']['ttp_c'])} / {n(th['T5000']['ttp_c'])} °C. The margin of {n(th['T5000']['margin_k'])} K equals the error of the estimate", 'cooling.md'),
+        ('Module plate at 50 °C in the sun', '75 / 80 °C', MET if min(th[v]['margin_k'] for v in VAR) >= 0 else NOT, f"{n(th['T4000']['ttp_c'])} / {n(th['T5000']['ttp_c'])} °C. That leaves {n(th['T5000']['margin_k'])} K, and the estimate can be 4 K off", 'cooling.md'),
         ('First mode on crossbars', f"{lo['assembly_mode_min_hz']} Hz", MET if RAIL_HZ >= lo['assembly_mode_min_hz'] else NOT, f'{n(RAIL_HZ)} Hz at 760 mm crossbar distance', 'strength.md'),
         ('Shock 500 m/s²', 'safety 3', NOT, 'rails 1.5 to 2.1 on rigid bars', 'strength.md'),
         ('IP67, storage at -40 and +85 °C, cable faults', 'as in the spec', OPEN, 'needs parts and tests', 'test plan'),

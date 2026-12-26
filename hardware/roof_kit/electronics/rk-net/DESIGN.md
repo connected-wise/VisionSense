@@ -327,7 +327,7 @@ HARTING 09 45 281 2561, ix Industrial type A jack, 1000BASE-T. J2 is LIDAR-A. J3
 | 5 | BI_DC- | 10 | BI_DD- |
 | Shell | CHASSIS | | |
 
-Matching plugs (EX): straight 09 45 181 2560 XL, 28.6 mm deep, or 90 degree 09 45 181 2580. The board edge is at kit x = -125 mm and the pod wall at about -160 mm. Only 35 mm are left for plug and cable, so use the 90 degree plug.
+Matching plugs (EX): straight 09 45 181 2560 XL, 28.6 mm deep, or 90 degree 09 45 181 2580 XL. The board edge is at kit x = -125 mm and the pod wall at about -160 mm. Only 35 mm are left for plug and cable, so use the 90 degree plug.
 
 ### J6, radar CAN FD
 

@@ -2,7 +2,7 @@
 
 RK-PWR is the vehicle power board of the RK1 roof kit. It takes the 12 V battery, survives the vehicle supply faults, makes the 23.5 V main bus (300 W), the 12 V camera bus and the 5 V standby supply, switches every sensor output, and carries the supervisor microcontroller with the stop loop.
 
-The document describes the board for the compact pod (about 420 x 400 mm, one lidar, six cameras, no cabin unit). Section 15 lists the differences from spec.yaml.
+The document describes the board for the compact pod (about 420 x 400 mm, one lidar, six cameras, no cabin unit). It agrees with spec.yaml, see section 15.
 
 | Item | Value |
 |---|---|
@@ -875,7 +875,7 @@ Carrier rules. They come from [rk-car/DESIGN.md](../rk-car/DESIGN.md), section 5
 |---|---|
 | Loss of the 23.5 V bus or of J2, and before every planned restart | Hold CAR_OFF high for at least 10 s |
 | Operating system has shut down | Leave the output on for 5 s, then turn it off for at least 10 s |
-| No UART heartbeat 180 s after the start (proposed) | Turn the output off for 10 s, then on. At most three restarts in a row |
+| No UART heartbeat 180 s after the start (proposed) | Turn the output off for 10 s, then on. At most three restarts in a row. Not during a service hold, which keeps the carrier on for [flashing](../../software/linux/README.md#flashing) |
 | Carrier current stays near zero while the output is on | Same as a missing heartbeat |
 | Carrier current above 12.5 A for 100 ms (proposed) | Turn the output off and report it. U14 itself only trips above 24 A |
 
@@ -990,14 +990,7 @@ Not done in this revision:
 
 ## 15. Differences from spec.yaml
 
-spec.yaml was written for revision A of this board. In the first three rows this board counts.
-
-| Item | spec.yaml | This board |
-|---|---|---|
-| Lidar connector | 1x2, pin 1 +V_LIDAR, pin 2 GND | 2x2 (105314-1104), J5 to J7, pin 1 ground, pin 2 supply, 3 and 4 open |
-| Radar connector | 2x5, pins 6 to 10 GND | 2x6 black (105314-1112), J8, pins 1 to 5 supplies, 6 to 12 ground |
-| Place in the pod | Carrier frame x 112 to 272 mm | x 120 to 280 mm, 8 mm further to the right of the car, so that the plug of J8 has room beside RK-NET |
-| Battery wiring | Two 10 AWG per pole inside the kit, the cable to the battery is open | The calculation takes two 8 AWG per pole all the way. The cable must be one tight bundle with a loop of at most 4 µH, and the fuse sits within 0.2 m of the battery (section 3.1) |
+None known. spec.yaml was brought in line with revision B on 2026-12-25: lidar connector 2x2, radar connector 2x6, position x 120 to 280 mm in the carrier frame, and two 8 AWG wires per pole all the way to the battery.
 
 ## 16. Changes after the design review
 

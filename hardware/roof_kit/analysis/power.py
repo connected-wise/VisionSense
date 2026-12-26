@@ -18,7 +18,7 @@ CAR_OWN_MA = 30            # drain of the parked car itself
 # Cable, same values as mechanical/cable/cable.py: ohm per metre at 60 C, contact pair, all lugs in the loop, fuse in V at its rating.
 K60 = 1 + 0.00393 * 40
 R8, R_CONTACT, R_JOINTS, FUSE_V = 2.06e-3 * K60, 26e-3 / 46, 0.5e-3, 65e-3
-CABLES = {'battery in the trunk, 4.5 m': 4.5, 'battery in front, 8.0 m': 8.0}     # one way, two 8 AWG wires for each pole
+CABLES = {'battery in the trunk, 4.5 m': 4.5, 'battery in front, 6.0 m': 6.0}     # one way, two 8 AWG wires for each pole
 L0W = S['lidar']['units'][0]['power_w']
 LOAD = {
     'idle': {'module': {'T4000': 25, 'T5000': 35}, 'carrier_other': 4, 'nvme': 1, 'sfp_10gbase_t': 2.5, 'rk_net': 5, 'rk_nav': 2.5,

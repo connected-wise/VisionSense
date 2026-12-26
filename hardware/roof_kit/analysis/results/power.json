@@ -124,11 +124,11 @@
       "drop_v": 0.118706,
       "cable_loss_w": 1.05021
      },
-     "battery in front, 8.0 m": {
-      "current_a": 8.91878,
-      "pod_v": 9.30592,
-      "drop_v": 0.19408,
-      "cable_loss_w": 1.73096
+     "battery in front, 6.0 m": {
+      "current_a": 8.87755,
+      "pod_v": 9.34914,
+      "drop_v": 0.150858,
+      "cable_loss_w": 1.33925
      }
     },
     "12.0": {
@@ -139,11 +139,11 @@
       "drop_v": 0.0935303,
       "cable_loss_w": 0.65198
      },
-     "battery in front, 8.0 m": {
-      "current_a": 7.00545,
-      "pod_v": 11.8476,
-      "drop_v": 0.152445,
-      "cable_loss_w": 1.06794
+     "battery in front, 6.0 m": {
+      "current_a": 6.98556,
+      "pod_v": 11.8813,
+      "drop_v": 0.118707,
+      "cable_loss_w": 0.829235
      }
     },
     "13.8": {
@@ -154,11 +154,11 @@
       "drop_v": 0.0811742,
       "cable_loss_w": 0.491096
      },
-     "battery in front, 8.0 m": {
-      "current_a": 6.07246,
-      "pod_v": 13.6679,
-      "drop_v": 0.132142,
-      "cable_loss_w": 0.802426
+     "battery in front, 6.0 m": {
+      "current_a": 6.05952,
+      "pod_v": 13.697,
+      "drop_v": 0.102971,
+      "cable_loss_w": 0.623954
      }
     }
    },
@@ -171,11 +171,11 @@
       "drop_v": 0.25516,
       "cable_loss_w": 4.85238
      },
-     "battery in front, 8.0 m": {
-      "current_a": 19.3652,
-      "pod_v": 9.0786,
-      "drop_v": 0.421404,
-      "cable_loss_w": 8.1606
+     "battery in front, 6.0 m": {
+      "current_a": 19.1631,
+      "pod_v": 9.17436,
+      "drop_v": 0.325643,
+      "cable_loss_w": 6.24032
      }
     },
     "12.0": {
@@ -186,11 +186,11 @@
       "drop_v": 0.199906,
       "cable_loss_w": 2.9784
      },
-     "battery in front, 8.0 m": {
-      "current_a": 15.0622,
-      "pod_v": 11.6722,
-      "drop_v": 0.327766,
-      "cable_loss_w": 4.93687
+     "battery in front, 6.0 m": {
+      "current_a": 14.968,
+      "pod_v": 11.7456,
+      "drop_v": 0.254355,
+      "cable_loss_w": 3.80719
      }
     },
     "13.8": {
@@ -201,11 +201,11 @@
       "drop_v": 0.173107,
       "cable_loss_w": 2.23336
      },
-     "battery in front, 8.0 m": {
-      "current_a": 13.0066,
-      "pod_v": 13.517,
-      "drop_v": 0.283034,
-      "cable_loss_w": 3.6813
+     "battery in front, 6.0 m": {
+      "current_a": 12.9462,
+      "pod_v": 13.58,
+      "drop_v": 0.219997,
+      "cable_loss_w": 2.84812
      }
     }
    },
@@ -218,11 +218,11 @@
       "drop_v": 0.324312,
       "cable_loss_w": 7.83889
      },
-     "battery in front, 8.0 m": {
-      "current_a": 24.7487,
-      "pod_v": 8.96145,
-      "drop_v": 0.538554,
-      "cable_loss_w": 13.3285
+     "battery in front, 6.0 m": {
+      "current_a": 24.4117,
+      "pod_v": 9.08517,
+      "drop_v": 0.414833,
+      "cable_loss_w": 10.1268
      }
     },
     "12.0": {
@@ -233,11 +233,11 @@
       "drop_v": 0.25333,
       "cable_loss_w": 4.78302
      },
-     "battery in front, 8.0 m": {
-      "current_a": 19.1468,
-      "pod_v": 11.5833,
-      "drop_v": 0.416652,
-      "cable_loss_w": 7.97756
+     "battery in front, 6.0 m": {
+      "current_a": 18.9929,
+      "pod_v": 11.6773,
+      "drop_v": 0.32275,
+      "cable_loss_w": 6.12994
      }
     },
     "13.8": {
@@ -248,11 +248,11 @@
       "drop_v": 0.219116,
       "cable_loss_w": 3.57829
      },
-     "battery in front, 8.0 m": {
-      "current_a": 16.5007,
-      "pod_v": 13.4409,
-      "drop_v": 0.359069,
-      "cable_loss_w": 5.92488
+     "battery in front, 6.0 m": {
+      "current_a": 16.4026,
+      "pod_v": 13.5213,
+      "drop_v": 0.278733,
+      "cable_loss_w": 4.57196
      }
     }
    }
@@ -267,11 +267,11 @@
       "drop_v": 0.13164,
       "cable_loss_w": 1.3236
      },
-     "battery in front, 8.0 m": {
-      "current_a": 10.1477,
-      "pod_v": 9.28248,
-      "drop_v": 0.217525,
-      "cable_loss_w": 2.20737
+     "battery in front, 6.0 m": {
+      "current_a": 10.0941,
+      "pod_v": 9.33175,
+      "drop_v": 0.168251,
+      "cable_loss_w": 1.69834
      }
     },
     "12.0": {
@@ -282,11 +282,11 @@
       "drop_v": 0.103667,
       "cable_loss_w": 0.820837
      },
-     "battery in front, 8.0 m": {
-      "current_a": 7.96291,
-      "pod_v": 11.8293,
-      "drop_v": 0.170692,
-      "cable_loss_w": 1.3592
+     "battery in front, 6.0 m": {
+      "current_a": 7.93715,
+      "pod_v": 11.8677,
+      "drop_v": 0.132298,
+      "cable_loss_w": 1.05007
      }
     },
     "13.8": {
@@ -297,11 +297,11 @@
       "drop_v": 0.0899525,
       "cable_loss_w": 0.618024
      },
-     "battery in front, 8.0 m": {
-      "current_a": 6.89972,
-      "pod_v": 13.6521,
-      "drop_v": 0.147902,
-      "cable_loss_w": 1.02048
+     "battery in front, 6.0 m": {
+      "current_a": 6.883,
+      "pod_v": 13.6853,
+      "drop_v": 0.114727,
+      "cable_loss_w": 0.789667
      }
     }
    },
@@ -314,11 +314,11 @@
       "drop_v": 0.330988,
       "cable_loss_w": 8.36766
      },
-     "battery in front, 8.0 m": {
-      "current_a": 25.9154,
-      "pod_v": 8.94448,
-      "drop_v": 0.55552,
-      "cable_loss_w": 14.3966
+     "battery in front, 6.0 m": {
+      "current_a": 25.5449,
+      "pod_v": 9.07421,
+      "drop_v": 0.425788,
+      "cable_loss_w": 10.8767
      }
     },
     "12.0": {
@@ -329,11 +329,11 @@
       "drop_v": 0.25847,
       "cable_loss_w": 5.10269
      },
-     "battery in front, 8.0 m": {
-      "current_a": 20.0336,
-      "pod_v": 11.5706,
-      "drop_v": 0.429438,
-      "cable_loss_w": 8.6032
+     "battery in front, 6.0 m": {
+      "current_a": 19.8648,
+      "pod_v": 11.6689,
+      "drop_v": 0.331111,
+      "cable_loss_w": 6.57745
      }
     },
     "13.8": {
@@ -344,11 +344,11 @@
       "drop_v": 0.223536,
       "cable_loss_w": 3.81659
      },
-     "battery in front, 8.0 m": {
-      "current_a": 17.2599,
-      "pod_v": 13.43,
-      "drop_v": 0.36998,
-      "cable_loss_w": 6.3858
+     "battery in front, 6.0 m": {
+      "current_a": 17.1525,
+      "pod_v": 13.5141,
+      "drop_v": 0.285901,
+      "cable_loss_w": 4.90391
      }
     }
    },
@@ -361,11 +361,11 @@
       "drop_v": 0.38281,
       "cable_loss_w": 11.193
      },
-     "battery in front, 8.0 m": {
-      "current_a": 30.1059,
-      "pod_v": 8.85465,
-      "drop_v": 0.645346,
-      "cable_loss_w": 19.4287
+     "battery in front, 6.0 m": {
+      "current_a": 29.5978,
+      "pod_v": 9.00666,
+      "drop_v": 0.493342,
+      "cable_loss_w": 14.6018
      }
     },
     "12.0": {
@@ -376,11 +376,11 @@
       "drop_v": 0.298259,
       "cable_loss_w": 6.79464
      },
-     "battery in front, 8.0 m": {
-      "current_a": 23.1741,
-      "pod_v": 11.5032,
-      "drop_v": 0.496757,
-      "cable_loss_w": 11.5119
+     "battery in front, 6.0 m": {
+      "current_a": 22.9461,
+      "pod_v": 11.6175,
+      "drop_v": 0.382471,
+      "cable_loss_w": 8.77622
      }
     },
     "13.8": {
@@ -391,11 +391,11 @@
       "drop_v": 0.257723,
       "cable_loss_w": 5.07322
      },
-     "battery in front, 8.0 m": {
-      "current_a": 19.9345,
-      "pod_v": 13.3727,
-      "drop_v": 0.427312,
-      "cable_loss_w": 8.51824
+     "battery in front, 6.0 m": {
+      "current_a": 19.7902,
+      "pod_v": 13.4701,
+      "drop_v": 0.329868,
+      "cable_loss_w": 6.52817
      }
     }
    }
@@ -404,11 +404,11 @@
  "battery_v_for_full_power": {
   "T4000": {
    "battery in the trunk, 4.5 m": 9.82,
-   "battery in front, 8.0 m": 10.01
+   "battery in front, 6.0 m": 9.9
   },
   "T5000": {
    "battery in the trunk, 4.5 m": 9.87,
-   "battery in front, 8.0 m": 10.11
+   "battery in front, 6.0 m": 9.97
   }
  },
  "fuse": {
@@ -614,11 +614,11 @@
  "cable_loop_mohm": {
   "T4000": {
    "battery in the trunk, 4.5 m": 13.4175,
-   "battery in front, 8.0 m": 21.7609
+   "battery in front, 6.0 m": 16.9932
   },
   "T5000": {
    "battery in the trunk, 4.5 m": 13.0925,
-   "battery in front, 8.0 m": 21.4359
+   "battery in front, 6.0 m": 16.6682
   }
  },
  "modes": {

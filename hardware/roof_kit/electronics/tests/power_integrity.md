@@ -142,7 +142,7 @@ Coordinates are board coordinates in mm.
 | Ground return, carrier peak of a T5000 | J2 | 3 | 5.433 | 5.504 A in 6 | 5.377 A in 4 |
 <!-- end rk-pwr-pins -->
 
-The 23.5 V connector J2 carries 3.7 A per pin, 5.6 A for 1 ms. Distributor pages give up to 9 A per pin for 2 or 3 circuits (search excerpt). The value for 6 circuits was not found, it is lower.
+With six wires the 23.5 V connector J2 carries 3.7 A per pin, 5.6 A for 1 ms. The harness of the pod has only four wires there (contacts 1, 3, 4 and 6), which makes 5.5 A and 8.3 A. The tables above were calculated with six. Distributor pages give up to 9 A per pin for 2 or 3 circuits (search excerpt). The value for 6 circuits was not found, it is lower.
 
 ![Current density on F.Cu of rk-pwr](figures/pi_rk-pwr_power_path.png)
 

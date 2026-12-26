@@ -90,7 +90,7 @@ connector_parts:
   '68715014522': {family: FFC 0.5 mm, gender: socket, way: 50, plating: open, rated_a: 0.35, takes: ['687750050002'], key: FFC-50, from: FILE and MEM}
   ASP-184330-01: {family: SEARAY VITA 57.4, gender: pins, way: 560, plating: gold, rated_a: 1.3, takes: [ASP-184329-01], key: FMC+, from: 'FILE: pad pattern and 3D model show terminals. EX: terminal array of the mezzanine side, 10 mm with ASP-184329-01. Mate one pair by hand before the boards are ordered'}
   ASP-184329-01: {family: SEARAY VITA 57.4, gender: socket, way: 560, plating: gold, rated_a: 1.3, takes: [ASP-184330-01], key: FMC+, from: 'EX: drawing title says SEAF socket array'}
-  '09452812561': {family: ix Industrial type A, gender: socket, way: 10, plating: gold, rated_a: 1.0, takes: [09 45 181 2580], key: IX-A, from: EX}
+  '09452812561': {family: ix Industrial type A, gender: socket, way: 10, plating: gold, rated_a: 1.0, takes: [09 45 181 2580 XL], key: IX-A, from: EX}
   7-2287906-0: {family: FAKRA code Z, gender: pins, way: 1, plating: gold, rated_a: 0.8, takes: [FAKRA jack code Z], key: FAKRA-Z, from: EX}
   '132134': {family: SMA, gender: socket, way: 1, plating: gold, rated_a: 0.5, takes: [SMA plug], key: SMA, from: MEM}
   7466005R: {family: M5 stud, gender: stud, way: 1, plating: tin, rated_a: 70, takes: [M5 ring lug], key: M5, from: FILE}
@@ -205,20 +205,20 @@ connections:
       - {a: A1, b: S15, signal: GND, kind: gnd, max_a: 0.1, net_a: GND}
 
   - id: W5
-    what: '23.5 V bus to the carrier, 6 x 16 AWG'
+    what: '23.5 V bus to the carrier, 4 x 16 AWG, contacts 2 and 5 stay empty'
     a: {board: RK-PWR, ref: J2}
     b: {board: RK-CAR, ref: J2}
     harness_plug_a: 39-01-2060
     harness_plug_b: 39-01-2060
     wiring: straight
-    fault_a: '27.5 A limit of U14, 9.2 A in each contact'
+    fault_a: '27.5 A limit of U14, 13.8 A in each contact'
     pins:
-      - {a: '1', b: '1', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 3.67, net_a: VCAR, net_b: VCC_IN}
-      - {a: '2', b: '2', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 3.67, net_a: VCAR, net_b: VCC_IN}
-      - {a: '3', b: '3', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 3.67, net_a: VCAR, net_b: VCC_IN}
-      - {a: '4', b: '4', signal: GND, kind: gnd, max_a: 3.67, net_a: GND, net_b: GND}
-      - {a: '5', b: '5', signal: GND, kind: gnd, max_a: 3.67, net_a: GND, net_b: GND}
-      - {a: '6', b: '6', signal: GND, kind: gnd, max_a: 3.67, net_a: GND, net_b: GND}
+      - {a: '1', b: '1', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 5.5, net_a: VCAR, net_b: VCC_IN}
+      - {a: '2', b: '2', signal: open, kind: nc, net_a: VCAR, net_b: VCC_IN, note: 'no wire, a post of RK-CAR stands in front of the plug'}
+      - {a: '3', b: '3', signal: 'BUS+', kind: power, v: 23.5, dir: a>b, max_a: 5.5, net_a: VCAR, net_b: VCC_IN}
+      - {a: '4', b: '4', signal: GND, kind: gnd, max_a: 5.5, net_a: GND, net_b: GND}
+      - {a: '5', b: '5', signal: open, kind: nc, net_a: GND, net_b: GND, note: 'no wire'}
+      - {a: '6', b: '6', signal: GND, kind: gnd, max_a: 5.5, net_a: GND, net_b: GND}
 
   - id: W6a
     what: '12 V to RK-CAM4 A'
@@ -259,7 +259,7 @@ connections:
     what: 'lidar data, 1000BASE-T'
     a: {board: RK-NET, ref: J2}
     b: {part: 'lidar L0'}
-    harness_plug_a: '09 45 181 2580'
+    harness_plug_a: '09 45 181 2580 XL'
     wiring: table
     open: 'pins of the lidar cable from the maker'
     pins:
@@ -602,13 +602,13 @@ connections:
   - id: W17
     what: 'inside fan'
     a: {board: RK-CAR, ref: J15}
-    b: {part: 'fan 9GA0612P6G001'}
+    b: {part: 'fan 9GT0612P4G001'}
     harness_plug_a: 51021-0400
     wiring: table
     open: 'wire colours of the fan MEM'
     pins:
-      - {a: '1', b: black, signal: GND, kind: gnd, max_a: 0.26, net_a: GND}
-      - {a: '2', b: red, signal: FAN_VDD, kind: power, v: 12, dir: a>b, max_a: 0.26, net_a: /Peripherals/FAN_VDD}
+      - {a: '1', b: black, signal: GND, kind: gnd, max_a: 0.56, net_a: GND}
+      - {a: '2', b: red, signal: FAN_VDD, kind: power, v: 12, dir: a>b, max_a: 0.56, net_a: /Peripherals/FAN_VDD}
       - {a: '3', b: yellow, signal: TACH, kind: od, v: 5, dir: b>a, net_a: /Peripherals/FAN_TACH_5V, note: 'pull-up inside the level shifter U51'}
       - {a: '4', b: brown, signal: PWM, kind: od, v: 5, dir: a>b, net_a: /Peripherals/FAN_PWM_5V, note: 'pull-up inside the level shifter U51'}
 

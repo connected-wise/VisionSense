@@ -300,7 +300,7 @@ Before calibration the error is about 6 pixels in the wide and 25 pixels in the 
 | Test | Pass |
 |---|---|
 | Polarity and insulation | Section 7 |
-| `rk1-selftest`, all 18 functions | No FAIL. Its limits: supplies of RK-CAR within 5 %, IMU 150 messages per second or more, PPS every second, system clock within 100 µs, module below 90 °C |
+| `rk1-selftest`, all 19 functions | No FAIL. Its limits: supplies of RK-CAR within 5 %, IMU 150 messages per second or more, PPS every second, system clock within 100 µs, module below 90 °C |
 | Cameras | 30 ±1 frames per second on six cameras, 10 minutes, no error. No dirt or light spot on a dark target |
 | Lidar, radars | 10 Hz, full circle. Five buses ERROR-ACTIVE, a reflector on the right side of each |
 | GNSS | Fix and heading under open sky, signal values recorded |
