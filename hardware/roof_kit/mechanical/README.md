@@ -142,9 +142,9 @@ Calibrate. Then shake and heat one unit (test plan) and calibrate again. If a ca
 3. **Sling.** Hook it in and pull the slide buckle tight.
 4. **Cable.** Plug it in.
 
-Then take off the grips and close their threads with the plug screws RK1-337.
+Then take off the grips and close their threads with the plug screws RK1-337, 5 Nm (our choice, not calculated).
 
-To take it off: grips on, cable, sling, levers, then pull the release tab at the rear, lift the rear by about 6 degrees, pull back by 22 mm and lift.
+To take it off: grips on, cable, sling, levers, then push the release tab at the rear down and hold it, lift the rear by about 6 degrees, pull back by 22 mm and lift.
 
 ## Service
 

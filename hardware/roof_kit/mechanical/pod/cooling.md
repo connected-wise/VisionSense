@@ -115,12 +115,12 @@ No sensor sits on the lid, in the ambient air or at U11. The firmware can read t
 
 **U11 (with P14) = 0.95 x drive temperature + 0.387 x module power - 3 °C**
 
-The line stays as it stands in the software. Against the last run of the model it reads 1.1 K low on average and 2.5 K at most. At an estimate of 119 °C the audit model would then stand at 125 to 126 °C. A threshold of 118 °C would be better. Change it here and in the software together.
+Against the last run of the model the line reads 1.1 K low on average and 2.5 K at most. The audit model gives about 5 K more at 100 W. So the power goes down from an estimate of 118 °C, where the audit model stands close to the limit of 125 °C. The software has the same values ([rk1_heat.py](../../software/linux/host/root/usr/lib/rk1/rk1_heat.py)); a test compares it with this table.
 
 | Reading | Action |
 |---|---|
 | T5000, always | Power limit of 100 W until U11 has been measured |
-| U11 estimate above 119 °C | Lower the module power in steps of 5 W until it is below 115 °C. The threshold leaves 6 K, because the audit model gives 5 K more at 100 W |
+| U11 estimate above 118 °C | Lower the module power in steps of 5 W until it is below 115 °C |
 | P14 not fitted, T5000 | Do not run it. For a bench test: 90 W, up to 45 °C |
 | Drive above 79 °C | Halve the recording rate, then lower the module power by 10 W. Above 82 °C stop recording and close the files. The controller is about 5 K hotter than the mean surface. It is assumed that the sensor of the drive shows the mean surface |
 | RK-PWR thermistor above 95 °C, above 110 °C | Lower the module power, switch the bus off (limits from its DESIGN.md) |
@@ -128,7 +128,7 @@ The line stays as it stands in the software. Against the last run of the model i
 | Tacho of one main fan lost | Module to 86 W (T4000) or 100 W (T5000) at once, warning to the driver |
 | Tacho of both main fans lost | Module to 30 W at once. Start the orderly shutdown of the whole kit within 2 minutes when the car stands. Above 50 km/h it may drive on at 60 / 80 W |
 | Tacho of the inside fan lost | Warning, service. Boards get 3 K hotter. The U11 rule does the rest |
-| TMP102 below -18 °C at power-on | Main fans off, module at 90 W at most, with either type. Main fans on when the drive reaches 60 °C, or the TMP102 0 °C. No tacho signal then: stop, warn, retry after 5 minutes |
+| Module below 5 °C at power-on | Main fans off, module at 90 W at most, with either type. Main fans on when the module passes 5 °C, off again below 0 °C. So a fan full of ice is not switched on before the pod has warmed up. No tacho signal then: stop, warn, retry after 5 minutes |
 | Always | Inside fan at 50 % from power-on, also in the cold |
 
 The module and the drive also protect themselves. Those limits were not looked up for this page. **A 10 kOhm thermistor beside U11 on the next RK-CAR board would replace the estimate.**

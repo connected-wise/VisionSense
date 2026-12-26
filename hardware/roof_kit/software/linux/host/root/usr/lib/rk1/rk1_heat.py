@@ -24,7 +24,7 @@ RULES = {
     'u11_per_drive': 0.95,      # U11 = 0.95 x drive + 0.387 x module power - 3, with P14, largest error 1.5 K against the model
     'u11_per_watt': 0.387,
     'u11_offset': -3.0,
-    'u11_high': 119.0,          # above this the module gets less power, in steps, until U11 is below u11_good
+    'u11_high': 118.0,          # above this the module gets less power, in steps, until U11 is below u11_good
     'u11_good': 115.0,
     'u11_step': 5.0,
     'drive_high': 79.0,         # half the recording rate, then drive_step less for the module

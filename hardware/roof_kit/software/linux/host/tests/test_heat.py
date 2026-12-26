@@ -74,7 +74,7 @@ class Rules(unittest.TestCase):
         with open(path, encoding='utf-8') as f:
             text = f.read().split('## What the firmware has to do')[1].split('\n## ')[0]
         for line in ('**U11 (with P14) = 0.95 x drive temperature + 0.387 x module power - 3 °C**', 'Power limit of 100 W until U11 has been measured',
-                     'U11 estimate above 119 °C | Lower the module power in steps of 5 W until it is below 115 °C',
+                     'U11 estimate above 118 °C | Lower the module power in steps of 5 W until it is below 115 °C',
                      'For a bench test: 90 W, up to 45 °C', 'Drive above 79 °C | Halve the recording rate, then lower the module power by 10 W. Above 82 °C stop',
                      'RK-NAV TMP102 above 82 °C | Set the lidar to standby', 'Above 85 °C switch it off'):
             self.assertIn(line, text)
@@ -106,7 +106,7 @@ class Rules(unittest.TestCase):
 
     def test_u11(self):
         rule = heat.Power(self.s, True)
-        # 45 and 50 degC in the sun at 100 W, and 50 degC with one fan: below 119, nothing happens
+        # 45 and 50 degC in the sun at 100 W, and 50 degC with one fan: below 118, nothing happens
         for drive in (76.8, 78.9):
             self.assertEqual(self.plant(rule, drive, 100, 300), [100])
         # A drive that gets colder with less power, but is too hot at 130 W: steps of 5 W until the estimate is below 115

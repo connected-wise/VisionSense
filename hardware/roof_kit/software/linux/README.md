@@ -288,7 +288,7 @@ RK-PWR watches its own three thermistors, the fans and the cold. Three parts hav
 | Reading | What happens | By |
 |---|---|---|
 | T5000, always | 100 W at most until U11 has been measured. This is the built-in value too, so a missing `host.conf` or a mistake in it does not lift it. The service looks at `nvpmodel` every 30 s and takes back a stronger mode that somebody set by hand. A weaker one stays | `rk1-powerd` |
-| U11 above 119 degC. Estimate: 0.95 x drive + 0.387 x module power - 3 | 5 W less every 30 s until it is below 115 degC. The first step goes down from the highest power of the last 30 s. Later 5 W more every 60 s | `rk1-powerd` |
+| U11 above 118 degC. Estimate: 0.95 x drive + 0.387 x module power - 3 | 5 W less every 30 s until it is below 115 degC. The first step goes down from the highest power of the last 30 s. Later 5 W more every 60 s | `rk1-powerd` |
 | Drive above 79 degC | Half of the recorded images. If the drive is still above it after 5 minutes, 10 W less for the module | Recorder, `rk1-powerd` |
 | Drive above 82 degC | The recording ends and the files are closed. No new one until the drive is below it | Recorder |
 | RK-NAV above 82 degC | Lidar to standby. Its mode comes back below 79 degC | ROS node `heat_guard` |
