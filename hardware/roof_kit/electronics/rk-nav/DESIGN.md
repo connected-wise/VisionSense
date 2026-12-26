@@ -558,9 +558,9 @@ Repeat them with these commands. Build RK-NET first, because the check reads its
 
 ```bash
 cd hardware/roof_kit/electronics/tools
-PYTHONPATH=. /opt/avkit/venv/bin/python -m kigen.build ../rk-nav/rk_nav.py --to out --reuse-route
-PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-net/order_notes.py ../rk-nav     # after every build, because the build writes a new zip
-PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
+PYTHONPATH=. python3 -m kigen.build ../rk-nav/rk_nav.py --to out --reuse-route
+PYTHONPATH=. python3 ../rk-net/order_notes.py ../rk-nav     # after every build, because the build writes a new zip
+PYTHONPATH=. python3 ../rk-nav/check_rk_nav.py
 ```
 
 ## 14. Open items before ordering

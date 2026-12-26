@@ -8,7 +8,7 @@
     inside_fan_root: /sys/class/hwmon    # speed of the fan on J15 of RK-CAR. Empty: no check
     shutdown_grace: 15.0             # s the recorder gets to close its files
     shutdown_timeout: 60             # s RK-PWR waits for the end of the operating system
-    poweroff_command: [systemctl, poweroff]
+    poweroff_command: [systemctl, poweroff]    # needs a polkit rule, see "Right to switch off" in software/linux/README.md
     # Power limit of the module. rk1-powerd sets the mode, so it is off here. Only without that service the node has to do it.
     # The numbers of the modes stand in /etc/nvpmodel.conf of the kit. Example:
     # limit_command: [/usr/sbin/nvpmodel, -m, "{mode}"]

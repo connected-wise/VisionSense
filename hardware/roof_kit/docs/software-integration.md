@@ -100,12 +100,14 @@ ros2 launch rk1_bringup kit.launch.py sim:=true      # everything simulated, on 
 |---|---|
 | 60 s after ignition off | RK-PWR goes to STOPPING and gives the host 60 s |
 | Up to 15 s later | `rk_pwr` publishes `/rk1/power/shutdown_request`. The recorder closes its files |
-| Then | `rk_pwr` writes the disks, sends SHUTDOWN to RK-PWR and runs `systemctl poweroff` |
+| Then | `rk_pwr` writes the disks, sends SHUTDOWN to RK-PWR and runs `systemctl poweroff`. The command needs a polkit rule for this user (action `org.freedesktop.login1.power-off`), see [the rule](../software/linux/README.md#right-to-switch-off). Without it `rk1-powerd` switches the computer off 20 s later |
 | 30 s after the request, if no node did it | `rk1-powerd` does the same. Its `client_grace` is 40 s, but it keeps 30 s of the 60 s for the system |
 | Carrier below 0.3 A for 3 s, and 5 s more | Cameras, sensors, carrier and bus go off, 10 ms apart |
 | 60 s after the request | They go off in any case |
 
-If the ignition comes back before SHUTDOWN was sent, the stop is cancelled and the recording goes on in a new folder. The off switch does the same as the ignition, but without the first 60 s. Wait 3 minutes before you unplug.
+If the ignition comes back in the first 60 s, before RK-PWR stops, nothing happens and the recording goes on. **If the ignition comes back while RK-PWR stops, the kit ends the stop, stays off for at least 10 s and starts again by itself. The recording does not go on.** Start it again by hand, or start the kit with a profile and `record_now:=true`, for example `record:=sensors record_now:=true`.
+
+The off switch does the same as the ignition, but without the first 60 s. Wait 3 minutes before you unplug.
 
 | State | Meaning | Host must |
 |---|---|---|
@@ -148,7 +150,7 @@ The pulse also reaches GPIO57 as `/dev/pps_nav`. Only `rk1-selftest` reads it to
 |---|---|
 | GNSS lost while driving | RK-NAV goes to HOLDOVER and runs on. The lidar limit is reached after 69 s, the camera limit after 155 s (CALC). After 155 s the state is FREE_RUN. All sensors drift together, so they still fit to each other. PTP clients are not told, because `rk1-ptp-class` runs only at the start |
 | No GNSS at the start | After 120 s all clocks run on the time of the computer. `/run/rk1/time` says `free`, and `stamps_are_gnss` in `/rk1/time/status` is false |
-| GNSS comes late | `rk1-time-late` waits until RK-NAV was locked for 10 s and nothing records. Then all clocks make one step, which takes 15 s to 3 minutes. The recorder does not start in this time. `late_sync = no` in `host.conf` switches it off. [Details](../software/linux/README.md#gnss-comes-late) |
+| GNSS comes late | `rk1-time-late` waits until RK-NAV was locked for 10 s and nothing records. Then all clocks make one step, which takes 15 s to 3 minutes. The recorder does not start in this time. While a recording runs, RK-NAV also holds its own first step back, so it reaches LOCKED only after the recording. `late_sync = no` in `host.conf` switches it off. [Details](../software/linux/README.md#gnss-comes-late) |
 | Leap second list too old | `rk1-ts2phc` corrects the list for this start. Warnings begin 180 days before its end. Update the package `tzdata` |
 | New leap second | Update `tzdata` and change 37 to the new value in five files: [ouster.yaml](../software/ros2/rk1_bringup/config/ouster.yaml), [rk1_hw.yaml](../software/ros2/rk1_hw/config/rk1_hw.yaml), [ptp4l-rk1.conf](../software/linux/host/root/etc/linuxptp/ptp4l-rk1.conf), [rk1-ptp-class](../software/linux/host/root/usr/lib/rk1/rk1-ptp-class) and [rk1-time-ready](../software/linux/host/root/usr/lib/rk1/rk1-time-ready) |
 
@@ -332,17 +334,19 @@ The lamps on the boards are not visible from outside.
 
 There is no update over the network and no update server.
 
-**Keys.** Images are signed with Ed25519. The key in this repository is for the desk and **public**. Make an own one before a board leaves the desk. In the folder `hardware/roof_kit`:
+**Keys.** Images are signed with Ed25519. The key in this repository is for the desk and **public**. Make an own one before a board leaves the desk. Keep the private key outside of the repository. In the folder `hardware/roof_kit`:
 
 ```bash
 P=firmware/rk-pwr N=firmware/rk-nav
-python3 $P/tools/image.py new-key KEY.pem              # prints PUBKEY
+mkdir -p ~/rk1-keys
+KEY=~/rk1-keys/KEY.pem                                 # private, never into git
+python3 $P/tools/image.py new-key $KEY                 # prints PUBKEY
 make -C $P images PUBKEY=... RELEASE=1
 make -C $N factory PUBKEY=... RELEASE=1                # rk-nav-factory.bin, for J4 of RK-NAV
-python3 $P/tools/image.py factory $P/build/rk-pwr-loader.bin $P/build/rk-pwr.bin $P/build/rk-pwr-factory.bin --key KEY.pem   # for J13 of RK-PWR
+python3 $P/tools/image.py factory $P/build/rk-pwr-loader.bin $P/build/rk-pwr.bin $P/build/rk-pwr-factory.bin --key $KEY   # for J13 of RK-PWR
 # Only for updates over the link:
-python3 $P/tools/image.py sign $P/build/rk-pwr.bin --key KEY.pem
-python3 $N/tools/sign_image.py $N/build/rk-nav.bin --key KEY.pem
+python3 $P/tools/image.py sign $P/build/rk-pwr.bin --key $KEY
+python3 $N/tools/sign_image.py $N/build/rk-nav.bin --key $KEY
 ```
 
 - **Do all steps for both boards.** On RK-PWR the program and the boot loader hold the public key, on RK-NAV only the boot loader. A board that was programmed with a file of the desk takes images from everybody.
@@ -394,7 +398,7 @@ The bridge was tested with stand-ins for these nodes (PC). The perception itself
 | Register document of the camera module: external trigger, start, stop | Maker of the cameras | [rk_isx031_tables.h](../software/linux/drivers/rk_isx031_tables.h) | Common trigger of the cameras |
 | `ouster_ros` 0.15.3 and `umrr_ros2_driver`, commit 12c8707 | Their makers | Workspace, before `colcon build` | Lidar, radars |
 | Answers of the radar maker: does the library use CAN FD, sample points, zero of the time stamp | Maker of the radars | `radar.yaml`, files of `radar0` to `radar4` | Full target lists, time of the radars |
-| Image for the I210 flash with a MAC address | Vendor of the chip | Chip U7, before assembly | Lidar and all clocks |
+| Image for the I210 flash with a MAC address | Vendor of the chip | Chip U7, before assembly | Lidar, all clocks and the radar ports (`rk1-can` waits for the time gate) |
 | Own signing key | Section 12 | Boot loaders | Protection against foreign firmware |
 | Correction data (RTCM) | A correction service | `/rk1/nav/corrections`. There is no NTRIP client here | Position in centimetres |
 | Workspace and user | You | Section `[ros]` in [host.conf](../software/linux/host/root/etc/rk1/host.conf) | Start with the pod |

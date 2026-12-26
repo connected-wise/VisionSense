@@ -15,8 +15,8 @@ import launch_testing.actions
 import launch_testing.asserts
 from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import TwistStamped
-from rclpy.qos import QoSProfile, ReliabilityPolicy
-from rk1_msgs.msg import BoardStatus, CameraTrigger, GnssStatus, NavHealth, SerialData, TimeStatus
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rk1_msgs.msg import BoardStatus, CameraTrigger, GnssStatus, NavHealth, RecordingStatus, SerialData, TimeStatus
 from rk1_msgs.srv import BoardParameter, SetTrigger
 from sensor_msgs.msg import Imu, NavSatFix
 
@@ -268,6 +268,41 @@ class TestNavNode(unittest.TestCase):
     def test_14_parameter(self):
         r = self.probe.call(BoardParameter, '/rk1/nav/parameter', id=0x0002, write=True, value=-250.0)
         self.assertEqual((r.success, r.value), (True, -250.0), r.message)
+
+    def test_15_host_state(self):
+        q, board = self.probe, self.board
+        self.assertTrue(q.wait(lambda: board.host is not None))
+        h = board.host
+        self.assertEqual((h.state, h.flags, h.fan_request, h.module_temperature, h.module_power, h.vehicle_speed),
+                         (1, 0, 255, 0x7fff, 0xffff, 0xffff))
+        n = sum(t == 0x50 for t, _ in board.received)
+        time.sleep(3.0)
+        self.assertAlmostEqual(sum(t == 0x50 for t, _ in board.received) - n, 3, delta=1)
+        # RECORDING only while the recorder says so and is alive.
+        keep = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        rec = q.node.create_publisher(RecordingStatus, '/rk1/recording/status', keep)
+        timer = q.node.create_timer(0.2, lambda: rec.publish(RecordingStatus(active=True)))
+        self.assertTrue(q.wait(lambda: board.host.state == 2, 5.0))
+        time.sleep(4.0)
+        self.assertEqual(board.host.state, 2)
+        rec_end = time.monotonic()
+        q.node.destroy_timer(timer)
+        self.assertTrue(q.wait(lambda: board.host.state == 1, 6.0))
+        self.assertGreater(time.monotonic() - rec_end, 2.0)
+        rec.publish(RecordingStatus(active=True))
+        self.assertTrue(q.wait(lambda: board.host.state == 2, 5.0))
+        rec.publish(RecordingStatus(active=False))
+        self.assertTrue(q.wait(lambda: board.host.state == 1, 2.0))
+
+    def test_16_the_node_ends_host_silent(self):
+        """The board reports a silent host after a minute. The next HOST_STATE of the node clears it."""
+        q, board = self.probe, self.board
+        self.assertTrue(q.wait(lambda: board.host is not None))
+        self.assertEqual(board.faults(), 0)
+        board.host_time -= board.HOST_SILENT + board.HOST_ALIVE
+        self.assertTrue(board.faults() & p.NavFaults.HOST_SILENT)
+        self.assertTrue(q.wait(lambda: board.faults() == 0, 3.0))
+        self.diagnostic('RK-NAV faults', lambda s: s.level == b'\x00')
 
 
 @launch_testing.post_shutdown_test()

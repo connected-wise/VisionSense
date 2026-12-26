@@ -123,7 +123,7 @@ FIT = dict(press=.10, key=.20, slide=.30, glue=.20, loose=.40, plug=.30, bought=
 FIT_USE = dict(press='pin that stays in', key='bow tie key, short tongue, short step', slide='sliding faces longer than 50 mm', glue='tongue in groove with glue', loose='large faces, caps that come off often',
                plug='opening for a real plug or cable gland', bought='seat for a bought part of up to 100 mm, longer ones need growth() on top')
 HOLE = {'M2': 2.6, 'M2.5': 3.1, 'M3': 3.6, 'M4': 4.7, 'M5': 5.7, 'M6': 6.8, 'M8': 9.2}      # free hole in a print: medium row of ISO 273 (M) and 0.2 because printed holes come out small (M)
-SELF_CUT = {'M2': 1.7, 'M2.5': 2.15, 'M3': 2.6, 'M4': 3.5, 'M5': 4.4, 'M6': 5.3}            # M: the screw cuts its own thread, C1 only, about five times
+SELF_CUT = {'M2': 1.7, 'M2.5': 2.15, 'M3': 2.6, 'M4': 3.5, 'M5': 4.4, 'M6': 5.3}            # M: the screw cuts its own thread, about five times. C1, in C2 only well caps and mesh, there with a hand tap
 INSERT = {  # brass insert for hot pressing: hole, length, smallest wall around the hole. E, the column of the hole is our reading. Torque D
     'M3': M(hole=4.0, length=5.7, wall=1.6, code='RX-M3x5.7', torque=.4), 'M4': M(hole=5.6, length=8.1, wall=2.1, code='RX-M4x8.1', torque=.6), 'M5': M(hole=6.4, length=9.5, wall=2.6, code='RX-M5x9.5', torque=1.0)}
 INSERT_SPARE = 1.0                                                                          # E: hole deeper than the insert
@@ -332,7 +332,7 @@ def tables():
     T['jobs'] = t
     t = head(('Fit', 'Gap on each side (mm)', 'For'), 'lrl')
     T['fits'] = t + [row(k, f'{v:.2f}', FIT_USE[k]) for k, v in FIT.items()]
-    t = head(('Thread', 'Free hole', 'Self cut hole, C1 only', 'Insert', 'Hole for the insert', 'Depth of the hole', 'Smallest boss', 'Torque (Nm)', 'Clamp force (N)'), 'lrrlrrrrr')
+    t = head(('Thread', 'Free hole', 'Self cut hole, C1, in C2 only well caps and mesh', 'Insert', 'Hole for the insert', 'Depth of the hole', 'Smallest boss', 'Torque (Nm)', 'Clamp force (N)'), 'lrrlrrrrr')
     for k, v in HOLE.items():
         i = INSERT.get(k)
         t.append(row(k, v, SELF_CUT.get(k, ''), *((i['code'], i['hole'], f"{i['length'] + INSERT_SPARE:.1f}", f"{i['hole'] + 2 * i['wall']:.1f}", i['torque'], f"{clamp(k, i['torque']):.0f}") if i else [''] * 6)))

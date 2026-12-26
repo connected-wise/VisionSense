@@ -154,12 +154,14 @@ An image can have 110 KB. The rest of a slot holds its trailer with length, hash
 
 ## First programming
 
-1. Build with an own key, and keep the key file away from the source files:
+1. Build with an own key, and keep the key file outside of the repository:
    ```
-   python3 tools/image.py new-key KEY.pem                    # prints PUBKEY
+   mkdir -p ~/rk1-keys
+   KEY=~/rk1-keys/KEY.pem                                    # private, never into git
+   python3 tools/image.py new-key $KEY                       # prints PUBKEY
    make images PUBKEY=... RELEASE=1
-   python3 tools/image.py factory build/rk-pwr-loader.bin build/rk-pwr.bin build/rk-pwr-factory.bin --key KEY.pem
-   python3 tools/image.py sign build/rk-pwr.bin --key KEY.pem   # only for an update over the link
+   python3 tools/image.py factory build/rk-pwr-loader.bin build/rk-pwr.bin build/rk-pwr-factory.bin --key $KEY
+   python3 tools/image.py sign build/rk-pwr.bin --key $KEY   # only for an update over the link
    ```
    The build with an own key deletes the factory file and the signature of an older build. `sign` and `factory` refuse a program or a boot loader that holds another public key than the one of the signature.
 2. For the first power up of a board write `rk-pwr-bringup.bin` to 0x08000000 over J13 (SWD) and follow section 11 of DESIGN.md. Do not connect RK-NET. The console is on J12 with 115200 baud. `help` lists the commands with the step they belong to.
@@ -171,6 +173,8 @@ An image can have 110 KB. The rest of a slot holds its trailer with length, hash
 `make images` without `RELEASE=1` uses the development key. **Everybody with these files knows that key.** A board with it accepts a program from anybody. `RELEASE=1` refuses it, and `make images` packs the factory file by itself only with this key.
 
 ## Update
+
+**No program in this repository sends FW_BEGIN yet, only the tests do.** The boards and the boot loader are ready for it. Until such a program exists write new firmware over J13.
 
 The module sends FW_BEGIN with hash and signature, FW_DATA, FW_END, then RESET. The kit stays on.
 

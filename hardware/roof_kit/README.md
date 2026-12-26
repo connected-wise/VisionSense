@@ -2,13 +2,21 @@
 
 ![The pod from the front, rendered from the CAD model](renders/pod-front.jpg)
 
-This folder holds the complete design of a compact roof pod for testing automated driving. One sealed aluminium box of 420 x 400 mm sits on the crossbars of a car. It holds a lidar, six cameras, five radars, GNSS and a Jetson T4000 or T5000 module. Setup: pod on, two levers, sling, one cable.
+This folder holds the design of a compact roof pod for testing automated driving. One sealed aluminium box of 420 x 400 mm sits on the crossbars of a car. It holds a lidar, six cameras, five radars, GNSS and a Jetson T4000 or T5000 module. Setup: pod on, two levers, sling, one cable.
 
 **Change of direction, 26 December 2026: this version has too many costly parts. A simpler one is in [rev-c](rev-c/README.md), so far as a concept. Do not order parts from the lists below for now.**
 
 **State, December 2026: design on paper. Nothing has been built, measured or certified.** Boards, housing and cable exist as files. The firmware and the software ran only on a PC. A trained driver must stay in control of the car. No kit goes into a car before the tests in the [hardware audit](docs/hardware-audit.md) have passed.
 
-Start with the [system design](docs/system-design.md). It has the main numbers, the reasons, the limits, the risks and the open decisions.
+**Not finished:**
+
+- The camera module is not chosen, and its [register tables](software/linux/README.md#what-must-be-filled-in-first) are empty.
+- The [pin table of the module](software/linux/README.md#what-must-be-filled-in-first) is empty.
+- The [hole patterns](mechanical/README.md#open) of lidar, radars, antennas and camera module are open.
+- The transport cradle and the vibration fixture are not designed.
+- Not written: the node for H.265, the program for the calibration, the program that sends firmware updates to the boards.
+
+Start with the [system design](docs/system-design.md). It has the reasons, the limits, the risks and the open decisions. The numbers for mass, power, height and range are in its [section 3](docs/system-design.md#3-main-numbers).
 
 ## Where to find what
 
@@ -53,6 +61,7 @@ In the lists of [bom](bom/README.md), buy only lines with `now` in the column `r
 | Part | Waits for |
 |---|---|
 | All bare boards | The connector pair between RK-CAR and RK-NET mated by hand, long lead parts secured, answers of the board maker |
+| RK-CAR and RK-CAM4 in addition | Answer of the camera maker about the driver |
 | RK-NET, RK-NAV and RK-PWR in addition | Maker drawings of their Nano-Fit headers |
 | Metal housing, rails and other machined parts | Fit of the printed model, and the points that [mechanical/README.md](mechanical/README.md#open) wants settled first, for example the hole patterns of the sensors. The drawings are good for a quote, they are not released |
 | Milled housing for the road, formed dome, coated windows | Heat, water and vibration checks of the workshop pod |
@@ -73,11 +82,20 @@ All commands start in this folder. They calculate and compare files. They do not
 | View, data, power, timing | `python3 analysis/run_all.py` | 3 min, up to 7 on a busy machine |
 | Firmware, common part and protocol | `make -C firmware/common` | |
 | Firmware of the two boards | `make -C firmware/rk-pwr` and `make -C firmware/rk-nav` | 8 min for RK-PWR |
-| Linux part | `make -C software/linux check` | |
+| Linux part | `make -C software/linux check T264_DTS=<folder> TEGRA_DTS=<folder> KERNEL=<folder>`. It needs three folders with public sources, see [Run the checks](software/linux/README.md#run-the-checks) | |
 | Buying lists | `python3 bom/build_bom.py` | seconds |
 
 `analysis/run_all.py` and `build_bom.py` write their results into the folder again. The Python scripts need PyYAML, numpy, scipy, shapely, matplotlib and Pillow, the CAD scripts also CadQuery. The page of each folder has the details.
 
-## Licence of the boards
+## Licences
 
-RK-CAR and RK-CAM4 are changed copies of open designs by Antmicro under Apache-2.0. Keep [LICENSE](electronics/rk-car/LICENSE) and [NOTICE](electronics/rk-car/NOTICE) with the files.
+This is what the files state today:
+
+| Files | Licence |
+|---|---|
+| [RK-CAR](electronics/rk-car/DESIGN.md) and [RK-CAM4](electronics/rk-cam4/DESIGN.md), changed copies of open designs by Antmicro | Apache-2.0. Keep LICENSE and NOTICE with the files: [LICENSE](electronics/rk-car/LICENSE) and [NOTICE](electronics/rk-car/NOTICE) of RK-CAR, [LICENSE](electronics/rk-cam4/LICENSE) and [NOTICE](electronics/rk-cam4/NOTICE) of RK-CAM4 |
+| `firmware/` and `software/` | The line `SPDX-License-Identifier` in each file counts. It says Apache-2.0, for the parts of the next row GPL-2.0-only. In `software/linux` the [page](software/linux/README.md#licences) names Apache-2.0 also for files without this line |
+| Kernel modules with their test, device tree files, see [software/linux](software/linux/README.md#licences) | GPL-2.0-only |
+| Wheels of the car in the [pictures](renders/README.md#licence-of-the-wheels) | CC BY 4.0 |
+
+**For all other files no licence is chosen yet. The owner decides.** These are the mechanics, the print files, the documents, the scripts beside them, the boards RK-NET, RK-PWR and RK-NAV, and in `software/` the files without the line, for example `generate.py`. The part libraries of these three boards hold copies from others, which keep their own licences, see [electronics/NOTICE](electronics/NOTICE).

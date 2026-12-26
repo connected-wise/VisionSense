@@ -19,7 +19,21 @@ Device tree, camera drivers and host setup for RK-CAR with a Jetson T4000 or T50
 | [drivers/](drivers) | `rk_gmsl.ko` for MAX96724 and MAX20087, `rk_isx031.ko` for the camera modules |
 | [host/](host) | Network, CAN, time, power and udev files, [install.sh](host/install.sh), `rk1-selftest` |
 
-`make check` in this folder runs every check that needs no kit.
+## Run the checks
+
+```bash
+make check T264_DTS=<folder> TEGRA_DTS=<folder> KERNEL=<folder>
+```
+
+This runs every check that needs no kit. Give the three folders with their full paths. Without one of them the command stops and names it.
+
+| Variable | Public source, tag `jetson_39.2.2_GA` |
+|---|---|
+| `T264_DTS` | [t264-public-dts](https://gitlab.com/nvidia/nv-tegra/device/hardware/nvidia/t264-public-dts) |
+| `TEGRA_DTS` | [tegra-public-dts](https://gitlab.com/nvidia/nv-tegra/device/hardware/nvidia/tegra-public-dts) |
+| `KERNEL` | [linux-noble](https://gitlab.com/nvidia/nv-tegra/3rdparty/canonical/linux-noble). About 2 GB, also as a shallow clone: `git clone --depth 1 --branch jetson_39.2.2_GA <address>` |
+
+Programs: `dtc` and `fdtoverlay` (package `device-tree-compiler`), `cpp`, `gcc`, Python 3 with PyYAML. The last step gives the settings to the real programs. It needs root and skips each program that is not installed.
 
 ## What must be filled in first
 
@@ -50,7 +64,8 @@ A build from the files as they are has no cameras, no radars, no PPS and no mana
 ## Device tree
 
 ```bash
-make -C dt OUT=out T264_DTS=... TEGRA_DTS=... KERNEL=...   # folders of the public sources
+export T264_DTS=<folder> TEGRA_DTS=<folder> KERNEL=<folder>   # public sources, see "Run the checks"
+make -C dt OUT=out
 make -C dt OUT=out check
 ```
 
@@ -114,7 +129,7 @@ A kernel from the public sources with its plain arm64 `defconfig` lacks two driv
 3. Copy the board configuration of the vendor's developer kit to a new name. Change the device tree to `rk-car-t4000.dtb` or `rk-car-t5000.dtb` and the pinmux files to yours.
 4. Choose the lane setting with PCIe C5 x4 and MGBE at 10 Gbit/s (`uphy1-config-7`). Give every unused MGBE port its token `mgbeN-speed-del`: 1 and 2 on a T4000, 1, 2 and 3 on a T5000. A missing token is reported to cause a boot loop.
 5. Tell the start software that this carrier has no ID memory. It looks for a 256 byte EEPROM at 0x56 on I2C1. There is none on RK-CAR, and a flash can stop with "CVB eeprom not found". Set `cvb_eeprom_read_size = <0x0>;` in the MB2 board configuration of this carrier (the `tegra264-mb2-bct-misc` file), and `SKIP_EEPROM_CHECK=1` in its flash configuration. Nothing has to be programmed into U54.
-6. Copy this folder and the two `.ko` files to a USB stick, so that `install.sh` can run at once after the flash.
+6. Copy the whole folder `roof_kit` and the two `.ko` files to a USB stick, so that `install.sh` can run at once after the flash. It also needs a file from `firmware/`. Try `software/linux/host/install.sh --dry-run` from the stick on the PC first. It ends with an error if the copy is not complete. The line "this is not Jetson Linux R39" is normal there.
 
 ### B. Start the service hold
 
@@ -136,7 +151,7 @@ You need a PC with Linux and one of these two connections. The tool is `firmware
 
 ### C. Flash
 
-1. On the bench only: feed J2 of RK-CAR with 23.5 V. Current limit 5 A for the first start. RK-PWR must not be connected.
+1. On the bench only: feed J2 of RK-CAR with 23.5 V. Current limit 8 A, because the start takes about 6 A for a moment (calculated). RK-PWR must not be connected.
 2. Connect J3 to the PC, and J7 for the console with 115200 baud.
 3. Hold S6, press and release S1, release S6 after 2 s. `lsusb` on the PC must show the module in recovery mode. A running system can also go there with `sudo reboot --force forced-recovery`. This command is from memory.
 4. Flash the NVMe disk with the vendor's `l4t_initrd_flash.sh`. The name of the script is from an excerpt, take its options from the guide of the release.
@@ -156,7 +171,7 @@ What a program has shown: `service.py` with the simulated RK-PWR over a pseudo t
 The same limit of 180 s hits every system without `rk1-powerd`: a fresh Jetson Linux before `install.sh`, a system after `install.sh --remove`, and a system that hangs in its start. What helps:
 
 - Start the service hold as in step B, or feed RK-CAR alone from a laboratory supply.
-- Install at once. `install.sh` starts `rk1-powerd` as its last step, and from then on RK-PWR has its host. Copying the files and typing the command must fit into 180 s, so prepare them.
+- Install at once, in two steps: first `sudo ./install.sh --no-packages` within the 180 s, later `sudo ./install.sh` again with a network. The first run needs no network and starts `rk1-powerd` as its last step. From then on RK-PWR has its host. Copying the files and typing the command must fit into the 180 s, so prepare them.
 - When RK-PWR has locked the carrier, switch the ignition off and on. That clears the count.
 
 ## Host setup
@@ -170,11 +185,16 @@ sudo rk1-selftest
 
 | Option | Does |
 |---|---|
+| `--dry-run` | Shows every step and changes nothing. It ends with an error if a file of the kit software is missing |
+| `--modules DIR` | Also installs `rk_gmsl.ko` and `rk_isx031.ko` from this folder |
+| `--no-packages` | Does not call `apt-get`, so it needs no network. Run `install.sh` once more without it when there is one |
 | `--root DIR` | Copies the files to another folder |
 | `--cabin-port-ok` | Needed if you are logged in over the cabin port, see below |
 | `--remove` | Takes everything out again, also after an installation that stopped in the middle. Switches those services on again that `install.sh` had switched off, for example the clock service of the system. Settings that you changed in `/etc/rk1` stay as `.saved` |
 
 `install.sh` checks the system, the kernel version of the modules and your login before it changes the first file. A second run without `--modules` leaves the installed modules in place.
+
+**The packages need a network**, among them `chrony` and `linuxptp`. If `apt-get` fails, the files still go in and `rk1-powerd` starts, so that RK-PWR has its host. Then `install.sh` says that packages are missing and ends with exit code 1. The clocks do not run until a second run with a network has added them.
 
 **After `--remove` nothing answers RK-PWR.** Read [Work without the power service](#work-without-the-power-service) before you do that in a kit.
 
@@ -206,6 +226,22 @@ launch = rk1_bringup kit.launch.py record:=sensors
 ```
 
 `rk1-ros` then starts this launch file as this user. The user needs the groups `dialout` and `video`. Without a workspace the service ends at once, and each start of the kit ends with free running clocks, unless somebody starts `hw.launch.py` within 120 s.
+
+#### Right to switch off
+
+When the kit stops, the node `rk_pwr` runs `systemctl poweroff` as this user, without a login session. The command needs a polkit rule for this user (action `org.freedesktop.login1.power-off`). Without it `rk1-powerd` switches the computer off 20 s later. No recording is lost, the files are closed before.
+
+`install.sh` does not write this rule. Example for `/etc/polkit-1/rules.d/50-rk1-poweroff.rules`, **not tried on a system**:
+
+```javascript
+polkit.addRule(function(action, subject) {
+  if (subject.user == "<user>" && (action.id == "org.freedesktop.login1.power-off" ||
+      action.id == "org.freedesktop.login1.power-off-multiple-sessions"))
+    return polkit.Result.YES;
+});
+```
+
+The second action counts while somebody else is logged in, for example over SSH. Test: run `systemctl poweroff` as this user from a service, not from your own login.
 
 ### Names
 
@@ -321,7 +357,7 @@ sudo rk1-selftest                           # RK-PWR and RK-NAV give SKIP here
 sudo rk1-selftest power_board nav_board
 ```
 
-A camera that a program uses gives SKIP. The exit code is 1 if a function failed.
+A camera that a program uses gives SKIP. The exit code is 1 if a function failed. RK-NAV gets its HOST_STATE only from `rk_nav`. While no ROS node runs it reports `HOST_SILENT` after a minute, and the test does not count that.
 
 ## What is checked
 
@@ -332,7 +368,7 @@ A camera that a program uses gives SKIP. The exit code is 1 if a function failed
 | Both modules compile for arm64 | `make -C drivers modules` against prepared 6.8.12 sources | There was no `Module.symvers`, so the final link check of the kernel did not run. `check_symbols.sh` found an export in the sources for every symbol instead |
 | Heat rules: 14 cases, the numbers of cooling.md, the steps down and up with a simple model of the pod, one low reading, old or missing readings, mistakes in the settings, a missing or broken file | `host/tests/test_heat.py` | Any real temperature |
 | Power service: 25 cases, among them a missing or wrong `host.conf`, lost answers, a silent client, a stop that is taken back, slow system programs, noise, the service hold, 100 W for the T5000, a power mode that somebody changed and a hot drive | `host/tests/test_powerd.py`, simulated RK-PWR on a pseudo terminal | The real UART and the real `nvpmodel` |
-| Switch tool, time gate, late GNSS, leap second list, names against the tree, the three address ranges, self-test with 42 faults, installation and removal: 33 cases | `host/tests/test_host.py` | The switch. Its data sheet was not at hand. The services themselves: `systemctl`, `chronyc` and `phc_ctl` are stand-ins |
+| Switch tool, time gate, late GNSS, leap second list, names against the tree, the three address ranges, self-test with 43 faults, installation without a network, installation and removal: 36 cases | `host/tests/test_host.py` | The switch. Its data sheet was not at hand. The services themselves: `systemctl`, `chronyc` and `phc_ctl` are stand-ins |
 | Settings are accepted by systemd 255, linuxptp 4.0 and chrony 4.5 | `host/tests/check_config.sh` | Any clock accuracy |
 
 ### Only hardware can show

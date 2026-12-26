@@ -154,7 +154,7 @@ One new point came up in the last run of the wiring test: the free connectors J1
 | Cable loop (PWR-1) | RK-PWR | Step 13: 5 µH and 20 mΩ in series, 9.5 V, 263 W | Input does not swing. The test has no reserve |
 | Peak of the module | RK-PWR, RK-CAR | Step 14 of RK-PWR with an electronic load, then step 14 of RK-CAR at 9.5, 10.5, 12 and 13.5 V battery | RK-PWR alone: bus above 18 V. With RK-CAR: 19 V or more at its J2 |
 | Current reading | RK-PWR | One point at 20 A for each board | Factor stored |
-| Load dump and short pulses | RK-PWR | Step 19 on a pulse generator | No damage |
+| Load dump and short pulses | RK-PWR | Step 19 on a pulse generator | No damage. U36 cuts: TP7 goes low when the battery passes 36.5 to 39.6 V |
 | Camera supply order | RK-CAM4 | [Bring-up](../electronics/rk-cam4/DESIGN.md) step 11 | Camera boards go off before the carrier |
 | Housing against the car | kit | Meter: polarity at the plug, at the first plug on each car and after work on the cable. Resistance from housing to car at each fitting, with the cable unplugged | Right polarity, no connection |
 

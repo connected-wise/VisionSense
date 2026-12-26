@@ -33,4 +33,6 @@ The car scenes take the wheels from the model below. Give its path in the enviro
 
 ## Licence of the wheels
 
-The wheels in the car pictures come from "Car Concept" in the [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) of the Khronos Group, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Colours were changed. The body of the car is our own geometry.
+[Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), (c) 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from the glTF Sample Assets. Colours were changed, only the wheels are used.
+
+The body of the car is our own geometry.

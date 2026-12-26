@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Node of the navigation board RK-NAV: IMU, position, heading, velocity, time status, camera trigger, corrections.
+// Node of the navigation board RK-NAV: IMU, position, heading, velocity, time status, camera trigger, corrections, heartbeat.
 #include <cmath>
 
 #include <rclcpp_components/register_node_macro.hpp>
+#include <rk1_msgs/msg/recording_status.hpp>
 #include <rk1_msgs/msg/serial_data.hpp>
 #include <rk1_msgs/srv/set_trigger.hpp>
 
@@ -42,6 +43,12 @@ public:
 
     corrections_sub_ = create_subscription<rk1_msgs::msg::SerialData>(
       "nav/corrections", 50, [this](rk1_msgs::msg::SerialData::ConstSharedPtr m) {on_corrections(*m);});
+    recording_sub_ = create_subscription<rk1_msgs::msg::RecordingStatus>(
+      "recording/status", rclcpp::QoS(1).transient_local(), [this](rk1_msgs::msg::RecordingStatus::ConstSharedPtr m) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        recording_ = m->active;
+        recording_at_ = monotonic_ns();
+      });
     trigger_srv_ = command_service<rk1_msgs::srv::SetTrigger>(
       "nav/set_trigger", [this](const rk1_msgs::srv::SetTrigger::Request & q, BoardLink::CommandHandler done) {
         const double width = q.width * 1e6, phase = q.phase * 1e9;
@@ -66,16 +73,37 @@ public:
     diagnostics_.add("RK-NAV time", this, &NavNode::diagnose_time);
     diagnostics_.add("RK-NAV GNSS", this, &NavNode::diagnose_gnss);
     diagnostics_.add("RK-NAV IMU", this, &NavNode::diagnose_imu);
+    host_timer_ = create_wall_timer(std::chrono::seconds(1), [this] {send_host_state();});
     start_link();
   }
 
   ~NavNode() override {stop_link();}
 
 private:
+  void on_connected() override {send_host_state();}
+
   void on_disconnected() override
   {
     std::lock_guard<std::mutex> lock(mutex_);
     have_time_ = have_pvt_ = have_imu_ = false;
+  }
+
+  // Without it the board reports HOST_SILENT, does not confirm a new firmware, and makes a time step in the middle of a recording.
+  void send_host_state()
+  {
+    rkp_host_state_t m{};
+    m.fan_request = 255;                // the rest is for RK-PWR and stays unknown here
+    m.module_temperature = 0x7fff;
+    m.module_power = 0xffff;
+    m.vehicle_speed = 0xffff;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      const bool recording = recording_ && monotonic_ns() - recording_at_ < 3000000000;
+      m.state = recording ? RKP_HOST_STATE_RECORDING : RKP_HOST_STATE_READY;
+    }
+    if (link_->connected()) {
+      send(RKP_ID_HOST_STATE, m, rkp_host_state_encode);
+    }
   }
 
   void on_corrections(const rk1_msgs::msg::SerialData & m)
@@ -361,7 +389,8 @@ private:
 
   std::mutex mutex_;   // everything below, except the publishers and services
   LineServer server_;
-  bool have_time_ = false, have_pvt_ = false, have_imu_ = false;
+  bool have_time_ = false, have_pvt_ = false, have_imu_ = false, recording_ = false;
+  int64_t recording_at_ = 0;            // monotonic time in ns
   rk1_msgs::msg::TimeStatus time_;
   rk1_msgs::msg::GnssStatus status_;
   rk1_msgs::msg::NavHealth health_;
@@ -379,6 +408,8 @@ private:
   rclcpp::Publisher<rk1_msgs::msg::TimeStatus>::SharedPtr time_pub_;
   rclcpp::Publisher<rk1_msgs::msg::CameraTrigger>::SharedPtr trigger_pub_;
   rclcpp::Subscription<rk1_msgs::msg::SerialData>::SharedPtr corrections_sub_;
+  rclcpp::Subscription<rk1_msgs::msg::RecordingStatus>::SharedPtr recording_sub_;
+  rclcpp::TimerBase::SharedPtr host_timer_;
   rclcpp::Service<rk1_msgs::srv::SetTrigger>::SharedPtr trigger_srv_;
 };
 

@@ -87,11 +87,11 @@ python check.py                  # about 6 minutes
 | 7 | Camera boards |
 | 8 | Flat cables on the camera boards, wires, coax down to the wells |
 | 9 | Cameras in their holders, from above |
-| 10 | Measure the gel gap, see below. Lid with seal, gel and pads. Pull its three cables up through the loose glands while it goes down. Lid screws, then the gland nuts from above |
+| 10 | Measure the gel gap, see below. Lid with seal, gel and pads. Pull its three cables up through the loose glands while it goes down. Lid screws, then the gland nuts from above. Then the six caps of step 14, for the leak test |
 | 11 | Fans with shroud and grille, from behind |
 | 12 | Spacers, cover sheet, lidar posts |
 | 13 | Radars on their carriers, from outside |
-| 14 | Caps of the camera wells |
+| 14 | Caps of the camera wells. For leak test 1 they go on right after the lid in step 10 and stay on, because the wells belong to the dry space |
 | 15 | Dome posts, mesh, antennas, RK-NAV with its cup on the lidar plate |
 | 16 | Lidar on its plate, plate on the posts |
 | 17 | Dome, screws, caps |
@@ -153,15 +153,15 @@ Times are estimates for a trained person, nobody has tried them. The last four j
 | Job | Steps | Parts that must be new | Time |
 |---|---|---|---:|
 | Clean the intake mesh | 8 caps and dome screws, dome up over the lidar, 2 screws, mesh out | none | 15 min |
-| Camera | Dome off, cap (4 screws), plug, 2 screws, camera 1.3 mm back and up. The boards stay. Calibrate | none | 30 min and calibration |
+| Camera | Dome off, cap (4 screws), plug, 2 screws, camera 1.3 mm back and up. Front cameras C0 and C1: take out the intake mesh first (2 screws), it covers a screw of each cap. The boards stay. Calibrate | none | 30 min and calibration |
 | Radar | Dome off, 2 screws from above, radar 40 mm out to the front, plug | none | 25 min |
 | Fan | Grille (4 screws), 4 inner screws, fan out to the rear, plug. The pod stays on the car | none | 15 min |
 | Lidar | Dome off, cable open, 4 screws, plate up with lidar and RK-NAV | none | 30 min |
-| Lid open | Dome, lidar plate, antennas, cover sheet, gland nuts loose, 22 screws, lid up and beside the housing | cord seal, gel, pads P4, P5, P14 | 1 h, back 1.5 h |
+| Lid open | Dome, lidar plate, antennas, mesh, six well caps, cover sheet, gland nuts loose, 22 screws, lid up and beside the housing | cord seal, gel, pads P4, P5, P14 | 1 h, back 1.5 h |
 | Module | Lid open, screws of the module, module up | as above, pads of the module | 3 h |
-| **SSD** | Lid open, camera boards with shelves, inside fan, plugs, 4 screws, RK-CAR up. The drive lies below it | as above, pads P1 to P3 and of the drive | 4 h |
-| RK-NET | As SSD, then 3 screws and the plugs of RK-NET | as SSD, pads P6 to P8 | 4.5 h |
-| RK-PWR | As SSD, then battery lugs, plugs, 7 screws and a spacer, board to the front and up. RK-NET can stay | as SSD, pads P10 to P12 | 4.5 h |
+| **SSD** | Module out as in the row above, camera boards with shelves, inside fan, plugs, 4 screws M2 (RK1-503) and the middle screw M2.5 (RK1-504), RK-CAR up. The drive lies below it. Way back: loosen the three screws of RK-NET first, as in steps 3 and 4 | as above, pads P1 to P3 and of the drive | 4.5 h |
+| RK-NET | As SSD, then 3 screws and the plugs of RK-NET | as SSD, pads P6 to P8 | 5 h |
+| RK-PWR | As SSD, then battery lugs, plugs, 7 screws and a spacer, board to the front and up. RK-NET can stay | as SSD, pads P10 to P12 | 5 h |
 
 A drive that is changed often should not sit here. Use the network for recordings, or an external drive in the car.
 
@@ -249,6 +249,7 @@ Geometry only, calculated by `check.py` on this model. 207 checks passed, 0 fail
 - **Plug J2 of RK-PWR:** measure the real length of the plug at the post of RK-CAR.
 - **T-slot of the crossbar:** 22 mm opening assumed. The nuts of the clamps follow the bar of the car.
 - **Reach of the cutters:** show the 3D file to a machine shop. The check uses 12 mm mills tilted up to 45 degrees and T-slot cutters. Four bosses of RK-PWR and one of RK-NET lie below the land and need a right angle drilling head.
+- **Stop pin of the lever, RK1-DR-07 sheet 5:** the height of its hole has only the general tolerance. The angle behind dead centre can change by up to about 0.9 of 8 degrees (calculated). Before the release give this hole a position tolerance of 0.1 mm to the hole of the lever pin.
 - **The transport cradle** is not designed.
 
 **Known limits**

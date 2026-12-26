@@ -1,7 +1,7 @@
 """Extra checks for RK-NAV beyond ERC, DRC and the netlist comparison.
 
     cd hardware/roof_kit/electronics/tools
-    PYTHONPATH=. /opt/avkit/venv/bin/python ../rk-nav/check_rk_nav.py
+    PYTHONPATH=. python3 ../rk-nav/check_rk_nav.py
 
 Reads spec.yaml, the board source, the generated .kicad_pcb, the RK-NET BOM and the pod model. Prints one line per check and exits with 1 on a failure.
 """

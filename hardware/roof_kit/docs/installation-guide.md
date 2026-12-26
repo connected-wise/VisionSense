@@ -252,7 +252,7 @@ A calibrated warm pod should be right within 1.3 pixels in the wide cameras C0, 
 | Levers | Both closed. With both open the pod starts to lift at 198 km/h without wind, at 126 km/h with a gust of 72 km/h, in the worst estimate at 68 km/h (C). Then only catch and sling hold it |
 | Before driving off | Grips off, their threads closed. **A person looks around the car.** The pod does not see the road within 2.7 m in front, 4.7 m behind and 2.9 m beside the reference car (C) |
 | Car wash, jet cleaner | Never with the pod on. No water test was done |
-| Temperature | Full power from -20 to +45 °C, reduced up to +55 °C (C). Storage -40 to +85 °C (target) |
+| Temperature | Full power from -20 to +45 °C (C). With less power up to +55 °C (target, not checked). Storage -40 to +85 °C (target) |
 
 ## 10. Switch it off, take it off, carry it
 
@@ -291,7 +291,7 @@ Intervals are proposals unless a source is given.
 | Runs on after ignition off | It has not seen the ignition since plugging in, or the ignition wire is open | Ignition on once, then off. If it still runs, measure S6 |
 | Stops with the engine off | Normal after ignition off. Without an ignition wire also below 11.5 V | Charge the battery |
 | `BATTERY_LOW`, `BATTERY_HIGH` | Battery, alternator, loose lug, ignition on with the engine off | Start the engine or switch the ignition off. Then measure at the battery under load |
-| `HOST_SILENT` | The computer sends no message to RK-PWR. If it never spoke within 3 minutes after a start, the board restarts it, three times at most. If it falls silent later, the board only reports it (F) | Wait 10 minutes. Then log in and look at `rk1-powerd` |
+| `HOST_SILENT` | The computer sends no message to RK-PWR. If it never spoke within 3 minutes after a start, the board restarts it, three times at most. If it falls silent later, the board only reports it (F). RK-NAV reports the same when the ROS node `rk_nav` does not run | Wait 10 minutes. Then log in and look at `rk1-powerd`, for RK-NAV at `rk1-ros` |
 | `CARRIER_LOCKED` | The restarts failed. The computer stays off until the ignition or the off switch was off and on again (F) | Ignition off for 3 minutes, start again. If it comes back: workshop |
 | `FAN_0`, `FAN_1` | A rear fan stands. Power drops to 86 W (T4000) or 100 W (T5000) | Clean the grille, replace the fan. With both fans lost the pod shuts down when the car stands |
 | Rear fans stand in the cold, no fault | Normal. They start when the module passes 5 °C and stop below 0 °C. While they stand, the module gets 90 W at most (F) | None |

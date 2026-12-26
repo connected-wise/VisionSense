@@ -177,7 +177,7 @@ text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</s
 <text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
 <text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-000 pod with rails</text>
 <text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
-<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 058bc83f</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 53e11a9d</text>
 <text x="122" y="101.6" font-size="3.3" fill="#b3261e" class="b">L0</text>
 <text x="195.17" y="101.9" font-size="3.3" fill="#b3261e" text-anchor="middle" class="b">R0</text>
 <text x="184.03" y="45.6" font-size="3.3" fill="#b3261e" text-anchor="middle" class="b">R1</text>

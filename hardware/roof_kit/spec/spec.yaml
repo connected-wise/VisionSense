@@ -134,7 +134,7 @@ compute:
   module_size: [100, 87, 15.29]
   module_mass_kg: 0.35
   T4000: {power_default_w: 70, power_max_w: 90, peak_1ms_w: 200, ttp_max_c: 75}
-  T5000: {power_default_w: 120, power_max_w: 130, peak_1ms_w: 330, ttp_max_c: 80}
+  T5000: {power_default_w: 120, power_max_w: 130, peak_1ms_w: 330, ttp_max_c: 80}      # 100 W until the four tests in docs/system-design.md section 13 have passed
   software: JetPack 7.2 (L4T R39.2), ROS 2
   storage: M.2 2280 NVMe on the carrier M key slot
   uplink: SFP+ cage on RK-CAR with a 10GBASE-T module, wired to the connector of the pod
@@ -278,8 +278,8 @@ time_sync:
 
 # ---------------------------------------------------------------- environment and loads
 environment:
-  ambient_c: [-20, 45]            # full module power, standing in the sun
-  ambient_limited_c: 55           # up to here the firmware lowers the module power
+  ambient_c: [-20, 45]            # full module power (T5000 at 100 W), standing in the sun
+  ambient_limited_c: 55           # target, not checked. Up to here the firmware lowers the module power
   stress_case_c: 50               # analyses report this case beside 45
   storage_c: [-40, 85]
   solar_w_m2: 1000
@@ -299,7 +299,7 @@ loads:
   first_mode_min_hz: 60           # lidar support alone
   assembly_mode_min_hz: 16        # pod and rails on crossbars
 
-thermal:                          # design E of mechanical/pod/cooling.md
+thermal:                          # mechanical/pod/cooling.md
   heatsink: {base: [242, 221.6, 10], centre: [1, 18], fin_height: 36, fin_thickness: 1.6, fin_pitch: 5.0, material: 6063}      # fins stand on the lid, the module sits below
   module_c_at_stress_case: {T4000: 70, T5000: 76}      # plate temperature, CALC, error about 4 K
   fans: {qty: 2, model: Sanyo Denki 9WPA0824P4G001, size: [80, 80, 25], centre: [-192.5, 40.3, 99], v: 24, supply_v: [21.6, 26.4], power_w: 8.64, sealing: IP68, rated_c: [-20, 70], mass_kg: 0.145, note: 'second fan at -y. They start when the module passes 5 C and rest again below 0 C. Rated range EX'}

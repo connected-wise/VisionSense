@@ -192,8 +192,10 @@ def nav_board(k):
         return FAIL, 'silent. Check the cable to RK-NAV'
     beat, t, health = last(frames, p.Heartbeat), last(frames, p.TimeStatus), last(frames, p.NavHealth)
     imu = sum(f.type == 0x10 for f in frames) / 3
-    if beat and beat.faults:
-        return FAIL, f'faults: {names(p.NavFaults, beat.faults)}'
+    # Only rk_nav sends HOST_STATE to this board. It does not run now, so the board misses it after a minute.
+    faults = beat.faults & ~p.NavFaults.HOST_SILENT if beat else 0
+    if faults:
+        return FAIL, f'faults: {names(p.NavFaults, faults)}'
     if imu < 150:
         return FAIL, f'{imu:.0f} IMU messages per second instead of 200'
     if not t:

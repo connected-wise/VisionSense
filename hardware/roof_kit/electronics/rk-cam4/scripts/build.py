@@ -1,6 +1,6 @@
 """Rebuild RK-CAM4 rev A from the untouched upstream project, check it and write the fabrication files.
 
-    /opt/avkit/venv/bin/python scripts/build.py [--to check|out] [--fresh] [-n N]
+    python3 scripts/build.py [--to check|out] [--fresh] [-n N]
 
 Steps: copy upstream, upgrade it to the KiCad 10 format, apply edit_sch.py, strip_art.py, edit_pcb.py,
 compare the high speed copper with upstream (verify_copper.py), ERC, DRC with schematic parity, outputs,

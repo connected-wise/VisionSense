@@ -1444,7 +1444,7 @@ class PwrLimit:
 
 @dataclass
 class HostState:
-    """0x50, down. Heartbeat of the host, for both boards. RK-NAV uses only state and flags."""
+    """0x50, down. Heartbeat of the host, for both boards. RK-NAV uses only state."""
     state: int = 0  # enum host_state
     flags: int = 0  # bits host_flags
     module_type: int = 0  # enum module_type

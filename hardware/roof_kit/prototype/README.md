@@ -88,13 +88,13 @@ The shortest way to the pod in your hands, without electronics. The files show t
 
 **Tools** are in the order lists of [stage A](../bom/order-stage-a.csv), [B](../bom/order-stage-b.csv) and [C](../bom/order-stage-c.csv). Lines with `T-` are test gear, `P-` is for printing. The lists leave out what a workshop has: oscilloscope with 200 MHz, multimeter, microscope, soldering station with hot air, caliper 300 mm, feeler gauges, scale to 30 kg.
 
-**First power of each board.** Set the limit first, then connect the board. Nothing else is plugged in.
+**First power of each board.** Set the limit first, then connect the board. Nothing else is plugged in. These limits are for the first power only. Later steps need more current, their limits stand in the tables of section 6.
 
 | Board | Supply | Limit | Expect |
 |---|---:|---:|---|
 | RK-NET | 12.0 V | 0.3 A | 0.05 to 0.25 A |
 | RK-CAR | 12.0 V, then 23.5 V | 0.3 A, then 0.5 A | Below 50 mA at 23.5 V without a module |
-| RK-CAR with module | 23.5 V | 5 A | Console output on J7 |
+| RK-CAR with module | 23.5 V from `T-SUPPLY` | 8 A | Console output on J7. The start takes about 6 A for a moment (C) |
 | RK-PWR | 12 V, JP1 open | 0.1 A | Below 10 mA |
 | RK-CAM4 | 12 V | 0.2 A | Three 12 V lights |
 | RK-NAV | 12.0 V, from step 8 on with antennas | 0.15 A, then 0.35 A | 0.05 to 0.15 A, then about 0.16 A |
@@ -167,7 +167,7 @@ The shortest way to the pod in your hands, without electronics. The files show t
 | 1 | RK-CAR steps 1 to 9, no module |
 | 2 | RK-NET steps 1 to 5, alone |
 | 3 | RK-CAR steps 10 and 11, with module. Step 12 without its line about the I210: that chip sits on RK-NET |
-| 4 | Power off, module off RK-CAR. RK-NET step 6: put the boards together, measure 12 V and 1.8 V, then put the module back. Step 7. Now the I210 line of RK-CAR step 12. Then RK-NET step 10, then **8, the gate**, then 9 and 11 to 16 where the partner board exists |
+| 4 | Power off, module off RK-CAR. RK-NET step 6: put the boards together and fit the help wires of RK-CAR step 6 again (TP84 over 100 Ω to ground, TP86 over 1 kΩ to 3.3 V), else 12 V and 1.8 V are at 0 V. Measure both. Power off, remove the wires, then put the module back. Step 7. Now the I210 line of RK-CAR step 12. Then RK-NET step 10, then **8, the gate**, then 9 and 11 to 16 where the partner board exists |
 | 5 | RK-PWR, then RK-CAM4, then RK-NAV |
 
 Power up one board of each kind. The second one stays in its bag until the first has passed.
@@ -210,12 +210,12 @@ Power up one board of each kind. The second one stays in its bag until the first
 |---:|---|---|
 | 1 | R24 is 2.2 kΩ, R41 499 kΩ, R251 4.99 kΩ, R288 100 kΩ, R308 10 kΩ. SW2, R307, U65, U33 and BT1 empty | Correct before power |
 | 4 | +5V_AON 4.99 V, +3V3_AON 3.33 V, all other rails 0 V | A rail that is on: stop |
-| 6 | With the help wires SYS_VIN_HV rises in 6 ms to 15.9 V | Stop. This rail feeds the module |
-| 7 | Load step of the T4000 above 15.5 V, of the T5000 above 14.5 V | Look at the switch node, no module |
+| 6 | Limit 8 A from `T-SUPPLY`, the start takes about 6 A for a moment (C). `T-SUPPLY2` ends at 5 A. With the help wires SYS_VIN_HV rises in 6 ms to 15.9 V | Stop. This rail feeds the module |
+| 7 | Limit 10 A for the T4000, 16 A for the T5000. The 1 ms pulse takes about 9 or 15 A at 23.5 V (C). Load step of the T4000 above 15.5 V, of the T5000 above 14.5 V | Look at the switch node, no module |
 | **7** | **Loss of U11** with pads and metal plates, 20 minutes: 3 W or less at 5.7 A and 110 °C or less | The 100 W limit stays or goes down |
 | 8 | Off between 24.5 and 26.5 V, on again between 23.3 and 25.5 V. Never above 26.5 V | Stop |
 | 9 | VIN_PWR_ON below 0.3 V when off, also at 60 °C | R24 |
-| 10 | Console on J7 with 115200 baud, TP85 above 2.0 V | Take the module off, repeat step 6 |
+| 10 | Limit 8 A. Console on J7 with 115200 baud, TP85 above 2.0 V | Take the module off, repeat step 6 |
 | 11 | First flash, see below | |
 | 12 | Drive x4, uplink 10 Gbit/s. No new errors in 10 minutes of full traffic while the drive writes. The network chip x1 only with RK-NET on the board, turn 4 | Section 9.6 of its document |
 
@@ -245,15 +245,16 @@ Power up one board of each kind. The second one stays in its bag until the first
 | 2 | VPROT 11.9 V, +5VSB 4.9 to 5.1 V, +3V3 3.25 to 3.35 V, below 10 mA | Stop |
 | 3 | -12 V: below 10 mA, VPROT 0 V | Input switch, stop |
 | 5 | PB9 3.1 to 3.2 V, at 70 °C still above 2.6 V | Leakage of the diode on pin 7 |
-| 6 | Bus 23.0 to 23.9 V, +12V 11.8 to 12.2 V | Stop |
+| **6** | 12 V from `T-SUPPLY`, limit 8 A, scope on VIN_PWR (TP5) and on the bus (TP15). **The bus starts once and VIN_PWR stays below 45 V.** With a low limit the supply breaks down and the converters start again into a charged bus, that can damage a good board (C). Then bus 23.0 to 23.9 V, +12V 11.8 to 12.2 V | Stop, see step 9 |
+| 7 | Limit 12 A, same scope, VIN_PWR below 45 V. Bus off at 7.1 to 8.8 V on TP5, on again 0.3 to 0.6 V higher | Stop |
 | 8 | Load up to 12.8 A at 12 V and 9.5 V. Both phases within 0.3 A | Current sensing |
 | **9** | **Restart test, no computer connected:** VIN_PWR stays below 45 V | Stop. This is an open finding of the audit |
 | 11 | Cut between 24.1 and 25.3 V. Never above 26 V | Do not connect RK-CAR |
-| 12 | Runs at 35 V, stops between 36.5 and 39.6 V. Above 36 V for one second at most | Stop |
+| 12 | Battery raised slowly: runs at 34 V, stops between 34.9 and 37.7 V (C). Above 36 V for one second at most. This tests U1. U36 shows only in step 19 | Stop |
 | **13** | 5 µH and 20 mohm in the lead (`T-LINE`), 9.5 V, 263 W: input does not swing | Shorter cable loop. The test has no reserve |
 | 14 | 11 A at the carrier output. T5000: 7 A, then 16.3 A for 1 ms. Bus above 18 V | T5000 stays at 100 W |
 | 16 | Stop loop open: J14 opens within 10 ms. **It is not a safety function** | |
-| **19** | Load dump and pulses at a laboratory, no damage | No car |
+| **19** | Load dump and pulses at a laboratory, no damage. TP7 goes low when the battery passes 36.5 to 39.6 V, that is U36 | No car |
 
 Then load the real firmware with your own key, see [First programming](../firmware/rk-pwr/README.md#first-programming). The key in the repository is public, so it is for the bench only.
 
@@ -278,9 +279,9 @@ Last, connect RK-CAR and do its steps 14 and 15. Value for a T5000: 19 V or more
 | 1 | Label of J1 is 105430-1102, tin | Replace it |
 | 3 | 1.79 V at TP13 and 1.20 V at TP14, both within 3 % | Stop |
 | 4 | All lights except LOCK. `i2cdetect` shows 0x27 and 0x28. Low level below 0.36 V | R165 and R174 on RK-CAR, 1.8 V |
-| 5 | Camera below 200 mA at 12 V | Coax, camera |
-| 6 | 10 ohm on one port: limit at 333 to 391 mA, other ports keep 12 V | Stop, no camera |
-| 7 | Lock at 3 Gbit/s, test picture, camera, **10 minutes with no error**. Then two, then all you have | Link rate, second coax, 12 V at the camera |
+| 5 | Limit 0.6 A at J1. Camera below 200 mA at 12 V | Coax, camera |
+| 6 | Limit 0.6 A at J1. 10 ohm on one port: the output limits at 333 to 391 mA, other ports keep 12 V | Stop, no camera |
+| 7 | Limit 1.2 A at J1, four cameras take 0.95 A (C). Lock at 3 Gbit/s, test picture, camera, **10 minutes with no error**. Then two, then all you have | Link rate, second coax, 12 V at the camera |
 | 8 | Delay from trigger to frame, recorded | As delivered the cameras do **not** follow the trigger |
 
 **Gate**
@@ -359,7 +360,7 @@ Then repeat RK-NET steps 12 to 14, and run the [self-test](../software/linux/REA
 
 ![C2: metal frame, printed walls and dome pulled apart](figures/c2-metal-and-print.jpg)
 
-**You need.** Step C2 in [order-stage-c.csv](../bom/order-stage-c.csv), the metal parts C2-01 to C2-15 from [frame/README.md](frame/README.md#parts-and-how-to-make-them), plates `T-02` to `T-05` and `C2-01` to `C2-07`. The two wooden bars from C1. Torque wrenches for 0.6 to 10 Nm. Section 11 names small parts that no list has yet. **Estimate:** 20 to 30 working days, 85 hours of printing, 2 to 4 weeks for metal parts.
+**You need.** Step C2 in [order-stage-c.csv](../bom/order-stage-c.csv), the metal parts C2-01 to C2-15 from [frame/README.md](frame/README.md#parts-and-how-to-make-them), plates `T-02` to `T-05` and `C2-01` to `C2-07`. The two wooden bars from C1. Torque wrenches for 0.6 to 10 Nm. **Estimate:** 20 to 30 working days, 85 hours of printing, 2 to 4 weeks for metal parts.
 
 **Safety.** Section 4, all rows. Never lift at walls, dome, lid or radar. After a crash, a fall or a pull on the sling the pod goes out of use.
 
@@ -374,11 +375,11 @@ Then repeat RK-NET steps 12 to 14, and run the [self-test](../software/linux/REA
 ### Assembly and tests before the car
 
 6. [Frame steps](frame/README.md#assembly) 1 to 6: lugs set on the rails (32 x M6, 8 Nm, thread lock, paint mark), heat block, fan plate, walls, posts, ring, camera posts, connector. **Heat paste on both ends of all nine posts** now, they stay in. Without it the boards run about 5 K hotter (C). The module does not show it.
-7. **Water test without boards**, frame step 7: lid and dome on, dry paper on the plate, watering can for 10 minutes from above and from all sides, no jet. Value: dry paper. *If not:* find the place with coloured water, seal, repeat. Then only dome and lid come off, walls and ring stay.
+7. **Water test without boards**, frame step 7: dry paper on the plate, lid on, six caps RK1-121 to RK1-123 with seals RK1-141 on the wells, then the dome. Watering can for 10 minutes from above and from all sides, no jet. Value: dry paper. *If not:* find the place with coloured water, seal, repeat. Then only dome, caps and lid come off, walls and ring stay.
 8. **Earth.** From the earth stud to each metal part 0.1 ohm or less. *If not:* clean the contact face, no anodised parts.
 9. Frame steps 8 and 9: the boards go in from above through the ring, a script has checked their ways (C). Pads, cables and cameras as in [manufacturing, section 6](../docs/manufacturing-and-test.md#6-assembly).
 10. **Power test with the lid open:** laboratory supply, temporary cooler with a fan on the module, both rear fans plugged in, a few minutes, radars unplugged. Six pictures, lidar, fix, no red light. *Something is missing:* repair it now, each opening of the lid costs a new seal.
-11. Lid with seal and gel, 22 screws crosswise, 2 Nm, again after 24 hours.
+11. Lid with seal and gel, 22 screws crosswise, 2 Nm, again after 24 hours. Then the six caps on the wells and the rest of frame step 10.
 12. Weigh it. Value: 18 kg or less. *If more:* the strength values do not hold.
 13. **Heat test on the bench,** first idle, then at the power limit, until stable. Watch `/rk1/thermal` and `/rk1/health`. Compare with [Heat](frame/README.md#heat). *More than 5 K above (P):* pads, paste, gel, fans.
 14. In a cool room stop one main fan: the power goes down by itself. Stop both: orderly shutdown within 2 minutes.
@@ -414,7 +415,7 @@ Then repeat RK-NET steps 12 to 14, and run the [self-test](../software/linux/REA
 
 1. Order from **released** drawings only. Today the [drawings](../mechanical/drawings/) are not released and hole patterns of some sensors are missing.
 2. [Incoming check](../docs/manufacturing-and-test.md#milled-and-formed-parts) of housing, lid and dome. *Outside the limits:* no boards go in.
-3. Assembly, all rows of [section 6](../docs/manufacturing-and-test.md#6-assembly), with leak test 1 a day after the lid.
+3. Assembly, all rows of [section 6](../docs/manufacturing-and-test.md#6-assembly), with leak test 1 a day after lid and well caps.
 4. [Pod tests](../docs/manufacturing-and-test.md#7-pod-tests) in the order of the [flow for one pod](../docs/manufacturing-and-test.md#2-flow-for-one-pod): insulation, first start, heat in a chamber at 45 °C, [burn-in](../docs/manufacturing-and-test.md#9-burn-in-and-end-of-line-test) of 24 hours with five restarts, vibration, leak test 2. The bus stays between 23.0 and 23.9 V all the time. A loose contact shows there first.
 5. [Calibration](../docs/manufacturing-and-test.md#8-calibration) with the pod warm. Then the end of line test on the car cable.
 6. Load, crash, drop and cable tests T1, T2, T4 and T5 of the [test table](../docs/compliance-and-safety.md#9-hazards-and-tests), with a dummy pod where the table allows it.
@@ -451,4 +452,5 @@ This repository has **no calibration program**. Tools and places for the results
 | A, C2 | Hole patterns of lidar, radars, antennas and cameras | Measure the bought parts |
 | C2, D | Foam cradle for transport and storage | Not designed. On the bench the two wooden bars of section 4 do. Before the first transport in a car design the cradle: it carries the body, the lugs hang free with 39 mm |
 | D | Vibration fixture is not designed | Design it during C2 |
+| C2 | The 26 screws M3 of the well caps and the mesh hold in threads cut in ASA. The bosses are too small for inserts: 2.05 to 2.9 mm of material from the middle of the hole at the caps, an M3 insert needs 3.6 mm (C) | Now: [hand tap and 0.2 Nm](frame/README.md#small-parts-that-differ-from-the-housing). At the next change of the walls: bigger bosses with inserts |
 | C1, C2 | The CAD is not released. Print and frame files belong to its state of 26 December 2026, 02:45 UTC | Before you order or print run [check_print.py](print/README.md#run-it-again-after-a-cad-change) and [c2_check.py](frame/README.md#run-it-again). They name every part that has changed |

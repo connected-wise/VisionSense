@@ -1,0 +1,68 @@
+Parts libraries of the boards RK-NET, RK-PWR and RK-NAV
+VisionSense RK1 roof kit
+
+This file is for the folders lib and src of rk-net, rk-pwr and rk-nav. RK-CAR
+and RK-CAM4 have their own files NOTICE and LICENSE.
+
+The three boards were designed in this project. Their libraries hold copies of
+symbols and footprints from two public libraries. The copies keep the names of the
+originals and the licence of their makers.
+
+1. KiCad libraries
+
+  Work:       kicad-symbols and kicad-footprints, version 10.0.5
+  Copyright:  Copyright (c) 2026 KiCad Community
+  Source:     https://kicad.github.io/symbols/
+              https://kicad.github.io/footprints/
+  License:    Creative Commons Attribution-ShareAlike 4.0 International
+              (CC BY-SA 4.0) with the exception below
+              https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+  Exception, copied from the licence text of the libraries: "To the extent
+  that the creation of electronic designs that use 'Licensed Material' can be
+  considered to be 'Adapted Material', then the copyright holder waives
+  article 3 of the license with respect to these designs and any generated
+  files which use data provided as part of the 'Licensed Material'."
+
+  So the boards are free of these terms, the copies in the library folders
+  are not.
+
+2. Antmicro hardware components
+
+  Work:       hardware-components
+  Copyright:  Copyright 2023 Antmicro
+  Source:     https://github.com/antmicro/hardware-components
+  Commit:     372d1883e5f820588213cee4fb3d2a49286a5b3b
+  License:    Apache License, Version 2.0. The full text is in
+              rk-car/LICENSE
+
+  Footprints: in rk-net ASP-184329-01, Choke_ACT1210D-TL00,
+  DHVQFN-14-1EP_2.5x3mm, L_Coilcraft-XFL4020,
+  Oscillator_SMD_ECS_2520MV_2.5x2mm, Resonator_SMD_Abracon_ABM8G_3.2x2.5mm,
+  SOIC-8_3.9x4.9x1.75mm_P1.27mm, Trans_PulseElectronics-HX5120NLT and
+  VSON-8_3x3x1mm_P0.65mm. In rk-pwr MP_Terminal_M5_SMD_7466005R and
+  MSOP-10_W3mm. In rk-nav L_Bourns-SRP3212A and L_Bourns-SRP4020TA.
+  Some symbols come from there too, for example KSZ9567STXI and
+  STM32G474CET6.
+
+  Antmicro did not make, review or approve these boards.
+
+3. Changed copies
+
+  rk-net TQFP-128_14x14mm_P0.4mm_paste-windows: footprint
+  TQFP-128_14x14mm_P0.4mm of Antmicro. The paste on the exposed pad is split
+  into windows.
+  rk-net ix_Industrial_Harting-09452812561: footprint
+  Ethernet_Jack_Harting-09452812561 of Antmicro. Pads are allowed in the area
+  of the body. Copper and holes are unchanged.
+  rk-nav SMA_Amphenol_132134_Vertical_model11: KiCad footprint
+  SMA_Amphenol_132134_Vertical. Only the name of the 3D model is changed.
+
+4. Made for this project
+
+  Footprints MountingHole_2.7mm_M2.5_Standoff, Cover_Land_55.6x1.2mm and
+  Septentrio_mosaic-G5_22.8x16.4mm. Symbols of the supply rails (PWR_...),
+  IX_Industrial_A_Jack, MCP251863, TXU0204BQAR and mosaic-G5-P3H. The pin
+  table of TXU0204BQAR follows the symbol of Antmicro.
+
+All copies come "as is", without warranties or conditions of any kind.

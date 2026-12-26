@@ -88,7 +88,7 @@ The last column needs all pads and the new parts of the board check. RK-CAR is l
 
 Standing in the sun. The smaller of plate limit and U11 limit counts, and 100 W for T5000 until the four tests named at the end of this page have passed.
 
-| Ambient (°C) | U11 without P14 (W) | U11 with P14 (W) | Plate (W) | **Allowed now, with P14 (W)** | T5000 later, if the test confirms the model (W) |
+| Ambient (°C) | U11 without P14 (W) | U11 with P14 (W) | Plate (W) | **Limit of plate and U11, with P14 (W)** | T5000 later, if the test confirms the model (W) |
 |---:|---:|---:|---:|---:|---:|
 | 35 | 128 | 160 | 232 / 268 | 90 / 100 | 130 |
 | 40 | 119 | 149 | 197 / 232 | 90 / 100 | 130 |
@@ -98,6 +98,8 @@ Standing in the sun. The smaller of plate limit and U11 limit counts, and 100 W 
 | 45, one main fan | 102 | 127 | 118 / 147 | 86 / 100 | 115 |
 | 50, one main fan | 93 | 116 | 89 / 118 | 86 / 100 | 115 |
 | 45, altitude 2000 m | 107 | 134 | 146 / 179 | 90 / 100 | 130 |
+
+**Full power ends at 49 / 48 °C, RK-CAR sets this.** The rows for 50 and 55 °C do not count RK-CAR and the drive. They are not a permission. The step to 55 °C with less power is not checked.
 
 **Second model for U11.** The board audit used a finer copper model with no shared code. It gives 146 °C as built and 129 °C with a pad on top, at 70 °C air and 5.7 W. Scaled to this air:
 

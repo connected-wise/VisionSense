@@ -413,7 +413,7 @@ same addresses and do **not** clash, because they are on different mux channels.
 | Camera control, native | 0x5D in the Sensing overlay for Thor, 0x1A in the Sensing datasheet | E. Read it from the camera you buy |
 | Camera EEPROM, native | 0x51 | E |
 
-The cameras answer at the same native addresses. The driver gives each one an alias. The plan is the one in [software-integration.md](../../docs/software-integration.md), section 4.1:
+The cameras answer at the same native addresses. The driver gives each one an alias. The device tree [rk-cam4.dtsi](../../software/linux/dt/rk-cam4.dtsi) uses the values for C0 to C5:
 
 | Camera | Board, link | Serializer | Camera control | EEPROM |
 |---|---|---|---|---|
@@ -730,9 +730,9 @@ Needed: bench supply with current limit, multimeter, 200 MHz oscilloscope, one c
    - **I2C levels.** Read a register of U7 in a loop at 100 kHz. Put the scope on pad 2 of R162 (SDA) and R163 (SCL) on RK-CAR, the module side of the mux. The low of the ACK bit and of the read data comes from U7. It must be below 0.36 V, the target is below 0.30 V. Repeat with a read from U9.
      At TP24 and TP25 the low that the module drives must be below 0.54 V. The rise time must be below 1 us, and below 0.3 us before you go to 400 kHz. If a low is too high, see section 8.
    - **Camera outputs.** The four jacks now carry 12 V, because the outputs are on after reset. Hold TP29 at GND: all four go to 0 V.
-5. **Camera power.** Set CONFIG of U9 to 0x20 (all off). Check for 0 V at J2, then fit one camera there. Set CONFIG to 0x21. Record the current at switch-on with a probe, then the ADC1 reading. Below 200 mA at 12 V is right for the baseline camera.
-6. **Short test, without a camera.** Put 10 ohm, 20 W across the centre and shield of a FAKRA lead on one port at a time. The output must limit at 333 to 391 mA, report overcurrent for that channel only, and the other three stay at 12 V. Repeat with a hard short.
-7. **Link and video.** Set 3 Gbit/s, reset the link, read the lock bit. Then run the pattern generator and prove the CSI-2 path. Then the camera. Read the error counters of the link and the capture driver for 10 minutes: zero errors. Then two cameras per port, then four.
+5. **Camera power.** Limit 0.6 A on J1. Set CONFIG of U9 to 0x20 (all off). Check for 0 V at J2, then fit one camera there. Set CONFIG to 0x21. Record the current at switch-on with a probe, then the ADC1 reading. Below 200 mA at 12 V is right for the baseline camera.
+6. **Short test, without a camera.** Limit 0.6 A: the board takes 0.14 A and the shorted output up to 0.39 A (C). Put 10 ohm, 20 W across the centre and shield of a FAKRA lead on one port at a time. The output must limit at 333 to 391 mA, report overcurrent for that channel only, and the other three stay at 12 V. Repeat with a hard short.
+7. **Link and video.** Limit 1.2 A, enough for four cameras (0.95 A, C). Set 3 Gbit/s, reset the link, read the lock bit. Then run the pattern generator and prove the CSI-2 path. Then the camera. Read the error counters of the link and the capture driver for 10 minutes: zero errors. Then two cameras per port, then four.
 8. **Frame sync.** Feed 30 Hz at J7. Compare J7 pin 1 with the serializer pin or with the frame start on CSI-2. Record delay and jitter on all links. Enter the delay in the time model.
 9. **Heat.** Run four cameras for one hour in the closed pod at the highest inside temperature. Measure the case of U7, U9, U4 and L1 to L4.
 10. **Second board.** Repeat 4 to 8 on J10 with C4 and C5. Then run both boards.
@@ -744,7 +744,7 @@ If a link does not lock: check the rate first (3 or 6 Gbit/s), then the coax wit
 
 These are checks by scripts on the design files. They replace no measurement. Command:
 
-`/opt/avkit/venv/bin/python scripts/build.py`
+`python3 scripts/build.py`
 
 It rebuilds the whole board from the untouched upstream files, runs all checks and writes the fabrication files. It takes about a minute. Results are in [build-report.json](build-report.json).
 
@@ -789,7 +789,7 @@ Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers, drill files and ord
 | 8 | D1 clamps at up to 24.4 V, above the ratings of U4, U5 and maybe U9. Accept because RK-PWR regulates the bus, or add a cut-off | Electronics |
 | 9 | Clearance of mated FAKRA plugs. Use the real model of the TE part | Mechanical |
 | 10 | RK-CAR: leave R390, R391, R171 and R392 off if the measured I2C low level is above 0.30 V | RK-CAR |
-| 11 | `docs/software-integration.md`: add 0x28 to the address table, add the rules for the FFC supplies and the CSI outputs of section 4, change C4 and C5 to rear wide and rear long range, remove C6. Channels 1 and 3 of the mux no longer reach RK-CAM4 | Software |
+| 11 | Software for this board: addresses 0x27 and 0x28, cameras C0 to C5, channels 0 and 2 of the mux | Done in the device tree and the driver in software/linux. Not tried on a board |
 | 12 | The LED and test point branch of the input before the fuse is a 0.187 mm track of 114 mm on an inner layer (from upstream). A short on it is only covered by the limiter on RK-PWR | Electronics, rev B |
 
 ## 16. Sources

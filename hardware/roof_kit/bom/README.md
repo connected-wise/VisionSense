@@ -16,13 +16,13 @@ Every list line has a `release` value. Buy only lines with `now`.
 
 | `release` | Meaning |
 |---|---|
-| `now` | Safe to order today. The code is clear, and no open question of the design can change the part |
+| `now` | Safe to order today. The code or the size is clear, and no open question of the design can change the part |
 | `ask first` | A question is open. It stands in `before_order`. The larger ones are also in the lists of questions below |
 | `with the board` | Buy together with the first board that needs it |
 | `wait` | Something must be finished first. See `before_order` |
 | `option` | Not needed in this plan. Quantity 0 |
 
-`state` tells how sure the order code is: seen in a search excerpt, taken from a drawing or data file of this repository, or not confirmed. When `maker` is `any`, `order_code` holds a size or a norm and not the code of a shop. No maker page was opened. Stock and lead time figures come from search excerpts of 2026-12-25 and 26, and the pages themselves can be older. Lead times of boards, assembly and machine shops are our estimate. The column `lead_source` says which is which. Look again on the day of the order.
+`state` tells how sure the order code is: seen in a search excerpt, taken from a drawing or data file of this repository, or not confirmed. When `maker` is `any` or a workshop, the size or norm stands in `order_code` or in `item`. No maker page was opened. Stock and lead time figures come from search excerpts of 2026-12-25 and 26, and the pages themselves can be older. Lead times of boards, assembly and machine shops are our estimate. The column `lead_source` says which is which. Look again on the day of the order.
 
 ## Order of buying
 
@@ -30,11 +30,11 @@ Every list line has a `release` value. Buy only lines with `now`.
 2. **Buy stage A**, lines `now`. The connector pair ASP-184329-01 and ASP-184330-01 is part of it. Mate it by hand and measure the 10 mm. Both big boards depend on it. Order the carrier only when the maker has answered about the camera driver (see below).
 3. **Buy the long lead parts** of the boards (next table).
 4. **RK-CAR and RK-NET in the same week**: five bare and two assembled of each. RK-CAR gets its first power without a module. Then the module, a T5000 at 100 W or less until the four tests in section 13 of the [system design](../docs/system-design.md) have passed. Steps 1 to 5 of the RK-NET bring-up (B1) run alone. Its 24 hour link test needs the running RK-CAR (B2) as the PCIe host.
-5. **Gate**: no other board before the link test of RK-NET has passed. Only RK-PWR may be pulled forward, because a new RK-NET would not change it.
+5. **Gate**: no other board before the link test of RK-NET has passed. Only RK-PWR may be pulled forward, because a new RK-NET would not change it. The link test is step 8 of the [bring-up of RK-NET](../electronics/rk-net/DESIGN.md). RK-CAR does not wait for it: the test needs a running RK-CAR.
 6. **RK-PWR** revision B. Then **RK-CAM4** (three assembled: two for the pod, one spare) and **RK-NAV**. The full order data stand in [electronics/ordering.md](../electronics/ordering.md).
-7. **C1**: filament, screws, glands, both halves of the car connector. Two aluminium tubes in place of the printed rails save 20 hours of printing. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
+7. **C1**: filament, screws, glands, both halves of the car connector. Two aluminium tubes in place of the printed rails save 20 hours of printing. They come cut and drilled to RK1-DR-07 sheet 3. With them C1 needs the T-bolts (`R-TBOLT`), rivet nuts M5 and M6 (`R-RIVET5`, `R-RIVET6`), the tool for them (`T-RIVTOOL`) and the sling (`R-SLING`). Bolts and sling are used again in C2, and one pack of rivet nuts of each size is enough for both. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
 8. **C2**: metal frame (`F-`), lid, rails and their screws, harness, car cable, pads, fans. Only after C1 has fitted.
-9. **D**: milled housing, formed dome, coated windows. Only after C2 has passed the heat, water and vibration checks.
+9. **D**: milled housing, formed dome, coated windows, sheet carriers of the radars, carrying grips with handles and shackles. C2 has no grips, and its radars stand on parts of the frame. Only after C2 has passed the heat, water and vibration checks.
 
 ### Long lead parts, buy first
 
@@ -65,6 +65,8 @@ Most small parts on the boards were not looked up one by one. Before each board 
 | What | Waits for |
 |---|---|
 | All bare boards and assembly | Mated connector pair, long lead parts in hand, answers of the board maker |
+| RK-CAR and RK-CAM4 in addition | The answer of the camera maker about the driver |
+| RK-CAM4, RK-NAV and more RK-NET in addition | Step 8 of the [bring-up of RK-NET](../electronics/rk-net/DESIGN.md), the 24 hour link test |
 | Nano-Fit plugs 105308-2210 and 105308-1212, gold contacts, RK-PWR J8, bare boards RK-NET, RK-PWR and RK-NAV | The hole pattern of 105310-2210. If it does not fit, RK-NET J7 and RK-NAV J1 get 2 x 6 ways, and RK-PWR J8 must get another number of ways |
 | Flash U7 of RK-NET | The Intel image, one MAC address for each board, and a shop that writes it |
 | Three more cameras and three more corner radars | The first ones work on the bench |

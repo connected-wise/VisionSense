@@ -204,12 +204,13 @@ What is not printed:
 1. Let the pieces lie for a day. Measure them (next chapter).
 2. Press in the inserts: 18 M4 from below into the foot, one or two M4 in each joint, 4 M5 on top for the dome posts. How: [settings.md](settings.md), "Screws and inserts".
 3. Cut the threads for the glands with a tap: M12x1.5 and M16x1.5. The holes are printed as core holes. Turn slowly, ASA gets soft when it is warm.
+   Cut the 24 threads of the caps of the camera wells and the 2 of the mesh with an M3 hand tap. The holes of 2.6 mm are 10 and 8 mm deep. Turn slowly and stop at the bottom. No thread lock on ASA. Tighten these screws by hand to 0.2 Nm (assumed, try it on a scrap piece with the same hole first), not to the 0.9 and 0.6 Nm of the metal pod. Stripped hole: fill it with epoxy and cut it again.
 4. Join the walls dry on the metal plate with the strip below. All 18 holes must meet their inserts. If not, stop and measure.
 5. Take them off. Roughen tongues and grooves with 120 grit, wipe with isopropyl alcohol. Silicone adhesive into groove and lap, push together, screws M4 x 16 with washer, 0.6 Nm. Let it cure flat on the metal plate with baking paper between. Time from the data sheet of the adhesive.
 6. Sand the foot flat on a glass plate with 240 grit. A groove runs along the outer edge of the foot so that water drips off there. Keep it free.
 7. Mount the ring of walls as in the [frame assembly](../frame/README.md#assembly), step 3. Lugs, heat block and fan plate are on the metal plate before. The metal ring needs a foam strip of 3 mm on the ledge. The walls stay on for good, the boards go in from above later.
-8. Dome: silicone in the laps, screws into the posts.
-9. **Water test before any board goes in.** Lid and dome on, dry paper inside, watering can for 10 minutes from above and from all sides. No hose, no jet: the walls are not made for it. How and what then: [Water](../frame/README.md#water). After it only dome and lid come off, not the walls.
+8. Lid on the ring, six caps RK1-121 to RK1-123 with seals RK1-141 on the wells, then the dome: silicone in the laps, screws into the posts. Four of the posts stand on the caps.
+9. **Water test before any board goes in.** Dry paper inside, lid, six caps with their seals and dome on as in step 8, watering can for 10 minutes from above and from all sides. No hose, no jet: the walls are not made for it. How and what then: [Water](../frame/README.md#water). After it only dome, caps and lid come off, not the walls. The caps go on again after the cameras and the lid.
 
 **Never lift C2 by the printed walls or the dome.** Hold it at the metal plate or at the rails. When the CAD has threads for carrying grips in the side walls, the script leaves them closed in C2. In C1 they are there to look at only.
 

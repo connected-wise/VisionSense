@@ -590,7 +590,7 @@ You need a supply with current limit, a multimeter, an oscilloscope with 200 MHz
 3. **Rails.** Compare TP2, TP11, TP13 and TP14 with section 8. On the oscilloscope +3V3 must rise first, +1V2 about 2 ms later, and TP15 must go high 58 ms after +1V2. If +1V2 comes before +2V5, stop.
 4. **Start level.** Lower the input to 6.5 V. All rails go off. Raise it. They return at 7.6 V or below.
 5. **Clocks.** Y3 must give 40 MHz ±25 ppm on the five CLK nets with clean edges. Measure with an active probe at the 33 ohm resistors.
-6. **On the carrier.** Check that R247 and R248 are fitted on RK-CAR. Mate the boards. Measure 12 V and 1.8 V on the carrier first, with the module removed. Then start the module. `lspci` must show an Intel device on PCIe C2 at 2.5 GT/s x1.
+6. **On the carrier.** Check that R247 and R248 are fitted on RK-CAR. Mate the boards. Measure 12 V and 1.8 V on the carrier first, with the module removed and the help wires of RK-CAR step 6 fitted (TP84 over 100 Ω to ground, TP86 over 1 kΩ to 3.3 V). Without them these rails are at 0 V. Switch off, remove the wires, then fit the module and start it. `lspci` must show an Intel device on PCIe C2 at 2.5 GT/s x1.
 7. **I210 flash.** U7 comes programmed. `lspci -nn` must show 8086:1533, and `ip link` shows the port with the igb driver and the MAC address on the label. If `lspci` shows 8086:1531, the flash is empty. Then write it in place. R26 is fitted for this. Try these in order. None was tried on this module:
    - `flashrom` lists the device 0x1531 for its programmer `nicintel_eeprom` (EX). A public tool for arm64 writes an empty flash through the FLA register over PCIe (EX).
    - The Intel tool. Reports say that it fails on an empty flash on arm64 (EX).
@@ -627,7 +627,7 @@ There is no microcontroller on this board. The device tree, drivers and services
 | RK-NAV | UART2 | | 921600 baud, 8N1 |
 | RK-PWR | UART5 | | |
 
-- Radar number and chip select follow the table in section 3.6. The software document proposed another map (R3 on SPI3 CS0, R4 on SPI3 CS1). For R1 to R4 numbering use this table: J6 pin pairs decide.
+- Radar number and chip select follow the table in section 3.6. spec.yaml and the device tree in software/linux use the same map.
 - The switch needs the register writes of section 3.4 after every reset, over I2C7. This is a requirement, not an option. The service `rk1-switch` in software/linux does them. Start the network services only after they are done and the links are up again.
 - Turn EEE off on the I210 at every start: `ethtool --set-eee <interface> eee off`.
 - Use the switch as a plain switch. Turn off ports 6 and 7 at start. Set the PTP mode of the switch over I2C.
@@ -698,7 +698,7 @@ python route.py
 | 5 | State of GPIO61 while the module starts | If the module pulls it up strongly, the switch stays in reset. R39 is 10k for this reason |
 | 6 | Which of GPIO57 and CAN2_DIN has a hardware time stamp, and if CAN2_DIN is an input at 1.8 V on a T4000, which has no CAN | The second PPS path is less exact without it. Both pins get the PPS, so no board change follows |
 | 7 | Space behind J2 for the plug | 35 mm to the pod wall |
-| 8 | Hole pattern in the CAD: `HOLES['RK-NET']` has M3 at (4, 146), (60, 146), (4, 78), (60, 78). The board has M2.5 at (3.3, 3.3), (60.7, 3.3), (3.1, 146.8), (60.9, 146.8) and H5 at (29.80, 63.21) | The boss positions in the pod are wrong until this is changed |
+| 8 | Hole pattern in the CAD | Done. The bosses of the pod stand at the holes of this board (`NET_X` and `NET_MID` in mechanical/pod/body.py) |
 | 9 | A ferrite bead in the core supply of the switch | The Microchip checklist recommends one (EX). The board has beads only on the analog 1.2 V |
 | 10 | SPI at more than 8 MHz | Depends on the receive delay setting of the module |
 | 11 | J7 and RK-NAV J1, 105310-2210: open the drawings of 105310 and 105308 and compare holes, peg and key (section 4, J7) | The key is confirmed by an excerpt, the hole pattern is not. The cable needs the natural plug 105308-2210 and gold terminals on both ends |
@@ -708,6 +708,6 @@ python route.py
 | 15 | HX5120NL (T1, T5) supply | One distributor marks HX5120NLT "not recommended for new designs", others list it as active (EX). Ask the maker |
 | 16 | Temperature range of the parts without a mark in section 1 | Only U1, Y1 to Y3, T1 and T5 were looked up |
 | 17 | Prove `rk1-switch` on the first board: the 21 writes, EEE off, and the same after a reset of the switch | The program was tested without a chip only. The board must not go into a vehicle without these writes |
-| 18 | Radar to chip select map in software-integration.md | It differs from section 3.6. The board decides |
+| 18 | Radar to chip select map | Done. spec.yaml, the device tree and section 3.6 agree |
 | 19 | Lead times, all from search excerpts of December 2026. **Buy these parts before you pay for the boards** | U10 to U14, MCP251863: 36 weeks at one distributor, 53 weeks in the shop of the maker. Y3, ECS-2520MVLC-400: no stock and 70 weeks for sister codes, 12 to 19 weeks for the 50 ppm version. U2, KSZ9567S: 5 to 20 weeks, out of stock at one large distributor. J7, 105310-2210: 16 weeks. Also check U1, J1, J2, T1 and T5. Any 40 MHz CMOS oscillator, 3.3 V, 2.5 x 2.0 mm, four pads, 25 ppm or better over -40 to 85 °C can replace Y3 |
 | 20 | Pull-ups of the module on I2C7 | Not known. R48 and R49 are fitted. With module pull-ups of 1k the chips must sink about 4.1 mA |

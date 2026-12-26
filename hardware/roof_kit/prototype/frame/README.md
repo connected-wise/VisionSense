@@ -58,7 +58,7 @@ No welding. All parts are bolted. Aluminium is EN AW-6082-T6 or 6061-T6 where no
 - **Do not anodise.** Leave the parts bare or let them be chromated (conductive). Anodised faces do not conduct, and the frame is the earth.
 - **The 32 threads M6 for the lugs carry all road loads, and they are short.** The core hole is 7 mm deep in a plate of 8 mm, the screw goes 5.9 mm in, about 5.1 mm of thread carry (C). Ask for milled threads. A tap has a tapered end of 1.5 mm or more and does not cut full thread down to 5.9 mm in this hole (M).
 - Check each M6 thread: a gauge or a screw must go in 6.2 mm by hand. Ask for three trial threads in a rest of the same plate, same tool, same set-up. Tighten them to 10 Nm. If one strips, do not use the plate. Never cut a thread twice.
-- Parts that stay as in the road pod: lid, cup, lidar posts, camera holders, windows, glands, membrane, connector, rails, levers, catch, liners of hooks and stops, steel caps and laminates of the toes, fans, boards, pads.
+- Parts that stay as in the road pod: lid, cup, lidar posts, camera holders, caps of the camera wells, windows, glands, membrane, connector, rails, levers, catch, liners of hooks and stops, steel caps and laminates of the toes, fans, boards, pads.
 
 ## Assembly
 
@@ -66,7 +66,7 @@ Torques are in the screw list on sheet 1 and in `c2_frame.py`. Medium thread loc
 
 **The frame stands on two bars.** The lugs reach 39 mm below the plate. Take two wooden bars 45 x 45 x 300 mm, cut from straight timber, and lay them across the car direction with their middle at x = -70 and x = 80. They touch only the bare plate, the lugs hang 6 mm above the bench (C). For screws from below move the bars to the edge of the bench so that this part hangs over it, or turn the frame over while it is still empty.
 
-The boards go in last. So the water test finds an empty box, and after it only the lid comes off again. Walls, posts and ring stay as they were tested.
+The boards go in last. So the water test finds an empty box, and after it only dome, well caps and lid come off again. Walls, posts and ring stay as they were tested.
 
 | Step | Work |
 |---:|---|
@@ -76,10 +76,10 @@ The boards go in last. So the water test finds an empty box, and after it only t
 | 4 | **Heat paste on both ends of all nine posts.** Posts and ring, 18 x M4 x 50, 2.5 Nm. Foam 3 mm lies between the ledge of the walls and the ring |
 | 5 | Camera posts from above through the open wells, M5 x 50, 4 Nm. All six can come out again from above when the lid is off (C) |
 | 6 | Holder of the connector from below, with 3 mm EPDM foam between sheet and wall. Connector, glands, membrane, windows. Close each gland with a piece of round rod |
-| 7 | **Water test**, see [Water](#water). Lid with its cord, 22 screws, dome on. Then only dome and lid come off |
+| 7 | **Water test**, see [Water](#water). Lid with its cord, 22 screws. Six caps RK1-121 to RK1-123 with seals RK1-141 on the wells, then the dome: four of its posts stand on the caps. After the test only dome, caps and lid come off |
 | 8 | **Boards, all from above through the ring** (C, ways in the table below): RK-PWR, RK-NET, RK-CAR, module, camera shelves, inside fan. Lid beside the pod, plugs, flat cables and the order of the screws as in steps 2 to 8 of the [mechanical assembly](../../mechanical/README.md#assembly). The gap pads are the same as in the housing, but P6, P7 and P8 are two layers of 2.5 mm, pressed to 3.8 mm |
 | 9 | Radars with their feet from outside, fans, cameras. The screws of the radar feet come from below: move the wooden bars so that this side of the pod hangs over the edge of the bench, and hold the other side down. Lay the camera cable C0 6 mm and C4 10 mm away from the posts of the side cameras. The model shows them in the way of the housing, there they would touch |
-| 10 | Lid on the ring with a new silicone cord, 22 x M4 x 12, 2 Nm. Then lidar, cup and dome as in the road pod |
+| 10 | Lid on the ring with a new silicone cord, 22 x M4 x 12, 2 Nm. **Then the six caps go on the wells again.** They come off before the lid and go on after it, because their corners stand over its edge (C). Then mesh, lidar, cup and dome as in the road pod. The mesh covers one screw of each front cap |
 
 | Board | Way in, seen from its place |
 |---|---|
@@ -102,6 +102,8 @@ The boards stand on bought spacers here, so some screws are longer. The spacers 
 | Camera shelves | 8 x M3, 10 mm, 5.5 mm wide, plain hole | 8 x M3 x 16, low head |
 | Inside fan | 4 x M4, 5 mm, 8 mm wide | 4 x M4 x 35 |
 
+**Screws in the printed walls: 24 of the well caps (M3 x 10) and 2 of the mesh (M3 x 6).** They go into threads cut in ASA, there is no room for inserts. Cut the threads with an M3 hand tap before the walls go on the plate, see [Put C2 together](../print/README.md#put-c2-together). No thread lock on ASA. Tighten by hand to 0.2 Nm (assumed, try it on a scrap piece with the same hole first), not to the 0.9 and 0.6 Nm of the metal pod. Stripped hole: fill it with epoxy and cut it again.
+
 ### Paste and paint
 
 The posts carry heat from the plate to the lid. Dry joints cost 5 K, no posts would cost 22 K in the air of the box (C). So paste is a must.
@@ -121,7 +123,7 @@ The plate has no hole into the closed space, except the 18 screws of the walls. 
 
 What it can take: rain on a parked car. What it cannot take: a jet, spray from the road, standing under water. There is no IP value.
 
-**Test, step 7 of the assembly.** The box is closed and has no boards in it. Dry paper on the plate. Pour with a watering can for 10 minutes, from above and from all sides. No hose, no jet. Take off dome and lid. The paper must be dry. If it is not, find the place with coloured water, seal it and repeat. After the test walls, posts and ring stay on. Only the lid gets a new cord.
+**Test, step 7 of the assembly.** The box has no boards in it. Dry paper on the plate. Close it: lid, six caps RK1-121 to RK1-123 with seals RK1-141 on the wells, then the dome. Without the caps the water runs through the wells into the box. Pour with a watering can for 10 minutes, from above and from all sides. No hose, no jet. Take off dome, caps and lid. The paper must be dry. If it is not, find the place with coloured water, seal it and repeat. After the test walls, posts and ring stay on. Only the lid gets a new cord.
 
 ## Where the printed walls meet the frame
 

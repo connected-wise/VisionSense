@@ -3,6 +3,7 @@
 """Check the built device trees of RK-CAR against the board facts.
 
 check_dt.py --spec spec.yaml --pins module-pins.csv --build OUT --test-build OUT/test
+            --gpio-header T264_DTS/include/kernel-t264/dt-bindings/gpio/tegra264-gpio.h
 
 The release build is checked for the parts that do not need open pins. The test
 build has made-up lines on the open pins, so it proves the structure of every
@@ -444,8 +445,7 @@ def main():
     ap.add_argument("--pins", required=True)
     ap.add_argument("--build", required=True)
     ap.add_argument("--test-build", required=True)
-    ap.add_argument("--gpio-header", default="/opt/avkit/nv/t264-public-dts/"
-                    "include/kernel-t264/dt-bindings/gpio/tegra264-gpio.h")
+    ap.add_argument("--gpio-header", required=True)
     a = ap.parse_args()
     load_ports(a.gpio_header)
     facts = {"spec": yaml.safe_load(open(a.spec)),

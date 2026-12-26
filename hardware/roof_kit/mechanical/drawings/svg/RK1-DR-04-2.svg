@@ -249,7 +249,7 @@ text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</s
 <text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
 <text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-102</text>
 <text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
-<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 058bc83f</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 53e11a9d</text>
 <text x="122.65" y="30" font-size="3.1" fill="#111111" text-anchor="middle">pedestal 98</text>
 <text x="136.57" y="36.5" font-size="3.1" fill="#111111" text-anchor="middle">42.29</text>
 <text x="39.5" y="160.28" font-size="3.1" fill="#111111" transform="rotate(-90 39.5 160.28)" text-anchor="middle">pedestal 84</text>

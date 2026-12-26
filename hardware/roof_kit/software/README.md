@@ -166,10 +166,10 @@ When the ignition goes off:
 
 1. RK-PWR reports the stop. `power_node` publishes `power/shutdown_request`.
 2. The recorder closes its files and publishes `active: false`.
-3. After that, or after `shutdown_grace` (15 s), `power_node` tells RK-PWR and runs `poweroff_command`.
+3. After that, or after `shutdown_grace` (15 s), `power_node` tells RK-PWR and runs `poweroff_command`. The command needs a polkit rule for this user (action `org.freedesktop.login1.power-off`), see [the rule](linux/README.md#right-to-switch-off). Without it `rk1-powerd` switches the computer off 20 s later.
 4. If ROS fails to do this, `rk1-powerd` does it. RK-PWR cuts the power after its own limit in any case.
 
-If the ignition comes back before step 3, the stop is cancelled and the recording goes on in a new folder.
+RK-PWR reports the stop 60 s after the ignition went off. If the ignition comes back before that, nothing happens and the recording goes on. **If the ignition comes back while RK-PWR stops, the kit ends the stop, stays off for at least 10 s and starts again by itself. The recording does not go on.** Start it again by hand, or start the kit with a profile and `record_now:=true`, for example `record:=sensors record_now:=true`.
 
 **Motion.** RK-PWR gives the permission to move only while its stop loop is closed. The diagnostics of `rk_pwr` show the loop as closed, open, or open and never seen closed since the start. The last one can mean a missing plug.
 
@@ -275,7 +275,7 @@ Use one worker, because the launch tests measure rates.
 
 | Package | Tests |
 |---|---|
-| `rk1_hw` | Clock conversion, change of the time base, message conversion, RMC and leap seconds, shutdown sequence, link with a late answer to the question for the time. Both nodes against the simulated boards: telemetry, commands, lost answers, lost and damaged frames, pulled plug, silent board, restart, firmware with another protocol, orderly shutdown, stop by a power limit, stop loop, service hold, inside fan. `power_node` behind the real `rk1-powerd` program with replaced system calls. The tool `service.py` of the firmware against the simulated RK-PWR over UART and CAN frames |
+| `rk1_hw` | Clock conversion, change of the time base, message conversion, RMC and leap seconds, shutdown sequence, link with a late answer to the question for the time. Both nodes against the simulated boards: telemetry, commands, lost answers, lost and damaged frames, pulled plug, silent board, restart, the sign of life for RK-NAV, firmware with another protocol, orderly shutdown, stop by a power limit, stop loop, service hold, inside fan. `power_node` behind the real `rk1-powerd` program with replaced system calls. The tool `service.py` of the firmware against the simulated RK-PWR over UART and CAN frames |
 | `rk1_camera` | Buffer clocks, trigger matching, counters, image conversion, calibration. The V4L2 code against a played driver. The node with lost, missed and damaged frames, and with fewer images while it runs. Six pairs of nodes with a host clock that is off by 20 ms, by one trigger period or by an hour, with a late fix, and with free running cameras |
 | `rk1_radar` | Checks of clouds and stamps, state of CAN interfaces from a copied sysfs, the node with silent and wrong sensors |
 | `rk1_bringup` | Health logic, configuration, the whole kit simulated with topics, types, rates, frames, QoS and transforms, a killed node, recordings, a recorder that waits for the clocks and one with a hot drive, the heat rule of the lidar with a stand-in for its driver, a guard that dies and a lidar that somebody switches off, launch files of both sensor drivers and of the bridge, missing drivers |
@@ -283,10 +283,10 @@ Use one worker, because the launch tests measure rates.
 Result of the last run on the test PC (Ubuntu, ROS 2 Jazzy from a conda channel, not the packages of Ubuntu 24.04):
 
 ```text
-Summary: 206 tests, 0 errors, 0 failures, 0 skipped
+Summary: 208 tests, 0 errors, 0 failures, 1 skipped
 ```
 
-`colcon` counts the 22 test programs in addition to the 184 test cases. The packages ran one after the other, without a repeat. `rk1_msgs` has no tests. `test_clock_shift` ran 30 times in addition, on two cores, on one core and beside a busy loop, and passed each time. The tests need free disk space of about 1 GB, which they give back.
+`colcon` counts the 22 test programs in addition to the 186 test cases. The packages ran one after the other. `rk1_msgs` has no tests. The skipped test needs `ouster_sensor_msgs`, which was not installed for this run. It passed in an earlier run. `test_clock_shift` failed once, because a node did not end (see [the known fault](#known-fault-a-node-that-does-not-end)), and passed when `rk1_camera` ran again. The tests need free disk space of about 1 GB, which they give back.
 
 ## Not tried
 
@@ -302,6 +302,6 @@ Summary: 206 tests, 0 errors, 0 failures, 0 skipped
 
 ## Known fault: a node that does not end
 
-Now and then a node does not stop after Ctrl-C. The launch system kills it after 15 s. A debugger showed the process in a busy loop in `DomainParticipant::set_listener` of Fast DDS 2.14.7, called by `rmw_fastrtps` while it destroys the node. A stress test with six small publishers that stop at the same time had 2 such cases in 312 stops. The fault is outside of these packages. No recording is lost, because the recorder closes the bag before that point.
+Now and then a node does not stop after Ctrl-C. The launch system kills it after 15 s. A debugger showed the process in a busy loop in `DomainParticipant::set_listener` of Fast DDS 2.14.7, called by `rmw_fastrtps` while it destroys the node. A stress test with six small publishers that stop at the same time had 2 such cases in 312 stops. `test_clock_shift` stops 12 nodes at the same time. It failed in 5 of 50 runs, each time only because one node did not end. The debugger was on two of these nodes and showed the same loop. The fault is outside of these packages. No recording is lost, because the recorder closes the bag before that point.
 
 The launch tests check the exit codes strictly, so this fault can fail a test. `--retest-until-pass 2` repeats such a test.

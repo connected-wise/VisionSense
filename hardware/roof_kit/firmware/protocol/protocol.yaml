@@ -466,7 +466,7 @@ messages:
     dir: down
     rate: {uart: 1}
     can: never
-    text: Heartbeat of the host, for both boards. RK-NAV uses only state and flags
+    text: Heartbeat of the host, for both boards. RK-NAV uses only state
     fields:
       - [state, u8, "", "enum host_state"]
       - [flags, u8, "", "bits host_flags"]

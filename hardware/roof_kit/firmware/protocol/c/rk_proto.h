@@ -1917,7 +1917,7 @@ static inline int rkp_pwr_limit_decode(rkp_pwr_limit_t *m, const uint8_t *buf, s
     return RKP_OK;
 }
 
-/* 0x50 HOST_STATE, down. Heartbeat of the host, for both boards. RK-NAV uses only state and flags */
+/* 0x50 HOST_STATE, down. Heartbeat of the host, for both boards. RK-NAV uses only state */
 #define RKP_HOST_STATE_SIZE 12u
 typedef struct {
     uint8_t state; /* enum host_state */

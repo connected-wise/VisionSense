@@ -5,7 +5,7 @@
 The switch, the machine and the clocks are models in this file. They show that
 the logic fits the documents. They do not show that the documents are right.
 RK1_DTB names a board tree with all pins filled, for example the one that
-"make -C dt check" leaves in dt/out/test.
+"make -C dt check" leaves in dt/out/test. KERNEL names the kernel source.
 """
 import configparser
 import contextlib
@@ -133,11 +133,10 @@ class Switch(unittest.TestCase):
             self.assertEqual(chip.value(n << 12 | 0xb04, 1), 1)
 
     def test_errata_are_those_of_the_kernel(self):
-        src = os.environ.get('KERNEL', '/opt/avkit/nv/linux-noble')
-        path = f'{src}/drivers/net/phy/micrel.c'
-        if not os.path.exists(path):
-            self.skipTest('no kernel source')
-        with open(path, encoding='utf-8') as f:
+        src = os.environ.get('KERNEL')          # "make check" passes it on
+        if not src:
+            self.skipTest('KERNEL does not name the folder of the kernel source')
+        with open(f'{src}/drivers/net/phy/micrel.c', encoding='utf-8') as f:
             body = f.read().split('ksz9477_errata_writes[] = {')[1].split('};')[0]
         kernel = [tuple(int(x, 16) for x in m) for m in re.findall(r'\{(0x\w+), (0x\w+), (0x\w+)\}', body)]
         self.assertEqual(kernel, list(switch.ERRATA))
@@ -616,7 +615,8 @@ class SelfTest(unittest.TestCase):
             ('power_board', 'FAIL', 'service hold, 100 min left', frames('/dev/rk_pwr', 0, p.PwrState(state=6, timer=6010))),
             ('power_board', 'SKIP', 'ROS', lambda k: k.busy.add('/dev/rk_pwr')),
             ('nav_board', 'FAIL', 'IMU messages', lambda k: k.frames['/dev/rk_nav'].__delitem__(slice(100, None))),
-            ('nav_board', 'FAIL', 'PPS_MISSING', frames('/dev/rk_nav', 0, p.Heartbeat(faults=32))),
+            ('nav_board', 'FAIL', 'faults: PPS_MISSING', frames('/dev/rk_nav', 0, p.Heartbeat(faults=32))),
+            ('nav_board', 'FAIL', 'faults: PPS_MISSING', frames('/dev/rk_nav', 0, p.Heartbeat(faults=32 | 1 << 17))),
             ('disk', 'FAIL', 'x2', lambda k: k.put('/sys/class/nvme/nvme0/device/current_link_width', 2)),
             ('disk', 'FAIL', 'no disk', lambda k: self.drop('/sys/class/nvme/nvme0')),
             ('tpm', 'FAIL', '0x2E', lambda k: self.drop('/dev/tpmrm0')),
@@ -661,6 +661,13 @@ class SelfTest(unittest.TestCase):
                     finally:
                         self.dir = old
 
+    def test_nav_board_misses_the_host(self):
+        """Only the ROS node talks to RK-NAV. Without it the board reports HOST_SILENT, and that is no fault of the board."""
+        self.kit.frames['/dev/rk_nav'][0] = p.Heartbeat(faults=int(p.NavFaults.HOST_SILENT))
+        results, _ = self.run_it()
+        self.assertEqual(results['nav_board'][0], 'PASS', results['nav_board'])
+        self.assertNotIn('HOST_SILENT', results['nav_board'][1])
+
     def test_leap_list(self):
         for day, word in ((0, 'ends in 100 days'), (101, 'has ended')):
             self.kit.clock = 1814140800 - (100 - day) * 86400
@@ -692,7 +699,7 @@ class Install(unittest.TestCase):
         kernel = os.uname().release
         for name, code in {
                 'systemctl': f'echo "$@" >>{self.dir.name}/calls; case $1 in is-enabled) grep -qx "$3" {self.dir.name}/enabled;; cat) ! grep -qx "$2" {self.dir.name}/gone;; esac',
-                'udevadm': 'true', 'depmod': 'true', 'apt-get': f'echo apt-get >>{self.dir.name}/calls',
+                'udevadm': 'true', 'depmod': 'true', 'apt-get': f'echo apt-get $1 >>{self.dir.name}/calls; ! grep -qx "$1" {self.dir.name}/offline',
                 'modinfo': 'cat $(dirname $3)/kernel',
                 'ip': 'echo "2: enP1p1s0    inet 10.1.2.3/24 brd 10.1.2.255 scope global enP1p1s0"'}.items():
             with open(f'{self.bin}/{name}', 'w', encoding='ascii') as f:
@@ -700,6 +707,7 @@ class Install(unittest.TestCase):
             os.chmod(f'{self.bin}/{name}', 0o755)
         self.put('/../enabled', ''.join(f'{s}.service\n' for s in self.enabled))
         self.put('/../gone', '')
+        self.put('/../offline', '')
         self.put('/etc/nv_tegra_release', '# R39 (release), REVISION: 2.0\n')
         self.put('/proc/device-tree/compatible', 'rk1,rk-car\n')
         self.put('/../ko/kernel', f'{kernel} SMP preempt\n')
@@ -794,7 +802,8 @@ class Install(unittest.TestCase):
     def test_services_and_modules(self):
         self.run_it('--modules', f'{self.dir.name}/ko', live=True)
         calls = self.calls()
-        self.assertLess(calls.index('is-enabled --quiet chrony.service'), calls.index('apt-get'))
+        self.assertLess(calls.index('is-enabled --quiet chrony.service'), calls.index('apt-get update'))
+        self.assertLess(calls.index('apt-get update'), calls.index('apt-get install'))
         self.assertIn('disable --now chrony.service', calls)
         self.assertEqual(calls[-1], 'start --no-block rk1-powerd.service')
         self.assertEqual(self.text('/var/lib/rk1/disabled'), 'chrony\nnvfancontrol\n')
@@ -807,6 +816,36 @@ class Install(unittest.TestCase):
         text = self.run_it('--remove', live=True)
         self.assertIn('On again: chrony nvfancontrol.', text)
         self.assertEqual([c for c in self.calls() if c.startswith('enable')], ['enable chrony.service', 'enable nvfancontrol.service'])
+        self.assertEqual(self.files(), self.before)
+
+    def test_no_network(self):
+        """apt-get fails. RK-PWR must get its host all the same, and nobody may miss that packages are missing."""
+        self.put('/../offline', 'update\ninstall\n')
+        text = self.run_it('--modules', f'{self.dir.name}/ko', live=True, code=1)
+        self.assertIn('packages are missing', text)
+        self.assertNotIn('Restart the kit', text)
+        calls = self.calls()
+        self.assertIn('apt-get install', calls)
+        self.assertEqual(calls[-1], 'start --no-block rk1-powerd.service')
+        want = {os.path.relpath(f, ROOT) for f in glob.glob(f'{ROOT}/**', recursive=True) if os.path.isfile(f) and not f.endswith('.pyc')}
+        self.assertEqual(want - self.files(), set())
+        self.assertEqual(self.text('/var/lib/rk1/disabled'), 'chrony\nnvfancontrol\n')
+        self.assertNotIn('missing', self.run_it('--no-packages', live=True))
+        self.assertFalse([c for c in self.calls() if c.startswith('apt-get')])
+        self.put('/../offline', 'update\n')        # everything is there already: apt-get needs no network
+        self.assertIn('Restart the kit', self.run_it(live=True))
+        self.put('/../offline', '')
+        self.assertIn('Restart the kit', self.run_it(live=True))
+
+    def test_copy_without_the_protocol(self):
+        """Only software/linux is on the USB stick. The dry run on the PC must find that."""
+        shutil.copytree(HOST, f'{self.dir.name}/stick/software/linux/host', ignore=shutil.ignore_patterns('__pycache__'))
+        script = f'{self.dir.name}/stick/software/linux/host/install.sh'
+        for words in (['--dry-run'], []):
+            r = subprocess.run([script, '--root', self.root, *words], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn('Copy the whole folder roof_kit', r.stdout)
+            self.assertNotIn('would run', r.stdout)
         self.assertEqual(self.files(), self.before)
 
     def test_clock_service_that_apt_replaced(self):

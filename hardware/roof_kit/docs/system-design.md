@@ -66,7 +66,7 @@ The [installation guide](installation-guide.md) has the details. Off the car the
 | Person found by lidar / long range cameras / wide cameras | 68 / 152 / 40 m | CALC, detection limits assumed |
 | Heading from the two antennas, car standing, open sky | 0.64 degrees rms | scaled from a value for 1 m, EST. The lidar hides part of the sky, section 7 |
 | Ambient for full module power, in the sun | -20 to 45 °C, T5000 at 100 W | CALC |
-| Ambient with lower power / storage | up to 55 °C / -40 to 85 °C | target |
+| Ambient with lower power / storage | up to 55 °C / -40 to 85 °C | target, not checked |
 | Speed | 130 km/h, strength calculated for 160 km/h | CALC |
 | Sealing of the space with the boards | IP67 | target, not tested |
 
@@ -345,5 +345,6 @@ The procedures belong in the [test plan](manufacturing-and-test.md).
 | Time limit of the radars | Raise it to 10 ms, or keep 5 ms and measure |
 | Heading | Are 0.64 degrees standing enough? |
 | Parts WGI210IT, HX5120NLT and EEHZU1E102UP | Buy for the first two boards before the proof, or choose others |
+| Licence of the files without one | Mechanics, print files, documents and three boards state no licence, see [Licences](../README.md#licences). Choose one before others use the files |
 
 All documents are listed in the [README](../README.md).

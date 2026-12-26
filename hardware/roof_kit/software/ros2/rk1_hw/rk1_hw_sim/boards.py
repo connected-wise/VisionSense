@@ -573,6 +573,8 @@ class NavBoard(Board):
     BOARD = p.Board.NAV
     HW_REV = 65
     TRIGGER_WIDTH = 1000
+    HOST_ALIVE = 5.0        # s, HOST_LIMIT_MS of the firmware
+    HOST_SILENT = 60.0      # s, delay of the fault HOST_SILENT in the firmware
 
     def __init__(self, link, state=p.TimeState.LOCKED, on_trigger=None, shift=0.0):
         self.time_state = state
@@ -589,6 +591,8 @@ class NavBoard(Board):
         self.skip_edges = 0
         self.on_trigger = on_trigger        # (frame number, time of the real edge on the clock of this computer in s)
         self.rtcm = bytearray()
+        self.host = None                    # last HOST_STATE
+        self.host_time = time.monotonic()   # of the last HOST_STATE, or of the start
         super().__init__(link)
         self.every(0.005, self.imu)
         self.every(0.05, self.gnss)
@@ -596,7 +600,9 @@ class NavBoard(Board):
         self.every(0.001, self.edges)
 
     def faults(self):
-        return self.nav_faults
+        limit = self.HOST_SILENT + (self.HOST_ALIVE if self.host else 0)
+        silent = time.monotonic() - self.host_time > limit
+        return self.nav_faults | (p.NavFaults.HOST_SILENT if silent else p.NavFaults(0))
 
     def now(self):
         if self.time_state == p.TimeState.LOCKED:
@@ -694,6 +700,8 @@ class NavBoard(Board):
     def other(self, message):
         if isinstance(message, p.Rtcm):
             self.rtcm += message.data
+        elif message.ID == 0x50:    # HOST_STATE
+            self.host, self.host_time = message, time.monotonic()
 
     def command(self, m, link):
         if isinstance(m, p.TrigSet):

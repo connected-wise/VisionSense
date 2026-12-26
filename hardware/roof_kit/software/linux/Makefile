@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-#   make check      everything that can be checked without a kit
+#   make check      everything that can be checked without a kit. It needs three
+#                   folders: T264_DTS, TEGRA_DTS and KERNEL, see README.md
 #   make modules    kernel modules for arm64, see drivers/Makefile for the paths
 # All results go to OUT, nothing else is written.
 OUT ?= $(CURDIR)/build

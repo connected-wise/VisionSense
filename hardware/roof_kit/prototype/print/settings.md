@@ -196,7 +196,7 @@ Search excerpts give 0.2 to 0.3 mm for sliding parts and 0.4 mm and more for lar
 ### Screws and inserts
 
 <!-- table threads -->
-| Thread | Free hole | Self cut hole, C1 only | Insert | Hole for the insert | Depth of the hole | Smallest boss | Torque (Nm) | Clamp force (N) |
+| Thread | Free hole | Self cut hole, C1, in C2 only well caps and mesh | Insert | Hole for the insert | Depth of the hole | Smallest boss | Torque (Nm) | Clamp force (N) |
 |---|---:|---:|---|---:|---:|---:|---:|---:|
 | M2 | 2.6 | 1.7 |  |  |  |  |  |  |
 | M2.5 | 3.1 | 2.15 |  |  |  |  |  |  |
@@ -214,6 +214,7 @@ Sizes in mm. Insert, hole and smallest wall come from the table of the insert ma
 - The screw must pull the insert against the plastic from behind or press the parts together. It must never pull the insert out of its hole in a part with load.
 - The fan shroud drawing has 6 mm long M4 inserts. The bought ones are 8.1 mm long. The hole must be 9.1 mm deep.
 - No insert for M2.5 is listed because no hole size was found. Use a nut or, in C1, the self cut hole.
+- The walls of C2 have 26 self cut holes M3: 24 for the well caps, 2 for the mesh. There is no room for inserts. Cut these threads with a hand tap and tighten to 0.2 Nm only (assumed), see [Put C2 together](README.md#put-c2-together), step 3.
 
 ### Shape limits
 

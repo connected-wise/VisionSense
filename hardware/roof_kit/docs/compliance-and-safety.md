@@ -39,7 +39,7 @@ The pod records and computes sensor data. It is for professional teams with a tr
 |---|---|
 | Speed | 130 km/h, or the lower limit of car or bars. Loads are calculated to 160 km/h |
 | Speed where people can step on the road | 65 km/h for tests of automated functions (advice, calculated) |
-| Air | -20 to +45 °C at full module power, to +55 °C with less. Storage -40 to +85 °C |
+| Air | -20 to +45 °C at full module power (calculated). With less power to +55 °C (target, not checked). Storage -40 to +85 °C (target) |
 | Car | 12 V, minus on the body. Crossbars **600 to 940 mm** apart, rated for 65 kg or more. Way of the cable to the battery 6.0 m at most |
 | Switch off | Ignition wire or off switch fitted. Without both the pod runs until the battery is at 11.5 V (our choice, the owner decides) |
 | Module | 100 W or less. The [system design](system-design.md#13-limits), section 13, names the four tests and the two changes that a T5000 needs for more |

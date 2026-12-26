@@ -23,7 +23,7 @@ The lists in [bom](../bom/README.md) follow these stages.
 1. Incoming checks
 2. Board tests, programming, serial numbers
 3. Bench test of the board set with all sensors and the real inside cables
-4. Assembly up to the lid with the gel gap measured, leak test 1
+4. Assembly up to the lid and the well caps, with the gel gap measured, leak test 1
 5. Fans, radars, antennas, lidar, dome
 6. Insulation test, first start in the pod
 7. Heat test at full load, burn-in
@@ -108,12 +108,12 @@ Full list: [RK-CAR](../electronics/rk-car/DESIGN.md), section 14. Steps 1 to 9 r
 |---|---|---|---|
 | 23.5 V, limit 0.5 A | +5V_AON 4.99 V, +3V3_AON 3.33 V, input below 50 mA (assumed), all other rails 0 V | Short or wrong part at the converter of this rail | all |
 | Start chain | PWR_BTN low about 3 s after power-on, for 0.07 to 0.19 s, again after each interruption | Timer parts of the start circuit | all |
-| Supplies with help wires | SYS_VIN_HV 15.9 V, then all other rails | R41, R251, then the converter | all |
-| Load step on SYS_VIN_HV | T4000: 5.7 A, then 12.6 A for 1 ms, above 15.5 V. T5000: 8.2 A, then 20.8 A, above 14.5 V | Loop parts of U11, no module on this board | all |
+| Supplies with help wires, limit 8 A, the start takes about 6 A for a moment (C) | SYS_VIN_HV 15.9 V, then all other rails | R41, R251, then the converter | all |
+| Load step on SYS_VIN_HV, limit 10 A for T4000, 16 A for T5000 | T4000: 5.7 A, then 12.6 A for 1 ms, above 15.5 V. T5000: 8.2 A, then 20.8 A, above 14.5 V | Loop parts of U11, no module on this board | all |
 | **Loss of U11** with pads P1 and P14 on metal, 20 minutes | Below 3 W at 5.7 A, case below 110 °C | The limit of 100 W stays or goes down. A pass alone does not lift it, see the [heat test](#heat-test) | first |
 | Over-voltage switch | Off at 24.5 to 26.5 V, back at 23.3 to 25.5 V. Never above 26.5 V | Divider of the switch | all |
 | Off state | VIN_PWR_ON below 0.3 V, also at 60 °C. SYS_VIN_HV below 100 mV after 5 s | R24, discharge transistor | all, 60 °C first |
-| Module start, limit 5 A | TP85 above 2.0 V, console text at 115200 baud | Compare the timing with the design guide of the module | all |
+| Module start, limit 8 A | TP85 above 2.0 V, console text at 115200 baud | Compare the timing with the design guide of the module | all |
 | Interfaces | Drive x4, I210 x1, uplink 10 Gbit/s, all I2C addresses | Solder joints at J1, J13, J18 | all |
 | **Peak of the T5000 with RK-PWR in front,** step 14 | At 9.5, 10.5, 12 and 13.5 V: 19 V or more at J2, no restart | More bus capacitance on RK-PWR, or a limit for the module | first |
 | Uplink noise | 10 minutes of traffic while the drive writes, no new errors | Compare without drive traffic | first |
@@ -144,17 +144,17 @@ Full list: [RK-PWR](../electronics/rk-pwr/DESIGN.md), section 11. **No computer 
 | 12 V, limit 0.1 A | VPROT 11.9 V, +5VSB 4.9 to 5.1, +3V3 3.25 to 3.35, below 10 mA | Front end or standby converter | all |
 | -12 V, limit 0.1 A | Below 10 mA, VPROT 0 V | Transistors of the front end | all |
 | Start input PB9 | 3.1 to 3.2 V. At 70 °C above 2.6 V | Leaking diode at J11 pin 7 | all, 70 °C first |
-| Main bus | 23.0 to 23.9 V, +12V 11.8 to 12.2 V | Stop | all |
+| Main bus, 12 V from a supply that can give 8 A, limit 8 A, scope on VIN_PWR and bus | The bus starts **once**, VIN_PWR stays below 45 V. 23.0 to 23.9 V, +12V 11.8 to 12.2 V | Stop, see the restart test below | all |
 | Load 2, 5, 10, 12.8 A at 12 and 9.5 V | Phases within 0.3 A of each other | Current sensing of one phase | all |
 | **Restart into a charged bus** | 13 V, 5 W, EN_UVLO low for 2 ms, then with 60 W: VIN_PWR below 45 V | Stop. A change of the circuit is needed | first |
-| Over-voltage | OVP between 24.1 and 25.3 V. Battery cut: runs at 35 V, stops at 36.5 to 39.6 V, VPROT 38 V at most | Divider of this comparator | all |
+| Over-voltage | OVP between 24.1 and 25.3 V. Battery raised slowly: runs at 34 V, stops at 34.9 to 37.7 V (C), VPROT 38 V at most. This tests U1, not U36 | Divider of the comparator, or U1 | all |
 | **Battery cable** | 5 µH and 20 mΩ in series, 9.5 V, 263 W: input does not swing. There is no reserve | Lower the 4 µH rule for the car cable | first |
 | Computer output J2, RK-PWR alone with an electronic load, step 14 | 11 A. T5000: 7 A, then 16.3 A for 1 ms at 9.5 and 10.5 V, **bus above 18 V**, no restart. The test with RK-CAR behind it is stricter, see RK-CAR | T5000 stays at 100 W | all at 11 A, peak first |
 | Other outputs | Limits: lidar 2.14 A, radar 1.09 A, cameras 2.64 A, fan 1.09 A. Each fault flag works | Switch of this output | all |
 | Stop loop | J14 opens within 10 ms | Relay circuit. It is no safety function | all |
 | Off current | About 1.1 mA, 5 mA at most | Firmware not in stop mode, then parts one by one | all |
 | Calibration | One point at 20 A for the battery reading, one point for each output. Factors stored | Factor outside 0.8 to 1.25: board is faulty | all |
-| **Load dump, ISO 7637-2** | No damage. Laboratory with a pulse generator | New front end | first |
+| **Load dump, ISO 7637-2** | No damage. TP7 goes low when the battery passes 36.5 to 39.6 V. Only this test shows U36. Laboratory with a pulse generator | New front end | first |
 
 Coat the battery side of the board after the test. It has gaps of 0.5 mm at up to 101 V.
 
@@ -166,8 +166,8 @@ Full list: [RK-CAM4](../electronics/rk-cam4/DESIGN.md), section 13. **The comput
 |---|---|---|---|
 | 12 V, limit 0.2 A | 1.79 V at TP13, 1.20 V at TP14, both within 3 % | Converter | all |
 | I2C | 0x27 and 0x28 answer. Low level below 0.36 V | Flat cable, 1.8 V, pull-up values | all |
-| Camera outputs | Below 200 mA with a camera. Shorted: 333 to 391 mA, only this channel | Camera, coax, U9 | all |
-| Link and picture | 3 Gbit/s, 10 minutes, no error on all fitted ports | Rate, second coax, 12 V at the camera | all |
+| Camera outputs, limit 0.6 A on J1 | Below 200 mA with a camera. Shorted: 333 to 391 mA, only this channel | Camera, coax, U9 | all |
+| Link and picture, limit 1.2 A | 3 Gbit/s, 10 minutes, no error on all fitted ports | Rate, second coax, 12 V at the camera | all |
 | Shut-down | 12 V of the cameras goes off before the supply of the computer board | Firmware of RK-PWR | first |
 
 ### RK-NAV
@@ -193,7 +193,7 @@ Full list: [RK-NAV](../electronics/rk-nav/DESIGN.md), section 11. Finish the tes
 | RK-NET, flash U7 | **Before soldering**, by the programming house | Image of the chip maker and one MAC address for each board, also on its label. Writing in place is only for repair |
 | RK-PWR | Board test, step 4 | First the bring-up program. After the test check option bit DBANK, then write `rk-pwr-factory.bin` (boot loader and program) to 0x08000000 through **J13**. Protect pages 0 to 15 of bank 1. The console is on J12 |
 | RK-NAV | Board test, before the cover | `rk-nav-factory.bin` to 0x08000000 through J4 |
-| Both | First boards | Send a damaged file, one with a wrong signature and an older one with a valid signature: all three are refused. The older one goes in only with service mode open on the same link. So far this was tested on a computer only. Cut the supply during an update: the board starts again |
+| Both | First boards | Send a damaged file, one with a wrong signature and an older one with a valid signature: all three are refused. The older one goes in only with service mode open on the same link. So far this was tested on a computer only. No program in this repository sends updates yet, only the tests do, so this step is open until then. Cut the supply during an update: the board starts again |
 | RK-CAR, U29 | Board test | Firmware of the USB power chip through J4. The file is an open item |
 | Module | On RK-CAR with a laboratory supply | First flash over J3, with a laboratory supply at J2 of RK-CAR and **without RK-PWR**, with the two settings for the missing ID memory. Then the [start software](../software/linux/README.md). RK-PWR switches a computer off and on that is silent for 180 s. In the pod flash only with the message SERVICE_HOLD of the [protocol](../firmware/protocol/PROTOCOL.md), which keeps the computer on for two hours at most. That was tested in simulation only. J3 is not led out of the pod, so the lid must be off |
 | Parameters | End of line | Current factors, delays, fan limits |
@@ -217,10 +217,11 @@ Work at an ESD-safe place, with the pod in a cradle that carries the body and no
 | 9 | Each camera into its holder with the clamp spring RK1-148 (510, 0.2 Nm). Holders into their wells from above (509, 0.45 Nm) | No force on the lens. The spring screws must not stand out towards the camera, 0.2 mm remain. Holder forward against the pin, then tighten |
 | | **Power test with open lid**, laboratory supply, temporary cooler on the module, rear fans plugged in (P) | On RK-PWR D21 to D26 light, red D27 stays dark. Six pictures |
 | 10 | **Measure the gel gap first, see below.** New cord seal. Gel in 8 to 10 thin beads. P4, P5, P14. Lid down, pull its three cables up through the loose glands. 22 screws (511, 2 Nm, no thread lock) crosswise over 5 minutes. Then the gland nuts from above | The module takes 10 N at most (C). 150 mm of extra cable lie as a flat loop above the lid |
+| | Put the six caps with their seals RK1-141 on the camera wells (24 screws 517, 0.9 Nm). They stay on. Without them the dry space is open at the wells | No cable below a cap |
 | | After 24 h tighten the lid screws again to 2 Nm. Then **leak test 1** | Section 7 |
 | 11 | Shroud (512, 1 Nm), fans and grille (513 and 514, 0.8 Nm), from behind | Fans turn, air goes to the rear |
 | 12 | Spacers (518, 1 Nm, strong thread lock), cover sheet, lidar posts | Seats of the posts clean and dry, no paste |
-| 13, 14 | Radars on carriers, from outside (515 and 516, 1.5 Nm). Caps of the camera wells (517, 0.9 Nm) | Rubber pad below each radar, 1 mm gap around it, at R0 3 mm at the ends |
+| 13, 14 | Radars on carriers, from outside (515 and 516, 1.5 Nm). The caps of the camera wells are already on | Rubber pad below each radar, 1 mm gap around it, at R0 3 mm at the ends |
 | 15 | Dome posts, mesh (520, 0.6 Nm), antennas (519, 0.8 Nm), RK-NAV with cup on the lidar plate (521 and 522, 0.8 Nm) | J1, J2, J3 plugged before the board is screwed on. J2 is the rear antenna. Angled SMA plugs |
 | 16 | Lidar on its plate, plate on the posts (523, 3.5 Nm) | Polarity of W7 measured at its open end before |
 | 17 | Dome, 8 screws with 12 mm washer (524, 0.5 Nm), caps | Ten drains and six slots open. 1.5 mm or more to every part inside (C) |

@@ -78,7 +78,9 @@ The trigger and all time stamps use one time line. It follows the PPS and never 
 
 ### Update
 
-1. Sign the image: `tools/sign_image.py rk-nav.bin --key key.pem`.
+**No program in this repository sends FW_BEGIN yet, only the tests do.** The board and the boot loader are ready for it. Until such a program exists write new firmware over J4, with the metal cover off.
+
+1. Sign the image with your key, which lies outside of the repository: `KEY=~/rk1-keys/KEY.pem`, then `tools/sign_image.py build/rk-nav.bin --key $KEY`. How to make a key: [software-integration.md](../../docs/software-integration.md#12-updates-and-keys).
 2. Send FW_BEGIN, FW_DATA and FW_END. The running firmware writes the download slot. FW_STATUS says READY.
 3. Send RESET. The boot loader checks hash and signature, exchanges the two slots and starts the new image on trial.
 4. The new image confirms itself after 30 s with the module, the IMU and the receiver, or after 120 s with the module alone.
@@ -162,4 +164,4 @@ The receiver firmware 1.0.1 gives only the diagonal of the covariances. The othe
 5. Read the line "xPPSOffset comes up to ... ms after the PPS". It is in the log at every lock. **Above 400 ms the reserve is small, then the 500 ms (`TB_BLOCK`) must be checked again.**
 6. Compare TP7 and TP8 with a scope, as DESIGN.md section 11 says. This also shows an extra edge just before the PPS.
 7. Remove the antennas and watch the PPS cable for two minutes.
-8. Send an update, then one with a wrong signature.
+8. Open until a program that sends updates exists: send an update, then one with a wrong signature.

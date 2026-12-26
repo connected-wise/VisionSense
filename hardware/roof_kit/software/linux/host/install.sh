@@ -164,7 +164,11 @@ if [ "$live" = 1 ]; then
 		echo "warning: the device tree is not the one of RK-CAR, see README.md" >&2
 	fi
 fi
-[ -f "$proto" ] || stop "$proto is missing. Copy the whole folder roof_kit, not only software/linux"
+# Also in a dry run on a PC: it shows whether the copy is complete.
+if [ ! -f "$proto" ]; then
+	echo "$proto is missing. Copy the whole folder roof_kit, not only software/linux" >&2
+	exit 1
+fi
 if [ -n "$modules" ]; then
 	for m in rk_gmsl rk_isx031; do
 		[ -f "$modules/$m.ko" ] || { echo "$modules/$m.ko is missing" >&2; exit 1; }
@@ -198,8 +202,11 @@ if [ "$live" = 1 ]; then
 		fi
 	done
 fi
+# Without a network the files and rk1-powerd still go in, because RK-PWR waits only 180 s for them.
+missing=0
 if [ $packages = 1 ]; then
-	system apt-get install -y "${needed[@]}"
+	system apt-get update || echo "apt-get update failed, going on with the old lists" >&2
+	system apt-get install -y "${needed[@]}" || missing=1
 fi
 while read -r f; do
 	mode=644
@@ -236,4 +243,8 @@ if [ -e "$root/etc/rk1/host.conf.saved" ]; then
 	echo "Your settings of an earlier installation are in /etc/rk1/host.conf.saved"
 fi
 echo "Set the ROS workspace in /etc/rk1/host.conf, section [ros]. Without it the clocks get no GNSS time."
+if [ $missing = 1 ]; then
+	echo "The files are in and rk1-powerd starts, but packages are missing. Run install.sh again with a network" >&2
+	exit 1
+fi
 echo "Restart the kit, then run: sudo rk1-selftest"

@@ -13,7 +13,7 @@ Values marked "assumed" are engineering judgement. Datasheet values come from se
 | What does the pod not see? | The road close to the car. On an SUV the cameras and the lidar together see all of it from 2.7 m in front, 4.7 m behind and 2.9 m beside the car. On a van from 8.4, 9.6 and 5.1 m |
 | Is that worse than a rig with sensors at the roof edges? | Yes. Unseen road within 5 m of the SUV: 77 m² with the pod, 16 m² with the same sensors at the roof edges |
 | How far does it see? | A person at 68 m with the lidar and at 152 m with the long range cameras |
-| Is there enough power? | Yes. With all parts at full load a T5000 at 130 W takes 256 W of 300 W on the main bus and 29 A from the battery at 9.5 V |
+| Is there enough power? | Yes. With all parts at full load a T5000 at 130 W takes 256 W of 300 W on the main bus and 29 A at 9.5 V at the pod, 30 A with 4.5 m of cable |
 | Do the data paths fit? | Yes. The busiest CSI-2 port runs at 56 %. Classic CAN is too slow for the radars, they need CAN FD |
 | Is the timing good enough? | Lidar, cameras and IMU: yes. Radar: not by this estimate, 5.9 ms against a limit of 5 ms |
 | What limits the heading? | The antennas stand only 236 mm apart: 0.64° rms. Above 10 km/h the direction of travel is more accurate |

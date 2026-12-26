@@ -281,6 +281,8 @@ class TestPowerNode(unittest.TestCase):
         self.board.set_state(p.PowerState.RUNNING, p.PowerReason.PWR_EN_HIGH)
 
     def test_20_stop_is_cancelled_when_the_ignition_returns(self):
+        """The reaction of the node to a board that says RUNNING again. RK-PWR does not do this when the ignition
+        returns: it ends the stop, stays off for 10 s and starts again."""
         q = self.probe
         rec = q.node.create_publisher(RecordingStatus, '/rk1/recording/status', KEEP)
         timer = q.node.create_timer(0.2, lambda: rec.publish(RecordingStatus(active=True)))

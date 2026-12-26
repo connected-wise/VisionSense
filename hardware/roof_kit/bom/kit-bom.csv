@@ -546,14 +546,14 @@ Housing,RK1-104,"Lidar post. EN AW-6061-T6, turned, threads, anodised 10 to 15 u
 Housing,RK1-109,"Dome post. EN AW-6061-T6, turned, anodised 10 to 15 um, black",machine shop,RK1-109,piece,4,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-112,"Spacer below the cover sheet. EN AW-6061-T6, turned, anodised 10 to 15 um, black",machine shop,RK1-112,piece,8,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-113,"Spacer below the antenna plate. EN AW-6061-T6, turned, anodised 10 to 15 um, black",machine shop,RK1-113,piece,8,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Housing,RK1-133,"Spacer between RK-NET and RK-CAR. brass, turned, M2.5 x 10 with stud M2.5 x 7, nickel",machine shop,RK1-133,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-133,"Spacer between RK-NET and RK-CAR. brass, turned, M2.5 x 10 with stud M2.5 x 7, nickel",machine shop,RK1-133,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Housing,RK1-103,"Cover sheet with side sheets. EN AW-5052 H32 sheet 1 mm, laser cut and bent, side sheets riveted, anodised 10 to 15 um, black",sheet metal shop,RK1-103,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-106,"Antenna plate. EN AW-5052 H32 sheet 2 mm, laser cut, anodised 10 to 15 um, black",sheet metal shop,RK1-106,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Housing,RK1-126,"Carrier of the front radar. EN AW-5052 H32 sheet 2 mm, laser cut, bent, two press nuts M4, anodised 10 to 15 um, black",sheet metal shop,RK1-126,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Housing,RK1-127,"Carrier of a corner radar. EN AW-5052 H32 sheet 2 mm, laser cut, bent, two press nuts M4, anodised 10 to 15 um, black",sheet metal shop,RK1-127,piece,4,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-131,"Camera shelf A. EN AW-5052 H32 sheet 2 mm, laser cut, four press-in spacers M3 x 4, chromate, conductive",sheet metal shop,RK1-131,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-132,"Camera shelf B. EN AW-5052 H32 sheet 2 mm, laser cut, four press-in spacers M3 x 4, chromate, conductive",sheet metal shop,RK1-132,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-150,"Shim plate 98 x 84 x 0.5 mm over the module, used when the gel gap is above 1.5 mm. EN AW-5052 H32 sheet, cut",sheet metal shop,RK1-150,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-126,"Carrier of the front radar. EN AW-5052 H32 sheet 2 mm, laser cut, bent, two press nuts M4, anodised 10 to 15 um, black",sheet metal shop,RK1-126,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
+Housing,RK1-127,"Carrier of a corner radar. EN AW-5052 H32 sheet 2 mm, laser cut, bent, two press nuts M4, anodised 10 to 15 um, black",sheet metal shop,RK1-127,piece,4,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Housing,RK1-148,"Clamp spring of a camera. stainless 1.4310, 0.4 mm, laser cut, bent",sheet metal shop,RK1-148,piece,6,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-225,"Shim of a rear stop, 0.5 mm nominal. stainless 1.4310, cut",sheet metal shop,RK1-225,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-149,"Shim below the lever shoe, set of 0.05, 0.1, 0.1 and 0.2 mm. stainless 1.4310, cut",sheet metal shop,RK1-149,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
@@ -613,18 +613,18 @@ Rails and holding,RK1-138,"Laminate of the lever shoe. glass fibre laminate G10 
 Rails and holding,RK1-216,"Insulation below the end plate. glass fibre laminate G10 1 mm, PA bushes, cut",plastics shop,RK1-216,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-139,"Steel cap of the lever shoe. steel 1.2379, hardened, yield 1000 MPa or more, milled, ground, zinc flake",machine shop,RK1-139,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-224,"Setting gauge for the rails. EN AW-5052 H32 sheet 5 mm, laser cut, orange, anodised",sheet metal shop,RK1-224,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Rails and holding,RK1-226,"Carrying grip, plate. EN AW-6061-T6 5 mm, laser cut, countersunk, anodised 10 to 15 um, black",sheet metal shop,RK1-226,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-226,"Carrying grip, plate. EN AW-6061-T6 5 mm, laser cut, countersunk, anodised 10 to 15 um, black",sheet metal shop,RK1-226,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Rails and holding,RK1-204,"Liner of a hook, set of 4 pieces. POM 1 mm, black, cut, glued",plastics shop,RK1-204,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-206,"Liner of a rear stop. POM 1 mm, black, cut, glued",plastics shop,RK1-206,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-219,"Rubber pad. EPDM 2 mm, 70 Shore A, insulating, cut, glued",plastics shop,RK1-219,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Rails and holding,RK1-227,"Rubber below a grip, set of 2. EPDM 1 mm, cut, glued",plastics shop,RK1-227,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-227,"Rubber below a grip, set of 2. EPDM 1 mm, cut, glued",plastics shop,RK1-227,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Rails and holding,RK1-220,"Rail end cap. PA6, black, stock part 40 x 40 x 3 mm",any,for 40 x 40 x 3 mm,piece,4,parts.csv,numbers as in mechanical/pod,not confirmed,C2
-Rails and holding,R-TBOLT,"T-bolt M8 for the slot of the crossbar, with washer and lock nut",Menabo or Thule,,piece,8,items.csv and parts.csv,clamps of the rails on the crossbars,not confirmed,C2
-Rails and holding,R-RIVET6,"Rivet nut M6, stainless, flat head, knurled",any,M6 x 14.5,piece,4,items.csv,rear tie on the rails,confirmed in an excerpt,C2
-Rails and holding,R-RIVET5,"Rivet nut M5, stainless, flat head, knurled",any,M5 x 12,piece,3,items.csv,cable clamps on the rail,confirmed in an excerpt,C2
-Rails and holding,R-SLING,"Sling 25 mm, 0.5 m, 20 kN or more, with snap hook and slide buckle",SpanSet,"EN 566, 25 mm, 500 mm, with buckle",piece,1,items.csv and parts.csv,second hold of the pod,not confirmed,C2
-Rails and holding,R-HANDLE,"Bow handle, 120 mm between the screws, for 200 N or more",any,,piece,2,items.csv and parts.csv,on the two carrying grips,not confirmed,C2
-Rails and holding,R-GRIPPLUG,"Set screw M8 x 10 with seal, stainless",any,ISO 4026 M8 x 10,piece,4,items.csv and parts.csv,closes the threads of the grips on the road,not confirmed,C2
+Rails and holding,R-TBOLT,"T-bolt M8 for the slot of the crossbar, with washer and lock nut",Menabo or Thule,,piece,8,items.csv and parts.csv,"clamps of the rails on the crossbars. First in C1, used again in C2 and on the road",not confirmed,C1
+Rails and holding,R-RIVET6,"Rivet nut M6, stainless, flat head, knurled",any,M6 x 14.5,piece,4,items.csv,rear tie on the rails. The pack is enough for the rails of C1 and for those of C2,confirmed in an excerpt,C1
+Rails and holding,R-RIVET5,"Rivet nut M5, stainless, flat head, knurled",any,M5 x 12,piece,3,items.csv,cable clamps on the rail. The pack is enough for the rails of C1 and for those of C2,confirmed in an excerpt,C1
+Rails and holding,R-SLING,"Sling 25 mm, 0.5 m, 20 kN or more, with snap hook and slide buckle",SpanSet,"EN 566, 25 mm, 500 mm, with buckle",piece,1,items.csv and parts.csv,"second hold of the pod. First in C1, used again in C2 and on the road",not confirmed,C1
+Rails and holding,R-HANDLE,"Bow handle, 120 mm between the screws, for 200 N or more",any,,piece,2,items.csv and parts.csv,on the two carrying grips,not confirmed,D
+Rails and holding,R-GRIPPLUG,"Set screw M8 x 10 with seal, stainless",any,ISO 4026 M8 x 10,piece,4,items.csv and parts.csv,closes the threads of the grips on the road,not confirmed,D
 Screws,RK1-501,"Screw: RK-PWR on its bosses; 0.8 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M3 x 8,piece,7,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-502,"Screw: RK-NET on its bosses; 0.45 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M2.5 x 8,piece,3,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-503,"Screw: RK-CAR through its 8 mm spacers; 0.25 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M2 x 16,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
@@ -662,6 +662,6 @@ Screws,RK1-534,"Screw: bow handle on the grip plate, from behind; 5 Nm, thread l
 Screws,X-MODULE,Screw M3 for the module,any,,piece,4,items.csv,module with its plate on the spacers H5 to H8 of RK-CAR,not confirmed,B2
 Screws,X-NVME,"Screw M2.5 x 4, low head",any,M2.5 x 4,piece,1,items.csv,end of the NVMe drive on spacer H9 or H10 of RK-CAR,not confirmed,B2
 Screws,X-LIDAR,Screws of the lidar,any,,piece,4,items.csv,lidar on its plate RK1-105,not confirmed,C2
-Screws,X-RADAR,Screws of the radars,any,,piece,20,items.csv,five radars on their carriers RK1-126 and RK1-127,not confirmed,C2
+Screws,X-RADAR,Screws of the radars,any,,piece,20,items.csv,"five radars. C2: feet C2-11 and C2-12, road pod: carriers RK1-126 and RK1-127",not confirmed,C2
 Screws,X-TAB,Screw M3 for the release tab,any,,piece,2,items.csv,tab RK1-218 on the rear catch,not confirmed,C2
 Printing,P-INS4,"Threaded inserts M4 x 8.1, brass, sold by 50",ruthex,RX-M4x8.1,piece,8,items.csv and parts.csv,fan shroud and other printed parts. In C2 also foot and joints of the walls,confirmed in an excerpt,C1
