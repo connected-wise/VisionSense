@@ -1,6 +1,6 @@
 # Print settings for the Bambu Lab H2C
 
-How to print the parts of the prototype: printer limits, materials, presets, rules for cutting the pod into pieces, and four test prints to do first. All numbers also stand in [printer.py](printer.py). The split script reads them from there, and the tables below are written by it.
+How to print the parts of the prototype: printer limits, materials, presets, rules for cutting the pod into pieces, and four test prints to do first. All numbers also stand in [printer.py](printer.py). [make_print.py](make_print.py) reads them from there, and the tables below are written by it. The files, the plates and the assembly are in [README.md](README.md).
 
 **Nothing was printed.** The Bambu Studio program was not available, so no preset was opened in it. The letters say where a value comes from:
 
@@ -130,25 +130,29 @@ PETG and PLA: no chamber heating, vent open as the preset sets it, take off when
 - No crossing of four pieces in one point. Shift the cut of the front half against the rear half.
 - A cut through a flat wall is good. A cut through a pocket wall is allowed in C1 and avoided in C2.
 
-`printer.py --seams` searches the housing model for free places. Result with the model of 2026-12-25 (C):
+`printer.py --seams` searches the housing model for free places. make_print.py uses the best ones. Result with the CAD state of 2026-12-25 (C). A later state moves the cuts, see `--seams`:
 
 | Cut | Place | What it cuts | Pieces |
 |---|---|---|---|
-| Across the car | x = -2 | Two pad floors. Next boss 6 mm away | Front and rear half |
-| Front half, along the car | y = -17 | The pocket of the front radar and two pad floors. Next boss 15 mm away | 212 x 217 and 212 x 183 |
-| Rear half, along the car | y = 42 | The fan bay. Next boss 4.6 mm away | 208 x 242 and 208 x 158 |
+| C1, across the car | x = -2 | Two pad floors. Next boss 6 mm away | Front and rear half |
+| C1, front half, along the car | y = -17 | The pocket of the front radar and two pad floors. Next boss 15 mm away | 212 x 225 and 212 x 183 |
+| C1, rear half, along the car | y = -44 | The fan bay and two pad floors. Next boss 11 mm away | 216 x 244 and 216 x 164 |
+| C2, left and right wall | x = 0 | Flat walls | Front pieces 210 x 200 and 210 x 208 |
+| C2, front wall | y = 0 | The wall behind the front radar and the 2 mm roof above it | Same pieces |
+| C2, rear wall | y = -40 | Wall in front of the fan bay. The plugs of RK-PWR stand at y -16 to 38 | 218 x 240 and 218 x 172 |
 
-Every cut along the car crosses at least one pocket: between the front radar and the camera beside it there are only 2.5 mm. The middle, y = 0, is blocked by the lid screws at y = 3.2 and y = -3.2. The distances count to the outside of a boss, the edge of its hole is 2 to 3 mm further away.
+Piece sizes contain the 8 mm of the lap. Every cut of C1 along the car crosses at least one pocket: between the front radar and the camera beside it there are only 2.5 mm. The distances count to the outside of a boss, the edge of its hole is 2 to 3 mm further away. In C1 the cut also crosses the seal groove in the lid. C1 keeps no water out, so that does not matter.
 
-All four pieces stay below 250 mm and fit both nozzles with brim (C). Run the script again when the housing changes. The wall ring of C2 is a part of its own and needs its own search, because its boards and radars sit on the metal frame.
+All pieces stay below 250 mm and fit both nozzles with brim (C). The ring of walls in C2 has its own search in [c2.py](c2.py), because boards, radars and screws sit on the metal frame. Both searches run again with each build.
 
 ### Joints of C1
 
 The joints can be opened again. No glue, no water.
 
-- **Walls:** half step. Each side keeps 1.9 mm of the 4 mm wall, 8 mm overlap.
+- **Walls:** half step. A lap 1.5 mm thick and 8 mm long on the outside goes over the next piece, 0.2 mm gap.
 - **Floor:** bow tie keys from below, one every 60 mm. Key 24 long, 14 wide at the ends, 8 in the middle, 2.4 thick, in a pocket 2.6 deep.
-- **Hold:** the lid screws and the crossbar tubes tie the pieces together. Where a boss is near, one M3 or M4 screw across the joint.
+- **Hold:** the lid screws and the rails tie the pieces together. There are no screws across the joints.
+- **Dome:** half step in the middle of the 3 mm wall, 8 mm long. Its screws hold the quarters.
 - The key sets the position, the step closes the light gap. Print keys flat, so that the layers run along the pull.
 
 ### Joints of C2
@@ -157,19 +161,21 @@ The metal frame carries lid, boards and sensors. The printed walls only keep wat
 
 | Joint | Shape | Hold | Seal |
 |---|---|---|---|
-| Wall to wall | Tongue 3.0 x 5.0 in a groove 3.4 x 5.4, in a rib on the inside. Tongue 5 mm behind the outside face | M4 into inserts every 50 mm, 14.5 mm behind the outside face, on the dry side | Silicone adhesive in the groove (DOWSIL 7091, on the product list) |
-| Wall to metal plate and metal ring | Flat land, 8 mm wide | M4 every 50 mm. Screw in the middle of each side in a round hole, all others in slots with 1.5 mm to each side | Silicone bead 3 mm high, held at this height by spacers |
+| Wall to wall, below the lid | Tongue 3.0 x 5.0 in a groove 3.4 x 5.4, in a rib that reaches 16.5 mm inwards. Tongue 5 mm behind the outside face | 2 screws M4 x 16 into inserts, 18 mm apart, 11.5 mm behind the outside face, on the dry side. Only 1 in the rear wall, its rib starts at z 60 above a board | Silicone adhesive in the groove (DOWSIL 7091, on the product list) |
+| Wall to wall, above the lid | Lap 1.5 mm thick, 8 mm long | Dome screws | Silicone adhesive. Only splash water behind it |
+| Wall to metal plate | Flat foot of the wall on a bought EPDM strip, 8 mm wide | 18 screws M4 from below into inserts, at most 105 mm apart, in holes of 5.8 mm | The strip, 3 mm thick, pressed to 2 mm |
+| Wall to metal ring | Ledge of the wall 3 mm below the ring | None, the ring stands on its posts | Foam strip 3 mm |
 | Lid to ring | Metal on metal, as in the road pod | Lid screws | Silicone cord 3 mm in the groove of the lid |
-| Dome quarter to dome quarter | Half step, 8 mm | Dome screws and a strip of ASA behind the joint, glued | None. Water runs off, the lid below is tight |
+| Dome quarter to dome quarter | Half step, 8 mm | Dome screws and silicone adhesive in the step | The adhesive. The lid below is tight anyway |
 
 Reasons:
 
-- **ASA grows more than aluminium.** From 20 to 67 °C a 400 mm wall grows 1.3 mm more than the plate, 0.7 mm on each side of the fixed screw (C, expansion values E and M). A hard glue line would break. So: slots and a thick soft bead.
-- **Two part acrylic glue DP8010** softens at about 61 °C (E). It may join the dome strips and C1 repairs. It must not hold anything near the lid or the plate.
+- **ASA grows more than aluminium.** From 20 to 67 °C a 400 mm wall grows 1.3 mm more than the plate, 0.7 mm on each side of the fixed screw (C, expansion values E and M). A hard glue line would break. So: holes with 0.9 mm of room on each side of the screw and a thick soft strip.
+- **Two part acrylic glue DP8010** softens at about 61 °C (E). It may join C1 repairs. It must not hold anything near the lid or the plate.
 - Studies found that ASA glues worst of the usual print plastics (E). That is one more reason for screws.
 - Whether DOWSIL 7091 sticks to printed ASA was not found. T3 shows it. Roughen with 120 grit and wipe with isopropyl alcohol. Acetone dissolves ASA (M).
 
-How C2 gets tight: walls at least 3 mm with solid loops, no seam line of the print on a seal land, sealed joints, then a water test **before any electronics go in**. If a wall itself weeps, brush two thin coats of epoxy on the outside (E). The seal land of a printed part is sanded flat on a glass plate after joining.
+How C2 gets tight: walls at least 3 mm with solid loops, no seam line of the print on a seal land, sealed joints, then a water test **before any electronics go in**. If a wall itself weeps, brush two thin coats of epoxy on the outside (E). The foot of the walls is sanded flat on a glass plate after joining.
 
 ### Gaps
 
@@ -193,11 +199,11 @@ Search excerpts give 0.2 to 0.3 mm for sliding parts and 0.4 mm and more for lar
 | Thread | Free hole | Self cut hole, C1 only | Insert | Hole for the insert | Depth of the hole | Smallest boss | Torque (Nm) | Clamp force (N) |
 |---|---:|---:|---|---:|---:|---:|---:|---:|
 | M2 | 2.6 | 1.7 |  |  |  |  |  |  |
-| M2.5 | 3.1 | 2.1 |  |  |  |  |  |  |
+| M2.5 | 3.1 | 2.15 |  |  |  |  |  |  |
 | M3 | 3.6 | 2.6 | RX-M3x5.7 | 4.0 | 6.7 | 7.2 | 0.4 | 667 |
-| M4 | 4.7 |  | RX-M4x8.1 | 5.6 | 9.1 | 9.8 | 0.6 | 750 |
-| M5 | 5.7 |  | RX-M5x9.5 | 6.4 | 10.5 | 11.6 | 1.0 | 1000 |
-| M6 | 6.8 |  |  |  |  |  |  |  |
+| M4 | 4.7 | 3.5 | RX-M4x8.1 | 5.6 | 9.1 | 9.8 | 0.6 | 750 |
+| M5 | 5.7 | 4.4 | RX-M5x9.5 | 6.4 | 10.5 | 11.6 | 1.0 | 1000 |
+| M6 | 6.8 | 5.3 |  |  |  |  |  |  |
 | M8 | 9.2 |  |  |  |  |  |  |  |
 <!-- end threads -->
 
@@ -215,7 +221,7 @@ Sizes in mm. Insert, hole and smallest wall come from the table of the insert ma
 |---|---|---|
 | Overhang without support, faces that are seen or sealed | 45° from vertical | M |
 | Same, inside faces | 55° from vertical. The presets add support beyond that | P |
-| Bridge without support | 10 mm | D |
+| Bridge without support | 10 mm. 15 mm inside caps and hooks, where nobody sees the face | D |
 | Thinnest wall | 1.2 mm for ribs, 2.0 mm for a C1 shell, 3.0 mm for a wall that keeps water out | D |
 | Outside corners in plan | Radius 3 mm or more against warping. The pod has 16 mm | E |
 | Edge on the plate | Chamfer 0.5 mm, no radius | D |
@@ -227,9 +233,9 @@ Sizes in mm. Insert, hole and smallest wall come from the table of the insert ma
 
 - Seal lands and joint faces lie on the plate or stand upright. Never on support.
 - Screws and hooks pull along the layers, not across them. ASA holds 37 MPa along and 31 MPa across the layers (E), less at a bad layer.
-- **Housing pieces:** floor on the plate, open side up. Lugs are separate parts, metal in C2.
+- **Housing pieces of C1:** floor on the plate, open side up. Lugs are separate parts, metal in C2.
 - **Dome quarters:** on the long side skirt, tilted by 2 degrees. The skirt has 2 degrees of draft, so it then stands on 13 cm² and not on 1 cm². Space below overhangs that needs support: about 25 cm³. With the outside up it would be 1100 cm³ (C, front left quarter of the model of today). Height 200 mm, so 8 mm brim and no draught.
-- **C2 walls:** standing as in the pod.
+- **C2 walls:** standing as in the pod, foot on the plate. So the face on the seal strip is the smooth first layer. The ledge for the ring needs support.
 - **Bosses:** axis upright, or an insert hole that points sideways with a flat roof.
 
 ### Shrinkage
@@ -244,14 +250,14 @@ All presets have the correction at 100 %, which means none (P). ASA shrinks by a
 
 ## Test prints to do first
 
-The files come with the next step. Contents and sizes stand in `TESTS` in `printer.py`.
+Files: `plates/T-01` to `T-05`. T1 also as STEP in [stl/](stl/). Contents and sizes stand in `TESTS` in `printer.py`, [tests.py](tests.py) builds them.
 
 | Test | Material | What it is | Size (mm) |
 |---|---|---|---|
 | **T1 fit coupon** | PETG, then ASA | Two plates with the joint of C1 or C2, bow tie pockets with gaps 0.15, 0.20 and 0.25, bosses for M3, M4 and M5 inserts (one M4 boss 0.8 mm too thin on purpose), holes 3.4 to 4.9, 60 mm of the 3 mm seal groove. In ASA also one small face on Support for ABS and one on ASA with a gap | 100 x 70 x 34 |
-| **T2 long corner** | ASA | A quarter of the outside of the pod: wall 4 mm, floor strip 30 mm wide, two pairs of marks 180 and 170 mm apart | 210 x 200 x 60 |
-| **T3 leak box** | ASA | Box of two halves with the C2 joint, 6 mm lid with 3 mm cord and M4 screws | 80 x 80 x 50 |
-| **T4 dome sample** | ASA | Cut out of the dome model at the front corner, with one screw seat | 90 x 90 x 40 |
+| **T2 long corner** | ASA | A quarter of the outside of the pod: wall 4 mm, floor strip 30 mm wide. Two pairs of small blocks, 180 and 170 mm from outer face to outer face | 210 x 200 x 60 |
+| **T3 leak box** | ASA | Box of two halves with the C2 joint, 6 mm lid with 3 mm cord and 4 screws M4 x 12. 6 screws M4 x 16 hold the halves | 80 x 80 x 50 |
+| **T4 dome sample** | ASA | Cut out of the dome model at the front corner, with one screw seat | 140 x 45 x 80 |
 
 Order: T1 in PETG, then C1 can start. T1 in ASA, T2, T3, T4, then C2.
 
@@ -271,7 +277,7 @@ T3 at 24 hours is harder than rain. It does not replace the water test of the wh
 
 ## What is not known
 
-- No preset was opened in Bambu Studio. Names and values can change with a new version. Run `printer.py --check` with its profile folder.
+- No preset and no plate file was opened in Bambu Studio. Names and values can change with a new version. Run `printer.py --check` with its profile folder.
 - The highest plate temperature of the H2C was found only for its sister models (120 °C, E).
 - The heated chamber has 65 °C in the search excerpts. A forum title speaks of 70 °C. The page was not read.
 - How ASA shrinks in this printer, how well silicone holds on it, and how tight a printed wall is: T2 and T3 answer it.

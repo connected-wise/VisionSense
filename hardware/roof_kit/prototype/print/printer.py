@@ -128,7 +128,8 @@ INSERT_SPARE = 1.0                                                              
 CORD = {3.0: M(width=3.8, depth=2.3), 1.8: M(width=2.4, depth=1.35)}                        # D: groove in a print, 0.2 wider than in metal. 3.0 has the depth of the lid of the pod
 SQUEEZE = (.15, .30)                                                                        # M: share of the cord that is pressed
 DOME_STAND = dict(face='side skirt', tilt=2.0)                                              # C: the skirt has 2 degrees of draft. Tilted by them it stands on 13 cm2, not on 1 cm2
-LIMIT = dict(overhang=45, bridge=10, wall=1.2, wall_c1=2.0, wall_wet=3.0, foot_chamfer=.5, corner_radius=3.0, seam_to_hole=8.0, flat_land=.2, dome=2.5)
+LIMIT = dict(overhang=45, bridge=10, bridge_hidden=15, wall=1.2, wall_c1=2.0, wall_wet=3.0, foot_chamfer=.5, corner_radius=3.0, seam_to_hole=8.0, flat_land=.2, dome=2.5)
+# bridge_hidden: face inside a cap or a hook that nobody sees and nothing seals (M)
 # overhang: from vertical, visible and sealing faces (M). The presets put support below faces that are less than 30 degrees above level, 35 at 0.24 mm (P), so inside faces may lean to 55. corner_radius: E. The rest D
 JOINT = dict(
     key=M(length=24.0, neck=8.0, head=14.0, depth=2.6, thick=2.4, pitch=60.0),              # bow tie across the seam, in a pocket of 2.6 mm on the underside of a 4 mm floor
@@ -268,17 +269,23 @@ def seam_rows():
 
 
 def best_seams(limit=45.0):
-    """x of the cut across the car, y of the cut in the front half, y in the rear half. Away from the edge by limit at least, so that no piece gets too long, no cut camera well, then far from bosses and few cut pads."""
+    """x of the cut across the car, y of the cut in the front half, y in the rear half. Away from the edge by limit at least, so that no piece gets too long, no cut camera well, 5 mm beside the next boss, 3 mm when there is no such place, then few cut pads."""
     out = []
     for name, (axis, rows) in seam_rows().items():
-        ok = [r for r in rows if abs(r[0]) <= limit and r[1] >= 5 and not any(n[0] == 'C' for n in r[2])]
+        for free in (5, 4, 3):
+            ok = [r for r in rows if abs(r[0]) <= limit and r[1] >= free and not any(n[0] == 'C' for n in r[2])]
+            if ok:
+                break
+        else:
+            raise SystemExit(f'{name}: no place for a seam, every line comes closer than 3 mm to a boss. printer.py --seams shows the places. Change LIMIT or the pieces in c1.py')
         out.append(min(ok, key=lambda r: (3 * sum(n.startswith('pad') for n in r[2]) + 5 * ('connector' in r[2]) - min(r[1], 15), abs(r[0])))[0])
     return tuple(out)
 
 
 def seams():
+    found = seam_rows()                                                 # first: it puts the folder of the pod model on the path
     from dims import SEAT, WALL, WELL_T
-    for name, (axis, rows) in seam_rows().items():
+    for name, (axis, rows) in found.items():
         rows.sort(key=lambda r: (len([n for n in r[2] if n[0] != 'p']), len(r[2]), -min(r[1], r[3])))
         best = {}
         for r in rows:                                                  # the best place for each set of cut walls
