@@ -30,7 +30,7 @@ BOARDS = ['RK-NET', 'RK-CAR', 'RK-PWR', 'RK-CAM4', 'RK-NAV']                    
 STEPS = OrderedDict([
     ('A', 'bench, bought boards'), ('B1', 'own board RK-NET'), ('B2', 'own board RK-CAR'), ('B3', 'own board RK-PWR'),
     ('B4', 'own board RK-CAM4'), ('B5', 'own board RK-NAV'), ('C1', 'printed fit model'), ('C2', 'working pod'), ('D', 'first pod for the road')])
-ASSEMBLY = ['Compute', 'Sensors', *BOARDS, 'Inside harness', 'Car cable', 'Cooling', 'Housing', 'Seals and windows', 'Rails and holding', 'Screws',
+ASSEMBLY = ['Compute', 'Sensors', *BOARDS, 'Inside harness', 'Car cable', 'Cooling', 'Housing', 'Frame of C2', 'Seals and windows', 'Rails and holding', 'Screws',
             'Printing', 'Bench']
 STATE = ['confirmed in an excerpt', 'from a drawing in this repository', 'not confirmed']
 RELEASE = ['now', 'ask first', 'with the board', 'wait', 'option']

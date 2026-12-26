@@ -22,7 +22,7 @@ Every list line has a `release` value. Buy only lines with `now`.
 | `wait` | Something must be finished first. See `before_order` |
 | `option` | Not needed in this plan. Quantity 0 |
 
-`state` tells how sure the order code is: seen in a search excerpt, taken from a drawing or data file of this repository, or not confirmed. When `maker` is `any`, `order_code` holds a size or a norm and not the code of a shop. No maker page was opened. Stock and lead time figures come from search excerpts of 2026-12-25, and the pages themselves can be older. Lead times of boards, assembly and machine shops are our estimate. The column `lead_source` says which is which. Look again on the day of the order.
+`state` tells how sure the order code is: seen in a search excerpt, taken from a drawing or data file of this repository, or not confirmed. When `maker` is `any`, `order_code` holds a size or a norm and not the code of a shop. No maker page was opened. Stock and lead time figures come from search excerpts of 2026-12-25 and 26, and the pages themselves can be older. Lead times of boards, assembly and machine shops are our estimate. The column `lead_source` says which is which. Look again on the day of the order.
 
 ## Order of buying
 
@@ -32,8 +32,8 @@ Every list line has a `release` value. Buy only lines with `now`.
 4. **RK-CAR and RK-NET in the same week**: five bare and two assembled of each. RK-CAR gets its first power without a module. Then the module, at 100 W or less until the loss of U11 is measured. Steps 1 to 5 of the RK-NET bring-up (B1) run alone. Its 24 hour link test needs the running RK-CAR (B2) as the PCIe host.
 5. **Gate**: no other board before the link test of RK-NET has passed. Only RK-PWR may be pulled forward, because a new RK-NET would not change it.
 6. **RK-PWR** revision B. Then **RK-CAM4** (three assembled: two for the pod, one spare) and **RK-NAV**. The full order data stand in [electronics/ordering.md](../electronics/ordering.md).
-7. **C1**: filament, screws, glands, both halves of the car connector. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
-8. **C2**: metal parts, harness, car cable, pads, fans. Only after C1 has fitted.
+7. **C1**: filament, screws, glands, both halves of the car connector. Two aluminium tubes in place of the printed rails save 23 hours. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
+8. **C2**: metal frame (`F-`), lid, rails and their screws, harness, car cable, pads, fans. Only after C1 has fitted.
 9. **D**: milled housing, formed dome, coated windows. Only after C2 has passed the heat, water and vibration checks.
 
 ### Long lead parts, buy first
@@ -71,8 +71,8 @@ Most small parts on the boards were not looked up one by one. Before each board 
 | Contacts and wire of the car cable | The pin letters of insert 25-17 from the maker drawing |
 | Fuse of the car cable | T5000 (50 A) or T4000 (40 A) |
 | Screws for module, lidar, radars and release tab | Length and thread. The screw list of the CAD model does not have them. The lines `X-...` hold the place, their quantities are partly a guess |
-| All milled, turned and sheet metal parts | Released drawings. Today only the CAD model exists |
-| Metal base plate of C2 | A design. There is no drawing and no CAD model of it |
+| All milled, turned and sheet metal parts | C1 has fitted, and the list "Must be settled before parts are ordered" in [mechanical/README.md](../mechanical/README.md#open) is empty. Drawings and STEP files are there |
+| Metal frame of C2, lines `F-` | C1 has fitted. Drawings, DXF and STEP files are in [prototype/frame](../prototype/frame/README.md) |
 | Dome, windows, housing RK1-101 | The checks on C2 |
 
 ## A change to the first plan
@@ -196,7 +196,7 @@ Ready to copy. Send them before the order.
 - Dome 3 mm ASA: cost of tool and first five parts, thinnest wall after forming, trimming tolerance.
 
 **Optics shop**
-- Six windows 32 x 32 x 2 mm plus four spare, hardened and coated on both sides, 420 to 680 nm.
+- Six windows 33.8 x 33.8 x 2 mm plus four spare, hardened and coated on both sides, 420 to 680 nm. Black print on the inner face in three patterns, two windows of each, see RK1-119 in `mechanical/pod/parts.csv`.
 
 **Seal shop**
 - Silicone cord 3 mm and 1.8 mm in 50 Shore A, joined to rings. Only 60 Shore was found in shops.
@@ -205,7 +205,7 @@ Ready to copy. Send them before the order.
 
 - The test car, its crossbars and feet. The T-bolts must fit the slot of the bars.
 - The computer in the car, its network port and the switches in the cabin (RK-CAB is not built).
-- Workshop tools that a laboratory has: oscilloscope with 200 MHz, current probe, active probe, multimeter, soldering station, microscope, hot air, drills, torque wrench for 8 Nm with hexagon bits, a Linux computer for flashing and a second one with a network port that has PTP time stamps.
+- Workshop tools that a laboratory has: oscilloscope with 200 MHz, current probe, active probe, multimeter, soldering station, microscope, hot air, drills, torque wrench for 8 and 10 Nm with hexagon bits, a Linux computer for flashing and a second one with a network port that has PTP time stamps.
 - Pulse generator for the load dump and ISO 7637-2 test (RK-PWR, bring-up step 19). Rent it or go to a laboratory. This test decides if the input of RK-PWR is right.
 - Crimp tools. A cable shop does the crimps.
 - Tests at a laboratory: water, vibration, EMC.

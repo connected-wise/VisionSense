@@ -484,21 +484,20 @@ Inside harness,HAR-NF-TIN22,"Nano-Fit contact, tin, 20 to 22 AWG",Molex,105300-2
 Inside harness,HAR-NF-TIN26,"Nano-Fit contact, tin, 24 to 26 AWG",Molex,105300-1100,piece,18,cable.json,"W9c (10), W10 (8). One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-CANTERM,"Resistor 120 ohm, 1 %, 0.25 W, with wires",any,120 ohm 1 % 0.25 W,piece,5,spec.yaml,"end of the CAN pair at each radar in W9, below heat shrink. One set for the bench, one for the pod",not confirmed,B2
 Inside harness,HAR-MF2x3,Mini-Fit Jr plug housing 2x3,Molex,39-01-2060,piece,2,cable.json,"W5, RK-PWR J2 to RK-CAR J2. One set for the bench, one for the pod",confirmed in an excerpt,B1
-Inside harness,HAR-MF-C,"Mini-Fit Plus contact, 16 AWG",Molex,45750-3111,piece,12,cable.json,"W5. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-MF-C,"Mini-Fit Plus contact, 16 AWG",Molex,45750-3111,piece,8,cable.json,"W5, four wires. One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-UF2x4,Micro-Fit plug housing 2x4,Molex,43025-0800,piece,1,cable.json,"W3a at RK-PWR J11. One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-UF2x1,Micro-Fit plug housing 2x1,Molex,43025-0200,piece,1,cable.json,"W3b at RK-PWR J14. One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-UF-C,"Micro-Fit contact, tin, 20 to 24 AWG",Molex,43030-0007,piece,10,cable.json,"W3a (8), W3b (2). One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-SH4,"SH plug housing, 4 way",JST,SHR-04V-S,piece,6,cable.json,"W12a, W12b, W13. One set for the bench, one for the pod",confirmed in an excerpt,B1
-Inside harness,HAR-SH-C,"SH contact, 28 to 32 AWG",JST,SSH-003T-P0.2-H,piece,14,cable.json,"W12a, W12b, W13. One set for the bench, one for the pod",confirmed in an excerpt,B1
+Inside harness,HAR-SH-C,"SH contact, 28 to 32 AWG",JST,SSH-003T-P0.2-H,piece,16,cable.json,"W12a, W12b, W13. One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-PB4,"PicoBlade plug housing, 4 way",Molex,51021-0400,piece,1,cable.json,"W17, inside fan at RK-CAR J15. One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-PB-C,"PicoBlade contact, 26 to 28 AWG",Molex,50079-8000,piece,4,cable.json,"W17. One set for the bench, one for the pod",confirmed in an excerpt,B1
 Inside harness,HAR-IX,"ix Industrial type A plug, 90 degrees, solder contacts, AWG 28 to 22",HARTING,09451812580XL,piece,1,cable.json,"W8, lidar data at RK-NET J2",confirmed in an excerpt,C2
 Inside harness,HAR-LUG,"Ring lug 8 AWG, M5",TE Connectivity,160013,piece,4,cable.json,W1a and W1b at the terminals of RK-PWR,confirmed in an excerpt,B3
 Inside harness,HAR-RJ45,"RJ45 plug for own cable, Cat 6A, screened, 22 to 26 AWG",Panduit,FPS6X88MTG,piece,1,cable.json,"W2, car connector to the SFP+ module",confirmed in an excerpt,B2
 Inside harness,HAR-USBC,"USB-C plug with moulded cable, USB 2.0, cut to length",any,,piece,1,cable.json,"W4, console of RK-CAR to the car connector",not confirmed,C2
-Inside harness,HAR-COAX1,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 305 mm",Amphenol RF,095FJZFJZAH-012,piece,1,cable.json,"W15.0, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
-Inside harness,HAR-COAX2,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 610 mm",Amphenol RF,095FJZFJZAH-024,piece,4,cable.json,"W15.1 W15.2 W15.3 W15.5, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
-Inside harness,HAR-COAX3,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 1 m",Amphenol RF,095FJZFJZAHM100,piece,1,cable.json,"W15.4, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
+Inside harness,HAR-COAX1,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 305 mm",Amphenol RF,095FJZFJZAH-012,piece,2,cable.json,"W15.0 and W15.2, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
+Inside harness,HAR-COAX2,"Coax FAKRA code Z, angled jack to straight jack, RG-174, 610 mm",Amphenol RF,095FJZFJZAH-024,piece,4,cable.json,"W15.1 W15.3 W15.4 W15.5, camera to RK-CAM4. The angled end goes to the camera",confirmed in an excerpt,C2
 Inside harness,HAR-FFC,"Flat cable 50 ways, 0.5 mm, 50 mm, contacts on opposite sides",Wuerth Elektronik,687750050002,piece,2,spec.yaml and parts.csv,"W14, RK-CAM4 J6 to RK-CAR J10 and J11",confirmed in an excerpt,B4
 Inside harness,HAR-SHOP,"Inside harness W1 to W13 and W17, crimped from our housings and contacts, wire included. One set for the bench, one for the pod",cable shop,mechanical/cable,set,1,items.csv,saves the hand tools of four plug families,from a drawing in this repository,B2
 Inside harness,HAR-TIES,"Base for a cable tie, M3 screw",any,,piece,10,parts.csv and items.csv,holds the harness in the box,not confirmed,C2
@@ -527,13 +526,13 @@ Car cable,CAR-IGNF,"Blade fuse 1 A, type ATO",any,ATO 1 A,piece,1,items.csv,igni
 Cooling,COOL-FAN,"Fan 80 x 80 x 25 mm, 24 V, water proof",Sanyo Denki,9WPA0824P4G001,piece,2,spec.yaml and parts.csv,air over the fins,confirmed in an excerpt,C2
 Cooling,COOL-FAN-IN,"Inside fan 60 x 60 x 25 mm, 12 V",Sanyo Denki,9GT0612P4G001,piece,1,items.csv and parts.csv,moves the air in the box. Also cools RK-CAR on the bench,confirmed in an excerpt,B2
 Cooling,COOL-FANPLUG,"Sensor cable M8, 4 ways, plug and socket, 1 m, cut in two",L-com,TR8402-C4B-1M,piece,2,spec.yaml and parts.csv,opens the cable of each fan,confirmed in an excerpt,C2
-Cooling,COOL-GEL,"Heat gel 7.5 W/mK, cartridge 30 ml",Parker Chomerics,65-02-GEL75-0030,cartridge,1,items.csv and parts.csv,"module to the lid, gap 0.6 mm, about 5 ml",confirmed in an excerpt,C2
-Cooling,COOL-PAD1,"Gap pad 2.0 mm, 3.5 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GP3500ULM-0.080-02-0816,sheet,1,items.csv,"pads P3, P4, P5, P8, P10, P11, P12",confirmed in an excerpt,C2
-Cooling,COOL-PAD2,"Gap pad 3.2 mm, 3.5 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GP3500ULM-G-0.125-12,sheet,1,items.csv,"pads P2, P6, P7, P9",confirmed in an excerpt,C2
-Cooling,COOL-PAD3,"Gap pad 1.5 mm, 6 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GPTGP6000ULM-0.060-12-0816,sheet,1,items.csv,pad P1,confirmed in an excerpt,C2
-Cooling,COOL-PAD4,"Gap pad 1.0 mm, 6 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GPTGP6000ULM-0.040-12-0816,sheet,1,items.csv,"pads P13 and P14, and two layers for the pad of the drive",not confirmed,C2
+Cooling,COOL-GEL,"Heat gel 7.5 W/mK, cartridge 30 ml",Parker Chomerics,65-02-GEL75-0030,cartridge,1,items.csv and parts.csv,"module to the lid, gap 1.0 mm, 0.4 to 1.5 mm allowed, about 8 to 12 ml each time the lid is closed",confirmed in an excerpt,C2
+Cooling,COOL-PAD1,"Gap pad 2.0 mm, 3.5 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GP3500ULM-0.080-02-0816,sheet,1,items.csv,"pads P2, P6 and P7 in two layers, pad above the drive",confirmed in an excerpt,C2
+Cooling,COOL-PAD2,"Gap pad 2.5 mm, 3.5 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GP3500ULM-0.100-02-0816,sheet,1,items.csv,"pads P3, P4, P5, P8, P10, P11 and P12, pad P9 in two layers",confirmed in an excerpt,C2
+Cooling,COOL-PAD3,"Gap pad 1.5 mm, 6 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GPTGP6000ULM-0.060-12-0816,sheet,1,items.csv,"pads P13 and P14, one layer of the pad below the drive",confirmed in an excerpt,C2
+Cooling,COOL-PAD4,"Gap pad 1.0 mm, 6 W/mK, ultra soft, sheet 203 x 406 mm",Henkel Bergquist,GPTGP6000ULM-0.040-12-0816,sheet,1,items.csv,"pad P1 in two layers, second layer below the drive",not confirmed,C2
 Housing,H-BODY,"Housing, milled from one block of EN AW-6061-T6, 422 x 402 x 142 mm, hard anodised, powder coated outside",machine shop,RK1-101,piece,1,items.csv and parts.csv,the sealed box of the road pod,from a drawing in this repository,D
-Housing,RK1-102,"Lid with fins. EN AW-6063-T6, milled from a plate 390 x 325 x 75 mm, 2 setups, anodised 10 to 15 um, black, bare below the seal and at the screws",machine shop,RK1-102,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-102,"Lid with fins. EN AW-6063-T6, milled from a plate 400 x 330 x 75 mm, 2 setups, anodised 10 to 15 um, black, bare below the seal and at the screws",machine shop,RK1-102,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-105,"Lidar plate with collar. EN AW-6061-T6, turned and milled, hard anodised, white powder coat on the visible faces",machine shop,RK1-105,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-107,"RK-NAV cup. EN AW-6061-T6, milled, anodised 10 to 15 um, black",machine shop,RK1-107,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-108,"RK-NAV cover. EN AW-6061-T6, milled, chromate, conductive",machine shop,RK1-108,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
@@ -554,15 +553,18 @@ Housing,RK1-126,"Carrier of the front radar. EN AW-5052 H32 sheet 2 mm, laser cu
 Housing,RK1-127,"Carrier of a corner radar. EN AW-5052 H32 sheet 2 mm, laser cut, bent, two press nuts M4, anodised 10 to 15 um, black",sheet metal shop,RK1-127,piece,4,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-131,"Camera shelf A. EN AW-5052 H32 sheet 2 mm, laser cut, four press-in spacers M3 x 4, chromate, conductive",sheet metal shop,RK1-131,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-132,"Camera shelf B. EN AW-5052 H32 sheet 2 mm, laser cut, four press-in spacers M3 x 4, chromate, conductive",sheet metal shop,RK1-132,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-150,"Shim plate 98 x 84 x 0.5 mm over the module, used when the gel gap is above 1.5 mm. EN AW-5052 H32 sheet, cut",sheet metal shop,RK1-150,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-148,"Clamp spring of a camera. stainless 1.4310, 0.4 mm, laser cut, bent",sheet metal shop,RK1-148,piece,6,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-225,"Shim of a rear stop, 0.5 mm nominal. stainless 1.4310, cut",sheet metal shop,RK1-225,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-149,"Shim below the lever shoe, set of 0.05, 0.1, 0.1 and 0.2 mm. stainless 1.4310, cut",sheet metal shop,RK1-149,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-228,"Shims for a rear stop, set of 0.1, 0.2 and 0.5 mm. stainless 1.4310, cut",sheet metal shop,RK1-228,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,H-DOME,"Dome, vacuum formed ASA, 3 mm, trimmed",thermoforming shop,RK1-110,piece,1,items.csv and parts.csv,"cover of lidar, antennas and radars",from a drawing in this repository,D
 Housing,RK1-111,"Intake mesh with frame. stainless 1.4404, mesh 1.6 mm wire spacing in the drawing, frame 1 mm, laser cut, bent, spot welded, black electrophoretic coat",sheet metal shop,RK1-111,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Housing,RK1-114,"Cap for a dome screw. ASA, printed or moulded, three shapes, left and right mirrored, the tops follow the dome, white",print service,RK1-114,piece,8,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
-Housing,RK1-120,"Window frame. PA12, black, printed or cut from 0.8 mm film, black, matt",print service,RK1-120,piece,6,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Housing,RK1-128,"Fan shroud. PA12, printed (MJF or SLS), black",print service,RK1-128,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Housing,RK1-129,"Rear grille. PA12, printed (MJF or SLS), smoothed, dark grey, UV lacquer",print service,RK1-129,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,D
 Housing,RK1-115,"Seam strip. EPDM foam 0.8 mm, self adhesive, cut, black",any,RK1-115,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Housing,RK1-124,"Light baffle. black polyurethane foam, open cells, cut",any,RK1-124,piece,6,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Housing,RK1-125,"Clamp foam for a camera. silicone foam, 25 % pressed, cut",any,RK1-125,piece,6,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Housing,RK1-124,"Light baffle on the lens. black polyurethane foam, open cells, cut",any,RK1-124,piece,6,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-145,"Rubber pad below a radar. EPDM sponge 4 mm, pressed to 3 mm, cut, glued to the floor of the pocket",any,RK1-145,piece,5,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-146,"Foam in the trough below the fan shroud, set of 2. EPDM sponge, closed cells, cut",any,RK1-146,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Housing,RK1-147,"Tape below an antenna, set of 4. acrylic foam tape 1.0 mm, black, cut",any,RK1-147,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
@@ -577,16 +579,17 @@ Housing,H-VENT,Pressure membrane M12 x 1.5,Gore,PMF100585,piece,1,items.csv and 
 Housing,H-EARTH,"Earth stud M5 x 20 with two nuts, stainless",any,M5 x 20,piece,1,items.csv and parts.csv,earth point of the housing,not confirmed,C2
 Housing,H-DOWEL,"Dowel pin 3 x 8 mm, hardened",any,ISO 8734 3 x 8,piece,6,spec.yaml and parts.csv,position of the camera holders,not confirmed,C1
 Housing,H-STUD,"Set screw M2.5 x 12, stainless",any,ISO 4026 M2.5 x 12,piece,1,items.csv and parts.csv,fifth fixing point of RK-CAR below the SFP cage,not confirmed,C1
-Housing,H-POST,"Hexagon spacer M3 x 25 with stud, stainless, 6 mm wide",RAF Electronic Hardware,M2160-3005-SS,piece,1,items.csv and parts.csv,covered corner of RK-PWR,not confirmed,C1
+Housing,H-STUD2,"Set screw M2.5 x 10, stainless",any,ISO 4026 M2.5 x 10,piece,1,items.csv and parts.csv,guides RK-NET at its covered fixing point,not confirmed,C1
+Housing,H-POST,"Hexagon spacer M3 x 20 with stud, stainless, 6 mm wide",Aspen Fasteners,FC037-3050X20,piece,1,items.csv and parts.csv,covered corner of RK-PWR,confirmed in an excerpt,C1
 Seals and windows,S-CORD3,"Silicone cord 3 mm, 60 Shore",Dichtomatik,67026557,m,1.25,items.csv,"lid seal, one for the working pod and one for the road pod",confirmed in an excerpt,C2
 Seals and windows,S-CORD18,"Silicone cord 1.78 mm, 5 m",RS PRO,232-5747,m,0.9,items.csv,seals of the six camera well caps,confirmed in an excerpt,C2
-Seals and windows,S-WIN,"Camera window 32 x 32 x 2 mm, hardened glass, coated on both sides",optics shop,RK1-119,piece,6,spec.yaml and parts.csv,front of each camera,from a drawing in this repository,D
+Seals and windows,S-WIN,"Camera window 33.8 x 33.8 x 2 mm, hardened glass, coated on both sides, black print on the inner face",optics shop,RK1-119,piece,6,spec.yaml and parts.csv,front of each camera,from a drawing in this repository,D
 Seals and windows,S-GLUE,"Silicone adhesive, black, 310 ml",Dow,DOWSIL 7091,cartridge,1,items.csv,windows into the housing,confirmed in an excerpt,C2
 Seals and windows,S-LOCK,"Thread lock, medium strength",any,,bottle,1,items.csv,screws marked in the screw list,not confirmed,C1
 Seals and windows,S-LOCK-S,"Thread lock, strong",any,,bottle,1,items.csv,studs in the lid,not confirmed,C2
 Rails and holding,RK1-201,"Rail. EN AW-6061-T6, tube 40 x 40 x 3 mm, sawn, drilled, anodised 15 um, black",machine shop,RK1-201,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Rails and holding,RK1-202,"Clamp foot. EN AW-6061-T6, angle, sawn, drilled, anodised 15 um, black",machine shop,RK1-202,piece,8,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
-Rails and holding,RK1-221,"Sleeve in the rail. stainless 1.4301, tube 10 x 1.8 mm, sawn to 37 mm",machine shop,RK1-221,piece,24,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-202,"Clamp over the rail. EN AW-6061-T6, milled, or sawn from an extruded section, drilled, anodised 15 um, black",machine shop,RK1-202,piece,4,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-221,"Sleeve in the rail. stainless 1.4301, tube 10 x 1.8 mm, sawn to 37 mm",machine shop,RK1-221,piece,16,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-203L,"Front hook, left. EN AW-6061-T6, milled, anodised 10 to 15 um, black",machine shop,RK1-203L,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-203R,"Front hook, right. EN AW-6061-T6, milled, anodised 10 to 15 um, black",machine shop,RK1-203R,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-205L,"Rear stop, left. EN AW-6061-T6, milled, anodised 10 to 15 um, black",machine shop,RK1-205L,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
@@ -609,16 +612,21 @@ Rails and holding,RK1-223,"Spring and pin of the rear catch. spring steel 1.2 mm
 Rails and holding,RK1-138,"Laminate of the lever shoe. glass fibre laminate G10 2 mm, cut",plastics shop,RK1-138,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-216,"Insulation below the end plate. glass fibre laminate G10 1 mm, PA bushes, cut",plastics shop,RK1-216,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-139,"Steel cap of the lever shoe. steel 1.2379, hardened, yield 1000 MPa or more, milled, ground, zinc flake",machine shop,RK1-139,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-224,"Setting gauge for the rails. EN AW-5052 H32 sheet 5 mm, laser cut, orange, anodised",sheet metal shop,RK1-224,piece,1,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-226,"Carrying grip, plate. EN AW-6061-T6 5 mm, laser cut, countersunk, anodised 10 to 15 um, black",sheet metal shop,RK1-226,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-204,"Liner of a hook, set of 4 pieces. POM 1 mm, black, cut, glued",plastics shop,RK1-204,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-206,"Liner of a rear stop. POM 1 mm, black, cut, glued",plastics shop,RK1-206,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-219,"Rubber pad. EPDM 2 mm, 70 Shore A, insulating, cut, glued",plastics shop,RK1-219,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
+Rails and holding,RK1-227,"Rubber below a grip, set of 2. EPDM 1 mm, cut, glued",plastics shop,RK1-227,piece,2,parts.csv,numbers as in mechanical/pod,from a drawing in this repository,C2
 Rails and holding,RK1-220,"Rail end cap. PA6, black, stock part 40 x 40 x 3 mm",any,for 40 x 40 x 3 mm,piece,4,parts.csv,numbers as in mechanical/pod,not confirmed,C2
-Rails and holding,R-TBOLT,"T-bolt M8 for the slot of the crossbar, with washer and lock nut",Menabo or Thule,,piece,8,items.csv and parts.csv,clamp feet on the crossbars,not confirmed,C2
+Rails and holding,R-TBOLT,"T-bolt M8 for the slot of the crossbar, with washer and lock nut",Menabo or Thule,,piece,8,items.csv and parts.csv,clamps of the rails on the crossbars,not confirmed,C2
 Rails and holding,R-RIVET6,"Rivet nut M6, stainless, flat head, knurled",any,M6 x 14.5,piece,4,items.csv,rear tie on the rails,confirmed in an excerpt,C2
-Rails and holding,R-RIVET5,"Rivet nut M5, stainless, flat head, knurled",any,M5 x 12,piece,2,items.csv,cable clamps on the rail,confirmed in an excerpt,C2
-Rails and holding,R-SLING,"Sling 25 mm, 0.5 to 0.6 m, 20 kN or more, with snap hook",SpanSet,"EN 566, 25 mm, 600 mm",piece,1,items.csv and parts.csv,second hold of the pod,not confirmed,C2
+Rails and holding,R-RIVET5,"Rivet nut M5, stainless, flat head, knurled",any,M5 x 12,piece,3,items.csv,cable clamps on the rail,confirmed in an excerpt,C2
+Rails and holding,R-SLING,"Sling 25 mm, 0.5 m, 20 kN or more, with snap hook and slide buckle",SpanSet,"EN 566, 25 mm, 500 mm, with buckle",piece,1,items.csv and parts.csv,second hold of the pod,not confirmed,C2
+Rails and holding,R-HANDLE,"Bow handle, 120 mm between the screws, for 200 N or more",any,,piece,2,items.csv and parts.csv,on the two carrying grips,not confirmed,C2
+Rails and holding,R-GRIPPLUG,"Set screw M8 x 10 with seal, stainless",any,ISO 4026 M8 x 10,piece,4,items.csv and parts.csv,closes the threads of the grips on the road,not confirmed,C2
 Screws,RK1-501,"Screw: RK-PWR on its bosses; 0.8 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M3 x 8,piece,7,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-502,"Screw: RK-NET on its bosses; 0.45 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M2.5 x 8,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-502,"Screw: RK-NET on its bosses; 0.45 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M2.5 x 8,piece,3,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-503,"Screw: RK-CAR through its 8 mm spacers; 0.25 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M2 x 16,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-504,"Screw: RK-CAR on the spacer above RK-NET; 0.45 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M2.5 x 6,piece,1,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-505,"Screw: camera shelves on their bosses; 0.8 Nm, thread lock, medium. stainless A2-70",any,DIN 7984 M3 x 8,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
@@ -626,32 +634,34 @@ Screws,RK1-506,"Screw: inside fan; 1 Nm, thread lock, medium. stainless A2-70",a
 Screws,RK1-507,"Screw: camera boards; 0.8 Nm, thread lock, medium. stainless A2-70",any,ISO 4762 M3 x 6,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-508,"Screw: bases for cable ties; 0.6 Nm, thread lock, medium. stainless A2-70",any,DIN 7984 M3 x 6,piece,10,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-509,"Screw: camera holders in the wells; 0.45 Nm, thread lock, medium. stainless A4-70",any,ISO 4762 M2.5 x 8,piece,12,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-510,"Screw: lid; 2 Nm, none, retighten after 24 h. stainless A2-70",any,ISO 4762 M4 x 16,piece,22,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-511,"Screw: fan shroud, from behind; 1 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M4 x 10,piece,5,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-512,"Screw: inner screws of the fans; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 35,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-513,"Screw: grille and outer corners of the fans; 0.8 Nm, thread lock, medium. stainless A4-70",any,DIN 7984 M4 x 35,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-514,"Screw: carrier of the front radar, from above; 1.5 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 10,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-515,"Screw: carriers of the corner radars, from above; 1.5 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 10,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-516,"Screw: caps of the camera wells; 0.9 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M3 x 10,piece,24,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-517,"Screw: spacers of the cover sheet in the lid; 1 Nm, thread lock, strong. stainless A2-70",any,ISO 4026 M4 x 16,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-518,"Screw: antenna plates; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M3 x 8,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-519,"Screw: frame of the intake mesh; 0.6 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M3 x 6,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-520,"Screw: RK-NAV, its cover and spacers below the lidar plate; 0.8 Nm, thread lock, medium; washer 0.5 mm. stainless A2-70",any,ISO 4762 M3 x 20,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-521,"Screw: cup around RK-NAV; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 4762 M3 x 8,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-522,"Screw: lidar plate on its posts, beside the lidar; 3.5 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M5 x 16,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-523,"Screw: dome, with washer of 12 mm; 0.5 Nm, thread lock, medium; washer 1 mm. stainless A4-70",any,ISO 7380-1 M4 x 12,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-524,"Screw: connector for the car; 0.8 Nm, thread lock, medium; washer 0.5 mm. stainless A4-70",any,ISO 4762 M3 x 10,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-525,"Screw: hook, rear pair; 8 Nm, lock nut; with washer and lock nut. stainless A4-70",any,ISO 10642 M6 x 55,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-526,"Screw: hook, front pair; 8 Nm, thread lock, medium; washer 1.6 mm. stainless A4-70",any,ISO 4762 M6 x 60,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-527,"Screw: lever base and rear stop through the rail; 8 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M6 x 60,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
-Screws,RK1-528,"Screw: pairs of clamp feet on the rail; 8 Nm, lock nut; with washer and lock nut. stainless A4-70",any,ISO 7380-1 M6 x 60,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-510,"Screw: clamp spring of a camera; 0.2 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M2 x 3,piece,12,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-511,"Screw: lid; 2 Nm, none, retighten after 24 h. stainless A2-70",any,ISO 4762 M4 x 12,piece,22,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-512,"Screw: fan shroud, from behind; 1 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M4 x 10,piece,5,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-513,"Screw: inner screws of the fans; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 35,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-514,"Screw: grille and outer corners of the fans; 0.8 Nm, thread lock, medium. stainless A4-70",any,DIN 7984 M4 x 35,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-515,"Screw: carrier of the front radar, from above; 1.5 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 10,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-516,"Screw: carriers of the corner radars, from above; 1.5 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 10,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-517,"Screw: caps of the camera wells; 0.9 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M3 x 10,piece,24,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-518,"Screw: spacers of the cover sheet in the lid; 1 Nm, thread lock, strong. stainless A2-70",any,ISO 4026 M4 x 16,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-519,"Screw: antenna plates; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M3 x 8,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-520,"Screw: frame of the intake mesh; 0.6 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M3 x 6,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-521,"Screw: RK-NAV, its cover and spacers below the lidar plate; 0.8 Nm, thread lock, medium; washer 0.5 mm. stainless A2-70",any,ISO 4762 M3 x 20,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-522,"Screw: cup around RK-NAV; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 4762 M3 x 8,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-523,"Screw: lidar plate on its posts, beside the lidar; 3.5 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M5 x 16,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-524,"Screw: dome, with washer of 12 mm; 0.5 Nm, thread lock, medium; washer 1 mm. stainless A4-70",any,ISO 7380-1 M4 x 12,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-525,"Screw: connector for the car; 0.8 Nm, thread lock, medium. stainless A4-70",any,ISO 4762 M3 x 10,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-526,"Screw: hook, rear pair; 8 Nm, lock nut; with washer and lock nut. stainless A4-70",any,ISO 10642 M6 x 55,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-527,"Screw: hook, front pair; 8 Nm, thread lock, medium; washer 1.6 mm. stainless A4-70",any,ISO 4762 M6 x 60,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-528,"Screw: lever base and rear stop through the rail; 8 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M6 x 60,piece,8,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-529,"Screw: rear tie on the rails, in rivet nuts M6; 6 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M6 x 16,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-530,"Screw: end plates of the rear tie; 8 Nm, thread lock, medium. stainless A4-70",any,ISO 10642 M6 x 20,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-531,"Screw: pivot of the lever catch, shoulder of 4 mm; 1 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M4 x 10,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,RK1-532,"Screw: cable clamps on the right rail, in rivet nuts M5; 3.5 Nm, thread lock, medium. stainless A4-70",any,ISO 7380-1 M5 x 12,piece,2,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-533,"Screw: carrying grips in the side walls, only while the pod is carried; 10 Nm, none. stainless A2-70",any,ISO 7380-1 M8 x 20,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
+Screws,RK1-534,"Screw: bow handle on the grip plate, from behind; 5 Nm, thread lock, medium. stainless A2-70",any,ISO 10642 M6 x 16,piece,4,parts.csv,as in the screw list of mechanical/pod,not confirmed,C1
 Screws,X-MODULE,Screw M3 for the module,any,,piece,4,items.csv,module with its plate on the spacers H5 to H8 of RK-CAR,not confirmed,B2
 Screws,X-NVME,"Screw M2.5 x 4, low head",any,M2.5 x 4,piece,1,items.csv,end of the NVMe drive on spacer H9 or H10 of RK-CAR,not confirmed,B2
 Screws,X-LIDAR,Screws of the lidar,any,,piece,4,items.csv,lidar on its plate RK1-105,not confirmed,C2
 Screws,X-RADAR,Screws of the radars,any,,piece,20,items.csv,five radars on their carriers RK1-126 and RK1-127,not confirmed,C2
 Screws,X-TAB,Screw M3 for the release tab,any,,piece,2,items.csv,tab RK1-218 on the rear catch,not confirmed,C2
-Printing,P-INS4,"Threaded inserts M4 x 8.1, brass, sold by 50",ruthex,RX-M4x8.1,piece,8,items.csv and parts.csv,fan shroud and other printed parts,confirmed in an excerpt,C1
+Printing,P-INS4,"Threaded inserts M4 x 8.1, brass, sold by 50",ruthex,RX-M4x8.1,piece,8,items.csv and parts.csv,fan shroud and other printed parts. In C2 also foot and joints of the walls,confirmed in an excerpt,C1
