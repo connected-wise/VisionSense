@@ -626,11 +626,12 @@ def kit(d):
     turnd = ((0, 0, 1), (0, -1, 0))                    # seen from above, front of the car up
     v, b = part(s, g, turnd, .5, (92, 236))
     s.view_label(92, 281, 'RK1-224, setting gauge, 1:2', 'seen from above, front of the car up')
-    v.wide(b.ymax, b.ymin, 11.5, '-0.1')
+    v.wide(95.1, -95.1, 11.5, '-0.1')
     v.wide(68.9, -68.9, 5, '+0.1')
+    v.wide(b.ymax, b.ymin, -5, '-0.1')
     v.high(b.xmin, b.xmax, 5, '±0.1')
     v.high(b.xmin, 181, -5)
-    s.text(92, v.box[1] - 6, f'{num(b.zlen)} mm thick. Three holes Ø24 save weight, their place is free', 2.75, 'c')
+    s.text(92, v.box[1] - 13, f'{num(b.zlen)} mm thick. Three holes Ø24 save weight, their place is free', 2.75, 'c')
     p = k['grip_0'].shape
     q, b = part(s, p, 'left', .5, (92, 142))
     s.view_label(92, 192, 'RK1-226, plate of the carrying grip, 1:2', 'seen from outside, front at left')
@@ -652,7 +653,7 @@ def kit(d):
     y = parts_short(s, d, 284, 284, 124, ['224', '226', '227', '337', '338'], 2.55)
     s.notes(284, y - 5, 124, [
         'Gauge: lay it in both front hooks from above, push it against their stops, then tighten the four clamps on the crossbars. It sets the distance of the rails and brings both hooks to the same x. Take it out.',
-        'Two grips, left and right, only while the pod is carried. In use the plug screws RK1-337 close the four threads M8, so nothing stands out of the 420 x 400 mm outline.',
+        'Two grips, left and right, only while the pod is carried. In use the plug screws RK1-337 close the four threads M8, 5 Nm (chosen, not calculated), so nothing stands out of the 420 x 400 mm outline.',
         'Two persons carry the pod by the handles. On the roof a third person or a hoist helps until a trial has shown that two are enough.',
         f'Hoist: four shackles in the holes at x ±66, y ±{num(HO.GRIP_Y + 2.5)}, z 176, long slings or a spreader that keep off the dome.',
         'Screws of the plate: M8 x 20, 10 Nm, 12 mm of thread or more. Do not use longer ones: the thread is blind and must stay closed.',

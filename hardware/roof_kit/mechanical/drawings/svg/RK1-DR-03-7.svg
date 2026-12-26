@@ -105,7 +105,7 @@ text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</s
 <text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
 <text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-101</text>
 <text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
-<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model f7b03f9c</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 058bc83f</text>
 <text x="24.9" y="15.9" font-size="2.75" fill="#111111" class="b">Hole</text>
 <text x="48.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">x</text>
 <text x="62.1" y="15.9" font-size="2.75" fill="#111111" text-anchor="end" class="b">y</text>

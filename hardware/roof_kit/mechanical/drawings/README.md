@@ -4,7 +4,7 @@ A3 sheets with dimensions, made by `drawings.py` from the solids of [`../pod/pod
 
 **Status: not released, not built.** Nobody has made a part from these sheets. Do not order parts from them before the open points below are closed.
 
-Model state shown: <!-- state -->f7b03f9c. The same number stands in the title block of every sheet. If `python drawings.py --check` reports another number, the model has changed since then and the sheets are old.
+Model state shown: <!-- state -->058bc83f. The same number stands in the title block of every sheet. If `python drawings.py --check` reports another number, the model has changed since then and the sheets are old.
 
 ## Sheets
 

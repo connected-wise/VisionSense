@@ -185,7 +185,7 @@ text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</s
 <text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
 <text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-103</text>
 <text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
-<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model f7b03f9c</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 058bc83f</text>
 <text x="116.5" y="38.3" font-size="3.1" fill="#111111" text-anchor="middle">330 ±0.3</text>
 <text x="210.2" y="112" font-size="3.1" fill="#111111" transform="rotate(-90 210.2 112)" text-anchor="middle">223.6 ±0.3</text>
 <text x="86" y="44.3" font-size="3.1" fill="#111111" text-anchor="middle">208</text>
