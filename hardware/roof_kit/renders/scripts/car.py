@@ -8,7 +8,7 @@ import bmesh  # needs bpy loaded first
 import studio as st
 
 FRONT, GROUND = 2350.0, -1765.0      # front bumper x, ground z in the kit frame
-CONCEPT = '/home/user/khronosgroup/gltf-sample-assets/Models/CarConcept/glTF/CarConcept.gltf'
+CONCEPT = os.environ.get('CAR_CONCEPT', '')      # CarConcept.gltf of the glTF Sample Assets, only for the wheels
 AX_F, AX_R, R_T = 880.0, 3690.0, 368.0
 ROOF_RAIL, RAIL_Y = [(1872, 1530), (1925, 1612), (2060, 1650), (2350, 1668), (2900, 1662), (3400, 1626), (3700, 1590), (3790, 1560)], 578      # s, z
 

@@ -4,10 +4,10 @@ Status: detailed design on paper. Nobody has built or tested it. The model, the 
 
 One housing holds the computer, all sensors and the antennas. Two rails stay on the crossbars. The pod hooks in at the front, drops down at the back and locks with two levers. One cable goes to the car.
 
-![Front](../renders/concept/pod-front.jpg)
-![Rear](../renders/concept/pod-rear.jpg)
+![Front](../renders/pod-front.jpg)
+![Rear](../renders/pod-rear.jpg)
 
-The pictures show the earlier concept. The outer shape is the same, but the connector now sits on the right side.
+Rendered from the CAD model. More pictures: [renders](../renders/README.md).
 
 | Item | Value | Limit |
 |---|---|---|
