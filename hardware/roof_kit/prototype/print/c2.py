@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 import printer as pr
-from c1 import BL, BR, FL, FR, WHERE, dome_caps, dome_quarters, mesh_pieces, modules, rod, skirt_down, tool
+from c1 import BL, BR, FL, FLAT, FR, WHERE, dome_caps, dome_quarters, mesh_pieces, modules, rod, skirt_down, tool
 from pieces import *
 from solids import *
 
@@ -282,7 +282,9 @@ def walls(P):
 
 
 def dome(P):
-    return [Piece(S2, 'RK1-110', k, f'dome, {WHERE[k]}', v, DOME, down=skirt_down(k), src=['pod_dome'], support=True, group='dome', plate='dome ' + WHERE[k].split()[0], faces='f' if k in (FL, BL) else 'k') for k, v in dome_quarters(P).items()]
+    out = [Piece(S2, 'RK1-110', k, f'dome, {WHERE[k]}', v, DOME, down=skirt_down(k), sink=pr.DOME_STAND['sink'], src=['pod_dome'], support=True, group='dome', plate='dome ' + WHERE[k].split()[0], faces='f' if k in (FL, BL) else 'k') for k, v in dome_quarters(P).items()]
+    changed('pod_dome', FLAT, *[v for p in out for v in p.cut_off()])
+    return out
 
 
 def small(P):

@@ -148,7 +148,7 @@ def main():
     paste, dry = (post_k_per_w(JOINT[n]) for n in ('posts with heat paste', 'posts without paste'))
     kinds = {'milled housing': (None, PAINTED), 'C2': (paste, BARE), 'C2, underside and inside painted': (paste, PAINTED), 'C2, no paste at the posts': (dry, BARE), 'C2, no posts, for comparison': (1e6, BARE)}
     P100 = dict(T4000=90.0, T5000=100.0)
-    lim = {'RK-CAR': dict(T4000=72, T5000=71), 'RK-NET': dict(T4000=77, T5000=77), 'RK-CAM4-A': dict(T4000=76, T5000=76), 'RK-CAM4-B': dict(T4000=76, T5000=76), 'RK-PWR': dict(T4000=78, T5000=77)}      # highest air at the boards, table in cooling.md
+    lim = {'RK-CAR': dict(T4000=72, T5000=71), 'RK-NET': dict(T4000=77, T5000=77), 'RK-CAM4-A': dict(T4000=76, T5000=76), 'RK-CAM4-B': dict(T4000=76, T5000=76), 'RK-PWR': dict(T4000=78, T5000=77)}      # highest air at the boards, table in board-temperatures.md. RK-CAR with T5000: without U11, that one is u11_with_top_pad_c below
     for case, name in (('standing in the sun', 'standing in the sun'), ('one main fan stopped', 'one main fan stopped')):
         for ta in (25., 35., 45.):
             for k, (r, surface) in kinds.items():

@@ -32,7 +32,7 @@ Every list line has a `release` value. Buy only lines with `now`.
 4. **RK-CAR and RK-NET in the same week**: five bare and two assembled of each. RK-CAR gets its first power without a module. Then the module, a T5000 at 100 W or less until the four tests in section 13 of the [system design](../docs/system-design.md) have passed. Steps 1 to 5 of the RK-NET bring-up (B1) run alone. Its 24 hour link test needs the running RK-CAR (B2) as the PCIe host.
 5. **Gate**: no other board before the link test of RK-NET has passed. Only RK-PWR may be pulled forward, because a new RK-NET would not change it.
 6. **RK-PWR** revision B. Then **RK-CAM4** (three assembled: two for the pod, one spare) and **RK-NAV**. The full order data stand in [electronics/ordering.md](../electronics/ordering.md).
-7. **C1**: filament, screws, glands, both halves of the car connector. Two aluminium tubes in place of the printed rails save 23 hours. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
+7. **C1**: filament, screws, glands, both halves of the car connector. Two aluminium tubes in place of the printed rails save 20 hours of printing. Fit everything with printed dummies and real plugs. C1 can run beside the boards.
 8. **C2**: metal frame (`F-`), lid, rails and their screws, harness, car cable, pads, fans. Only after C1 has fitted.
 9. **D**: milled housing, formed dome, coated windows. Only after C2 has passed the heat, water and vibration checks.
 

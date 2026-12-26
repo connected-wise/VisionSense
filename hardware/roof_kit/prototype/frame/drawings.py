@@ -169,7 +169,7 @@ def plate_sheets(pdf, parts, of):
     sh = Sheet(pdf, 'C2-01', 'base plate, from above (set-up 1)', f'Plate 8 mm, {ALU}, 415 x 395 mm. Tooling plate or cut plate, flat within 0.3 mm. 1 off', (
         f'Origin = axis of the lidar, x to the front, y to the left. {GENERAL.split(". ")[0]}.',
         'All threads from this side are blind: core hole 7 mm deep from the top face, 1 mm of metal stays below.',
-        'Threads as deep as a bottoming tap allows, 6 mm full thread at least. Flat drill or end mill for the core holes.',
+        'Flat bottom (end mill or flat drill). Mill the threads. A screw must go in by hand: M4 and M5 6.2 mm, M3 4.8, M2.5 4.6, M2 2.6.',
         'P1: pocket that saves mass, 3 mm deep, corners R5. P2: 3.5 mm deep. P3: 4 mm deep, open to the rear, R3.',
         'C, D: spot face 8 mm wide, 0.4 mm deep. E: 0.3 mm deep.',
         'Do not anodise. Bare or chromated (conductive), the frame is one earth.'), of='1 of 9' if of is None else of[0])
@@ -199,8 +199,10 @@ def plate_sheets(pdf, parts, of):
     sh.table(333, 281, ('', '', 'x', 'y', ''), rows[half:], (8, 9, 12, 13, 34), step=4.1 if half < 50 else 3.6)
     sh.close()
     sh = Sheet(pdf, 'C2-01', 'base plate, from below (set-up 2)', f'Plate 8 mm, {ALU}. 1 off', (
-        'Seen from below: y to the right. The coordinates are the same as on sheet 1.',
-        'M6: blind from below, core hole 5 mm, 7 mm deep, 6 mm full thread at least. M4: the same with 3.3 mm.',
+        'Seen from below: y to the right. The coordinates are the same as on sheet 2.',
+        'M6: blind from below, core hole 5 mm, flat bottom, 7 mm deep. MILL THE THREAD: an M6 screw must go in 6.2 mm by hand.',
+        'A tap does not reach this depth. Make 3 trial threads in a rest of the same plate, same tool, same set-up.',
+        'M4: core hole 3.3 mm, 7 mm deep, screw goes in 5.2 mm.',
         f'M4 csk: hole 4.5 mm through, countersink 90 deg, 8.4 mm wide at the face. No head may stand out.', f'{F.WALL_HOLE[0]} / {F.WALL_HOLE[1]}: hole {F.WALL_HOLE[0]} mm through, counterbore {F.WALL_HOLE[1]} mm wide, {F.WALL_HOLE[2]} mm deep.',
         f'S1: step {F.RELIEF[2]:.0f} mm deep at the front edge over the rails, x from {F.RELIEF[0]:.0f}, y beyond +-{F.RELIEF[1]:.0f}.',
         'Drains: 6 mm through, only in the pocket P3.', 'Matt black paint is allowed on free faces, see README. All contact faces stay bare.'), of=of[1])
@@ -308,12 +310,14 @@ def small_sheets(pdf, parts, of):
     sh = Sheet(pdf, 'C2-06, C2-07, C2-08', 'front lug, rear stop, toe', f'{ALU}. 2 off each, left and right are the same part', (
         'All holes: 6.6 mm through, counterbore 11 mm wide, 3 mm deep, from below.',
         'Contact faces for the hooks and levers: position +-0.1 mm to the screw holes, Ra 1.6.',
-        'Red points: corners of the side view, x from the left end, z from the top face. Fillets as in the STEP file.', 'Caps, laminate and liners RK1 stay as in the milled pod.'), of=of[1])
+        'The holes have 0.3 mm of play on each side. The lugs are set on the rails, see README, step 1.',
+        'Red points: corners of the side view. x from the left end, z from the top face. R: fillet, x and z of its middle.',
+        'All widths lie evenly to both sides of one middle line.', 'Caps, laminate and liners RK1 stay as in the milled pod.'), of=of[1])
     lug_views(sh, F.lug('front'), 'front', (75, 240), 1, (180, 240))
     lug_views(sh, F.lug('stop'), 'stop', (75, 165), 1, (185, 165))
     lug_views(sh, F.lug('toe'), 'toe', (75, 85), 1, (185, 85))
     sh.close()
-    sh = Sheet(pdf, 'C2-09, C2-10, C2-15', 'striker, lug for the sling, holder of the connector', f'C2-09, C2-10: {ALU}. C2-15: stainless sheet 3 mm, 1.4301. 1 off each', ('C2-09, C2-10: all screw holes 6.6 mm through, counterbore 11 mm wide, 3 mm deep, from below.', 'Hole for the sling: 14 mm, edges R2 on both sides, middle at x 12, z -13.', 'Red points: corners of the side view, x from the left end, z from the top face. Fillets as in the STEP file.'), of=of[2])
+    sh = Sheet(pdf, 'C2-09, C2-10, C2-15', 'striker, lug for the sling, holder of the connector', f'C2-09, C2-10: {ALU}. C2-15: stainless sheet 3 mm, 1.4301. 1 off each', ('C2-09, C2-10: all screw holes 6.6 mm through, counterbore 11 mm wide, 3 mm deep, from below.', 'Hole for the sling: 14 mm, edges R2 on both sides, middle at x 12, z -13.', 'Red points: corners of the side view, x from the left end, z from the top face. R: fillet, x and z of its middle.'), of=of[2])
     lug_views(sh, F.lug('striker'), 'striker', (75, 250), 1, (185, 250))
     lug_views(sh, F.lug('sling'), 'sling', (75, 180), 1, (185, 180))
     holder_views(sh, parts['conn_holder'])
@@ -368,6 +372,31 @@ def profile(l):
     return [tuple(c[i]) for i in range(n) if min(d[i], d[i - 1]) > 1.9 or max(d[i], d[i - 1]) > 9]
 
 
+def widths(l):
+    """Side faces of a lug as pairs: width, x from, x to, z from, z to. The upper left corner of each field, the wide ones first."""
+    s = {}
+    for f in l.faces().vals():
+        if f.geomType() == 'PLANE' and abs(f.normalAt().y) > .99:
+            b = f.BoundingBox()
+            s.setdefault(tuple(round(v, 1) for v in (b.xmin, b.xmax, b.zmin, b.zmax)), []).append(b.ymin)
+    out = [(max(y) - min(y), *k) for k, y in s.items() if len(y) == 2]
+    if 2 * len(out) != sum(map(len, s.values())):
+        raise ValueError('a side face of a lug has no partner')
+    return sorted(out)
+
+
+def radii(l):
+    """Fillets of the side view: radius, x and z of the middle. The holes for screws run along z and are not in it."""
+    out = set()
+    for f in l.faces().vals():
+        if f.geomType() == 'CYLINDER':
+            c = f._geomAdaptor().Cylinder()
+            if abs(c.Axis().Direction().Y()) > .99:
+                p = c.Axis().Location()
+                out.add((round(c.Radius(), 1), round(p.X(), 1), round(p.Z(), 1)))
+    return sorted(out)
+
+
 def lug_views(sh, l, k, at, scale, at2):
     b = l.val().BoundingBox()
     f = sh.put(l, at, scale, look=(0, -1, 0), right=(1, 0, 0), title=f'{NUM[k]}, from the right')
@@ -382,6 +411,10 @@ def lug_views(sh, l, k, at, scale, at2):
         d = np.array([x, z]) - mid
         sh.ax.text(*(q + d / np.linalg.norm(d) * 2.4), chr(97 + i), fontsize=5.5, color='#b00000', ha='center', va='center')
     sh.table(at2[0] + 66, at2[1] + 22, ('', 'x', 'z'), [(chr(97 + i), f'{x - b.xmin:.1f}', n0(z - F.PB)) for i, (x, z) in enumerate(pr)], (5, 11, 11), size=5.6, step=3.2)
+    x0 = at2[0] + 98
+    sh.table(x0, at2[1] + 22, ('width', 'x from', 'to', 'z from', 'to'), [[f'{v:.1f}' for v in (w, a - b.xmin, c - b.xmin, d - F.PB, e - F.PB)] for w, a, c, d, e in widths(l)], (12, 11, 10, 11, 10), size=5.6, step=3.2)
+    if r := radii(l):
+        sh.table(x0 + 62, at2[1] + 22, ('R', 'x', 'z'), [[f'{v:.1f}' for v in (q, x - b.xmin, z - F.PB)] for q, x, z in r], (9, 10, 10), size=5.6, step=3.2)
     f = sh.put(l, at2, scale, look=(0, 0, -1), right=(1, 0, 0), title='from below', drop=9 + 4 * len({p[0] for p in F.LUG_X[k]}))
     sh.dim(f((b.xmin, b.ymin, 0)), f((b.xmin, b.ymax, 0)), (-7, 0), f'{b.ylen:.1f}', 'y')
     pts = F.LUG_X[k]
@@ -420,6 +453,10 @@ def flat(kind):
         for yy in (45.0, -45.0):
             a, b, c, e = F.FAN_SLOT(yy)
             op.append(box(-b + 3, z(c - F.PT) + 3, -a - 3, z(e - F.PT) - 3).buffer(3))
+        for h_ in [h_ for h_ in holes if h_[2] == 76.0]:     # the slots open into the round openings: one closed contour for each pair
+            g = unary_union([Point(h_[:2]).buffer(h_[2] / 2, 180), *op])
+            holes.remove(h_)
+            op = [q for q in (g.geoms if hasattr(g, 'geoms') else [g])]
     else:
         z0 = P.SENS[kind]['pos'][2] - F.PT               # middle of the radar above the plate
         W_ = F.WINDOW
@@ -516,6 +553,23 @@ def dxf(name, build):
     build(m, layer)
     d.header['$INSUNITS'] = 4
     d.saveas(HERE / 'dxf' / f'{name}.dxf')
+
+
+def cut_check():
+    """Reads the DXF files back. Stops when two contours that go through the sheet cross, or when one of them is not closed."""
+    n = 0
+    for f in sorted((HERE / 'dxf').glob('C2-[0-9]*.dxf')):
+        c = []
+        for e in ezdxf.readfile(f).modelspace():
+            if re.match('CUT|.*THROUGH', e.dxf.layer):
+                if e.dxftype() == 'LWPOLYLINE' and not e.closed:
+                    raise ValueError(f'{f.name}: open contour')
+                c.append(Polygon([p[:2] for p in e.get_points()]) if e.dxftype() == 'LWPOLYLINE' else Point(e.dxf.center.x, e.dxf.center.y).buffer(e.dxf.radius, 64))
+        for i, a in enumerate(c):
+            if not a.is_valid or any(a.exterior.intersects(b.exterior) for b in c[:i]):
+                raise ValueError(f'{f.name}: two contours cross near {a.centroid}')
+        n += len(c)
+    return f'{n} contours'
 
 
 def dxf_files():
@@ -652,6 +706,7 @@ def step_files(parts):
 def main():
     parts = F.build()
     dxf_files()
+    print('contours that are cut through do not cross each other:', cut_check())
     step_files(parts)
     with PdfPages(HERE / 'C2-frame.pdf', metadata={'Title': 'RK1 pod, metal frame of the prototype C2', 'CreationDate': None}) as pdf:
         n = [f'{i} of 9' for i in range(1, 10)]

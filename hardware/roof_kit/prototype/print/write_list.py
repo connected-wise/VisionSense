@@ -95,6 +95,11 @@ def changes(D):
     return ['| Stage | Part in the CAD model | Difference |', '|---|---|---|'] + [f'| {s} | `{p}` | {w} |' for s, p, w in seen]
 
 
+def order_c1():
+    import order
+    return ['| Step | What | How |', '|---:|---|---|'] + [f'| {i} | {title} | {text} |' for i, (title, text, _) in enumerate(order.steps(), 1)]
+
+
 # ------------------------------------------------------------------ presets
 def presets():
     """Small user presets: name of the official one and the changed values. The names of the brim types are from memory."""
@@ -162,7 +167,7 @@ def main():
     r = a.out / 'README.md'
     if r.exists():
         t = r.read_text()
-        for n, x in [('sums', sums(D, res)), *[(f'plates {s}', table(s, D[s], res)) for s in D], ('tower', tower(D)), ('screws', screws(D)), ('changes', changes(D))]:
+        for n, x in [('sums', sums(D, res)), *[(f'plates {s}', table(s, D[s], res)) for s in D], ('tower', tower(D)), ('screws', screws(D)), ('changes', changes(D)), ('order', order_c1())]:
             t = fill(t, n, x)
         r.write_text(t)
         print('README.md: tables written')

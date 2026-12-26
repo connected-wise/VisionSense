@@ -25,7 +25,7 @@ from solids import HERE, cad_state, load
 
 STAGES = ('T', 'C1', 'C2')
 ORDER = {  # order of the plates of a stage. Names that are missing here come last
-    'C1': ('housing front left', 'housing front right', 'housing rear left', 'housing rear right', 'housing small parts', 'lid and cover', 'dome front', 'dome rear', 'posts and mounts', 'small parts', 'fins', 'dummies', 'rail parts', 'rail tubes'),
+    'C1': ('housing front left', 'housing front right', 'housing rear left', 'housing rear right', 'housing small parts', 'lid and cover', 'dome front', 'dome rear', 'posts and mounts', 'small parts', 'fins', 'dummies', 'tall parts', 'rail parts', 'rail tubes'),
     'C2': ('wall', 'dome front', 'dome rear', 'small parts'), 'T': ('T1 fit coupon PETG', 'T1', 'T2', 'T3', 'T4')}
 
 

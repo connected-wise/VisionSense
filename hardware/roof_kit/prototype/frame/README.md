@@ -10,13 +10,13 @@ The frame takes the place of the milled housing. A flat base plate carries board
 |---|---|---|
 | Where | Bench, parked car, private ground without other traffic | Prototype without any approval |
 | Speed | **30 km/h** (D) | Loads on the hooks and levers are about half of those of the road pod, see below |
-| Sling | Always hooked in, 20 mm of slack at most | It is the last hold if hooks or levers fail |
+| Sling | Always hooked in, 20 mm of slack at most | It is the last hold if hooks or levers fail. The lug is made for the pull at 30 km/h, **not for the pull of the road pod** |
 | Ambient, standing in the sun | **35 °C**. Up to 40 °C with a painted plate | Air at RK-CAR |
 | Module power | T4000 90 W, T5000 100 W | Same reason |
 | Water | Rain on a parked car. No jet, no car wash, no spray from a wet road | Strip seal and printed walls |
-| Mass | 17.2 kg with walls of 4 mm, and about 0.3 kg for harness, foam and glue (C). **That is 0.5 kg above the 17 kg of the design.** Walls of 3 mm save about 0.3 kg | Strength is calculated with 18 kg |
+| Mass | 17.4 to 17.7 kg with harness, foam and glue (C). **That is 0.4 to 0.7 kg above the 17 kg of the design** | Strength is calculated with 18 kg |
 
-Two persons lift it. Hold it below the plate edge at the left and at the right side, outside of the rails. Never lift it at the dome, at the printed walls, at the lid or at a radar.
+Lifting to the roof: three persons. C2 has no carrying grips, because printed walls cannot hold them. So the hoist of the road pod does not fit here. Hold the pod below the plate edge at the left and at the right side, outside of the rails. Never lift it at the dome, at the printed walls, at the lid or at a radar.
 
 ## Files
 
@@ -42,13 +42,13 @@ No welding. All parts are bolted. Aluminium is EN AW-6082-T6 or 6061-T6 where no
 | C2-01 base plate | 1 | Plate 8 mm, 415 x 395 mm | CNC mill, two set-ups: from above outline, pockets, blind threads. From below countersinks, counterbores, threads for the lugs |
 | C2-02 lid ring | 1 | Plate 5 mm | Laser or water jet, then tap 22 x M4 and countersink 18 holes |
 | C2-03 post | 9 | Flat bar 30 x 12 mm | Saw, mill both ends to 41 mm in one clamping, drill 2 holes |
-| C2-04 camera post | 6 | Bar or plate 25 x 45 x 54 mm | CNC mill, one part for all six cameras |
+| C2-04 camera post | 6 | Bar or plate 30 x 50 x 60 mm | CNC mill, one part for all six cameras |
 | C2-05 heat block | 1 | Plate 15 mm | CNC mill, one set-up, four steps |
-| C2-06 front lug | 2 | Bar 30 x 30 mm | CNC mill, left and right are the same |
-| C2-07 rear stop | 2 | Bar 30 x 20 mm | CNC mill, left and right are the same |
-| C2-08 toe for the lever | 2 | Bar 40 x 25 mm | CNC mill, left and right are the same |
-| C2-09 striker | 1 | Bar 25 x 20 mm | CNC mill |
-| C2-10 lug for the sling | 1 | Bar 30 x 30 mm | CNC mill |
+| C2-06 front lug | 2 | Bar 35 x 35 mm | CNC mill, left and right are the same |
+| C2-07 rear stop | 2 | Bar 30 x 25 mm | CNC mill, left and right are the same |
+| C2-08 toe for the lever | 2 | Bar 45 x 30 mm | CNC mill, left and right are the same |
+| C2-09 striker | 1 | Bar 30 x 25 mm | CNC mill |
+| C2-10 lug for the sling | 1 | Bar 35 x 35 mm | CNC mill |
 | C2-11, C2-12 radar feet | 1 + 4 | Sheet 3 mm, EN AW-5754 | Laser, one bend. Holes for the radar are missing on purpose, they come after the drawing of the radar you bought |
 | C2-13 fan plate | 1 | Sheet 2 mm, EN AW-5754 | Laser, one bend, 8 press nuts M4 |
 | C2-14 nut strip | 1 + 4 | Flat bar 8 x 6 mm | Saw, drill, tap |
@@ -56,21 +56,51 @@ No welding. All parts are bolted. Aluminium is EN AW-6082-T6 or 6061-T6 where no
 
 - Order plate, ring and sheets from a sheet service with the DXF files. The other parts go to a milling service with STEP and PDF.
 - **Do not anodise.** Leave the parts bare or let them be chromated (conductive). Anodised faces do not conduct, and the frame is the earth.
-- The threads for the lugs carry all road loads. Check each M6 thread with a gauge: 6 mm of full thread. Do not cut an M6 thread twice.
+- **The 32 threads M6 for the lugs carry all road loads, and they are short.** The core hole is 7 mm deep in a plate of 8 mm, the screw goes 5.9 mm in, about 5.1 mm of thread carry (C). Ask for milled threads. A tap has a tapered end of 1.5 mm or more and does not cut full thread down to 5.9 mm in this hole (M).
+- Check each M6 thread: a gauge or a screw must go in 6.2 mm by hand. Ask for three trial threads in a rest of the same plate, same tool, same set-up. Tighten them to 10 Nm. If one strips, do not use the plate. Never cut a thread twice.
 - Parts that stay as in the road pod: lid, cup, lidar posts, camera holders, windows, glands, membrane, connector, rails, levers, catch, liners of hooks and stops, steel caps and laminates of the toes, fans, boards, pads.
 
 ## Assembly
 
 Torques are in the screw list on sheet 1 and in `c2_frame.py`. Medium thread lock on all screws into aluminium, none on the printed walls.
 
-1. Clean all contact faces. Bolt on the lugs from below: 32 x M6 x 16, 8 Nm. Mark each screw with paint.
-2. Heat block, bases for cable ties, earth stud M5 with a ring terminal.
-3. RK-PWR, fan plate, RK-NET on their spacers. The gap pads are the same as in the housing, but P6, P7 and P8 need 3.8 mm instead of 3, 3 and 2 mm.
-4. EPDM strip 8 x 3 mm on the plate, joint at the rear. Set the printed walls on it. Put sealant below the 18 screw heads and tighten from the middle of each side, 0.6 Nm.
-5. RK-CAR. Then **heat paste on both ends of all nine posts**, set posts and ring, 18 x M4 x 50, 2.5 Nm. Foam 3 mm lies between the ledge of the walls and the ring.
-6. Camera posts from above through the open wells, M5 x 50, 4 Nm. Move the camera cable C0 by 4 mm and C4 by 10 mm so that they pass beside the posts.
-7. Radars with their feet from outside, inside fan, holder of the connector from below with 3 mm EPDM foam between sheet and wall.
-8. Lid on the ring with silicone cord, 22 x M4 x 12, 2 Nm. Then lidar, cup and dome as in the road pod.
+**The frame stands on two bars.** The lugs reach 39 mm below the plate. Take two wooden bars 45 x 45 x 300 mm, cut from straight timber, and lay them across the car direction with their middle at x = -70 and x = 80. They touch only the bare plate, the lugs hang 6 mm above the bench (C). For screws from below move the bars to the edge of the bench so that this part hangs over it, or turn the frame over while it is still empty.
+
+The boards go in last. So the water test finds an empty box, and after it only the lid comes off again. Walls, posts and ring stay as they were tested.
+
+| Step | Work |
+|---:|---|
+| 1 | **Lugs**, 32 x M6 x 16 from below, 8 Nm. Clean all contact faces. Tighten rear stops, striker and sling lug at once, in the middle of their play. Leave front lugs and toes finger tight. Set the plate on the finished rails and close both levers: they pull the front lugs into the hooks. Both front lugs must touch their hooks, feeler gauge 0.05 mm. Now tighten front lugs and toes, there is room for the key from below (C). Set the gap behind both rear stops to 0.5 ±0.1 mm with the shims RK1-228, as in the [installation guide](../../docs/installation-guide.md). Mark each screw with paint |
+| 2 | Heat block, bases for cable ties, earth stud M5 with a ring terminal, fan plate. The fan plate does not go in later |
+| 3 | EPDM strip 8 x 3 mm on the plate, joint at the rear. Set the glued walls on it. Sealant below the 18 screw heads, tighten from the middle of each side, 0.6 Nm |
+| 4 | **Heat paste on both ends of all nine posts.** Posts and ring, 18 x M4 x 50, 2.5 Nm. Foam 3 mm lies between the ledge of the walls and the ring |
+| 5 | Camera posts from above through the open wells, M5 x 50, 4 Nm. All six can come out again from above when the lid is off (C) |
+| 6 | Holder of the connector from below, with 3 mm EPDM foam between sheet and wall. Connector, glands, membrane, windows. Close each gland with a piece of round rod |
+| 7 | **Water test**, see [Water](#water). Lid with its cord, 22 screws, dome on. Then only dome and lid come off |
+| 8 | **Boards, all from above through the ring** (C, ways in the table below): RK-PWR, RK-NET, RK-CAR, module, camera shelves, inside fan. Lid beside the pod, plugs, flat cables and the order of the screws as in steps 2 to 8 of the [mechanical assembly](../../mechanical/README.md#assembly). The gap pads are the same as in the housing, but P6, P7 and P8 are two layers of 2.5 mm, pressed to 3.8 mm |
+| 9 | Radars with their feet from outside, fans, cameras. The screws of the radar feet come from below: move the wooden bars so that this side of the pod hangs over the edge of the bench, and hold the other side down. Lay the camera cable C0 6 mm and C4 10 mm away from the posts of the side cameras. The model shows them in the way of the housing, there they would touch |
+| 10 | Lid on the ring with a new silicone cord, 22 x M4 x 12, 2 Nm. Then lidar, cup and dome as in the road pod |
+
+| Board | Way in, seen from its place |
+|---|---|
+| RK-PWR | Straight down, 27 mm in front of its place, to 15 mm above it. Push it 24 mm to the rear, lower it to 5 mm, push the last 3 mm, set it down. Its plugs go on before RK-NET. Some of its screws need a ball end key, tilted by 15 degrees or less |
+| RK-NET | Down, 5 mm in front of its place and 1 mm to the right. At 20 mm above its place push it over, then down |
+| RK-CAR, module, inside fan | Straight down |
+| Camera shelf A (left) | Down, 2 mm to the right of its place. At 18 mm push it over, then down |
+| Camera shelf B (right) | Down, 4 mm behind its place and 4 mm to the left. At 12 mm push it over, then down |
+
+### Small parts that differ from the housing
+
+The boards stand on bought spacers here, so some screws are longer. The spacers are plain sleeves without a thread. These lengths are not in the screw list of the road pod, only M3 x 8 is.
+
+| Place | Spacer | Screw |
+|---|---|---|
+| RK-PWR | 8 x M3, 2 mm, 6 mm wide | 7 x M3 x 8. The covered corner at (-146, -119) takes the hexagon spacer M3 x 20 **with a stud of 8 mm**. With 6 mm only 2.4 mm are in the plate |
+| RK-NET | 5 x M2.5, 4 mm, 5 mm wide | 3 x M2.5 x 10. A set screw M2.5 x 10 stands in the corner below RK-CAR |
+| RK-CAR above RK-NET | 1 plain sleeve, 10 mm, 5 mm wide, hole 2.8 | 1 x M2.5 x 20 through both boards into the plate. The spacer RK1-133 of the housing does not fit: its stud is 3 mm too short |
+| RK-CAR | 5 x M2.5, 8 mm, 5 mm wide, below the ones of the carrier | 4 x M2 x 20. Below the SFP cage a set screw M2.5 x 16 |
+| Camera shelves | 8 x M3, 10 mm, 5.5 mm wide, plain hole | 8 x M3 x 16, low head |
+| Inside fan | 4 x M4, 5 mm, 8 mm wide | 4 x M4 x 35 |
 
 ### Paste and paint
 
@@ -89,7 +119,9 @@ Matt black paint on the underside and on the free inside faces of the plate brin
 
 The plate has no hole into the closed space, except the 18 screws of the walls. They end in blind inserts. The seal line is 1532 mm long. Rain that gets behind the walls into the pockets of radars and fans runs off over the plate edge and through two drains.
 
-What it can take: rain on a parked car. What it cannot take: a jet, spray from the road, standing under water. There is no IP value. Test it with a watering can for 10 minutes **before the boards go in**, with paper on the plate.
+What it can take: rain on a parked car. What it cannot take: a jet, spray from the road, standing under water. There is no IP value.
+
+**Test, step 7 of the assembly.** The box is closed and has no boards in it. Dry paper on the plate. Pour with a watering can for 10 minutes, from above and from all sides. No hose, no jet. Take off dome and lid. The paper must be dry. If it is not, find the place with coloured water, seal it and repeat. After the test walls, posts and ring stay on. Only the lid gets a new cord.
 
 ## Where the printed walls meet the frame
 
@@ -126,13 +158,13 @@ All calculated, nothing measured.
 
 ### Strength at 30 km/h
 
-Same load cases as in [strength.md](../../mechanical/pod/strength.md): gust of 20 m/s, potholes, braking, one lever open, crash of 15 g. Here with 30 km/h and 18 kg. Yield of the plate 240 MPa.
+Same load cases as in [strength.md](../../mechanical/pod/strength.md): gust of 20 m/s, potholes, braking, one lever open, crash of 15 g. Here with 30 km/h and 18 kg. Yield of the plate 240 MPa. Run on the CAD model of 26 December 2026.
 
 | Value | C2 at 30 km/h | Road pod |
 |---|---:|---:|
-| Largest pull in driving, one hook | 149 N | 379 N |
-| Largest pull in driving, one lever | 153 N | 287 N |
-| One lever open: hook / other lever | 348 / 252 N | 789 / 574 N |
+| Largest pull in driving, one hook | 149 N | 388 N |
+| Largest pull in driving, one lever | 152 N | 295 N |
+| One lever open: hook / other lever | 347 / 251 N | 811 / 589 N |
 | Preload of each hook and lever | 1200 N | 1200 N |
 
 So with both levers closed the preload is about 8 times the pull, with one lever open 3.5 times.
@@ -144,16 +176,18 @@ So with both levers closed the preload is about 8 times the pull, with one lever
 | Lugs | One lever open, pothole, wind | 4.5 against yield |
 | Screws of the front lug, 6 x M6 | Crash on the flat stop | 3.4 against slip |
 | Screws of the rear stop, 2 x M6 | Hit from behind, 1721 N | 1.6 against slip, 6 against shear |
-| Sling lug and plate | 3500 N down. The calculated peak is 1334 N | 2.5 against yield |
-| Screws of the sling lug, 4 x M6 | 3500 N along the car | 1.5 against slip |
-| The same | 3500 N sideways | **slips**, then 1.7 against shear |
-| M6 thread in the plate, 5.9 mm | Preload at 8 Nm | 1.7 against stripping |
+| Sling lug and plate | 2811 N, the peak at 20 mm of slack, down | 3.1 against yield |
+| Screws of the sling lug, 4 x M6 | 2811 N along the car | 1.9 against slip |
+| The same | 2811 N sideways | **slips**, then 2.1 against shear |
+| M6 thread in the plate, 5.1 mm carry | Preload at 8 Nm | 1.5 against stripping |
+| The same, badly cut, 4.5 mm carry | 8 Nm / trial at 10 Nm | 1.3 / 1.06. Anything worse strips in the trial |
 | Posts with lid and lidar, 6.9 kg | Crash 15 g | 8 against slip |
 | Foot of the front radar | 15 g | 2.2 against yield (130 MPa, M) |
 | Holder of the connector | 200 N pull at the cable | 1.9 against yield (210 MPa, M) |
 
 - First mode of the whole frame with the lid: 104 Hz up, 133 Hz sideways, 156 Hz along. Camera post 840 Hz, front radar on its foot 55 Hz.
 - **Closing the levers bends the frame.** The plate turns by 0.2° below the front cameras C0 and C1, by 0.09° or less below the others, and the lid by 0.03°. Without the lid it is 0.75°. So calibrate the cameras only with the lid on and both levers closed on the rails, and check them again after each fitting.
+- The road pod has a calculated pull of 6811 N in the sling. The screws of C2 do not hold that sideways: 0.86 against shear. So C2 never goes on a road.
 - After a crash, a drop or a pull of the sling the frame goes out of use.
 
 ### Heat
@@ -164,25 +198,29 @@ Model of [cooling.md](../../mechanical/pod/cooling.md) with printed walls and th
 |---|---:|---:|---:|---:|
 | Milled housing | 55 / 56 | 57 / 57 | 14 / 12 | 49 / 47 |
 | **C2, bare, paste at the posts** | 56 / 57 | 64 / 65 | **7 / 5** | **42 / 40** |
-| C2, plate painted on the underside and inside | 55 / 56 | 61 / 61 | 10 / 8 | 45 / 43 |
-| C2 without paste | 55 / 57 | 69 / 70 | 1.7 / -0.2 | 37 / 35 |
+| C2, plate painted on the underside and inside | 56 / 57 | 61 / 61 | 10 / 8 | 45 / 43 |
+| C2 without paste | 56 / 57 | 69 / 70 | 1.8 / -0.1 | 37 / 35 |
 
+- The converter U11 on RK-CAR is not in the column of the room, it has its own value. With its pad P14 on top it reaches 100 / 105 °C at 35 °C ambient in the bare C2, limit 125 °C. The finer model of the board audit gives about 8 K more. So P14 and the limit of 100 W count for C2 too.
 - The module does not suffer, its heat goes straight into the lid. The boards do, because their heat has to pass the posts.
 - The base plate gets up to 71 °C in the sun. Do not touch it with bare hands after a hot day.
-- With one main fan stopped the room at 35 °C is 1.8 / -0.3 K. Then switch the module down.
+- With one main fan stopped the room at 35 °C is 1.9 / -0.2 K. Then switch the module down.
 
 ### Model checks
 
-`c2_check.py`: 76 checks passed, 0 failed. No collision of the frame with the pod, the rails or the levers. All 139 screws can be reached straight with a key. The boards, camera holders and the lid stand within 0.05 mm of the heights in the housing. The rear lifts out past the open levers by 6°, then the pod comes 22 mm back and up, as the road pod does.
+`c2_check.py`: 89 checks passed, 0 failed. No collision of the frame with the pod, the rails or the levers. There is room for the key at every screw, in the order of the assembly above. Only RK-PWR needs a ball end key. The two wooden bars touch the bare plate only. The boards, camera holders and the lid stand within 0.05 mm of the heights in the housing. The rear lifts out past the open levers by 6°, then the pod comes 22 mm back and up, as the road pod does.
 
 | Mass | kg |
 |---|---:|
 | Frame C2-01 to C2-15 | 4.74 |
-| Its screws and spacers | 0.57 |
-| Parts of the road pod that stay | 10.79 |
-| Printed walls, 4 mm, solid ASA | 1.15 |
-| **Sum** | **17.24** |
-| Road pod with the milled housing, same model | 16.74 |
+| Its screws, spacers and small parts | 0.58 |
+| Parts of the road pod that stay | 10.82 |
+| Printed walls, by the slicer / as solid ASA | 1.00 / 1.23 |
+| Harness, glue and foam (assumed) | 0.30 |
+| **Sum** | **17.4 to 17.7** |
+| Road pod with the milled housing, same model, without harness | 17.10 |
+
+Thinner walls bring nothing: the printed walls are already 3 mm where they are free, and solid.
 
 ## Run it again
 
@@ -203,9 +241,9 @@ All sizes come from `../../mechanical` and `../../spec`. When they change, run a
 
 ## Open
 
-- All values here belong to the pod model before its last corrections. The scripts have to run again on the final model.
+- The CAD of the pod is not released. All files and values here belong to its state of 26 December 2026. After a change run the five scripts again, see above.
 - The patterns of the radar holes. They are not in the documents we have.
-- The threads in the 8 mm plate are short. Tighten one M6 to 10 Nm in a piece of the same plate before the first drive.
 - Sealing of strip, foam and connector: only the water test shows it.
 - The mass is above the 17 kg of the design. Weigh the finished pod. Above 18 kg the strength values do not hold.
+- A carrier for the hoist. Until then three persons lift C2.
 - How often the pod can be clamped without a new calibration of the cameras. Measure it with one target wall and five fittings.

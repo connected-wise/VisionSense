@@ -81,20 +81,20 @@ Why these:
 ## Settings for each kind of part
 
 <!-- table jobs -->
-| Setting | C1 shell | C1 dummy | C1 dome | C2 wall | C2 dome | C2 small | soft |
-|---|---|---|---|---|---|---|---|
-| Material | PETG | PLA | PETG | ASA | ASA | ASA | TPU |
-| Parts | housing, lid, large outside parts | boards, module, lidar, radars, cameras, fans, antennas | dome quarters | wall ring of the working pod | dome quarters | fan shroud, grille, caps, cable holders, drill jigs that get warm | feet, grommets, cradle, dummy pads |
-| Process preset, 0.4 nozzle | `0.24mm Standard @BBL H2C` | `0.24mm Standard @BBL H2C` | `0.20mm Standard @BBL H2C` | `0.20mm High Quality @BBL H2C` | `0.20mm High Quality @BBL H2C` | `0.20mm Standard @BBL H2C` | `0.20mm Standard @BBL H2C` |
-| Process preset, 0.6 nozzle | `0.30mm Standard @BBL H2C 0.6 nozzle` | `0.30mm Standard @BBL H2C 0.6 nozzle` | `0.24mm Balanced Quality @BBL H2C 0.6 nozzle` | `0.24mm Balanced Strength @BBL H2C 0.6 nozzle` | `0.24mm Balanced Quality @BBL H2C 0.6 nozzle` | `0.24mm Balanced Strength @BBL H2C 0.6 nozzle` | `0.24mm Balanced Strength @BBL H2C 0.6 nozzle` |
-| Layer 0.4 / 0.6 (mm) | 0.24 / 0.3 | 0.24 / 0.3 | 0.2 / 0.24 | 0.2 / 0.24 | 0.2 / 0.24 | 0.2 / 0.24 | 0.2 / 0.24 |
-| Wall loops 0.4 / 0.6 | 3 / 2 | 2 / 2 | 4 / 3 | 5 / 4 | 4 / 3 | 4 / 3 | 3 / 2 |
-| Top, bottom layers | 4, 4 | 4, 3 | 5, 4 | 6, 5 | 6, 5 | 5, 5 | 4, 4 |
-| Infill | 15 % gyroid | 10 % gyroid | 15 % gyroid | 25 % gyroid | 25 % gyroid | 40 % gyroid | 20 % gyroid |
-| Brim (mm), gap to the part | 5, 0.1 | none | 8, 0 | 8, 0 | 8, 0 | 5, 0 | none |
-| Support | own material, tree | own material, tree | own material, tree, on the plate only | Support for ABS as contact layers, or ASA with a gap | ASA with a gap, tree, on the plate only | Support for ABS as contact layers | none, design without |
-| Seam | aligned, painted on an inner corner | aligned | aligned, on the joint edge | aligned, painted on an inner corner, not on a seal land or joint | aligned, on the joint edge | aligned, on an edge | aligned |
-| Chamber | off | off | off | 65 | 65 | 65 | off |
+| Setting | C1 shell | C1 tall | C1 dummy | C1 dome | C2 wall | C2 dome | C2 small | soft |
+|---|---|---|---|---|---|---|---|---|
+| Material | PETG | PETG | PLA | PETG | ASA | ASA | ASA | TPU |
+| Parts | housing, lid, large outside parts | rail tubes, posts, pins and sleeves that stand on a small foot | boards, module, lidar, radars, cameras, fans, antennas | dome quarters | wall ring of the working pod | dome quarters | fan shroud, grille, caps, cable holders, drill jigs that get warm | feet, grommets, cradle, dummy pads |
+| Process preset, 0.4 nozzle | `0.24mm Standard @BBL H2C` | `0.24mm Standard @BBL H2C` | `0.24mm Standard @BBL H2C` | `0.20mm Standard @BBL H2C` | `0.20mm High Quality @BBL H2C` | `0.20mm High Quality @BBL H2C` | `0.20mm Standard @BBL H2C` | `0.20mm Standard @BBL H2C` |
+| Process preset, 0.6 nozzle | `0.30mm Standard @BBL H2C 0.6 nozzle` | `0.30mm Standard @BBL H2C 0.6 nozzle` | `0.30mm Standard @BBL H2C 0.6 nozzle` | `0.24mm Balanced Quality @BBL H2C 0.6 nozzle` | `0.24mm Balanced Strength @BBL H2C 0.6 nozzle` | `0.24mm Balanced Quality @BBL H2C 0.6 nozzle` | `0.24mm Balanced Strength @BBL H2C 0.6 nozzle` | `0.24mm Balanced Strength @BBL H2C 0.6 nozzle` |
+| Layer 0.4 / 0.6 (mm) | 0.24 / 0.3 | 0.24 / 0.3 | 0.24 / 0.3 | 0.2 / 0.24 | 0.2 / 0.24 | 0.2 / 0.24 | 0.2 / 0.24 | 0.2 / 0.24 |
+| Wall loops 0.4 / 0.6 | 3 / 2 | 3 / 2 | 2 / 2 | 4 / 3 | 5 / 4 | 4 / 3 | 4 / 3 | 3 / 2 |
+| Top, bottom layers | 4, 4 | 4, 4 | 4, 3 | 5, 4 | 6, 5 | 6, 5 | 5, 5 | 4, 4 |
+| Infill | 15 % gyroid | 15 % gyroid | 10 % gyroid | 15 % gyroid | 25 % gyroid | 25 % gyroid | 40 % gyroid | 20 % gyroid |
+| Brim (mm), gap to the part | 5, 0.1 | 8, 0 | none | 12, 0 | 8, 0 | 12, 0 | 5, 0 | none |
+| Support | own material, tree | none | own material, tree | own material, tree, on the plate only | Support for ABS as contact layers, or ASA with a gap | ASA with a gap, tree, on the plate only | Support for ABS as contact layers | none, design without |
+| Seam | aligned, painted on an inner corner | aligned, on an edge | aligned | aligned, on the joint edge | aligned, painted on an inner corner, not on a seal land or joint | aligned, on the joint edge | aligned, on an edge | aligned |
+| Chamber | off | off | off | off | 65 | 65 | 65 | off |
 <!-- end jobs -->
 
 Start from the named preset and change only what the table shows. Speeds stay as in the preset (P): outer wall 60 mm/s in "High Quality", 200 mm/s in the others. With the 0.6 nozzle the flow limit of the filament slows the print down. Five loops fill a 4 mm wall and four loops a 3 mm wall without infill between them (C). That is wanted for tight walls.
@@ -130,13 +130,13 @@ PETG and PLA: no chamber heating, vent open as the preset sets it, take off when
 - No crossing of four pieces in one point. Shift the cut of the front half against the rear half.
 - A cut through a flat wall is good. A cut through a pocket wall is allowed in C1 and avoided in C2.
 
-`printer.py --seams` searches the housing model for free places. make_print.py uses the best ones. Result with the CAD state of 2026-12-25 (C). A later state moves the cuts, see `--seams`:
+`printer.py --seams` searches the housing model for free places. make_print.py uses the best ones. Result with the CAD state of 2026-12-26 (C). A later state moves the cuts, see `--seams`:
 
 | Cut | Place | What it cuts | Pieces |
 |---|---|---|---|
-| C1, across the car | x = -2 | Two pad floors. Next boss 6 mm away | Front and rear half |
-| C1, front half, along the car | y = -17 | The pocket of the front radar and two pad floors. Next boss 15 mm away | 212 x 225 and 212 x 183 |
-| C1, rear half, along the car | y = -44 | The fan bay and two pad floors. Next boss 11 mm away | 216 x 244 and 216 x 164 |
+| C1, across the car | x = 15 | Two pad floors. Next boss 3 mm away | Front and rear half |
+| C1, front half, along the car | y = -9 | The pocket of the front radar and one pad floor. Next boss 9.5 mm away | 195 x 217 and 195 x 191 |
+| C1, rear half, along the car | y = -45 | The fan bay and two pad floors. Next boss 6 mm away | 233 x 245 and 233 x 163 |
 | C2, left and right wall | x = 0 | Flat walls | Front pieces 210 x 200 and 210 x 208 |
 | C2, front wall | y = 0 | The wall behind the front radar and the 2 mm roof above it | Same pieces |
 | C2, rear wall | y = -40 | Wall in front of the fan bay. The plugs of RK-PWR stand at y -16 to 38 | 218 x 240 and 218 x 172 |
@@ -234,7 +234,8 @@ Sizes in mm. Insert, hole and smallest wall come from the table of the insert ma
 - Seal lands and joint faces lie on the plate or stand upright. Never on support.
 - Screws and hooks pull along the layers, not across them. ASA holds 37 MPa along and 31 MPa across the layers (E), less at a bad layer.
 - **Housing pieces of C1:** floor on the plate, open side up. Lugs are separate parts, metal in C2.
-- **Dome quarters:** on the long side skirt, tilted by 2 degrees. The skirt has 2 degrees of draft, so it then stands on 13 cm² and not on 1 cm². Space below overhangs that needs support: about 25 cm³. With the outside up it would be 1100 cm³ (C, front left quarter of the model of today). Height 200 mm, so 8 mm brim and no draught.
+- **Dome quarters:** on the long side skirt, tilted by 2 degrees, because the skirt has 2 degrees of draft. The skirt is not quite flat: without a correction only 0.3 to 0.4 cm² touch the plate, and the piece falls over. So the scripts cut 0.4 mm off at the bottom, and it stands on 17 to 20 cm². T4 does the same with 8 cm². **The centre of mass is 18 to 20 mm beside the foot** (C). Brim 12 mm without a gap and the support hold it: never leave one of them out, and stop when the brim lifts. Space below overhangs that needs support: about 25 cm³. With the outside up it would be 1100 cm³ (C, front left quarter). Height 208 mm, so no draught.
+- **Tall pieces:** all pieces more than three times as high as their foot is wide have a brim of 8 mm or more, above 100 mm without a gap (D). Rail tubes 305 mm: brim 10 mm, two plates, so that a tube that falls does not take all others with it. `check_print.py` looks at the first layer of every piece.
 - **C2 walls:** standing as in the pod, foot on the plate. So the face on the seal strip is the smooth first layer. The ledge for the ring needs support.
 - **Bosses:** axis upright, or an insert hole that points sideways with a flat roof.
 

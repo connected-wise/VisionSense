@@ -7,7 +7,7 @@ import printer as pr
 from pieces import *
 from solids import *
 
-S1, SHELL, DUMMY, DOME = 'C1', 'C1 shell', 'C1 dummy', 'C1 dome'
+S1, SHELL, DUMMY, DOME, TALL = 'C1', 'C1 shell', 'C1 dummy', 'C1 dome', 'C1 tall'
 FL, FR, BL, BR = 'A', 'B', 'C', 'D'                     # front left, front right, rear left, rear right
 WHERE = dict(A='front left', B='front right', C='rear left', D='rear right')
 
@@ -36,7 +36,7 @@ def lug_screws():
         tongue=[(172.5, 76.5, 12.0, 1, 'M4', 40, 0), (172.5, 87.5, 12.0, 1, 'M4', 40, 0)],
         stop=[(-180.0, 74.0, 22.5, 1, 'M4', 30, 0), (-180.0, 90.0, 22.5, 1, 'M4', 30, 0)],
         toe=[(-144.0, 149.0, 3.0, 1, 'M4', 40, 9.0), (-144.0, 160.0, 3.0, 1, 'M4', 40, 9.0)],
-        striker=[(-165.0, 8.0, 23.0, 1, 'M3', 20, 2.0), (-165.0, -8.0, 23.0, 1, 'M3', 20, 2.0)],
+        striker=[(-165.0, 8.0, 23.0, 1, 'M3', 25, 2.0), (-165.0, -8.0, 23.0, 1, 'M3', 25, 2.0)],          # through the whole floor of 4 mm. 20 would hold on 3 mm only
         sling=[(-202.5, -50.0, 46.0, -1, 'M3', 12, 0), (-185.5, -50.0, 46.0, -1, 'M3', 12, 0)])
 
 
@@ -123,7 +123,7 @@ def housing(P):
         Piece(S1, 'RK1-101', 'F', 'rear stop lug', lugs['stop', 1], SHELL, down=(0, 1, 0), more=equal([lugs['stop', 1], lugs['stop', -1]]), src=['pod_body'], **small, note='2 M4 x 30 countersunk from below'),
         Piece(S1, 'RK1-101', 'G', 'toe for the lever, left', lugs['toe', 1], SHELL, down=(0, -1, 0), src=['pod_body', 'pod_shoe_0', 'pod_shoe_pad_0'], **small, note='2 M4 x 40 countersunk from below'),
         Piece(S1, 'RK1-101', 'H', 'toe for the lever, right', lugs['toe', -1], SHELL, down=(0, 1, 0), src=['pod_body', 'pod_shoe_1', 'pod_shoe_pad_1'], **small, note='2 M4 x 40 countersunk from below'),
-        Piece(S1, 'RK1-101', 'J', 'nose for the rear catch', s('striker'), SHELL, down=(0, 1, 0), src=['pod_body'], **small, note='2 M3 x 20 countersunk from below'),
+        Piece(S1, 'RK1-101', 'J', 'nose for the rear catch', s('striker'), SHELL, down=(0, 1, 0), src=['pod_body'], **small, note='2 M3 x 25 countersunk from below'),
         Piece(S1, 'RK1-101', 'K', 'lug for the sling', s('sling'), SHELL, down=(0, 1, 0), src=['pod_body'], **small, note='2 M3 x 12 countersunk from the fan bay. For the fit only, never for a load'),
         Piece(S1, 'RK1-101', 'L', 'plate below the front radar', c, SHELL, src=['pod_body'], down=UP, **small, note='thin double sided tape. It covers the seam of the two front quarters'),
         Piece(S1, 'RK1-101', 'X', 'bow tie key', first, SHELL, more=more, text=False, **small, note='from below into the floor')]
@@ -149,6 +149,9 @@ def dome_quarters(P):
     return q
 
 
+FLAT = f"cut flat by {pr.DOME_STAND['sink']:g} mm where it stands on the plate"
+
+
 def skirt_down(k):
     """Direction square to the side skirt of a dome quarter. The skirt has 2 degrees of draft."""
     a = math.radians(pr.DOME_STAND['tilt'])
@@ -156,7 +159,8 @@ def skirt_down(k):
 
 
 def dome(P):
-    out = [Piece(S1, 'RK1-110', k, f'dome, {WHERE[k]}', v, DOME, down=skirt_down(k), src=['pod_dome'], support=True, group='dome', plate='dome ' + WHERE[k].split()[0], faces='f' if k in (FL, BL) else 'k') for k, v in dome_quarters(P).items()]
+    out = [Piece(S1, 'RK1-110', k, f'dome, {WHERE[k]}', v, DOME, down=skirt_down(k), sink=pr.DOME_STAND['sink'], src=['pod_dome'], support=True, group='dome', plate='dome ' + WHERE[k].split()[0], faces='f' if k in (FL, BL) else 'k') for k, v in dome_quarters(P).items()]
+    changed('pod_dome', FLAT, *[v for p in out for v in p.cut_off()])
     return out
 
 
@@ -309,16 +313,17 @@ def supports(P):
     from hardware import CORE
     g = dict(group='supports', plate='posts and mounts')
     sup = dict(group='supports', plate='small parts, supported')
+    tall = dict(group='supports', plate='tall parts')
     out = []
     names = lambda r, n: [f'{r}_{i}' for i in range(n)]
     ps = []
     for p in D.POSTS:
         ps.append(cyl((*p, D.ZL), D.POST_D / 2, W.ZP - D.ZL) + cyl((*p, D.ZL - 7.8), 4.0, 8.3) - cyl((*p, W.ZP + .5), pr.SELF_CUT['M5'] / 2, -16))
         changed('lidar_post_0', 'smooth pin of 8 mm in place of the M6 stud', *[cyl((*q, D.ZL - 9), 6, 9) for q in D.POSTS], *[cyl((*q, W.ZP + .5), 2.7, -17) for q in D.POSTS])
-    out.append(Piece(S1, 'RK1-104', '', 'lidar post', ps[0], SHELL, down=UP, more=equal(ps), src=names('lidar_post', 4), text=False, **g, note='pin into the lid with a drop of glue'))
+    out.append(Piece(S1, 'RK1-104', '', 'lidar post', ps[0], TALL, down=UP, more=equal(ps), src=names('lidar_post', 4), text=False, **tall, note='pin into the lid with a drop of glue'))
     low = [redrill(P[n].mesh(), (*p, D.COVER[0]), 'z', pr.SELF_CUT['M4'], pr.SELF_CUT['M3'], 11.5, -1) for n, p in zip(names('pod_lid_spacer', 8), W.PILLARS)]
     changed('pod_lid_spacer_0', 'M3 thread at the upper end', *[cyl((*p, D.COVER[0] + 1), 2.4, -14) for p in W.PILLARS])
-    out.append(Piece(S1, 'RK1-112', '', 'spacer below the cover sheet', low[0], SHELL, down=DOWN, more=equal(low), src=names('pod_lid_spacer', 8), text=False, **g, note='set screw M4 x 16 into the lid, hole of 2.6 mm on top'))
+    out.append(Piece(S1, 'RK1-112', '', 'spacer below the cover sheet', low[0], TALL, down=DOWN, more=equal(low), src=names('pod_lid_spacer', 8), text=False, **tall, note='set screw M4 x 16 into the lid, hole of 2.6 mm on top'))
     z1 = W.ANT_Z - W.ANT_PAD - W.ANT_T
     high = [tube(p, 4, pr.HOLE['M3'] / 2, D.COVER[1], z1) for p in W.PILLARS]
     changed('gnss_post_0', 'sleeve without stud and thread', *[cyl((*p, D.COVER[1] - 10), 3, 30) for p in W.PILLARS])
@@ -466,7 +471,7 @@ def rails(P):
     Q, D, H, M, W = modules()
     Y0, Y1, h = H.Y0, H.Y1, D.RAIL['h']
     ym, L = (Y0 + Y1) / 2, 35.0
-    g = dict(group='rails', plate='rail tubes')
+    tubes = lambda t: dict(group='rails', plate=f'rail tubes {t}')
     cuts = rail_cuts()
     out, plugs = [], []
     for i, s, side in ((0, 1, 'left'), (1, -1, 'right')):
@@ -492,14 +497,15 @@ def rails(P):
         m = m - join(ts)
         for k, c in zip('DCB', cuts):
             lo, m = halves(m, 'x', c)
-            out.append(Piece(S1, 'RK1-201L' if s > 0 else 'RK1-201R', k, f'rail tube, {side}', lo, SHELL, down=(-1, 0, 0), src=[f'rail_{i}'], faces='klrf', **g))
-        out.append(Piece(S1, 'RK1-201L' if s > 0 else 'RK1-201R', 'A', f'rail tube, {side}', m, SHELL, down=(-1, 0, 0), src=[f'rail_{i}'], faces='klrf', **g))
-    out.append(Piece(S1, 'RK1-201', 'X', 'plug in a joint of the rail tube', plugs[0], SHELL, down=(-1, 0, 0), more=equal(plugs), **g))
+            out.append(Piece(S1, 'RK1-201L' if s > 0 else 'RK1-201R', k, f'rail tube, {side}', lo, TALL, down=(-1, 0, 0), src=[f'rail_{i}'], faces='klrf', brim=10, **tubes(side)))
+        out.append(Piece(S1, 'RK1-201L' if s > 0 else 'RK1-201R', 'A', f'rail tube, {side}', m, TALL, down=(-1, 0, 0), src=[f'rail_{i}'], faces='klrf', brim=10, **tubes(side)))
     SCREWS.append((4 * len(plugs), 'ISO 10642 M3 x 12', 'joints of the rail tubes'))
     r = P['rail_sleeves_0'].mesh().decompose() + P['rail_sleeves_1'].mesh().decompose()
     g = dict(group='rails', plate='rail parts')
+    tall = dict(group='rails', plate='tall parts')
+    out.append(Piece(S1, 'RK1-201', 'X', 'plug in a joint of the rail tube', plugs[0], TALL, down=(-1, 0, 0), more=equal(plugs), **tall))
     sup = dict(group='rails', plate='small parts, supported')
-    out.append(Piece(S1, 'RK1-221', '', 'sleeve in the rail', r[0], SHELL, down=(0, 1, 0), more=equal(r), src=['rail_sleeves_0', 'rail_sleeves_1'], text=False, **g))
+    out.append(Piece(S1, 'RK1-221', '', 'sleeve in the rail', r[0], TALL, down=(0, 1, 0), more=equal(r), src=['rail_sleeves_0', 'rail_sleeves_1'], text=False, **tall))
     n = numbered(P, 'foot_')
     f = [P[k].mesh() for k in n]
     out.append(Piece(S1, 'RK1-202', '', 'clamp foot', f[0], SHELL, down=(1, 0, 0), more=equal(f), src=n, **g))
@@ -508,9 +514,19 @@ def rails(P):
         out.append(Piece(S1, 'RK1-203' + q, '', f'front hook, {side}', meshes(P, f'hook_{i}', f'hook_liner_{i}'), SHELL, down=(0, s, 0), src=[f'hook_{i}', f'hook_liner_{i}'], **g, note='with its liner in one piece'))
         n = [k for k in (f'rear_stop_{i}', f'stop_shim_{i}', f'stop_liner_{i}') if k in P]
         out.append(Piece(S1, 'RK1-205' + q, '', f'rear stop, {side}', meshes(P, *n), SHELL, down=(0, s, 0), src=n, **g, note='with its liner in one piece'))
-        out.append(Piece(S1, 'RK1-207' + q, '', f'lever base, {side}', P[f'clamp_{i}'].mesh(), SHELL, down=(0, -s, 0), src=[f'clamp_{i}'], **g))
-        out.append(Piece(S1, 'RK1-210' + q, '', f'lever, {side}', P[f'lever_{i}'].mesh(), SHELL, down=(0, -s, 0), src=[f'lever_{i}'], support=True, **sup))
-        out.append(Piece(S1, 'RK1-211' + q, '', f'lever catch, {side}', P[f'lever_catch_{i}'].mesh(), SHELL, down=(0, s, 0), src=[f'lever_catch_{i}'], support=True, text=False, **sup))
+        base, lever = P[f'clamp_{i}'].mesh(), P[f'lever_{i}'].mesh()
+        a = P[f'stop_pin_{i}'].mesh().bounding_box()
+        hole = cyl(((a[0] + a[3]) / 2, s * (Y1 - .1), (a[2] + a[5]) / 2), (a[3] - a[0]) / 2 + pr.FIT['press'], s * (base.bounding_box()[4] - base.bounding_box()[1] + .2), 'y')
+        cam = P[f'cam_{i}'].mesh().rotate((90, 0, 0))    # its section along the pin, wider by the gap
+        b = lever.bounding_box()
+        y0, y1 = (b[1] - 1, cam.bounding_box()[5] + pr.FIT['glue']) if s > 0 else (cam.bounding_box()[2] - pr.FIT['glue'], b[4] + 1)
+        nest = Manifold.extrude(cam.slice(s * (min(abs(b[1]), abs(b[4])) + 3)).offset(pr.FIT['glue'], JoinType.Round), y1 - y0).translate((0, 0, y0)).rotate((-90, 0, 0))
+        changed(f'clamp_{i}', 'hole for the stop pin 0.2 mm wider', hole)
+        changed(f'lever_{i}', 'seat of the cam 0.2 mm wider on each side', nest)
+        out.append(Piece(S1, 'RK1-207' + q, '', f'lever base, {side}', base - hole, SHELL, down=(0, -s, 0), src=[f'clamp_{i}'], **g))
+        out.append(Piece(S1, 'RK1-210' + q, '', f'lever, {side}', lever - nest, SHELL, down=(0, -s, 0), sink=.3, src=[f'lever_{i}'], support=True, **sup))
+        changed(f'lever_{i}', 'boss 0.3 mm lower, so that the arm lies on the plate too', *out[-1].cut_off())
+        out.append(Piece(S1, 'RK1-211' + q, '', f'lever catch, {side}', P[f'lever_catch_{i}'].mesh(), SHELL, down=(0, s, 0), src=[f'lever_catch_{i}'], support=True, text=False, brim=8, **sup))
         out.append(Piece(S1, 'RK1-215' + q, '', f'end plate of the tie, {side}', meshes(P, f'tie_plate_{i}', f'tie_plate_pad_{i}'), SHELL, down=(0, s, 0), src=[f'tie_plate_{i}', f'tie_plate_pad_{i}'], **g, note='with its insulation in one piece'))
     x, z = D.CAMP
     pins, discs = [], []
@@ -523,7 +539,7 @@ def rails(P):
     out.append(Piece(S1, 'RK1-208', 'B', 'washer on the lever pin', discs[0], SHELL, down=(0, -1, 0), more=equal(discs), src=['lever_pin_0', 'lever_pin_1'], text=False, **g))
     SCREWS.append((2, 'ISO 7380-1 M3 x 12', 'washers on the lever pins'))
     st = [P[f'stop_pin_{i}'].mesh() for i in (0, 1)]
-    out.append(Piece(S1, 'RK1-212', '', 'stop pin', st[0], SHELL, down=(0, 1, 0), more=equal(st), src=['stop_pin_0', 'stop_pin_1'], text=False, **g))
+    out.append(Piece(S1, 'RK1-212', '', 'stop pin', st[0], TALL, down=(0, 1, 0), more=equal(st), src=['stop_pin_0', 'stop_pin_1'], text=False, **tall, note='glue. Better a metal pin of 6 x 35 mm'))
     c = [P[f'cam_{i}'].mesh() for i in (0, 1)]
     M4 = same(*c)
     if M4 is not None:
@@ -620,7 +636,7 @@ def dummies(P):
     changed('fan_inside', 'hub reaches down to the face of the frame', c)
     out.append(Piece(S1, 'RK1-309', '', 'inside fan, dummy', m + c, DUMMY, src=['fan_inside'], faces='bt', **g))
     p = [P[f'fan_plug_{i}'].mesh() for i in (0, 1)]
-    out.append(Piece(S1, 'RK1-317', '', 'plug pair of a fan, dummy', p[0], DUMMY, down=(0, -1, 0), more=equal(p), src=['fan_plug_0', 'fan_plug_1'], text=False, brim=5, **g))
+    out.append(Piece(S1, 'RK1-317', '', 'plug pair of a fan, dummy', p[0], DUMMY, down=(0, -1, 0), more=equal(p), src=['fan_plug_0', 'fan_plug_1'], text=False, brim=8, **g))
     # car connector, cut at the back of its flange
     m = P['connector'].mesh()
     y = -D.B - .64
@@ -644,7 +660,7 @@ def dummies(P):
 
 
 def screws():
-    SCREWS[:0] = [(4, 'ISO 10642 M4 x 40', 'front tongues'), (4, 'ISO 10642 M4 x 30', 'rear stop lugs'), (4, 'ISO 10642 M4 x 40', 'toes for the levers'), (2, 'ISO 10642 M3 x 20', 'nose for the rear catch'), (2, 'ISO 10642 M3 x 12', 'lug for the sling')]
+    SCREWS[:0] = [(4, 'ISO 10642 M4 x 40', 'front tongues'), (4, 'ISO 10642 M4 x 30', 'rear stop lugs'), (4, 'ISO 10642 M4 x 40', 'toes for the levers'), (2, 'ISO 10642 M3 x 25', 'nose for the rear catch'), (2, 'ISO 10642 M3 x 12', 'lug for the sling')]
     return SCREWS
 
 

@@ -92,13 +92,15 @@ EXPANSION = dict(ASA=95e-6, aluminium=23.6e-6)      # 1/K. ASA from E (injection
 JOBS = {
     'C1 shell': M(material='PETG', process=('0.24mm Standard @BBL H2C', '0.30mm Standard @BBL H2C 0.6 nozzle'), layer=(.24, .30), walls=(3, 2), top=4, bottom=4, infill=(15, 'gyroid'), brim=5, gap=.1,
                   support='own material, tree', threshold=(35, 30), z_gap=.2, seam='aligned, painted on an inner corner', parts='housing, lid, large outside parts'),
+    'C1 tall': M(material='PETG', process=('0.24mm Standard @BBL H2C', '0.30mm Standard @BBL H2C 0.6 nozzle'), layer=(.24, .30), walls=(3, 2), top=4, bottom=4, infill=(15, 'gyroid'), brim=8, gap=0,
+                 support='none', threshold=(35, 30), z_gap=.2, seam='aligned, on an edge', parts='rail tubes, posts, pins and sleeves that stand on a small foot'),
     'C1 dummy': M(material='PLA', process=('0.24mm Standard @BBL H2C', '0.30mm Standard @BBL H2C 0.6 nozzle'), layer=(.24, .30), walls=(2, 2), top=4, bottom=3, infill=(10, 'gyroid'), brim=0, gap=.1,
                   support='own material, tree', threshold=(35, 30), z_gap=.2, seam='aligned', parts='boards, module, lidar, radars, cameras, fans, antennas'),
-    'C1 dome': M(material='PETG', process=('0.20mm Standard @BBL H2C', '0.24mm Balanced Quality @BBL H2C 0.6 nozzle'), layer=(.20, .24), walls=(4, 3), top=5, bottom=4, infill=(15, 'gyroid'), brim=8, gap=0,
+    'C1 dome': M(material='PETG', process=('0.20mm Standard @BBL H2C', '0.24mm Balanced Quality @BBL H2C 0.6 nozzle'), layer=(.20, .24), walls=(4, 3), top=5, bottom=4, infill=(15, 'gyroid'), brim=12, gap=0,
                  support='own material, tree, on the plate only', threshold=(30, 30), z_gap=.2, seam='aligned, on the joint edge', parts='dome quarters'),
     'C2 wall': M(material='ASA', process=('0.20mm High Quality @BBL H2C', '0.24mm Balanced Strength @BBL H2C 0.6 nozzle'), layer=(.20, .24), walls=(5, 4), top=6, bottom=5, infill=(25, 'gyroid'), brim=8, gap=0,
                  support='Support for ABS as contact layers, or ASA with a gap', threshold=(30, 30), z_gap=.2, seam='aligned, painted on an inner corner, not on a seal land or joint', parts='wall ring of the working pod'),
-    'C2 dome': M(material='ASA', process=('0.20mm High Quality @BBL H2C', '0.24mm Balanced Quality @BBL H2C 0.6 nozzle'), layer=(.20, .24), walls=(4, 3), top=6, bottom=5, infill=(25, 'gyroid'), brim=8, gap=0,
+    'C2 dome': M(material='ASA', process=('0.20mm High Quality @BBL H2C', '0.24mm Balanced Quality @BBL H2C 0.6 nozzle'), layer=(.20, .24), walls=(4, 3), top=6, bottom=5, infill=(25, 'gyroid'), brim=12, gap=0,
                  support='ASA with a gap, tree, on the plate only', threshold=(30, 30), z_gap=.2, seam='aligned, on the joint edge', parts='dome quarters'),
     'C2 small': M(material='ASA', process=('0.20mm Standard @BBL H2C', '0.24mm Balanced Strength @BBL H2C 0.6 nozzle'), layer=(.20, .24), walls=(4, 3), top=5, bottom=5, infill=(40, 'gyroid'), brim=5, gap=0,
                   support='Support for ABS as contact layers', threshold=(30, 30), z_gap=.2, seam='aligned, on an edge', parts='fan shroud, grille, caps, cable holders, drill jigs that get warm'),
@@ -127,7 +129,8 @@ INSERT = {  # brass insert for hot pressing: hole, length, smallest wall around 
 INSERT_SPARE = 1.0                                                                          # E: hole deeper than the insert
 CORD = {3.0: M(width=3.8, depth=2.3), 1.8: M(width=2.4, depth=1.35)}                        # D: groove in a print, 0.2 wider than in metal. 3.0 has the depth of the lid of the pod
 SQUEEZE = (.15, .30)                                                                        # M: share of the cord that is pressed
-DOME_STAND = dict(face='side skirt', tilt=2.0)                                              # C: the skirt has 2 degrees of draft. Tilted by them it stands on 13 cm2, not on 1 cm2
+DOME_STAND = dict(face='side skirt', tilt=2.0, sink=.4)                                     # C: the skirt has 2 degrees of draft and is bent by about 0.3 mm. Tilted only, it stands on 0.4 cm2. Cut flat by 0.4 mm as well, it stands on 17 to 20 cm2
+FOOT = dict(load=40.0, tall=3.0, tall_brim=8.0, high=100.0, step=2.0, pull=.01)              # D: rules for the first layer, see check_print.py. load: cm3 of the piece for each cm2 of contact. tall: height by width from which the wide brim is needed, without gap above the height high. step: cm2 that may start in the air less than one layer above the plate. pull: N/mm2 from the weight of a piece that leans
 LIMIT = dict(overhang=45, bridge=10, bridge_hidden=15, wall=1.2, wall_c1=2.0, wall_wet=3.0, foot_chamfer=.5, corner_radius=3.0, seam_to_hole=8.0, flat_land=.2, dome=2.5)
 # bridge_hidden: face inside a cap or a hook that nobody sees and nothing seals (M)
 # overhang: from vertical, visible and sealing faces (M). The presets put support below faces that are less than 30 degrees above level, 35 at 0.24 mm (P), so inside faces may lean to 55. corner_radius: E. The rest D
@@ -175,7 +178,7 @@ TESTS = {
     'T3': M(name='leak box', material=('ASA',), job=('C2 wall',), size=(80, 80, 50),
             content=dict(wall=4.0, floor=4.0, halves=2, joint='tongue', lid=6.0, cord=3.0, screws='M4', edge=6.0, seal_at=13.2, land=16.0)),
     'T4': M(name='dome sample', material=('ASA',), job=('C2 dome',), size=(140, 45, 80),
-            content=dict(box=(70, 210, 120, 200), part='dome of the model, with one screw seat and the edge over the intake', stand='side skirt down, tilted 2 degrees'))}
+            content=dict(box=(70, 210, 120, 200), part='dome of the model, with one screw seat and the edge over the intake', stand='side skirt down, tilted 2 degrees, cut flat by 0.4 mm'))}
 PASS = dict(length_100=.2, key_step=.2, insert_tilt=1.0, insert_torque=2.0, insert_pull=250.0, groove_width=.15, groove_depth=.1, lift=.3, seam_flat=.2, large=.3, lean=.5, leak_hours=24, dome_wall=2.6)
 # insert_torque: times the torque in INSERT. insert_pull: N for 10 minutes on M4. lift, large, lean: T2 in mm. dome_wall: smallest wall of T4
 
@@ -293,7 +296,10 @@ def seams():
         print(name)
         for v, d, cut, w in list(best.values())[:5]:
             print(f'  {axis} = {v:6.1f}  {d:4.1f} mm to the next boss, {w:4.1f} mm to the wall of the next pocket, cuts: {", ".join(cut) or "nothing"}')
-    print('used for C1:', *(f'{v:g}' for v in best_seams()))
+    print('used for C1:')
+    for v, (name, (axis, rows)) in zip(best_seams(), found.items()):
+        _, d, cut, w = next(r for r in rows if r[0] == v)
+        print(f'  {name}: {axis} = {v:g}, {d:.1f} mm to the next boss, {w:.1f} mm to the wall of the next pocket, cuts: {", ".join(cut) or "nothing"}')
     print(f'opening for the lid {SEAT.bounds[2] - SEAT.bounds[0]:.0f} x {SEAT.bounds[3] - SEAT.bounds[1]:.0f} mm, wall {WALL:g} mm, wells {WELL_T:g} mm')
 
 

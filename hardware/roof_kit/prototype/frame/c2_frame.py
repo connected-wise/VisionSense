@@ -77,7 +77,8 @@ def post(i):
 
 
 # ------------------------------------------------------------------ things that move a little against the housing
-BASES = [{(140, 20): (140, 40), (-20, -185): (-6, -178), (-90, 170): (-95, 172), (30, -175): (62, -175), (45, 120): (33, 117), (45, -110): (34, -112)}.get(tuple(p), p) for p in Q.BASES]      # some bases for cable ties make room for posts
+MOVED = {(140, 20): (140, 40), (-20, -185): (-6, -178), (-90, 170): (-95, 172), (30, -175): (62, -175), (45, 120): (33, 117), (45, -110): (34, -112)}      # some bases for cable ties make room for posts
+BASES = [next((v for k, v in MOVED.items() if math.dist(k, p) < 5), tuple(p)) for p in Q.BASES]
 GROUND = (-72.0, -172.0)                                 # earth stud
 SHIFT = {'fan_plug_0': (0, 23, 0), 'fan_plug_1': (0, 23, 0)}      # the plugs of the fans lie beside the lug for the sling
 
@@ -281,6 +282,7 @@ THREADS = [  # blind threads from above: use, size, places, height of the mouth
 LUG_THREADS = [((x, y * sy)) for k, v in LUG_X.items() for x, y in v for sy in ((1, -1) if k in PAIRS else (1,))]      # M6 from below
 FLUSH = {'radar feet': [p for q in RAD for p in radar_foot_at(q)]}                                                       # M4 countersunk from below, through holes
 WALL_HOLE = (5.8, 9.8, 2.6)                              # printed walls: through hole, counterbore for the button head and its depth. 0.9 mm of play to each side, because ASA grows up to 0.8 mm more than the plate
+BARS = [(x, 45.0, 45.0, 300.0) for x in (-70.0, 80.0)]          # wooden bars below the plate on the bench: x of the middle, width, height, length across the car. The lugs reach 39 mm below the plate
 DRAIN = [p[:2] for p, _ in Q.DRAINS[:2]]
 LIGHT = (box(-140, -90, 128, 90), 3.0)                   # pocket that only saves mass: field and depth. Full thickness stays below the lugs, at threads, posts and gap pads
 
@@ -314,9 +316,9 @@ def plate():
 # ------------------------------------------------------------------ list
 NAMES = {  # name of the part: number, text, material, made from
     'plate': ('C2-01', 'base plate', '6061', 'plate 8 mm, EN AW-6082-T6 or 6061-T6'), 'lid_ring': ('C2-02', 'lid ring', '6061', 'plate 5 mm, laser cut, EN AW-6082-T6 or 6061-T6'), 'post': ('C2-03', 'post', '6061', 'flat bar 30 x 12 mm'),
-    'cam_post': ('C2-04', 'camera post', '6061', 'plate or bar 25 x 45 x 54 mm'), 'heat_block': ('C2-05', 'heat block', '6061', 'plate 15 mm'), 'lug_front': ('C2-06', 'front lug', '6061', 'bar 30 x 30 mm'),
-    'lug_stop': ('C2-07', 'rear stop', '6061', 'bar 30 x 20 mm'), 'lug_toe': ('C2-08', 'toe for the lever', '6061', 'bar 40 x 25 mm'), 'lug_striker': ('C2-09', 'striker for the rear catch', '6061', 'bar 25 x 20 mm'),
-    'lug_sling': ('C2-10', 'lug for the sling', '6061', 'bar 30 x 30 mm'), 'radar_foot_r0': ('C2-11', 'foot of the front radar', '5052', 'sheet 3 mm, one bend'), 'nut_strip': ('C2-14', 'nut strip for the radar feet, two lengths', '6061', 'flat bar 8 x 6 mm'), 'radar_foot': ('C2-12', 'foot of a corner radar', '5052', 'sheet 3 mm, one bend'),
+    'cam_post': ('C2-04', 'camera post', '6061', 'plate or bar 30 x 50 x 60 mm'), 'heat_block': ('C2-05', 'heat block', '6061', 'plate 15 mm'), 'lug_front': ('C2-06', 'front lug', '6061', 'bar 35 x 35 mm'),
+    'lug_stop': ('C2-07', 'rear stop', '6061', 'bar 30 x 25 mm'), 'lug_toe': ('C2-08', 'toe for the lever', '6061', 'bar 45 x 30 mm'), 'lug_striker': ('C2-09', 'striker for the rear catch', '6061', 'bar 30 x 25 mm'),
+    'lug_sling': ('C2-10', 'lug for the sling', '6061', 'bar 35 x 35 mm'), 'radar_foot_r0': ('C2-11', 'foot of the front radar', '5052', 'sheet 3 mm, one bend'), 'nut_strip': ('C2-14', 'nut strip for the radar feet, two lengths', '6061', 'flat bar 8 x 6 mm'), 'radar_foot': ('C2-12', 'foot of a corner radar', '5052', 'sheet 3 mm, one bend'),
     'fan_plate': ('C2-13', 'fan plate', '5052', 'sheet 2 mm, one bend'), 'conn_holder': ('C2-15', 'holder of the connector', '304', 'stainless sheet 3 mm, one bend')}
 
 
@@ -329,7 +331,7 @@ def spacers():
     """Bought spacers below boards and shelves, one compound for each kind: name, text, shape."""
     tube = lambda pts, z0, z1, ro, ri: comp([cyl((*p, z0), (0, 0, 1), ro, z1 - z0).cut(cyl((*p, z0 - 1), (0, 0, 1), ri, z1 - z0 + 2)) for p in pts])
     return [('spacer_pwr', '8 spacers M3, 2 mm, 6 mm wide', tube(Q.PWR_X, PT, Q.PWR_Z, 3.0, 1.6)), ('spacer_net', '5 spacers M2.5, 4 mm, 5 mm wide', tube(Q.NET_X + [Q.NET_MID], PT, Q.NET_Z, 2.5, 1.35)),
-            ('spacer_car', '5 spacers M2 or M2.5, 8 mm, 5 mm wide', tube(Q.CAR_X, PT - .4, Q.CAR_Z, 2.5, 1.25)), ('spacer_shelf', '8 spacers M3, 10 mm, 5.5 mm wide', tube([p for v in Q.SHELF_X.values() for p in v], PT - .3, Q.SHELF_Z - SHELF_T, 2.75, 1.25)),
+            ('spacer_car', '5 spacers M2 or M2.5, 8 mm, 5 mm wide', tube(Q.CAR_X, PT - .4, Q.CAR_Z, 2.5, 1.25)), ('spacer_shelf', '8 spacers M3, 10 mm, 5.5 mm wide', tube([p for v in Q.SHELF_X.values() for p in v], PT - .3, Q.SHELF_Z - SHELF_T, 2.75, 1.6)),
             ('spacer_fan', '4 spacers M4, 5 mm, 8 mm wide', tube([(Q.IFAN['c'][0] + a, Q.IFAN['c'][1] + b) for a in (25, -25) for b in (25, -25)], PT, Q.IFAN['z'][0], 4.0, 2.15))]
 
 
@@ -341,13 +343,13 @@ def screws():
     lugz = lambda k: [((x, y * sy, FZ + CB), up) for x, y in LUG_X[k] for sy in ((1, -1) if k in PAIRS else (1,))]
     return [
         S('c2_lug_screws', 'lugs on the plate, from below', 'cap', 'M6', 16, [q for k in LUG_X for q in lugz(k)], 'plate', PB - FZ - CB, 8.0, 1, A2, min_engage=5.8),
-        S('c2_conn_holder_screws', 'holder of the connector, from below', 'cap', 'M4', 8, v(CONN_X, PB - T_SHEET, up), 'plate', T_SHEET, 2.0, 7, A4, min_engage=4.8),
-        S('c2_block_screws', 'heat block', 'cap', 'M4', 10, v(BLOCK_X, PT + 4, dn), 'plate', 4.0, 2.0, 1, A2, min_engage=5.5),
+        S('c2_conn_holder_screws', 'holder of the connector, from below', 'cap', 'M4', 8, v(CONN_X, PB - T_SHEET, up), 'plate', T_SHEET, 2.0, 6, A4, min_engage=4.8),
+        S('c2_block_screws', 'heat block', 'cap', 'M4', 10, v(BLOCK_X, PT + 4, dn), 'plate', 4.0, 2.0, 2, A2, min_engage=5.5),
         S('c2_fan_plate_screws', 'fan plate', 'cap', 'M4', 8, v(FAN_FOOT, PT + T_FAN, dn), 'plate', T_FAN, 2.0, 2, A4, min_engage=4.8),
         S('c2_wall_screws', 'printed walls, from below', 'button', 'M4', 16, v(WALL_X, PB + WALL_HOLE[2], up), 'printed', STRIP_Z[1] - PB - WALL_HOLE[2], .6, 3, A4, min_engage=6.0),
         S('c2_ring_screws', 'ring and posts on the plate', 'csk', 'M4', 50, v([p for i in range(len(POST_AT)) for p in post_screws(i)], RT - SINK, dn), 'plate', RT - SINK - PT, 2.5, 4, A2, min_engage=4.8),
         S('c2_cam_post_screws', 'camera posts, from above through the wells', 'cap', 'M5', 50, v([spot(q, x) for q in CAM for x in CAM_X], LEDGE - 10, dn), 'plate', LEDGE - 10 - PT, 4.0, 5, A2, min_engage=5.8),
-        S('c2_radar_foot_screws', 'feet of the radars, from below', 'csk', 'M4', 16, v(FLUSH['radar feet'], PB, up), 'nut_strip', T_PLATE + T_SHEET, 2.0, 6, A4, min_engage=4.8)]
+        S('c2_radar_foot_screws', 'feet of the radars, from below', 'csk', 'M4', 16, v(FLUSH['radar feet'], PB, up), 'nut_strip', T_PLATE + T_SHEET, 2.0, 9, A4, min_engage=4.8)]
 
 
 def build():

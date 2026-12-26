@@ -174,7 +174,7 @@ def t4(P):
     x0, x1, y0, y1 = T['content']['box']
     m = P['pod_dome'].mesh() ^ box(x0, y0, 0, x1 + 9, y1 + 9, 400)
     m = max(m.decompose(), key=lambda q: q.volume())
-    return [Piece(S, 'T4', '', 'dome sample', m, T['job'][0], down=skirt_down('A'), src=['pod_dome'], support=True, group='T4', plate='T4 dome sample', text=False, note='front left corner of the dome with one screw seat')]
+    return [Piece(S, 'T4', '', 'dome sample', m, T['job'][0], down=skirt_down('A'), sink=pr.DOME_STAND['sink'], src=['pod_dome'], support=True, group='T4', plate='T4 dome sample', text=False, note='front left corner of the dome with one screw seat')]
 
 
 def step_files(folder):

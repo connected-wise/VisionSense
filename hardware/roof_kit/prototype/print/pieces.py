@@ -29,11 +29,11 @@ def turn_to(down):
 
 class Piece:
     """m: closed mesh in the frame of the pod. down: direction that lies on the plate. more: further places of the same piece, as 3 x 4 matrices that start from the first place.
-    src: names of the CAD parts that it stands for. skip: volumes in which it differs from the CAD part on purpose."""
+    src: names of the CAD parts that it stands for. skip: volumes in which it differs from the CAD part on purpose. sink: so much is cut off at the plate, so that a slightly bent face gets a flat foot."""
 
-    def __init__(s, stage, pid, letter, title, m, job, down=DOWN, spin=None, more=(), src=(), note='', text=True, faces=None, support=False, group='', plate=None, brim=None, skip=()):
-        s.stage, s.pid, s.letter, s.title, s.job, s.note, s.support, s.group, s.plate, s.brim = stage, pid, letter, title, job, note, support, group, plate, brim
-        s.others = [(m2, R, k, dict(stage=stage, pid=pid, letter=letter, title=title, job=job, down=tuple(R @ np.asarray(down, float)), spin=spin, src=src, note=note, text=text, faces=faces, support=support, group=group, plate=plate, brim=brim, skip=skip)) for m2, R, k in getattr(more, 'others', ())]
+    def __init__(s, stage, pid, letter, title, m, job, down=DOWN, spin=None, more=(), src=(), note='', text=True, faces=None, support=False, group='', plate=None, brim=None, skip=(), sink=0.0):
+        s.stage, s.pid, s.letter, s.title, s.job, s.note, s.support, s.group, s.plate, s.brim, s.sink = stage, pid, letter, title, job, note, support, group, plate, brim, sink
+        s.others = [(m2, R, k, dict(stage=stage, pid=pid, letter=letter, title=title, job=job, down=tuple(R @ np.asarray(down, float)), spin=spin, src=src, note=note, text=text, faces=faces, support=support, group=group, plate=plate, brim=brim, skip=skip, sink=sink)) for m2, R, k in getattr(more, 'others', ())]
         s.src, s.more, s.skip = list(src), [np.asarray(x, float) for x in more], list(skip)
         if spin is None:                                 # turn the piece square to the plate when that makes it smaller
             q = shadow(m.transform(np.column_stack([turn_to(down), np.zeros(3)])))
@@ -44,6 +44,8 @@ class Piece:
         a = math.radians(spin)
         s.R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]) @ turn_to(down)
         q = m.transform(np.column_stack([s.R, np.zeros(3)])).simplify(.004)
+        if sink:
+            q = max(q.split_by_plane((0, 0, 1), q.bounding_box()[2] + sink)[0].decompose(), key=lambda c: c.volume())
         x0, y0, z0, x1, y1, z1 = q.bounding_box()
         s.t = -np.array([(x0 + x1) / 2, (y0 + y1) / 2, z0])
         s.m = q.translate(tuple(s.t))
@@ -75,6 +77,12 @@ class Piece:
     def matrix(s):
         """From the frame of the plate back to the first place in the pod."""
         return np.column_stack([s.R.T, -s.R.T @ s.t])
+
+    def cut_off(s):
+        """Volumes in the pod that the flat foot takes away, at all places of the piece."""
+        x, y = s.size[:2] / 2 + 1
+        b = box(-x, -y, -s.sink - .1, x, y, .05).transform(s.matrix)
+        return [b] + [b.transform(M) for M in s.more]
 
     def placed(s):
         """The mesh at all its places in the pod."""

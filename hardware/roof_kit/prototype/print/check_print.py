@@ -96,6 +96,45 @@ def plates(root, data, items):
     say(not miss, 'number of copies on the plates as in the list', miss or sum(seen.values()))
 
 
+# ------------------------------------------------------------------ first layer
+def first_layer(items, data):
+    """Does each piece stand safely on the plate? Contact area, faces that start in the air less than a layer above the plate, height against width, and the pull on the plate when the centre of mass lies beside the foot."""
+    F, small, air, slim, lean = pr.FOOT, [], [], [], []
+    least, most, beside = (0.0, ''), (0.0, ''), []
+    gap = {q['piece']: pr.JOBS[p['job']]['gap'] for p in data['plates'] for q in p['items']}
+    for n, it in items.items():
+        name = n.split('RK1-')[-1]
+        a, b = plan(it.m, .1), plan(it.m, .35)
+        load = it.m.volume() / 1000 / max(a.area / 100, 1e-3)
+        least = max(least, (load, name))
+        if load > F['load']:
+            small.append((name, f'{a.area / 100:.2f} cm2 for {it.m.volume() / 1000:.0f} cm3'))
+        over = b.difference(a.buffer(.5)).area / 100
+        if over > F['step']:
+            air.append((name, f'{over:.1f} cm2'))
+        r = np.array(a.convex_hull.minimum_rotated_rectangle.exterior.coords)
+        e = [r[1] - r[0], r[2] - r[1]]
+        w = [np.linalg.norm(x) for x in e]
+        high = it.m.bounding_box()[5]
+        if high > F['tall'] * min(w) and (it.brim < F['tall_brim'] or high > F['high'] and gap[n] > 0):
+            slim.append((name, f'{high:.0f} mm high on {min(w):.0f} mm, brim {it.brim}, gap {gap[n]}'))
+        c, g = centre(it.m)[:2], it.m.volume() / 1000 * pr.MATERIAL[pr.JOBS[it.job]['material']]['density'] * 9.81e-3
+        d, more = c - (r[0] + r[2]) / 2, 2 * it.brim * (gap[n] == 0)
+        s = [x + more for x in w]
+        pull = g * sum(6 * abs(d @ e[k] / w[k]) / (s[k] ** 2 * s[1 - k]) for k in (0, 1)) - g / (s[0] * s[1])      # weight beside the middle of a rectangle, N/mm2
+        most = max(most, (pull, name))
+        if pull > F['pull']:
+            lean.append((name, f'{pull:.3f}'))
+        off = a.convex_hull.exterior.distance(shapely.Point(c)) * (not a.convex_hull.contains(shapely.Point(c)))
+        if off > 5:
+            beside.append(f'{name} {off:.0f}')
+    say(not small, 'first layer: contact with the plate for the size of each piece, cm3 on 1 cm2', small or f'at most {least[0]:.0f}, {least[1]}', f"{F['load']:g}")
+    say(not air, 'first layer: no large face starts in the air less than one layer above the plate', air or 'none', f"{F['step']:g} cm2")
+    say(not slim, f"first layer: pieces more than {F['tall']:g} times as high as their foot is wide have a brim of {F['tall_brim']:g} mm or more, above {F['high']:g} mm without a gap", slim or 'all')
+    say(not lean, 'first layer: pull on the plate from the weight of pieces that lean, N/mm2', lean or f'at most {most[0]:.4f}, {most[1]}', f"{F['pull']:g}")
+    print('        centre of mass more than 5 mm beside the foot, mm: ' + (', '.join(beside) or 'none'))
+
+
 # ------------------------------------------------------------------ comparison with the CAD parts
 def thick(m):
     """Rough thickness of a thin body: volume by half of the surface."""
@@ -229,6 +268,11 @@ def joints_c1(items):
     push('housing: keys from below', g('RK1-101', 'X'), q, (0, 0, 1))
     for k, t in dict(E='front tongues', F='rear stop lugs', G='left toe', H='right toe', J='nose', L='plate below the front radar').items():
         push(f'housing: {t} from below', g('RK1-101', k), q, (0, 0, 1))
+    import order
+    bad, miss, n = order.walk(items)
+    say(not bad and not miss, f'the order of README.md, {len(order.steps())} steps: {n} moves, each piece on its way against all pieces that are there already', (bad, miss) if bad or miss else 'nothing in the way, no piece left over', '3 mm3')
+    v, low = order.on_bars(items)
+    say(v < 3 and low > 3, 'the housing stands on the two wooden bars with its floor, lugs and connector hang free', f'{v:g} mm3 in the way, lowest point {low:.0f} mm above the bench', '3 mm3, 3 mm')
     lid = g('RK1-102', *'ABCD')
     push('lid: keys from above', g('RK1-102', 'X'), lid, (0, 0, -1), start=30)
     push('lid: goes into the housing from above', lid, q, (0, 0, -1), limit=3)
@@ -243,6 +287,7 @@ def joints_c1(items):
 def walls_c2(P, items, T):
     """C2: the ring of walls against the metal frame and everything that stands beside it."""
     import c2
+    import order
     Q, D, H, M, W = c2.modules()
     F, B = c2.frame_model()
     g = lambda pid, l: [m for k in l for m in items[f'C2_{pid}-{k}'].at]
@@ -266,10 +311,19 @@ def walls_c2(P, items, T):
     push('walls: front quarters go together across the car', g('RK1-101', 'A'), g('RK1-101', 'B'), (0, -1, 0))
     push('walls: rear quarters go together across the car', g('RK1-101', 'C'), g('RK1-101', 'D'), (0, -1, 0))
     push('walls: the front half goes onto the rear half along the car', g('RK1-101', 'AB'), g('RK1-101', 'CD'), (-1, 0, 0))
-    first = [o for n, o in obs.items() if re.fullmatch(r'plate|heat_block|fan_plate|lug_.*|rk_pwr.*|rk_net.*|spacer_(pwr|net).*', n)]
-    push('walls: the ring goes down over plate, fan plate, RK-PWR and RK-NET', [walls], first, (0, 0, -1), limit=3)
+    first = [o for n, o in obs.items() if re.fullmatch(r'plate|heat_block|fan_plate|lug_.*|tie_bases|ground_stud', n)]
+    push('walls: the ring goes down over plate, heat block and fan plate', [walls], first, (0, 0, -1), limit=3)
     push('metal ring and posts go down into the walls', [o for n, o in obs.items() if n == 'lid_ring' or n.startswith('post_')], [walls], (0, 0, -1), limit=3)
     push('camera posts go down through the wells', [o for n, o in obs.items() if n.startswith('cam_post_')], [walls], (0, 0, -1), limit=3)
+    there = {'walls': walls} | {n: o for n, o in obs.items() if re.fullmatch(r'plate|heat_block|fan_plate|lug_.*|lid_ring|post_\d|cam_post_.*|conn_holder|spacer_.*|pod_gland.*|pod_vent|connector.*|c2_.*', n)}
+    for n, pat, way, more in order.c2_ways():
+        w = order.clear(join([o for k, o in obs.items() if re.fullmatch(pat, k)]), there | {k: o for k, o in obs.items() if any(re.fullmatch(e, k) for e in more)}, way)
+        say(not w, f'C2 with walls, posts and ring in place: {n} goes in from above', w or 'free, way ' + ' '.join(str(tuple(round(float(v), 1) + 0.0 for v in q)) for q in way), '3 mm3')
+    rod_ = lambda p, z, r: Manifold.cylinder(100, r, r, 32).translate((*p, z))
+    keys = [('fan plate, before the walls stand', F.FAN_FOOT, F.PT + 6, 3.5, False), ('heat block', F.BLOCK_X, F.PT + 8, 3.5, True), ('RK-CAR', [p for p in Q.CAR_X if p != Q.CAR_PIN], 70, 2.0, True), ('shelves', [p for v in Q.SHELF_X.values() for p in v], 68, 3.0, True), ('inside fan', [(Q.IFAN['c'][0] + a, Q.IFAN['c'][1] + b) for a in (25, -25) for b in (25, -25)], 84, 3.0, True)]
+    for n, pts, z, r, up in keys:
+        w = {str(tuple(round(float(v)) for v in p)): round(x) for p in pts for x in [(rod_(p, z, r) ^ (walls if up else join([o for k, o in obs.items() if k.startswith(('plate', 'heat_block', 'lug_'))]))).volume()] if x > 1}
+        say(not w, f'C2: straight way for the key from above, {n}', w or f'{len(pts)} screws free')
     push('lid goes onto the metal ring inside the walls', [P['pod_lid'].mesh()], [walls], (0, 0, -1), limit=3)
     for a, t, u in (('AB', 'front', (0, -1, 0)), ('CD', 'rear', (0, -1, 0))):
         push(f'dome: {t} quarters go together', g('RK1-110', a[0]), g('RK1-110', a[1]), u)
@@ -346,6 +400,7 @@ def main():
         group(f'== {s}: files')
         items = read(a.out, s, data[s])
         plates(a.out, data[s], items)
+        first_layer(items, data[s])
         was = data[s]['cad']
         now = cad_state(P, was)
         new = [n for n in was if n not in now or any(abs(x - y) > max(.11, 1e-4 * abs(x) * (i == 0)) for i, (x, y) in enumerate(zip(was[n], now[n])))]

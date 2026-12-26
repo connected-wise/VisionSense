@@ -21,11 +21,12 @@ from scipy.sparse.linalg import LinearOperator, cg, splu
 
 HERE = Path(__file__).resolve().parent
 KMH = 30.0                                               # proposed limit for C2: private ground, tether on
-M_C2 = 18.0                                              # kg. The model gives 17.2 kg with thick printed walls (c2_check.py), harness, pads and seals come on top
+M_C2 = 18.0                                              # kg. The model gives about 17.5 kg with printed walls, harness, glue and foam (c2_check.py)
 G = T.G
 MU = .20                                                 # aluminium on aluminium, dry or with paste, low value (A)
 PRE_M = {'M6': (8.0, 6.0), 'M5': (4.0, 5.0), 'M4': (2.5, 4.0)}          # torque in Nm, diameter
 pre = lambda m: PRE_M[m][0] / .2 / PRE_M[m][1] * 1e3     # N, friction .2
+CARRY = {'milled': 5.1, 'poor': 4.5}                      # mm of M6 thread that carries, of the 5.9 mm that the screw goes in: 0.3 go at the mouth, 0.5 at the tip of the screw. Poor: 0.6 mm more is missing at the bottom
 YIELD = {'M6': 450 * 20.1, 'M5': 450 * 14.2, 'M4': 450 * 8.78}          # N, A2-70
 FY = T.FY['6061-T6']
 OUT = {}
@@ -48,12 +49,15 @@ def loads():
     m = {k: max(v[k] for v in f.values()) for k in next(iter(f.values()))}
     crash = T.CRASH * M_C2 * G / 2 * T.UNEQUAL
     f0 = max(math.hypot(head['drag_n'], max(head['lift_n'] - M_C2 * G, 0)), T.CD_FLAT * head['q_pa'] * T.CAD['plan_m2'])
-    peak = f0 + math.sqrt(f0 * f0 + 2 * T.sling['k'] * f0 * .02)
+    pull = lambda slack: max(f0 + math.sqrt(f0 * f0 + 2 * v['k_n_per_m'] * f0 * slack) for v in T.tether.values() if isinstance(v, dict))      # shortest sling
+    peak = pull(T.SLACK)                                 # largest slack that is allowed
     dome = dict(lift_n=head['lift_n'], drag_n=head['drag_n'], side_n=side['side_n'], dome_pothole_n=T.dome_kg * G * up)
-    return dict(speed_kmh=KMH, gust_m_s=T.GUST, pod_kg=M_C2, pothole_up_g=up, pothole_down_g=dn, cases=f, largest=m, in_the_real_pod=dict(hook_n=T.FH, lever_n=T.FL, one_open_hook_n=T.FH1, one_open_lever_n=T.FL1), crash_per_side_n=crash, sling_peak_n=peak, sling_design_n=T.F_S, wind_on_walls_and_dome=dome)
+    return dict(speed_kmh=KMH, gust_m_s=T.GUST, pod_kg=M_C2, pothole_up_g=up, pothole_down_g=dn, cases=f, largest=m, in_the_real_pod=dict(hook_n=T.FH, lever_n=T.FL, one_open_hook_n=T.FH1, one_open_lever_n=T.FL1), crash_per_side_n=crash, sling_peak_n=peak, sling_peak_with_10_mm_slack_n=pull(.01), sling_peak_in_the_real_pod_n=T.F_S, wind_on_walls_and_dome=dome)
 
 
+OUT['m6_thread'] = {k: dict(carries_mm=v, strips_at_n=T.strip(6.0, v, .58 * 240), safety_at_8_nm=T.strip(6.0, v, .58 * 240) / pre('M6'), safety_at_10_nm=T.strip(6.0, v, .58 * 240) / pre('M6') * .8) for k, v in CARRY.items()}      # 10 Nm: trial in a piece of the same plate
 OUT['loads'] = LO = loads()
+SLING = LO['sling_peak_n']                                # the frame is only for this speed: it is not made for the pull of the road pod
 FH1, FL1, CR = LO['largest']['one_open_hook_n'], LO['largest']['one_open_lever_n'], LO['crash_per_side_n']
 hook = lambda pull: np.array([-T.hook_fwd(pull), 0, -pull])                  # on the tapered face
 toe = lambda pull: np.array([pull * math.tan(T.lean), 0, -pull])             # along the lever
@@ -79,7 +83,7 @@ def joint(kind, force, at, rect, m='M6'):
     grip = MU * (n + min(force[2], 0) / len(p))
     cap = lambda v: round(float(v), 2) if v < 99 else None
     return dict(force_n=[round(float(v)) for v in force], screws=f'{len(p)} x {m}', preload_each_n=n, lift_safety=cap(min(lift)), slip_safety=cap(grip / max(shear, 1e-9)), shear_in_a_screw_if_it_slips_n=shear, shear_safety_if_it_slips=cap(.58 * YIELD[m] / max(shear, 1e-9)),
-                screw_preload_share_of_yield=n / YIELD[m], thread_strip_safety=T.strip(float(m[1:]), 5.9, .58 * 240) / n)
+                screw_preload_share_of_yield=n / YIELD[m], thread_strip_safety=T.strip(float(m[1:]), CARRY['milled'], .58 * 240) / n)
 
 
 def joints():
@@ -95,7 +99,7 @@ def joints():
     out['rear stop, hit from behind'] = joint('stop', np.array([CR, 0, 0]), (-186, H, 34), (-183, -139, H - 9, H + 9))
     out['striker, both levers open, one lever pull times 2 and 3'] = joint('striker', np.array([0, 0, -6 * LO['largest']['lever_n']]), (-172, 0, 28), (-177, -122, -11.5, 11.5))
     for k, d in (('along the car', (1, 0, 0)), ('sideways', (0, 1, 0)), ('down', (0, 0, -1))):
-        out[f'sling lug, {T.F_S:.0f} N {k}'] = joint('sling', T.F_S * np.array(d, float), (-194, -50, 29), (-206, -139, -50 - w, -50 + w))
+        out[f'sling lug, {SLING:.0f} N {k}'] = joint('sling', SLING * np.array(d, float), (-194, -50, 29), (-206, -139, -50 - w, -50 + w))
     return out
 
 
@@ -232,7 +236,7 @@ def sling_model():
     c.fix(lambda x, y, z: (x > -110.1) | (y < -109.9) | (y > 9.9))
     out = {}
     for k, d in (('along the car', (1, 0, 0)), ('sideways', (0, 1, 0)), ('down', (0, 0, -1))):
-        c.solve([(lambda x, y, z: (np.hypot(x + 194, z - 29) < 8.2) & (np.hypot(x + 194, z - 29) > 6.4), T.F_S * np.array(d, float))], tol=1e-5)
+        c.solve([(lambda x, y, z: (np.hypot(x + 194, z - 29) < 8.2) & (np.hypot(x + 194, z - 29) > 6.4), SLING * np.array(d, float))], tol=1e-5)
         out[k] = {w: dict(q, safety=FY / q['upper_mpa']) for w, q in (('plate', c.peak(lambda x, y, z: z > F.PB)), ('lug', c.peak(lambda x, y, z: z < F.PB)))}
     return out
 

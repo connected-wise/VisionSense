@@ -65,6 +65,7 @@ def run(path, job, support, folder=None, build_plate_only=False, keep=False, noz
             Path(keep).write_text(t)
     q = lambda p: re.search(p, t)[1]
     msg = [x.strip() for x in (r.stdout + r.stderr).splitlines() if re.search('warning|error|unstable|empty|loose|bridg|stability|thin', x, re.I)]
+    msg = [re.sub(r'^\[[\d .:-]+\] \[0x[0-9a-f]+\] \[\w+\]\s*', '', m) for m in msg]      # without time and address of the log
     msg = [m + (f' ({msg.count(m)} times)' if msg.count(m) > 1 else '') for m in dict.fromkeys(msg)]
     kinds = {}
     e, last, kind, rel = 0.0, 0.0, '', 'M83' in t

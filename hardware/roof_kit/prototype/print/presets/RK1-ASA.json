@@ -1,0 +1,13 @@
+{
+    "type": "filament",
+    "name": "RK1 ASA (not tried)",
+    "inherits": "Bambu ASA @BBL H2C",
+    "filament_settings_id": [
+        "RK1 ASA (not tried)"
+    ],
+    "version": "02.09.00.89",
+    "filament_shrink": [
+        "99.6%"
+    ],
+    "from": "User"
+}

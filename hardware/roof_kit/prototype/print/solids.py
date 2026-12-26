@@ -198,6 +198,14 @@ def plan(m, z):
     return areas(m.slice(z))
 
 
+def centre(m):
+    """Centre of mass."""
+    v, f = arrays(m)
+    T = v[f]
+    w = np.einsum('ij,ij->i', T[:, 0], np.cross(T[:, 1], T[:, 2]))
+    return (T.sum(1) * w[:, None]).sum(0) / (4 * w.sum())
+
+
 def shadow(m):
     return areas(m.project())
 
