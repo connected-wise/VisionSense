@@ -1,55 +1,78 @@
-# Revision C: the simple version
+# Revision C: one unit, four corner radars
 
-Status: concept, 26 December 2026. A space model, a heat estimate and pictures exist. No board, drawing or order list has been made for it yet. The rest of this folder describes revision B, which works on paper but has too many costly parts to sell.
+State, 28 December 2026: housing, seat of the lidar, mount and cooling exist as a CAD model with checks. The boards inside are block models. The new main board, drawings, wiring and an order list are not done. Nothing has been built or tested.
 
-Revision C keeps the idea of one pod on the roof and removes everything that a customer does not need. Two versions come from the same housing and the same boards:
+![Full version](full.jpg)
+
+There is one unit. It leaves the factory with a blank cap or with a lidar on the same seat, and with a T4000 or a T5000 on the same board. Housing, boards, sensors and cables are the same.
 
 | | Base | Full |
 |---|---|---|
 | Computer | Jetson T4000 | Jetson T5000 |
+| On the seat | blank cap | spinning lidar, 16 or 32 lines, 360 degrees |
+| Radar | 4, one in each corner, 120 degrees each | the same |
 | Cameras | 6: wide to all four sides, tele front and rear | the same |
-| Radar | 3: long range front, one at each rear corner | the same |
-| Lidar | none, the cover stays closed | spinning lidar with 16 or 32 lines on top |
-| Position | GNSS with centimetre corrections, one antenna, motion sensor | the same |
-| Size with radars | 390 x 399 mm, 151 mm above the crossbars | the same, 249 mm with lidar |
-| Weight in the model | 8.2 kg, plus 2.4 kg rails | 9.2 kg, plus 2.4 kg rails |
+| Position | GNSS with centimetre corrections, motion sensor | the same |
+| Size | 315 x 319 mm, top 197 mm above the crossbars | the same, top 274 mm |
+| Weight in the model | 10.1 kg, rails and feet 4.9 kg | 11.0 kg, rails and feet 4.9 kg |
+
+The space it takes, 27 litres with lidar, is about 6 percent of the first design (1080 x 1120 x 390 mm).
 
 ![Base version](base.jpg)
-![Full version](full.jpg)
+![Rear](rear.jpg)
+![On the car](car.jpg)
 
-## What changes against revision B
+## How it is built
 
-| Part | Revision B | Revision C | Why |
-|---|---|---|---|
-| Boards | six boards of five types | two: main board and power board | Fewer boards, connectors and cables between them |
-| Cameras | GMSL cameras in metal housings, two receiver boards | camera modules with the same Sony ISX031 sensor and image processor, on short flat cables to the main board | All cameras sit within 200 mm of the board, so the long distance link is not needed |
-| Radars | five | three with about 120 degrees each | Three cover the full circle with no overlap |
-| Lidar | 128 lines, always fitted | 16 or 32 lines, only in the full version | See limits below |
-| Housing | milled from one block, 6061 | box of bent sheet, standard heat sink as the lid, thin plastic cover | No large milled part |
-| Mount | own rails with hooks, levers and a catch | two standard T-slot rails, four bolts with knobs, safety sling | Bought parts. Taking the pod off takes a few minutes instead of seconds |
-| Car plug | MIL round connector | one sealed power plug, one signal plug, one network plug | Common car parts |
+![Layers](exploded.jpg)
 
-What stays: power board RK-PWR, its firmware, the time and trigger firmware of RK-NAV (its controller moves to the main board), the radar, camera and ROS 2 software structure.
+- **Body**: one aluminium casting with the four radar pockets, the six camera seats and the belly with three flush sockets for power, network and signals. Seal faces, windows and threads are machined after casting.
+- **Radars**: each one sits flush in its corner face behind a rubber seal. Their fields overlap by 30 degrees, so the circle has no gap.
+- **Lid**: aluminium plate with fins. It closes the sealed space and takes the heat of the Jetson module. Air enters below the front edge of the cover, runs through the fins and leaves through two fans at the rear.
+- **Seat of the lidar**: a turned aluminium column, bolted to the lid from below. The lidar stands on its foot, and four M5 screws hold the foot on the seat. The cover carries nothing. For the base version a cap goes on with the same four screws.
+- **Cover**: white plastic, one piece, four small screws at the sides.
+- **Mount**: two rails of standard 40 x 40 profile, bolted to the body from below with four M8 screws that do not show. Four feet hold them on the crossbars with one bolt each. The rear feet slide, for crossbars 600 to 800 mm apart. The pod stands at the front end, so no rail is in front of the cameras.
 
-## Checks so far
+![Inside](open.jpg)
 
-- `python layout.py` finds no parts that overlap, in both versions. It also counts how much of each camera view is blocked by the pod itself.
-- Up to 15 degrees above the horizon, 0.3 to 3.5 percent of each wide view and 1.6 percent of the front tele view is blocked by the pod: front radar, rail clamps, plugs. The cover cuts off the sky, from about 27 degrees upward at the edges of the picture and from about 44 degrees in the middle.
-- The lidar sees 98 percent of its field. The rest is the cover, downwards to the rear.
-- `python heat.py`: plate at the module 67 °C for the T4000 at 90 W and 76 °C for the T5000 at 130 W, with 45 °C outside, sun, a standing car and two fans. The limits are 75 and 80 °C. The fan curve and the pressure loss are assumed, so take 5 K as the error. The T5000 has no more than that in reserve.
+## Checks
 
-## Limits a customer should know
+`python check.py` runs all of them, `python check.py --cap` for the base version. Results of 28 December 2026:
 
+| Check | Result |
+|---|---|
+| Parts inside one another | none, 83 parts |
+| Front cameras | nothing in the picture |
+| Side cameras | crossbar from 12 degrees below the horizon, 8 percent of the picture |
+| Rear cameras | rails from 4 degrees below the horizon, crossbar from 8 degrees, 21 to 24 percent of the picture |
+| Front radars | free above 12 degrees below the horizon |
+| Rear radars | free above 6 degrees below the horizon |
+| Lidar | free all around, 15 degrees down to 15 up. The roof of the car itself is not in this check |
+| Heat, T4000 at 90 W | 66 °C at the module plate, limit 75 °C |
+| Heat, T5000 at 130 W | 73 °C at the module plate, limit 80 °C |
+
+Heat is for 45 °C outside, sun and a standing car, with both fans at half speed. It is a calculation with assumed pressure losses, so take 5 K as the error.
+
+## Limits
+
+- The corner radars see about 40 m. There is no long range radar in front. Far ahead the unit has the tele camera, and in the full version the lidar.
 - The base version has no lidar. Distance comes from radar and cameras.
-- The rear corner radars reach about 40 m. Fast traffic from behind on a motorway is seen by the rear tele camera first.
-- Three radars leave no overlap at their edges. Detection is weakest at about 60 degrees left and right of the driving direction and straight behind.
-- A lidar with 16 or 32 lines sees fewer points per object than one with 128. Small objects far away get few hits.
-- Camera modules are bare boards behind flat windows. They need a sealed housing and a check against radio noise beside the GNSS antenna.
+- A lidar with 16 or 32 lines gets few points from small objects far away.
+- The GNSS antenna sits under the cover beside the seat. The lidar hides part of its sky towards the front.
 
-## Open points before the main board is drawn
+## Not done yet
 
-1. Camera modules: lens of 30 degrees, trigger input, two data lanes, Linux driver for JetPack 7.
-2. Radars: approval for the country of use, and three on one or two CAN buses with separate addresses.
-3. Main board: six camera ports with two lanes each. The present board brings out only four camera clocks.
-4. Lidar: size and holes from the drawing of the chosen type. The model uses 103 mm diameter and 78 mm height.
-5. Heat sink: profile from stock. The model uses 300 x 300 x 40 mm with 10 mm base and 10 mm fin pitch.
+1. Main board with six camera ports, two lanes each. The present RK-CAR brings out only four camera clocks. The power board RK-PWR stays.
+2. Radars and lidar: hole patterns and sizes from the drawings of the chosen types. The model uses 96 x 58 x 24 mm for a radar, 103 mm diameter and 76 mm height for the lidar.
+3. Four radars on the CAN buses with separate addresses, and their approval for the country of use.
+4. Seal grooves, cable paths, vent and earth points in the housing, draft angles for the casting.
+5. Strength of seat, rails and feet for hard braking and a crash. Until then the unit stays on the bench.
+6. Drawings, order list, print files and prototype guide for this version.
+
+## Files
+
+| File | Content |
+|---|---|
+| `pod.py` | the model. `python pod.py out.glb` for pictures, `python pod.py --step` for the STEP files |
+| `check.py`, `heat.py` | checks and heat calculation |
+| `step/` | our own parts as STEP files. Body and cover fit on the bed of a Bambu Lab H2C |
