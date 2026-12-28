@@ -10,8 +10,9 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-# big: Nissan Patrol size, 1.91 m to the roof. mid: Lexus RX size, about 1.58 m. bar: top of the crossbars, x: place of the unit
-CARS = {'big': dict(bar=1.960, x=-1.05), 'mid': dict(bar=1.620, x=-.70)}
+# big: Nissan Patrol size, 1.91 m to the roof. mid: Lexus RX size, about 1.58 m. bar: top of the crossbars.
+# x: place of the unit, so far forward that the front camera looks just over the edge of the roof and the hood in one line
+CARS = {'big': dict(bar=1.960, x=-.75), 'mid': dict(bar=1.620, x=-.60)}
 
 
 def car(name):

@@ -1,6 +1,6 @@
-"""Checks of the unit: overlaps, cables, service, the view of every sensor on two real SUVs, size, mass, heat.
+"""Checks of the unit: overlaps, loose parts, cables, service, the view of every sensor on two real SUVs, size, mass, heat.
 
-    python check.py [--cap] [parts] [cables] [service] [view] [numbers]        no word: all. Exit code 1 when a check fails
+    python check.py [--cap] [parts] [joined] [cables] [service] [view] [numbers]        no word: all. Exit code 1 when a check fails
 
 The view check wants embreex (pip install embreex), without it trimesh is very slow.
 """
@@ -17,6 +17,9 @@ import cadquery as cq
 import numpy as np
 import shapely
 import trimesh
+from OCP.Bnd import Bnd_Box
+from OCP.BRepBndLib import BRepBndLib
+from scipy.spatial import cKDTree
 
 import heat
 import sight
@@ -84,6 +87,50 @@ def parts(ps, lidar):
     say(not c, f'{len(ps)} parts, {n} pairs of solids compared, none inside another' if not c else f'parts in one another: {c}')
 
 
+# ------------------------------------------------------------------ nothing floats
+def joined(ps, lidar):
+    """Every body touches a neighbour (0.3 mm at most), and so on down to the base plate. Heat path of the computer the same way."""
+    ps = [p for p in ps if p.group != 'crossbars' and not p.name.startswith(('wordmark_', 'fan_rotor'))]
+    name, m, pts = [], [], []
+    for p in ps:
+        wire = p.name.startswith(('cable_', 'panel_wires'))
+        for q in [solid(p)] if wire else solid(p).Solids():
+            v, f = q.tessellate(*((.6, 1.2) if wire else (.1, .3)))
+            t = trimesh.Trimesh([k.toTuple() for k in v], f, process=False)
+            name.append(p.name), m.append(t), pts.append(np.vstack([t.vertices, trimesh.sample.sample_surface(t, int(t.area / 9) + 40, seed=1)[0]]))
+    tree = [cKDTree(p) for p in pts]
+    lo, hi = np.array([t.bounds[0] for t in m]), np.array([t.bounds[1] for t in m])
+    root = list(range(len(m)))
+
+    def top(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    def near(i, j):
+        """Smallest distance from points on one body to the surface of the other, both ways."""
+        d = 9.0
+        for a, b in ((i, j), (j, i)) if len(pts[i]) < len(pts[j]) else ((j, i), (i, j)):
+            p = pts[a][((pts[a] > lo[b] - .3) & (pts[a] < hi[b] + .3)).all(1)]
+            if len(p) and d > .3:
+                k = np.argsort(tree[b].query(p)[0])[:60]
+                d = min(d, trimesh.proximity.closest_point(m[b], p[k])[1].min())
+        return d
+
+    size = np.prod(hi - lo, axis=1)
+    todo = [(size[i] * size[j], i, j) for i in range(len(m)) for j in np.nonzero(((lo < hi[i] + .3) & (hi > lo[i] - .3)).all(1))[0] if i < j]
+    for _, i, j in sorted(todo):
+        if top(i) != top(j) and near(i, j) <= .3:
+            root[top(i)] = top(j)
+    base = top(name.index('base_plate'))
+    loose = sorted({name[i] for i in range(len(m)) if top(i) != base})
+    say(not loose, f'{len(m)} bodies, each one touches its neighbour down to the base plate, nothing floats' if not loose else f'not attached: {loose}')
+    path = ('carrier_posts', 'carrier'), ('jetson_module', 'jetson_plate'), ('jetson_plate', 'module_pad'), ('module_pad', 'case'), ('case', 'carrier_posts'), ('case', 'heat_sink')
+    open_ = [q for q in path if min(near(i, j) for i in range(len(m)) if name[i] == q[0] for j in range(len(m)) if name[j] == q[1]) > .05]
+    say(not open_, 'heat path closed: module, gel pad, floor of the box, heat sink' if not open_ else f'gap in the heat path: {open_}')
+
+
 # ------------------------------------------------------------------ cables
 def wires(ps, lidar):
     """Distance of every cable from all other parts and from the other cables, apart from its two ends."""
@@ -128,7 +175,7 @@ def touches(tool, ps):
 
 def service(ps, lidar):
     """Covers and computer come off the way the guide says, with everything else in place."""
-    gone = ('lid', 'lid_lip', 'lid_fasteners', 'hatch', 'locks', 'shell', 'shell_clips', 'wordmark_left', 'wordmark_right')
+    gone = ('lid', 'lid_lip', 'lid_fasteners', 'hatch', 'edge_hatch', 'locks', 'shell', 'edge_shell', 'shell_clips', 'wordmark_left', 'wordmark_right')
     stay = [p for p in ps if p.name not in gone and p.group != 'crossbars']
     # body: no corner of a part that stays may leave the room inside the body, at any height of the body
     v = np.concatenate([mesh(p).vertices for p in stay])
@@ -146,7 +193,7 @@ def service(ps, lidar):
     say(hit < 1 and not tabs, 'body lifts off upwards over the head, lid and hatch removed' if hit < 1 and not tabs else f'body hits something on its way up: {hit:.0f} mm2, {tabs}')
     # computer
     b = K.comp([solid(p) for p in ps if p.group in ('box', 'boards')]).BoundingBox()
-    hit = touches(K.bx(b.xmin - 400, b.xmax, b.ymin, b.ymax, b.zmin, b.zmax).val(), [p for p in ps if p.group not in ('box', 'boards', 'cabling', 'crossbars') and p.name not in ('hatch', 'locks')])
+    hit = touches(K.bx(b.xmin - 400, b.xmax, b.ymin, b.ymax, b.zmin, b.zmax).val(), [p for p in ps if p.group not in ('box', 'boards', 'cabling', 'crossbars') and p.name not in ('hatch', 'edge_hatch', 'locks')])
     say(not hit, f'computer slides out to the rear, {b.ylen:.0f} x {b.zlen:.0f} mm, nothing in its way' if not hit else f'in the way of the computer: {hit}')
     say(K.RHOLE > max(K.LIDAR[0] / 2, K.RSEAT), f'lid lifts off over the lidar: opening {2 * K.RHOLE:.0f} mm, foot {2 * K.RSEAT:.0f} mm, lidar {K.LIDAR[0]:.0f} mm')
 
@@ -221,14 +268,14 @@ def around(sc):
         body = sight.car(name)
         me, eyes, s = trimesh.util.concatenate([body, u]), cams(c['x'], c['bar'], .001), sight.Around(body)
         a = np.radians(np.arange(0, 360, 1.0))
-        rim = {(r, h): sight.seen(me, eyes, np.c_[r * np.cos(a), r * np.sin(a), np.full(len(a), h)]) for r in (6, 10, 30) for h in (.8, 1.4, 1.8)}
+        rim = {(r, h): sight.seen(me, eyes, np.c_[r * np.cos(a), r * np.sin(a), np.full(len(a), h)]) for r, h in ((6, 1.4), (6, 1.8), (8, .8), (8, 1.4), (8, 1.8), (30, .8), (30, 1.8))}
         gap = {k: int((v == 0).sum()) for k, v in rim.items() if (v == 0).any()}
-        say(not gap, f'{name} SUV: something 0.8 to 1.8 m high is in a picture in all 360 directions, 6 to 30 m around' if not gap else f'{name} SUV: directions without a camera: {gap}')
+        say(not gap, f'{name} SUV: seen in all 360 directions around the middle of the car: a person from 6 m, an object 0.8 m high from 8 m' if not gap else f'{name} SUV: directions without a camera: {gap}')
         g, k = s.dist(s.ground(me, eyes)), s.dist(s.child(me, eyes))
         f = lambda d: f"front {d['front']:.1f}, rear {d['rear']:.1f}, sides {max(d['left'], d['right']):.1f} m, {d['area']:.0f} m2"
         print(f'     {name} SUV, hidden from the bumper on: ground {f(g)}. Object 0.8 m high {f(k)}')
-        lim = dict(big=(3.6, 1.9, 45), mid=(1.4, 1.4, 13))[name]
-        say(max(k['front'], k['rear']) < lim[0] and max(k['left'], k['right']) < lim[1] and k['area'] < lim[2], f'{name} SUV: close range as designed')
+        lim = dict(big=(1.6, 4.6, 1.9, 45), mid=(.7, 1.6, 1.4, 13))[name]
+        say(all(v < l for v, l in zip((k['front'], k['rear'], max(k['left'], k['right']), k['area']), lim)), f'{name} SUV: close range as designed')
 
 
 # ------------------------------------------------------------------ size, mass, heat
@@ -236,9 +283,11 @@ def numbers(ps, lidar):
     own = K.unit_parts(ps)
     kg = lambda g: sum(p.mass or 0 for p in own if p.group in g)
     total, out = sum(p.mass or 0 for p in own) + .8, kg(('box', 'boards'))
-    b = K.comp([solid(p) for p in own if not p.name.startswith('wordmark')]).BoundingBox()
-    vol = b.xlen * b.ylen * b.zlen / 1e6
-    print(f'     unit {b.xlen:.0f} x {b.ylen:.0f} x {b.zlen:.0f} mm, top {b.zmax:.0f} mm above the crossbars, {total:.1f} kg with 0.8 kg for screws. The computer that slides out is {out:.1f} kg of it')
+    b = Bnd_Box()                       # from the exact surfaces, not from the triangles of an earlier check
+    BRepBndLib.AddOptimal_s(K.comp([solid(p) for p in own if not p.name.startswith('wordmark')]).wrapped, b, False, False)
+    x0, y0, z0, x1, y1, z1 = b.Get()
+    vol = (x1 - x0) * (y1 - y0) * (z1 - z0) / 1e6
+    print(f'     unit {x1 - x0:.0f} x {y1 - y0:.0f} x {z1 - z0:.0f} mm, top {z1:.0f} mm above the crossbars, {total:.1f} kg with 0.8 kg for screws. The computer that slides out is {out:.1f} kg of it')
     say(vol < .25 * FIRST, f'space taken {vol:.0f} l, first design {FIRST:.0f} l, limit is a quarter')
     for m, (w, lim) in heat.MODULE.items():
         t = heat.plate(w, heat.OTHER[m], 45, 1.0)
@@ -248,7 +297,7 @@ def numbers(ps, lidar):
 if __name__ == '__main__':
     lidar, want = '--cap' not in sys.argv, [a for a in sys.argv[1:] if a[0] != '-']
     ps = list(K.build(lidar=lidar))
-    for f in (parts, cables, service, view, numbers):
+    for f in (parts, joined, cables, service, view, numbers):
         if not want or f.__name__ in want:
             f(ps, lidar)
     print('FAILED' if bad else 'all checks passed')

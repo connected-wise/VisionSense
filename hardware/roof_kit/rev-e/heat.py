@@ -7,7 +7,7 @@ Steady calculation for the standing car in the sun, no test. Values marked ASSUM
 import math
 
 K_AL = 190.0            # W/m K, extruded heat sink
-K_LID = 100.0           # W/m K, die-cast lid of the box
+K_LID = 100.0           # W/m K, die-cast box
 SINK = dict(w=.200, l=.250, base=.010, fin_h=.030, fin_t=.0032, n=20)      # shop data: 200 x 40 mm, base 10 mm, 10.6 kg/m. ASSUMED: number of fins
 HALF = .125             # half the length of the fins, one fan for each
 FAN = dict(free=.055, stop=135.0)           # m3/s and Pa of one 120 x 120 x 25 mm fan at full speed: San Ace 9WPA1212P4G001, IP68
@@ -20,8 +20,8 @@ OUT = math.pi * .057 ** 2 * .75             # opening of one fan with its finger
 BENDS = 3.5             # down into the fins and out at their end, in velocity heads between the fins. ASSUMED
 LOSS = 1.8              # openings, in velocity heads. ASSUMED
 SPREAD = dict(a=.087, b=.100)               # plate of the module
-PAD = dict(t=.001, k=6.0)                   # between module and block, and between block and lid
-LID = dict(t=.0035)     # lid of the box below the heat sink
+PAD = dict(t=.001, k=6.0)                   # gel pad between module and box
+LID = dict(t=.004)      # floor of the box, which faces up and carries the heat sink. ASSUMED: thickness
 JOINT = dict(t=.0003, k=3.0)                # paste between box and heat sink
 SUN = 1000 * .30 * .28 * .5                 # sun on the white lid: absorbed part, area in m2, share that warms the fresh air. ASSUMED
 RHO, MU, K, CP, PR = 1.08, 1.98e-5, .0285, 1007, .71
@@ -57,7 +57,7 @@ def sink(speed=SPEED, fans=2):
 
 
 def spreading(r):
-    """From the area of the module to the whole heat sink (Lee, Song, Au, Moran 1995). The lid of the box counts as part of the base."""
+    """From the area of the module to the whole heat sink (Lee, Song, Au, Moran 1995). The floor of the box counts as part of the base."""
     a, b = math.sqrt(SPREAD['a'] * SPREAD['b'] / math.pi), math.sqrt(SINK['w'] * SINK['l'] / math.pi)
     e, t = a / b, SINK['base'] / b
     lam = math.pi + 1 / (math.sqrt(math.pi) * e)

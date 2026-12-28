@@ -1,6 +1,7 @@
 """Roof unit, revision E: sensors on one stiff plate high above the roof, computer as a cartridge behind the rear hatch.
 
     python unit.py OUT.glb [--cap]     model for the pictures, --cap: cap in place of the lidar
+    python unit.py OUT.glb --half      the same, cut in the middle. --plan: cut level through the computer
     python unit.py --step              STEP files of our own parts in step/
     python check.py                    all checks
 
@@ -24,7 +25,8 @@ LEAN, RAKE = 5.5, 9.0                   # sides and rear, front: degrees against
 CUT, R = 100.0, 34.0                    # corner faces for the radars, rounding between the faces
 CROWN = (4.0, 5.0, 1.5)                 # the faces are slightly curved: front and rear, sides, corners
 WALL, STEP = 3.0, 5.0                   # wall of the shells. The head stands back, so the body lifts off over it
-BODY, HEAD, LID = (4.0, 184.0), (187.0, 272.0), (279.0, 290.0, 322.0)
+BODY, HEAD, LID = (9.0, 184.0), (187.0, 272.0), (279.0, 290.0, 322.0)
+EDGE = (4.0, 17.0, 1.6)                  # bought rubber profile on the lower edge: from, to, thickness of its lips
 BAND = 2.4                              # black liner behind the windows, two half waves at 77 GHz. To be tuned on samples
 ZC = 233.0                              # middle of the cameras and radars
 HATCH = 188.0                           # half width of the hatch
@@ -36,7 +38,8 @@ BAR = 160.0                             # crossbars in the pictures at +-160, po
 BASE, RING = (24.0, 28.0), (186.0, 191.0)       # base plate 4 mm, sensor plate 5 mm
 POST = (150.0, 124.0)                   # four T-slot posts 30 x 30
 TRAY = (29.0, 32.0)
-BOX = (-112.0, 163.0, 87.5, 32.0, 99.0)         # bought die-cast box 275 x 175 x 67
+BOX = (-112.0, 163.0, 87.5, 32.0, 99.0)         # bought die-cast box 275 x 175 x 67, upside down: closed floor against the heat sink, lid below
+FLOOR, PAD = 4.0, 1.0                   # floor of the box, gel pad between it and the module. ASSUMED: the maker's drawing has to confirm the 4 mm
 SINK = (-100.0, 150.0, 100.0, 99.0, 40.0)       # bought profile 200 x 40, 250 mm long
 FINS = dict(base=10.0, t=3.2, n=20)             # number of fins is ASSUMED
 FAN = (25.0, 60.7, 149.0, 25.0)                 # two bought fans lying flat, one behind the other
@@ -46,8 +49,8 @@ LANE = lambda k: 96.0 + 6 * k + (1.5 if k == 6 else 0)           # cable lanes o
 CAMBOX = (35.0, 35.0, 36.8)
 RADAR = (76.0, 50.0, 22.0)              # room for the radar. ASSUMED, the maker gives no size
 # face, place on it, tilt down, picture in degrees (wide x high)
-CAM = {'front_wide': ('front', 46, 8, (118, 92)), 'front_tele': ('front', -46, 1, (30, 24)), 'stereo_left': ('front', 138, 2, (60, 46)), 'stereo_right': ('front', -138, 2, (60, 46)),
-       'left': ('left', 0, 10, (118, 92)), 'right': ('right', 0, 10, (118, 92)), 'rear_wide': ('rear', 46, 8, (118, 92)), 'rear_mid': ('rear', -46, 2, (60, 46))}
+CAM = {'front_wide': ('front', 46, 2, (118, 92)), 'front_tele': ('front', -46, 1, (30, 24)), 'stereo_left': ('front', 138, 2, (60, 46)), 'stereo_right': ('front', -138, 2, (60, 46)),
+       'left': ('left', 0, 10, (118, 92)), 'right': ('right', 0, 10, (118, 92)), 'rear_wide': ('rear', 46, 2, (118, 92)), 'rear_mid': ('rear', -46, 2, (60, 46))}
 RADARS = {'front_left': 45, 'front_right': -45, 'rear_left': 135, 'rear_right': -135}
 YAW = {'front': 0, 'left': 90, 'right': -90, 'rear': 180, **RADARS}
 WINDOW = {'front': 350, 'rear': 220, 'left': 150, 'right': 150, **{k: 104 for k in RADARS}}
@@ -138,16 +141,27 @@ def lid():
 @lru_cache
 def body():
     """White body with the opening for the hatch."""
-    s = prism(*BODY).edges(low(BODY[0])).fillet(12).edges(low(BODY[1])).fillet(2.2)
+    s = prism(*BODY).edges(low(BODY[1])).fillet(2.2)
     return s.cut(prism(BODY[0] - 1, BODY[1] + 1, WALL))
 
 
+@lru_cache
+def edge():
+    """Rubber on the lower edge. Protects the roof when the unit is set down."""
+    z0, z1, t = EDGE
+    s = prism(z0, z1, -t).edges().fillet(1.2).cut(prism(z0 - 1, z1 + 1, WALL + t))
+    return s.cut(prism(BODY[0], z1 + 1, -.02).cut(prism(BODY[0] - 1, z1 + 2, WALL + .02)))
+
+
+DOOR = lambda e: bx(-400, -120, -HATCH + e, HATCH - e, 0, 200)
+
+
 def shell():
-    return body().cut(bx(-400, -120, -HATCH - 1, HATCH + 1, 0, 200))
+    return body().cut(DOOR(-1))
 
 
 def hatch():
-    return body().intersect(bx(-400, -120, -HATCH + 1, HATCH - 1, 0, 200)).cut(tools([cyl((-260, k * LOCK[0], LOCK[1]), (1, 0, 0), 9.7, 90) for k in (1, -1)]))
+    return body().intersect(DOOR(1)).cut(tools([cyl((-260, k * LOCK[0], LOCK[1]), (1, 0, 0), 9.7, 90) for k in (1, -1)]))
 
 
 HOOK = 176.0                            # two hooks on the profiles hold the front of the base plate
@@ -345,6 +359,7 @@ def build(lidar=True, ctx=True):
     sheet = lambda n, s, c='alu', g='frame': add(n, g, s, c, made='bent', mass=vol(s) * AL)
     formed('lid', lid(), 'white'); formed('shell', shell(), 'white'); formed('hatch', hatch(), 'white'); formed('head', head(), 'white'); formed('band', band(), 'piano')
     add('grille', 'skin', grille(), 'black', made='printed', mass=.09)
+    add('edge_shell', 'skin', edge().cut(DOOR(-1)), 'rubber', mass=.10); add('edge_hatch', 'skin', edge().intersect(DOOR(1)), 'rubber', mass=.02)
     frame(vol, sheet); cartridge(vol, sheet); power(vol, sheet); sensors(lidar, vol, sheet); mount(vol, sheet)
     for n, d, p in cables(lidar):
         add(n, 'cabling', tube(p, d)[0], 'rubber', mass=.05)
@@ -380,10 +395,9 @@ def under(x, y):
 def cartridge(vol, sheet):
     sheet('tray', tray(), 'silver', 'box')
     x0, x1, y, z0, z1 = BOX
-    b = bx(x0, x1, -y, y, z0, z1).edges('|Z').fillet(12).faces('<Z').edges().fillet(3)
-    b = b.cut(bx(x0 + 4, x1 - 4, -y + 4, y - 4, z0 + 4, z1 - 4).edges('|Z').fillet(8))
-    b = b.cut(bx(x0 - 5, x1 + 5, -y - 5, y + 5, 91, 92).cut(bx(x0 + 1, x1 - 1, -y + 1, y - 1, 80, 100)))
-    b = b.cut(bx(SINK[0] + 12, SINK[1] - 12, -88, 88, z1 - 10, z1 + 5))
+    b = bx(x0, x1, -y, y, z0, z1).edges('|Z').fillet(12).faces('>Z').edges().fillet(2)
+    b = b.cut(bx(x0 + 4, x1 - 4, -y + 4, y - 4, z0 + 4, z1 - FLOOR).edges('|Z').fillet(8))
+    b = b.cut(bx(x0 - 5, x1 + 5, -y - 5, y + 5, z0 + 7, z0 + 8).cut(bx(x0 + 1, x1 - 1, -y + 1, y - 1, z0, z1)))         # joint of the lid
     add('case', 'box', b, 'silver', mass=1.02)
     f0, f1, fy, fz, fh = SINK
     pitch = (2 * fy - FINS['t']) / (FINS['n'] - 1)
@@ -396,16 +410,17 @@ def cartridge(vol, sheet):
         bl = [bx(fx - 9, fx + 9, 0, 55, z + 11, z + 14).rotate((fx, 0, z + 12), (fx, 1, z + 12), -28).rotate((fx, 0, 0), (fx, 0, 1), 360 / 7 * j) for j in range(7)]
         add(f'fan_rotor_{i}', 'box', tools([cyl((fx, 0, z + 2), (0, 0, 1), 22, 20)] + bl), 'grey', mass=0)
         g = [cyl((fx, 0, z + ft + .5), (0, 0, 1), d + 1, 1.8).cut(cyl((fx, 0, z), (0, 0, 1), d - 1, 60)) for d in (14, 25, 36, 47)]
-        add(f'fan_guard_{i}', 'box', comp(g + [bx(fx - 56.5, fx + 56.5, -1, 1, z + ft + .02, z + ft + .45), bx(fx - 1, fx + 1, -56.5, -1.02, z + ft + .02, z + ft + .45), bx(fx - 1, fx + 1, 1.02, 56.5, z + ft + .02, z + ft + .45)]), 'steel', mass=.03)
-    # inside the box: carrier board 168 x 155 mm, module on its upper side against the lid
-    c, zb = FAN[0], z1 - 3.5 - 1.0 - 19.3
+        add(f'fan_guard_{i}', 'box', comp(g + [bx(fx - 59, fx + 59, -1, 1, z + ft, z + ft + .5), bx(fx - 1, fx + 1, -59, -1, z + ft, z + ft + .5), bx(fx - 1, fx + 1, 1, 59, z + ft, z + ft + .5)]), 'steel', mass=.03)
+    # inside the box: carrier board 168 x 155 mm on four spacers from the floor, module between board and floor
+    c, zb = FAN[0], z1 - FLOOR - PAD - 19.3
     add('carrier', 'boards', bx(c - 84, c + 84, -77.5, 77.5, zb - 1.6, zb), 'pcb', mass=.25)
     add('jetson_module', 'boards', rbx(c - 43.5, c + 43.5, -50, 50, zb + 4, zb + 14.8, 3), 'black', mass=.25)
     add('jetson_plate', 'boards', rbx(c - 43, c + 43, -49.5, 49.5, zb + 14.8, zb + 19.3, 4), 'alu', mass=.15)
-    add('module_block', 'boards', rbx(c - 42.5, c + 42.5, -49, 49, zb + 19.3, z1 - 3.5, 2), 'gel', mass=.03)
-    add('carrier_parts', 'boards', comp([bx(c - 80, c - 58, -72 + 19 * i, -57 + 19 * i, zb, zb + 13) for i in range(4)] + [bx(c - 80, c - 64, 8 + 17 * i, 21 + 17 * i, zb, zb + 7) for i in range(4)] + [bx(c - 40 + 24 * i, c - 24 + 24 * i, 58, 74, zb, zb + 9) for i in range(5)] + [bx(c - 30 + 30 * i, c - 8 + 30 * i, -74, -60, zb, zb + 8) for i in range(4)]), 'black', mass=.08)
+    add('module_pad', 'boards', rbx(c - 42.5, c + 42.5, -49, 49, zb + 19.3, z1 - FLOOR, 2), 'gel', mass=.02)
+    add('carrier_parts', 'boards', comp([bx(c - 80, c - 58, -69 + 18 * i, -54 + 18 * i, zb, zb + 13) for i in range(4)] + [bx(c - 80, c - 64, 5 + 17 * i, 18 + 17 * i, zb, zb + 7) for i in range(4)] + [bx(c - 40 + 24 * i, c - 24 + 24 * i, 58, 74, zb, zb + 9) for i in range(5)] + [bx(c - 30 + 28 * i, c - 9 + 28 * i, -74, -60, zb, zb + 8) for i in range(4)]), 'black', mass=.08)
     add('camera_board', 'boards', bx(c + 52, c + 82, -48, 48, zb + 9, zb + 10.6).union(comp([bx(c + 56, c + 78, k * 26 - 11, k * 26 + 11, zb + 10.6, zb + 17) for k in (1, -1)])), 'pcb', mass=.05)
-    add('carrier_posts', 'boards', comp([cyl((c + k * 78, m * 72, z0 + 4), (0, 0, 1), 4, zb - 1.6 - z0 - 4) for k in (1, -1) for m in (1, -1)]), 'steel', mass=.06)
+    add('camera_board_plug', 'boards', comp([bx(c + 62, c + 70, -25, 25, zb, zb + 9)] + [hexa((c + 67, k * 43, zb), (0, 0, 1), 5, 9) for k in (1, -1)]), 'black', mass=.01)
+    add('carrier_posts', 'boards', comp([hexa((c + k * 80.5, m * 74, zb), (0, 0, 1), 5.5, z1 - FLOOR - zb).union(cyl((c + k * 80.5, m * 74, zb - 1.6), (0, 0, -1), 2.8, 2.4)) for k in (1, -1) for m in (1, -1)]), 'steel', mass=.03)
     # panel: couplers, sockets, drive
     xp = PANEL
     add('panel_coax', 'box', comp([bx(xp - 6, xp + 16, y_ - 4.6, y_ + 4.6, z_ - 6.1, z_ + 6.1) for y_, z_ in COAX.values()]), 'blue', mass=.04)
@@ -419,7 +434,7 @@ def cartridge(vol, sheet):
     add('plugs_drive', 'cabling', comp([rbx(xp - 16, xp - 4.02, 14 - 5.5, 14 + 5.5, 96 - 3.6, 96 + 3.6, 1.5, 'X'), rbx(xp - 13.5, xp - 5.5, 32.02, 41, 53, 63, 1.5, 'Y')]), 'black', mass=.01)
     add('data_drive', 'box', rbx(xp - 16, xp - 3.05, -78, 32, 42, 74, 5, 'X').edges('<X').fillet(1.2), 'alu_dark', mass=.12)
     add('drive_holder', 'box', comp([bx(xp - 18, xp, y_ - 5, y_ + 5, z_, z_ + 2) for y_ in (-60, 14) for z_ in (39.8, 74.2)] + [bx(xp - 18.2, xp - 16.2, y_ - 5, y_ + 5, 41.8, 46) for y_ in (-60, 14)]), 'black', mass=.03)
-    add('entry', 'box', rbx(x0 - 12, x0 - .02, -70, 70, 42, 86, 5, 'X').edges('<X').fillet(2), 'black', mass=.09)
+    add('entry', 'box', rbx(x0 - 12, x0 - .02, -70, 70, 44, 86, 5, 'X').edges('<X').fillet(2), 'black', mass=.09)
     pig = []
     for i, (y_, z_) in enumerate(list(COAX.values()) + [q[:2] for q in ROUND.values()] + [q[:2] for q in PORTS.values()]):
         back = xp + (16.8 if i < 8 else 17.8 if i < 14 else 21.3)
@@ -436,6 +451,7 @@ def power(vol, sheet):
     add('power_case', 'power', b, 'silver', mass=.85)
     add('converter', 'power', rbx(x0 + 12, x0 + 86, y0 + 10, y0 + 60, z0 + 3.6, z0 + 35.6, 3), 'alu_dark', mass=.4)
     add('power_board', 'power', bx(x0 + 5, x1 - 5, y0 + 12, y0 + 102, z0 + 46, z0 + 47.6), 'pcb', mass=.12)
+    add('power_board_posts', 'power', comp([hexa((x, y0 + y, z0 + 3.5), (0, 0, 1), 5.5, 42.5) for x in (x0 + 8.6, x1 - 8.6) for y in (16, 98)]), 'steel', mass=.04)
     add('power_parts', 'power', comp([rbx(x0 + 14 + 24 * i, x0 + 32 + 24 * i, y0 + 20, y0 + 38, z0 + 47.6, z0 + 62, 2) for i in range(6)] + [rbx(x0 + 14 + 30 * i, x0 + 37 + 30 * i, y0 + 60, y0 + 90, z0 + 47.6, z0 + 68, 2) for i in range(5)]), 'black', mass=.2)
     add('power_glands', 'power', comp([hexa((x, y, z), (s, 0, 0), 18, 7).union(cyl((x + s * 6.9, y, z), (s, 0, 0), 7.5, 9)) for x, y, z, s in ((x0, y0 + 16, z0 + 18, -1), (x0, y0 + 40, z0 + 18, -1))]), 'black', mass=.08)
     add('car_sockets', 'mounts', comp([cyl((x, y, 9), (0, 0, 1), r - .1, 37).union(cyl((x, y, 24.5), (0, 0, 1), r + 3, 3.45)).cut(cyl((x, y, 8), (0, 0, 1), r - 3, 8)) for x, y, r in CARPLUG]), 'steel', mass=.12)
@@ -486,7 +502,7 @@ def cables(lidar):
             p, d = radar_place(n[6:]); d += RADAR[2] + 2.5
             c, h = (1 if 'front' in n else -1), .7071
             g = lambda e, z: (p[0] - c * h * (d + e), p[1] - m * h * (d + e), z)
-            s = [g(-2, ZC - 21), g(8, ZC - 22), g(24, 206)]
+            s = [g(-2.6, ZC - 21), g(8, ZC - 22), g(24, 206)]
             s += ([(56, m * 142, 199)] + lane(40, -128)) if c > 0 else ([(-112, m * 150, 200)] + lane(-128))
         elif n == 'lidar':
             s = [(X0, 0, ZLID), (X0, 0, 304), (X0 - 18, 14, 298), (-66, 58, 280), (-72, 92, 224)] + [(-78, y, 199)] + lane(-90, -128)
@@ -570,10 +586,10 @@ def mount(vol, sheet):
     add('locks', 'mounts', comp([cyl((x - .8, k * y, z), (1, 0, 0), 9.5, 24).faces('<X').edges().fillet(.5).cut(bx(x - 5, x + 1.2, k * y - .8, k * y + .8, z - 4, z + 4)).union(bx(x + 21, x + 23, min(k * (y - 7), k * (y + 34)), max(k * (y - 7), k * (y + 34)), z - 7, z + 7)) for k in (1, -1)]), 'steel', mass=.1)
     zt = 104
     t = cq.Workplane('YZ').text('VisionSense', 30, 40, font='Arial', kind='bold', halign='center', valign='center')
-    film = prism(BODY[0] + 60, BODY[1] - 40, -.15).cut(prism(BODY[0] + 50, BODY[1] - 30, .35)).intersect(bx(-200, 200, 250, 400, 0, 200))
-    for n, a in (('left', 90), ('right', -90)):
-        w = turn(t.translate((-20, 0, 0)), 90, (0, line(zt)[2], zt)).intersect(film)
-        add(f'wordmark_{n}', 'skin', (w if a > 0 else w.rotate((0, 0, 0), (0, 0, 1), 180)).translate((X0, 0, 0)), 'mark', mass=0)
+    film = prism(BODY[0] + 60, BODY[1] - 40, -.2).cut(prism(BODY[0] + 50, BODY[1] - 30, .35))
+    for n, k in (('left', 1), ('right', -1)):
+        w = turn(t.translate((-20, 0, 0)), 90 * k, (sum(line(zt)[:2]) / 2, k * line(zt)[2], zt))
+        add(f'wordmark_{n}', 'skin', w.intersect(film.intersect(bx(-200, 200, min(250 * k, 400 * k), max(250 * k, 400 * k), 0, 200))), 'mark', mass=0)
 
 
 def crossbars():
@@ -581,6 +597,24 @@ def crossbars():
         pr = [(x - 2 + 38 * math.cos(a), -13 + 13 * math.copysign(abs(math.sin(a)) ** .75, math.sin(a)) - 1.25 * (math.cos(a) + 1)) for a in np.linspace(0, 2 * np.pi, 61)[:-1]]
         q = cq.Workplane('XZ').workplane(offset=-650).polyline(pr).close().extrude(1300)
         add(f'crossbar_{i}', 'crossbars', q.cut(bx(x - 9, x + 5, -700, 700, -6, 5)), 'black', mass=0)
+
+
+def cut(ps, room):
+    """The parts inside a box, cut at its walls. For pictures."""
+    import copy
+    a, out = room.BoundingBox(), []
+    outside = lambda b: b.ymax < a.ymin + .01 or b.zmin > a.zmax - .01
+    inside = lambda b: b.ymin > a.ymin - .01 and b.zmax < a.zmax + .01
+    for p in ps:
+        v = []
+        for s in comp(p.shape.vals() if hasattr(p.shape, 'vals') else [p.shape]).Solids():
+            b = s.BoundingBox()
+            v += [] if outside(b) else [s] if inside(b) else s.intersect(room).Solids()
+        if v:
+            q = copy.copy(p)
+            q.shape = comp(v)
+            out.append(q)
+    return out
 
 
 def unit_parts(ps):
@@ -599,6 +633,10 @@ if __name__ == '__main__':
             s = f()
             v = s.vals() if hasattr(s, 'vals') else [s]
             X.write_step(v[0] if len(v) == 1 else comp(v), HERE / 'step' / f'{n}.step', n)
+    if '--half' in sys.argv:
+        ps = cut(ps, bx(-900, 900, 0, 900, -100, 600).val())
+    if '--plan' in sys.argv:
+        ps = cut(ps, bx(-900, 900, -900, 900, -100, 92).val())
     for a in sys.argv[1:]:
         if a.endswith('.glb'):
-            X.write_glb(ps, a, .08, .10)
+            X.write_glb(ps, a, .12, .18)
