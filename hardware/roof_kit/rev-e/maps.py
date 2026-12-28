@@ -92,7 +92,7 @@ def area(ax, xs, ys, mask, **kw):
 
 def span(ax, a, b, text, at, ha='left'):
     ax.annotate('', a, b, arrowprops=dict(arrowstyle='<->', color=INK, lw=1.2, shrinkA=0, shrinkB=0, mutation_scale=10), zorder=12)
-    ax.text(*at, text, ha=ha, va='center', weight='semibold', fontsize=13, zorder=13)
+    ax.text(*at, text, ha=ha, va='center', weight='semibold', fontsize=13, zorder=13, path_effects=[withStroke(linewidth=4, foreground='#ffffffd0')])
 
 
 def close(out):
@@ -101,8 +101,8 @@ def close(out):
     d = np.load(out / 'close.npz')
     xs, ys = d['xs'], d['ys']
     shape = (len(xs), len(ys))
-    fig, axs = plt.subplots(1, 2, figsize=(11, 9.9))
-    fig.subplots_adjust(.012, .115, .988, .885, .03)
+    fig, axs = plt.subplots(1, 2, figsize=(11, 9.5))
+    fig.subplots_adjust(.012, .118, .988, .925, .03)
     for ax, n, title in zip(axs, ('big', 'mid'), ('Large SUV, roof at 1.91 m', 'Mid-size SUV, roof at 1.58 m')):
         hi, lo, w = d[n + '_size']
         front, rear, left, right, m2 = d[n + '_new']
@@ -127,7 +127,7 @@ def close(out):
         ax.axis('off')
     line = lambda ls, t: Line2D([], [], color=INK, ls=ls, lw=1.2, label=t)
     keys = [Patch(fc=SEEN[0], label='sees the ground'), line('-', 'from here: low object, 0.8 m high and 0.3 m wide'), Patch(fc=SEEN[1], label='sees a low object'), line('--', 'the same with the flat unit before'),
-            Patch(fc=SEEN[2], label='sees a person of 1.4 m'), Patch(fc=DARK, label='sees nothing')]
+            Patch(fc=SEEN[2], label='sees a person of 1.4 m'), Patch(fc=DARK, label='misses even that')]
     fig.legend(handles=keys, loc='lower center', ncol=3, frameon=False, fontsize=11.5, bbox_to_anchor=(.5, .035), handlelength=1.7, columnspacing=2.4)
     fig.text(.5, .016, 'From above, front at the top. Worked out with rays against the body of the car, the crossbars and the unit.', ha='center', color=SOFT, fontsize=10.5)
     fig.savefig(out / 'close-range.png', dpi=180)
