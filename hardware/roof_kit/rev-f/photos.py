@@ -13,17 +13,17 @@ sys.path[:0] = [str(HERE.parent / 'rev-e')]
 sys.dont_write_bytecode = True
 import pictures as V
 
-SKIN = ('housing', 'seam', 'intake_mesh', 'grille', 'wordmark', 'window_', 'radar_cover', 'service_hatch', 'car_connector', 'network_', 'cable_plug', 'cable_to_car')
+SKIN = ('housing', 'seam', 'intake_mesh', 'grille', 'wordmark', 'window_', 'radar_cover', 'service_hatch', 'car_connector', 'network_', 'cable_plug', 'cable_to_car', 'skin_inserts', 'hatch_', 'mesh_screws')
 DOME = ('dome', 'dome_caps', 'dome_screws')
-DECK = ('heat_sink', 'cover_sheet', 'lidar_', 'air_guide_top')
-IN_SKIN = ('dome_posts',)
+DECK = ('heat_sink', 'cover_s', 'lidar_', 'air_guide_top', 'air_guide_inserts')
+IN_SKIN = ('dome_posts', 'dome_inserts')
 CAR = lambda n, g: g == 'crossbars' or n.startswith(('rail_', 'pads_', 'foot_', 't_bolt', 'hook', 'clamp', 'knob'))
 outer = lambda n: n.startswith(SKIN + DOME + IN_SKIN)
 UP = dict(dome=880, lidar=610, deck=430, skin=190)
 
 
 def lift(n, g):
-    if n in DOME or n == 'dome_posts':
+    if n in DOME + IN_SKIN:
         return 0, 0, UP['dome']
     if n.startswith('lidar_') and n != 'lidar_posts':
         return 0, 0, UP['lidar']
@@ -35,8 +35,8 @@ def lift(n, g):
 
 
 V.SCENES = {
-    'inside': dict(glb='full', size=(1800, 1150), cam=((1.30, 1.30, .98), (0, .0, .100), 82), hide=lambda n, g: outer(n) or CAR(n, g) or n == 'cover_sheet'),
-    'lower': dict(glb='full', size=(1800, 1150), cam=((.95, 1.05, 1.45), (0, .0, .055), 86), hide=lambda n, g: outer(n) or CAR(n, g) or n.startswith(DECK) or n == 'cable_lidar'),
+    'inside': dict(glb='full', size=(1800, 1150), cam=((1.30, 1.30, .98), (0, .0, .100), 82), hide=lambda n, g: outer(n) or CAR(n, g) or n.startswith('cover_s')),
+    'lower': dict(glb='full', size=(1800, 1150), cam=((.95, 1.05, 1.45), (0, .0, .055), 86), hide=lambda n, g: outer(n) or CAR(n, g) or n.startswith(DECK + ('case_screws',)) or n == 'cable_lidar'),
     'boards': dict(glb='open', size=(1800, 1150), cam=((.62, -.80, 1.62), (.005, -.012, .05), 76), hide=lambda n, g: outer(n) or CAR(n, g) or n.startswith(DECK + ('cable_', 'antenna', 'data_drive', 'drive_', 'module_pad', 'ports'))),
     'layers': dict(glb='full', size=(1500, 1900), cam=((3.0, 3.0, 2.0), (0, 0, .47), 100), hide=lambda n, g: n.startswith('cable_') and n != 'cable_foam' or CAR(n, g), shift=lift),
     'section': dict(glb='half', size=(1800, 1050), cam=((0, -3, .135), (0, 0, .135), -.80), hide=lambda n, g: n.startswith('cable_') and n != 'cable_foam' or n.startswith(('crossbar', 'foot', 't_bolt', 'rail_caps'))),

@@ -1,6 +1,6 @@
 """Checks of revision F: overlaps, loose parts, cables, service, view of the sensors, size, mass, heat.
 
-    python checks.py [--cap] [parts] [joined] [cables] [service] [view] [numbers]      no word: all. Exit code 1 when a check fails
+    python checks.py [--cap] [parts] [walls] [joined] [cables] [service] [view] [numbers]      no word: all. Exit code 1 when a check fails
 
 Uses the functions of ../rev-e/check.py. What the cameras see around a real car is in view.py.
 """
@@ -22,19 +22,39 @@ import unit as K
 from check import mesh, say, solid
 
 # pressed together or glued on purpose
-C.PRESSED = [('dome', 'dome_screws'), ('dome_posts', 'dome_screws'), ('housing', 'dome_posts')]
+C.PRESSED = [('dome', 'dome_screws'), ('dome_posts', 'dome_screws'), ('dome_posts', 'dome_inserts')]
 CAR = ('crossbar', 'rail', 'foot', 'clamp', 'hook', 't_bolt', 'pads', 'knob')        # they lie on the roof
-SKIN = ('housing', 'dome', 'dome_', 'seam', 'intake_mesh', 'grille', 'wordmark', 'window_', 'radar_cover', 'service_hatch', 'lidar_cap_blind', 'car_connector', 'network_', 'cable_plug', 'cable_to_car', 'skin_screws')
-OWN = ('housing', 'dome', 'base_plate', 'cover_sheet', 'air_guide', 'fan_plate', 'grille', 'lidar_plate', 'heat_sink')
+SKIN = ('housing', 'dome', 'dome_', 'seam', 'intake_mesh', 'mesh_screws', 'grille', 'wordmark', 'window_', 'radar_cover', 'service_hatch', 'lidar_cap_blind', 'car_connector', 'network_', 'cable_plug', 'cable_to_car', 'skin_', 'hatch_')
 
 
 def parts(ps, lidar):
-    for n in OWN:
-        s = next((solid(p) for p in ps if p.name == n), None)
+    for n, _, _, f in K.OWN.values():
+        s = next((solid(p) for p in ps if p.name == n), None) if n in ('housing', 'dome', 'base_plate', 'heat_sink', 'lidar_plate', 'grille') else K.comp(f().vals())
         if s is not None and not (s.isValid() and len(s.Solids()) == 1):
             say(False, f'{n} is not one closed solid: {len(s.Solids())}')
     c, n = C.clashes(ps)
     say(not c, f'{len(ps)} parts, {n} pairs of solids compared, none inside another' if not c else 'parts in one another: ' + ''.join(f'\n       {v:7d} mm3  {a} / {b}' for v, a, b in c))
+
+
+def walls(ps, lidar):
+    """Thickness of the printed covers. Dome: distance from its inner to its outer surface. Housing: rays through the wall."""
+    from scipy.spatial import cKDTree
+    def tri(s):
+        v, f = s.val().tessellate(.05, .15)
+        return trimesh.Trimesh([q.toTuple() for q in v], f)
+    out, inn = tri(K.T.dome_solid()), tri(K.T.dome_solid(K.DOME_T))
+    a, b = (trimesh.sample.sample_surface(m, n, seed=1)[0] for m, n in ((out, 900000), (inn, 60000)))
+    z0 = K.T.dome_loops()[1][0][0]
+    b = b[(b[:, 2] > z0 + 1) & (np.hypot(b[:, 0], b[:, 1]) > 70)]
+    d = cKDTree(a).query(b)[0]
+    say(d.min() > .85 * K.DOME_T and d.max() < 1.25 * K.DOME_T, f'dome {d.min():.1f} to {d.max():.1f} mm thick, wanted {K.DOME_T:.0f}')
+    m = tri(K.skin())
+    p, f = trimesh.sample.sample_surface(m, 6000, seed=1)
+    n = m.face_normals[f]
+    at, ray, _ = m.ray.intersects_location(p - n * .02, -n, multiple_hits=False)
+    t = np.linalg.norm(at - p[ray], axis=1)
+    thin = t < .6
+    say(thin.mean() < .004, f'housing: {(t > 1.5).mean():.1%} of the surface has 1.5 mm or more behind it, {thin.mean():.1%} less than 0.6 mm')
 
 
 def joined(ps, lidar):
@@ -80,7 +100,7 @@ def service(ps, lidar):
     say(not hit, 'dome lifts off upwards over lidar and antennas' if not hit else f'in the way of the dome: {hit}')
     hit = lifts([p for p in ps if p.name in ('housing', 'grille') or p.name.startswith(('window_', 'radar_cover', 'service_hatch'))], [p for p in ps if not is_(p, SKIN)])
     say(not hit, 'skin lifts off upwards, all sensors stay on the base plate' if not hit else f'in the way of the skin: {hit}')
-    deck = ('heat_sink', 'cover_sheet', 'lidar_', 'case', 'entry', 'ports', 'carrier', 'jetson', 'module_pad', 'camera_board', 'io_board')
+    deck = ('heat_sink', 'cover_', 'lidar_', 'case', 'entry', 'ports', 'carrier', 'case_screws', 'jetson', 'module_pad', 'camera_board', 'io_board')
     hit = lifts([p for p in ps if is_(p, deck)], [p for p in ps if not is_(p, SKIN + deck) and p.name not in ('air_guide_top', 'cable_foam')])
     say(not hit, 'heat sink with computer and lidar lifts out upwards' if not hit else f'in the way of the computer: {hit}')
     hit = C.touches(K.opening(-5, K.ZB[1] - .2, 0).val(), ps)
@@ -152,7 +172,7 @@ if __name__ == '__main__':
     ps = model(lidar)
     if want == ['only']:                                 # fills the cache
         sys.exit()
-    for f in (parts, joined, cables, service, view, numbers):
+    for f in (parts, walls, joined, cables, service, view, numbers):
         if not want or f.__name__ in want:
             f(ps, lidar)
     print('FAILED' if C.bad else 'all checks passed')

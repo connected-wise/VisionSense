@@ -1,0 +1,252 @@
+[
+{
+"file": "F-01-test-first.3mf",
+"name": "test first",
+"job": "C2 wall",
+"support": true,
+"brim": 8,
+"high": 52,
+"pieces": [
+[
+"F-91",
+1
+],
+[
+"F-90",
+1
+],
+[
+"F-92",
+1
+]
+]
+},
+{
+"file": "F-02-housing-front-left.3mf",
+"name": "housing front left",
+"job": "C2 wall",
+"support": true,
+"brim": 8,
+"high": 95,
+"pieces": [
+[
+"F-01-A",
+1
+]
+]
+},
+{
+"file": "F-03-housing-front-right.3mf",
+"name": "housing front right",
+"job": "C2 wall",
+"support": true,
+"brim": 8,
+"high": 95,
+"pieces": [
+[
+"F-01-B",
+1
+]
+]
+},
+{
+"file": "F-04-housing-rear-left.3mf",
+"name": "housing rear left",
+"job": "C2 wall",
+"support": true,
+"brim": 8,
+"high": 95,
+"pieces": [
+[
+"F-01-C",
+1
+]
+]
+},
+{
+"file": "F-05-housing-rear-right.3mf",
+"name": "housing rear right",
+"job": "C2 wall",
+"support": true,
+"brim": 8,
+"high": 95,
+"pieces": [
+[
+"F-01-D",
+1
+]
+]
+},
+{
+"file": "F-06-dome-front.3mf",
+"name": "dome front",
+"job": "C2 dome",
+"support": true,
+"brim": 12,
+"high": 257,
+"pieces": [
+[
+"F-02-A",
+1
+],
+[
+"F-02-B",
+1
+]
+]
+},
+{
+"file": "F-07-dome-rear.3mf",
+"name": "dome rear",
+"job": "C2 dome",
+"support": true,
+"brim": 12,
+"high": 257,
+"pieces": [
+[
+"F-02-C",
+1
+],
+[
+"F-02-D",
+1
+]
+]
+},
+{
+"file": "F-08-covers.3mf",
+"name": "covers",
+"job": "C2 small",
+"support": false,
+"brim": 5,
+"high": 2,
+"pieces": [
+[
+"F-25",
+1
+],
+[
+"F-24",
+4
+]
+]
+},
+{
+"file": "F-09-air-guide.3mf",
+"name": "air guide",
+"job": "C2 small",
+"support": true,
+"brim": 8,
+"high": 65,
+"pieces": [
+[
+"F-08-L",
+1
+],
+[
+"F-08-R",
+1
+],
+[
+"F-07-R",
+1
+],
+[
+"F-07-L",
+1
+],
+[
+"F-08-S",
+1
+]
+]
+},
+{
+"file": "F-10-air-intake.3mf",
+"name": "air intake",
+"job": "C2 small",
+"support": false,
+"brim": 5,
+"high": 10,
+"pieces": [
+[
+"F-30-R",
+1
+],
+[
+"F-30-L",
+1
+],
+[
+"F-31-8",
+1
+],
+[
+"F-31-6",
+1
+],
+[
+"F-31-1",
+1
+],
+[
+"F-31-3",
+1
+],
+[
+"F-31-4",
+1
+],
+[
+"F-31-7",
+1
+],
+[
+"F-31-5",
+1
+],
+[
+"F-31-2",
+1
+]
+]
+},
+{
+"file": "F-11-small-parts.3mf",
+"name": "small parts",
+"job": "C2 small",
+"support": true,
+"brim": 5,
+"high": 32,
+"pieces": [
+[
+"F-23",
+1
+],
+[
+"F-10",
+1
+],
+[
+"F-20",
+7
+],
+[
+"F-21",
+7
+],
+[
+"F-26",
+4
+],
+[
+"F-27",
+4
+],
+[
+"F-13",
+2
+]
+]
+}
+]

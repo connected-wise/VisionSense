@@ -1,6 +1,6 @@
 # RK1 roof unit, revision F
 
-State, 29 December 2026: the whole unit is modelled, inside and outside. View, heat and strength are calculated, every part is checked against every other. The [wiring plan](wiring.md) and our two boards are ready. Drawings, order list, print files and the guide for the prototype follow. Nothing has been built or tested.
+State, 29 December 2026: the whole unit is modelled, inside and outside. View, heat and strength are calculated, every part is checked against every other. Wiring plan, our two boards, drawings, print files, order list and build guide are ready. **Nothing has been built or tested.**
 
 ![Front](front.jpg)
 
@@ -54,6 +54,18 @@ Two small boards of our own connect the bought parts. The [wiring plan](wiring.m
 | [RF-PWR](../electronics/rf-pwr/DESIGN.md) | power box | protects against the car, switches with the ignition, lets the computer shut down first. [Program](../firmware/rf-pwr/README.md) |
 | [RF-IO](../electronics/rf-io/DESIGN.md) | computer box | a fuse for every load, 12 V for the radars, CAN |
 
+## Build it
+
+| | |
+|---|---|
+| [Build guide](build.md) | order of the steps, tests on the table and on the car |
+| [Order list](order.md) | everything for one unit, with the questions to the makers. Also as [table](order-list.csv) |
+| [Drawings](drawings/RK1-F-drawings.pdf) | ten sheets, with flat patterns for the laser in [drawings/dxf](drawings/dxf) and one STEP file for every part in [step](step) |
+| [Print files](print/README.md) | eleven plates for the Bambu Lab H2C |
+| [Wiring plan](wiring.md) | cables, plugs, fuses |
+
+Some makers have to answer a question before metal is cut. The model has assumed places for the holes of the carrier board, cameras, radars, converter and lidar.
+
 ## What it sees
 
 Seen by the cameras at 1.25 m height, between 4 and 40 m from the unit:
@@ -93,13 +105,14 @@ Calculated for 160 km/h with 72 km/h of head wind, a pothole and a crash of 15 g
 | Part | Type | Open |
 |---|---|---|
 | Carrier board | [Seeed reComputer J601](https://www.seeedstudio.com/reComputer-J601-Carrier-Board-for-Jetson-AGX-Thor-p-6937.html), T4000 and T5000, 8 cameras with its two camera boards | place of the mounting holes |
-| Cameras | Sensing SG3S-ISX031C with the 118 and 100 degree lenses. The maker of the carrier board [names this camera](https://wiki.seeedstudio.com/recomputer_jetson_robotics_j601_interfaces_usage/) and shows a [view all around the car](https://wiki.seeedstudio.com/jetson_fisheye_surround_view_demo/) with it | housing up to 35 x 35 x 37 mm fits |
+| Cameras | Sensing SG3S-ISX031C with the 118 and 100 degree lenses. The maker of the carrier board [names this camera](https://wiki.seeedstudio.com/recomputer_jetson_robotics_j601_interfaces_usage/) and shows a [view all around the car](https://wiki.seeedstudio.com/jetson_fisheye_surround_view_demo/) with it | place and thread of its two screws |
 | Radars | [ZLY CTMRR-130Pro](https://www.zlyradar.com/product/ctmrr-130pro-120m-77ghz-can-fd-adas-corner-radar-sensor/), CAN FD | size (room for 76 x 50 x 22 mm), supply, separate addresses, approval for the country of use |
 | Computer box | [Hammond 1550WJ](https://www.newark.com/hammond/1550wjbk/enclosure-instrument-alum-black/dp/05T6385), 275 x 175 x 67 mm, IP66 | thickness of the floor (model: 4 mm), flat inside |
 | Heat sink | [Fischer SK 56](https://il.farnell.com/fischer-elektronik/sk-56-200-sa/heat-sink-alum-extruded-0-3k-w/dp/1211722), 300 x 40 mm, 250 mm long | number of fins |
-| Fans | [San Ace 9WPA0812P4G001](https://products.sanyodenki.com/en/sanace/dc/splash-proof-fan/9WPA0812P4G001/), 80 mm, IP68 | |
+| Fans | [San Ace 9WPA0824P4G001](https://uk.rs-online.com/web/p/axial-fans/2176666), 80 mm, 24 V, IP68 | |
 | Power box | [Hammond 1590WP1](https://www.hammfg.com/part/1590WP1), 153 x 83 x 50 mm, IP65 | |
-| Position | [Holybro H-RTK UM982](https://docs.holybro.com/gps-and-rtk-system/h-rtk-unicore-um982/specification) with two antennas, 390 mm apart | reception below the dome |
+| Cable entry of the computer box | [icotek KEL-DPZ 24](https://www.icotek.com/Produkte/PDFs/de_AT/KEL-DPZ.pdf), IP66 | |
+| Position | [Holybro H-RTK UM982](https://docs.holybro.com/gps-and-rtk-system/h-rtk-unicore-um982/specification) with two antennas, 390 mm apart. It has no motion sensor, that is a part of its own | reception below the dome, box for both |
 
 ## Limits
 
@@ -108,13 +121,21 @@ Calculated for 160 km/h with 72 km/h of head wind, a pothole and a crash of 15 g
 - The radars look through plastic. Its thickness has to be tuned and measured with the chosen radar.
 - The crossbars must stand 530 to 810 mm apart. The clamps slide on the rails.
 
+## Not finished
+
+- The ROS 2 packages in [../software](../software/README.md) are set up for the sensors of the first pod. Topics, frames and drivers for these seven cameras and four radars still have to be adapted.
+- The program for the calibration is not written.
+- Answers of the makers, see [bought parts](#bought-parts-still-to-confirm).
+
 ## Make it again
 
 | Command | Result |
 |---|---|
 | `python unit.py unit.glb` | the model. `--cap` for a cap in place of the lidar, `--half` for the cut |
-| `python unit.py --step` | STEP files of the parts made for us |
-| `python checks.py` | overlaps, loose parts, cables, service, view, size, heat. 4 minutes |
+| `python checks.py` | overlaps, wall thickness, loose parts, cables, service, view, size, heat. 6 minutes |
+| `python order.py`, `python order.py check` | order list, its screws against the model |
+| `python drawings/flat.py`, `python drawings/make.py` | flat patterns, drawings, STEP files |
+| `python print/make.py`, `python print/slice.py` | print files with their checks, grams and hours |
 | `python heat.py`, `python strength.py`, `python wiring.py` | heat, strength, currents and wires |
 | `python view.py unit.glb big cameras` | view around the car. Also `mid`, and `near` or `lidar` |
 | `python photos.py FOLDER OUT inside,lower,boards,layers,section` | labelled pictures |

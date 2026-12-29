@@ -31,9 +31,10 @@ print(f'     wind at 160 km/h with 72 km/h of head wind: drag {AIR:.0f} N, lift 
 # four tongues of the base plate below hooks and clamps, uneven load: two carry everything
 up = M * G * (UP - 1) + RISE
 show('tongue of the base plate, pothole and wind', 6 * up / 2 * 17 / (36 * 5 ** 2), '5754', 1.5)
+show('rear tongue at the end of its slot, pothole and wind', 6 * up / 2 * 9 / (26.8 * 5 ** 2), '5754', 1.5)
 fwd = M * G * CRASH
 show('screws of the front hooks, crash 15 g forward', fwd / 4 / area(5) * math.sqrt(3), 'A2-70', 1.2, ', four M5 in shear')
-show('screws of the front hooks, pothole and wind', up / 2 / 2 * 2.2 / area(5), 'A2-70', 1.5, ', lever of the hook 2.2')
+show('screws of the front hooks, pothole and wind', up / 2 / 2 * 3.5 / area(5), 'A2-70', 1.5, ', lever of the hook 3.5')
 tip = (fwd * .085 - M * G * .19) / .38                   # centre of mass 85 mm above the rails tips the unit over the front edge
 show('knob of the rear clamp, crash', max(tip, 0) / 2 * 2.0 / area(8), 'A2-70', 1.2, f', {max(tip, 0):.0f} N lift at the rear')
 tot = (M + RAIL_KG) * G
@@ -45,13 +46,17 @@ I = (b * h ** 3 - (b - 2 * t) * (h - 2 * t) ** 3) / 12
 show('rail, pothole 6 g down', down / 2 * (380 - 215) / I * h / 2, '6060', 1.5, f', sag {down * 165 * (3 * 760 ** 2 - 4 * 165 ** 2) / (48 * E * I):.1f} mm')
 # deck: heat sink, computer and lidar on four posts of 16 mm, fixed at both ends
 DECK, H = 8.3, 67.0
-Ip = math.pi * 16 ** 4 / 64
+Ip = math.pi * (16 ** 4 - 6.6 ** 4) / 64
+Mp = DECK * G * CRASH / 4 * H / 2                       # Nmm at the end of a post
+show('M6 screws through these posts, tightened with 8 Nm, crash', (8e3 / .2 / 6 + Mp / (.75 * 8)) / area(6), '8.8', 1.2)
+print(f'     a post lifts off its seat at {8e3 / .2 / 6 * 8 / 4 / Mp:.1f} times the crash load')
 show('posts below the heat sink, crash', DECK * G * CRASH / 4 * H / 2 / Ip * 8, '6082', 1.5)
 k = 4 * 12 * E * Ip / H ** 3 * .25                      # quarter of the stiffness, because plate and heat sink give way. ASSUMED
 print(f'     lowest frequency of heat sink, computer and lidar on their posts: about {math.sqrt(k * 1e3 / DECK) / 2 / math.pi:.0f} Hz')
 # lidar on four posts of 13 mm
 LID, HL = .447 + .45, 82.0
 Il = math.pi * 13 ** 4 / 64
+show('M6 end of the lidar posts, tightened with 3 Nm, crash', (3e3 / .2 / 6 + LID * G * CRASH / 4 * HL / 2 / (.75 * 6.5)) / area(6), '6082', 1.2)
 show('posts of the lidar, crash', LID * G * CRASH / 4 * HL / Il * 6.5, '6082', 1.5)
 print(f'     lidar on its posts: about {math.sqrt(4 * 12 * E * Il / HL ** 3 * .25 * 1e3 / LID) / 2 / math.pi:.0f} Hz')
 # camera bracket: riser 34 x 2.5 mm, 45 mm high, camera 90 g in front of it

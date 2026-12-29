@@ -10,7 +10,7 @@ K_AL, K_BOX = 190.0, 100.0              # W/m K, extruded heat sink, die-cast bo
 # Fischer SK 56: 300 x 40 mm, base 10 mm, 16.5 kg/m (shop data). ASSUMED: 26 fins. Their thickness follows from the weight
 SINK = dict(w=.300, l=.250, base=.010, fin_h=.030, n=26)
 SINK['fin_t'] = (16.5 / 2700 - SINK['w'] * SINK['base']) / SINK['fin_h'] / SINK['n']
-FAN = dict(free=.0387, stop=210.0, n=2)  # m3/s and Pa of one San Ace 9WPA0812P4G001 at full speed, 80 x 80 x 25 mm, IP68
+FAN = dict(free=.0387, stop=210.0, n=2)  # m3/s and Pa of one San Ace 9WPA0824P4G001 at full speed, 80 x 80 x 25 mm, IP68
 SPEED = .6                              # normal speed, the controller raises it when the module gets warm
 GAP = .0100 * .98 * .70                 # inlet: gap below the dome in front and at both sides, share left by the mesh, m2
 DOWN = .050 * .26 * .75                 # way down behind the box, less the cables, m2

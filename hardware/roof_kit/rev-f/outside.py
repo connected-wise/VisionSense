@@ -9,6 +9,7 @@ origin on the crossbar top plane below the lidar axis. Millimetres.
 import math
 import sys
 import types
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -24,8 +25,8 @@ SIDE = dict(x=86.0, yaw=75.0, shift=13.0, half=26.0, out=.4, lens=2.5)      # si
                                         # glass further out than at the others, lens further in, because it stands at an angle
 LOW = 19.0                              # degrees below the horizon that stay free for the lidar over the shoulders of the dome
 GLASS = (3.0, 4.5)                      # windows, from the front of the lens. The skin lifts off over the cameras
-CONNECTOR = (-210.0, -106.0, 66.0)      # rear face, beside the grille
-NETWORK = (-210.0, -147.5, 66.0)        # M12 socket for the network cable into the car
+CONNECTOR = (-190.0, -112.0, 66.0)      # on a metal plate behind the skin, beside the grille
+NETWORK = (-190.0, -153.0, 66.0)        # M12 socket for the network cable into the car
 FLAT = dict(y=150.0, h=25.0, w=50.0, l=860.0, t=3.0)
 
 
@@ -83,6 +84,127 @@ T.PROFILE = [  # z, offset from the outline, share of the circle, circle radius
     (_z + 25, 52, .15, 170), (_z + 28, 66, .35, 150), (_z + 31, 80, .6, 125), (_z + 33.6, 90, .85, 100), (_z + 35.4, 0, 1, 82), (_z + 36.5, 0, 1, 67), (_z + 37.1, 0, 1, 58)]
 
 
+def dome_loops():
+    """Rings of the dome as in the original, but the cut for the lowest lidar beam and the corners fade out softly towards the top. So the surface has no dents."""
+    th, out = np.arange(144) * math.pi / 72, []
+    for z, off, k, rc in T.PROFILE:
+        h = z - _z
+        cone, soft = (T.LIDAR_Z - T.CLEAR - z) / T.BEAM, 4 + 1.1 * h
+        r = np.array([rc if k == 1 else (1 - k) * T.ray(t, off) + k * rc for t in th])
+        r = np.minimum(r, cone) - np.maximum(0.0, soft - abs(r - cone)) ** 2 / (4 * soft)
+        w = np.exp(-.5 * (np.arange(-24, 25) / max(.05, .13 * h)) ** 2)      # mean over the neighbours, from nothing at the edge to 12 degrees at the top
+        out.append((z, np.convolve(np.r_[r[-24:], r, r[:24]], w / w.sum(), 'valid')))
+    return th, out
+
+
+T.dome_loops = dome_loops
+
+
+def fine(s):
+    """Fills the shape with triangles that follow the dome to 0.2 mm. Later calls of tessellate use them. With the usual angle of 0.15 they would be up to 5 mm off."""
+    s.mesh(.05, .05)
+    return s
+
+
+_mesh = export.mesh
+
+
+def mesh(shape, tol=.1, ang=.25):
+    """The function of export.py, with the small angle for every shape that has a big curved face, so for the dome and what is cut from it."""
+    if any(f.geomType() == 'BSPLINE' and f.Area() > 1.5e4 for f in shape.Faces()):
+        tol, ang = .05, .05
+    return _mesh(shape, tol, ang)
+
+
+export.mesh = mesh
+
+
+def tube(th, rings):
+    """Closed body with a smooth surface through level rings of radii at the angles th. All rings share one division, so the file stays small. Also its lowest edge."""
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+    from OCP.Geom import Geom_BSplineSurface
+    from OCP.gp import gp_Pnt
+    from OCP.TColgp import TColgp_Array2OfPnt
+    from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
+    from scipy.interpolate import CubicSpline, make_interp_spline
+    q = np.array([np.c_[r * np.cos(th), r * np.sin(th), np.full(len(th), z)] for z, r in rings]).swapaxes(0, 1)
+    q, u = np.concatenate([q, q[:1]]), np.r_[th, 2 * math.pi]
+    v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=1), axis=2).mean(0))]
+    end = [(1, CubicSpline(u, q, bc_type='periodic')(0.0, 1))]
+    a = make_interp_spline(u, q, 3, bc_type=(end, end))
+    b = make_interp_spline(v, a.c.swapaxes(0, 1), 3)
+    c = b.c.swapaxes(0, 1)
+    poles = TColgp_Array2OfPnt(1, c.shape[0], 1, c.shape[1])
+    for i, j in np.ndindex(c.shape[:2]):
+        poles.SetValue(i + 1, j + 1, gp_Pnt(*map(float, c[i, j])))
+    knots, times = [], []
+    for t in (a.t, b.t):
+        k, m = np.unique(t, return_counts=True)
+        knots.append(TColStd_Array1OfReal(1, len(k))), times.append(TColStd_Array1OfInteger(1, len(k)))
+        for i in range(len(k)):
+            knots[-1].SetValue(i + 1, float(k[i])), times[-1].SetValue(i + 1, int(m[i]))
+    side = cq.Face(BRepBuilderAPI_MakeFace(Geom_BSplineSurface(poles, *knots, *times, 3, 3), 1e-6).Face())
+    ends = sorted((cq.Wire.assembleEdges([e]) for e in side.Edges() if e.IsClosed()), key=lambda w: w.Center().z)
+    return cq.Solid.makeSolid(cq.Shell.makeShell([side] + [cq.Face.makeFromWires(w) for w in ends])), ends[0]
+
+
+@lru_cache
+def dome_solid(d=0.0):
+    """Body inside the outer surface of the dome: level rings, everywhere d away from that surface."""
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.gp import gp_Pnt, gp_Vec
+    from scipy.spatial import cKDTree
+    th, loops = dome_loops()
+
+    def whole(rings, d):
+        low = T._rings(th, [(T.ZR + T.SEAM, np.array([T.ray(t, .25) for t in th]) - d)])
+        body, foot = tube(th, rings)
+        return wp(fine(body.fuse(cq.Solid.makeLoft(low + [foot], True), tol=1e-3)))
+    if not d:
+        return whole(loops, 0.0)
+    f = next(q for q in tube(th, loops)[0].Faces() if q.geomType() != 'PLANE')
+    g = BRepAdaptor_Surface(f.wrapped)
+    p, du, dv = gp_Pnt(), gp_Vec(), gp_Vec()
+    at, n = [], []
+    for v in np.linspace(g.FirstVParameter(), g.LastVParameter(), 260):
+        for u in np.linspace(g.FirstUParameter(), g.LastUParameter(), 900, endpoint=False):
+            g.D1(u, v, p, du, dv)
+            at.append((p.X(), p.Y(), p.Z())), n.append((du.Y() * dv.Z() - du.Z() * dv.Y(), du.Z() * dv.X() - du.X() * dv.Z(), du.X() * dv.Y() - du.Y() * dv.X()))
+    at, n = np.array(at), np.array(n)
+    n *= np.sign((n * (at * (1, 1, 0) + (0, 0, 60))).sum(1) / np.linalg.norm(n, axis=1) ** 2)[:, None] / np.linalg.norm(n, axis=1)[:, None]
+    near = cKDTree(at)
+
+    def radius(z):
+        """Distance to the plane of the nearest point of the surface, solved for d by halving."""
+        lo, hi = np.full(len(th), 40.0), np.full(len(th), 300.0)
+        for _ in range(28):
+            r = (lo + hi) / 2
+            q = np.c_[r * np.cos(th), r * np.sin(th), np.full(len(th), z)]
+            i = near.query(q)[1]
+            deep = ((at[i] - q) * n[i]).sum(1) > d
+            lo, hi = np.where(deep, r, lo), np.where(deep, hi, r)
+        return lo
+    up = [z - d * n[abs(at[:, 2] - z) < .3][:, 2].mean() for z, _ in loops]
+    up[0] = loops[0][0]
+    up = [a + (b - a) * k / 2 for a, b in zip(up, up[1:-1]) for k in range(2)] + up[-2:]
+    rings = [(z, radius(z)) for z in up[:-1]] + [(up[-1], loops[-1][1])]
+    return whole(rings, d)
+
+
+T.dome_solid = dome_solid
+_dome = T.dome
+
+
+@lru_cache
+def dome():
+    s = _dome()
+    fine(s.val())
+    return s
+
+
+T.dome = dome
+
+
 def window(q, x0, x1, grow, r):
     """Block in the shape of a camera window, x0 to x1 from the front of the lens."""
     s = P.SENS[q]
@@ -102,7 +224,7 @@ def housing():
     s = s.cut(bx(-A - 5, -A + 30, -BAY, BAY, 32, 119)).cut(prism(outline(3.2), ZR - 6, ZR + 1))      # fan bay, room below the dome
     for x in (-34.0, 0.0, 34.0):                         # drains
         s = s.cut(fuse([bx(x - 8, x + 8, sy * (B - 6), sy * (B + 1), 90.5, 95).edges('|Y').fillet(2.2) for sy in (1, -1)]))
-    return s.cut(cyl((-A - 1, *CONN[1:]), (1, 0, 0), 20.1, 12)).cut(cyl((-A - 1, *NETWORK[1:]), (1, 0, 0), 8.1, 12))
+    return s.cut(cyl((-A - 1, *CONN[1:]), (1, 0, 0), 24.0, 12)).cut(cyl((-A - 1, *NETWORK[1:]), (1, 0, 0), 14.0, 12))
 
 
 def lidar_seat():
@@ -140,8 +262,8 @@ def network():
     """M12 socket in the wall, with its nut inside and its cap on."""
     x, y, z = NETWORK
     d = (-1, 0, 0)
-    body = cyl((x + 18, y, z), d, 7.6, 24).union(wp(hexa((x, y, z), d, 20, 4).val())).union(wp(hexa((x + 7.5, y, z), d, 19, 3).val()))
-    cap = cyl((x - 4, y, z), d, 8.8, 10).edges('<X').fillet(1.5).cut(body)
+    body = cyl((x + 18, y, z), d, 7.6, 24).union(wp(hexa((x, y, z), d, 20, 4).val())).union(wp(hexa((x + 5.5, y, z), d, 19, 3).val()))
+    cap = cyl((x - 4, y, z), d, 8.8, 7.6).edges('<X').fillet(1.5).cut(body)
     return body, cap
 
 

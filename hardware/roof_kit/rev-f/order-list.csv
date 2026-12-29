@@ -1,0 +1,104 @@
+group,item,type,base,full,state,note,link
+Computer,Jetson module,NVIDIA Jetson T4000,1,0,chosen,,https://www.arrow.com/en/products/900-13834-0000-001/nvidia.html
+Computer,Jetson module,NVIDIA Jetson T5000,0,1,chosen,,https://www.arrow.com/en/products/900-13834-0080-000/nvidia
+Computer,Carrier board,Seeed reComputer J601,1,1,ask first,Drawing with the mounting holes. Does the camera board below fit it,https://www.seeedstudio.com/reComputer-J601-Carrier-Board-for-Jetson-AGX-Thor-p-6937.html
+Computer,"Camera board for 4 cameras, GMSL2",Seeed reComputer Robotics GMSL board,2,2,ask first,Fit to the J601,https://www.seeedstudio.com/reComputer-Robotics-GMSL-board-p-6511.html
+Computer,"SSD M.2 2280, 1 TB, up to 85 °C",,1,1,any maker,,
+Computer,"Computer box, die-cast, 275 x 175 x 67 mm, IP66",Hammond 1550WJ,1,1,ask first,Thickness of the floor and whether it is flat inside,https://www.newark.com/hammond/1550wjbk/enclosure-instrument-alum-black/dp/05T6385
+Computer,"Fan 80 x 80 x 25 mm, 24 V, IP68, speed signal and control",Sanyo Denki San Ace 9WPA0824P4G001,2,2,chosen,"Not the 9WPA0812: that is the 12 V type, the board gives 24 V",https://uk.rs-online.com/web/p/axial-fans/2176666
+Computer,"Gel pad 1 mm, 100 x 90 mm, 5 W/mK or more",,1,1,any maker,Between module and floor of the box,
+Computer,"Thermal paste, 10 g",,1,1,any maker,Between box and heat sink,
+Sensors,"Camera, Sony ISX031, GMSL2, IP67, lens 100 x 78 degrees",Sensing SG3S-ISX031C,2,2,ask first,"Drawing with the screw holes, order code of this lens, pair with the same settings",https://files.seeedstudio.com/Bazaar/product_pdf/101090101.pdf
+Sensors,"The same camera, lens 118 x 92 degrees",Sensing SG3S-ISX031C,5,5,ask first,As above. One more for the option at the tailgate,https://files.seeedstudio.com/Bazaar/product_pdf/101090101.pdf
+Sensors,"Corner radar, 77 GHz, CAN FD, 150 degrees",ZLY CTMRR-130Pro,4,4,ask first,"Size, supply, four addresses, approval in your country, thickness of the cover",https://www.zlyradar.com/product/ctmrr-130pro-120m-77ghz-can-fd-adas-corner-radar-sensor/
+Sensors,Lidar with its cable,"Ouster OS1, or RoboSense Fairy",0,1,ask first,Pattern of the holes below. Drill the lidar plate after it,https://cdn.shopify.com/s/files/1/0400/1752/6943/files/datasheet-rev7-v3p0-os1.pdf
+Sensors,GNSS receiver with two antennas,Holybro H-RTK UM982,1,1,chosen,Reception below the dome has to be tested,https://docs.holybro.com/gps-and-rtk-system/h-rtk-unicore-um982/specification
+Sensors,"Motion sensor with USB, 6 axes, 100 Hz or more",,1,1,any maker,Has to fit beside the receiver in the nav box,
+Sensors,"Nav box, plastic, inside 88 x 60 x 30 mm, IP65",,1,1,ask first,"The model has 92 x 64 x 34 mm outside. Choose a real one, then move its four holes",
+Power,"Power box, die-cast, 153 x 83 x 50 mm, IP65",Hammond 1590WP1,1,1,chosen,,https://www.hammfg.com/part/1590WP1
+Power,"Converter 12 to 24 V, 15 A, potted",,1,1,ask first,"Input 9 to 20 V. Distance of its holes, then drill the base plate",https://ampul.eu/en/voltage-converters/2373-voltage-converter-from-12v-to-24v-15a-360w-ip68
+Power,"Our board RF-PWR, with parts",electronics/rf-pwr/fab,1,1,ask first,Smallest order is often 5 boards,../electronics/rf-pwr/DESIGN.md
+Power,"Our board RF-IO, with parts",electronics/rf-io/fab,1,1,ask first,Smallest order is often 5 boards,../electronics/rf-io/DESIGN.md
+Power,Mini blade fuse 15 A for RF-IO,,2,2,any maker,One as a spare,
+Power,"Gap pad 6 mm, 40 x 25 mm, 3 W/mK or more",,1,1,any maker,Below the transistors of RF-PWR,
+Cables,"Fuse holder for the battery, with fuses",30 A,1,0,any maker,,
+Cables,"Fuse holder for the battery, with fuses",40 A,0,1,any maker,,
+Cables,"Car plug on the unit, 7 pins, IP68",Weipu SP2912/P7,1,1,ask first,Cut-out and that both parts fit together,https://www.digikey.de/en/products/detail/weipu-connector/SP2910-P7II-1N/26794309
+Cables,"Car plug on the cable, 7 sockets",Weipu SP2910/S7,1,1,ask first,With cap,https://piekarz.pl/en/sp29-series-industrial-connectors/3
+Cables,"Network socket M12, X-coded, for the panel, with cap, 0.4 m to RJ45",,1,1,any maker,,
+Cables,"Network cable, M12 X-coded to RJ45, 5 m",,1,1,any maker,,
+Cables,"Cable entry for the computer box, 24 places","icotek KEL-DPZ 24|32, 43730",1,1,chosen,"Cut-out 112 x 36 mm, IP66",https://www.icotek.com/Produkte/PDFs/de_AT/KEL-DPZ.pdf
+Cables,"Camera cable, mini FAKRA with 4 plugs to FAKRA, 1 m",,2,2,ask first,Plug of the camera,https://www.metabee.com/product-detail/metabee-mini-fakra-quad-z-coded-female-to-4-x-fakra-male-cable-hfm-high-speed-b-type-cable_24303
+Cables,"Cable gland M12, IP68",,5,5,any maker,"Three at the power box, two at the nav box",
+Cables,"Automotive wire 4 mm², black and red",FLRY-B,24,24,any maker,"Metres. Two for each pole, 5 m to the battery",
+Cables,Automotive wire 2.5 mm²,FLRY-B,6,6,any maker,Metres,
+Cables,"Cable 4 x 0.35 mm², shielded",,5,5,any maker,Metres. Radars and CAN,
+Cables,Plugs and contacts,"Molex Mini-Fit Jr., Micro-Fit 3.0, JST GH, XT30",1,1,chosen,One set after the table in wiring.md,wiring.md
+Cables,"USB cables, coax with SMA, cable ties, shrink tube",,1,1,any maker,One set after the table in wiring.md,wiring.md
+Cables,"Data drive, USB 3.2, 2 TB",,1,1,any maker,,
+Mounting,"Heat sink profile 300 x 40 mm, 250 mm long",Fischer SK 56,1,1,chosen,"For F-04. Sold in 200 mm or as a bar of 1 m, so order the bar and saw it",https://www.tme.eu/en/details/sk_56_1000_al/heatsinks/fischer-elektronik/sk-56-1000-al/
+Mounting,"Aluminium tube 50 x 25 x 3 mm, 860 mm long",EN AW-6060,2,2,any maker,For F-22,
+Mounting,End cap for the tube 50 x 25 mm,,4,4,any maker,,
+Mounting,"Clamp foot for the crossbar, with two T-bolts M8",,4,4,ask first,For the slot of your crossbars,
+Mounting,"Crossbars for your car, 100 kg",,1,1,ask first,"One pair, 1.27 m, with a slot on top",
+Mounting,"Knob M8, 32 mm, steel thread",,2,2,any maker,,
+Mounting,"Rubber 2 mm, 40 x 380 mm, EPDM",,2,2,any maker,Between rails and base plate,
+Mounting,"Foam tape, EPDM, 5 x 10 mm",,4,4,any maker,"Metres. Below the box, below the dome, at the cables",
+Mounting,"Acrylic foam tape 1 mm, 10 mm wide",,3,3,any maker,Metres. Windows and radar covers,
+Mounting,"Sealant for plastic, black",,1,1,any maker,Cartridge,
+Print,"ASA, white","F-01, F-02, F-24, F-25",2,2,chosen,"Kilograms. The parts take 1.4, the rest is for a second try",print/README.md
+Print,"ASA, black",all other printed parts,1,1,chosen,Kilograms. The parts take 0.4,print/README.md
+Print,"Primer, white and grey paint for ASA",,1,1,any maker,"Set. Grey for radar covers and hatch, without metal pigment",print/README.md
+Print,Support material for ASA,,1,1,chosen,Spool,print/README.md
+Screws,"M6 x 80 countersunk, ISO 10642, 8.8, zinc flake",,4,4,any maker,"Heat sink on the base plate, 8 Nm",
+Screws,"M5 x 12 countersunk, ISO 10642, A2",,2,2,any maker,Antenna posts,
+Screws,"M5 x 16 countersunk, ISO 10642, A2",,0,4,any maker,Lidar plate. Only the full version,
+Screws,"M5 x 25 round head, ISO 7380, A2",,4,4,any maker,Hooks on the rails,
+Screws,"Rivet nut M5, aluminium, flat head",,4,4,any maker,In the rails,
+Screws,"M4 x 10 countersunk, ISO 10642, A2",,20,20,any maker,Through the base plate from below,
+Screws,"M4 x 10 round head, ISO 7380, A2",,24,24,any maker,"Dome, box on the heat sink with a sealing washer, fans",
+Screws,M4 sealing washer,,8,8,any maker,Below the heads inside the box,
+Screws,"M4 x 8 round head, ISO 7380, A2",,8,8,any maker,Power box and nav box,
+Screws,"M4 x 6 round head, ISO 7380, A2",,23,23,any maker,Into the threads of the base plate,
+Screws,"M4 nut, ISO 4032, A2",,8,8,any maker,Radar brackets,
+Screws,"M3 x 10 round head, ISO 7380, A2",,6,6,any maker,"Car plug, air guide",
+Screws,"M3 nut, ISO 4032, A2",,4,4,any maker,Car plug,
+Screws,"M3 x 8 round head, ISO 7380, A2",,4,4,any maker,Service hatch,
+Screws,"M3 x 6 round head, ISO 7380, A2",,22,22,any maker,"Cover sheet, intake mesh, cameras on their brackets",
+Screws,"M2.5 x 8 round head, A2",,14,14,any maker,Cameras in their holders. Length after the drawing of the camera,
+Screws,"Brass insert M4 x 8.1, hole 5.6 mm",,20,20,any maker,Melted into the prints,
+Screws,"Brass insert M3 x 5.7, hole 4.0 mm",,6,6,any maker,Melted into the prints,
+Screws,"Brass insert M3 x 4, hole 4.0 mm",,14,14,any maker,Melted into the camera holders,
+Screws,"Stud M8 x 60, A2",,2,2,any maker,Knobs at the rear,
+Screws,"Hexagon spacer M3, brass, 4 long and 12 short",,12,12,any maker,Below the boards. Lengths after the drawing of the carrier board,
+Our parts,F-01 housing,"ASA, 4 mm",1,1,"print, formed in a series",,
+Our parts,F-02 dome,"ASA, 3 mm",1,1,"print, formed in a series",,
+Our parts,F-03 base plate,"EN AW-5754, 5 mm",1,1,laser,,
+Our parts,F-04 heat sink,"Fischer SK 56, 250 mm",1,1,"saw, drill",,
+Our parts,F-05 cover sheet,"EN AW-5754, 1 mm",1,1,"laser, bend",,
+Our parts,F-06 fan plate,"EN AW-5754, 2 mm",1,1,"laser, bend",,
+Our parts,F-07 air guide,ASA,1,1,print,,
+Our parts,F-08 air guide top,ASA,1,1,print,,
+Our parts,F-09 lidar plate,EN AW-6082,0,1,"mill, turn",,
+Our parts,F-10 grille,ASA,1,1,print,,
+Our parts,F-11 camera bracket,"EN AW-5754, 2.5 mm",7,7,"laser, bend",,
+Our parts,F-12 radar bracket,"EN AW-5754, 2.5 mm",4,4,"laser, bend",,
+Our parts,F-13 drive holder,ASA,2,2,print,,
+Our parts,F-14 deck post,"EN AW-6082, 16 mm round",4,4,turn,,
+Our parts,F-15 lidar post,"EN AW-6082, 13 mm round",0,4,turn,,
+Our parts,F-16 antenna post,EN AW-6082,2,2,mill,,
+Our parts,F-17 hook,EN AW-6082,2,2,mill,,
+Our parts,F-18 clamp,EN AW-6082,2,2,mill,,
+Our parts,F-19 connector plate,"EN AW-5754, 2.5 mm",1,1,"laser, bend",,
+Our parts,F-20 camera holder,ASA,7,7,print,,
+Our parts,F-21 camera hood,ASA,7,7,print,,
+Our parts,F-22 rail,EN AW-6060 tube 50 x 25 x 3 mm,2,2,"saw, drill",,
+Our parts,F-23 lidar cap blind,ASA,1,0,print,,
+Our parts,F-24 radar cover,"ASA, 2.35 mm",4,4,print,,
+Our parts,F-25 service hatch,"ASA, 2.35 mm",1,1,print,,
+Our parts,F-26 dome post short,ASA,4,4,print,,
+Our parts,F-27 dome post long,ASA,4,4,print,,
+Our parts,F-28 window front,"PMMA, 1.5 mm, clear",3,3,laser,,
+Our parts,F-29 window side,"PMMA, 1.5 mm, clear",4,4,laser,,
+Our parts,F-30 intake mesh,ASA,1,1,print,,
+Our parts,F-31 dome cap,ASA,8,8,print,,
