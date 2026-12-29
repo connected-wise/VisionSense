@@ -68,7 +68,7 @@ SCREW_AT = 6.0                          # lid screws from the lid edge
 R_CUT = 6.0                             # inner vertical corners, for a 12 mm cutter
 R_LID = 21.0                            # outer corners of the lid. The seal keeps a radius of 7.8 mm there
 WELL_T, WELL_X = 3.0, (-61.0, -1.3)    # camera well: wall, reach behind the front of the lens
-WELL_W = dict(C0=14.0, C1=14.0, C2=17.0, C3=17.0, C4=13.0, C5=13.0)      # half width. The side cameras look down and need more room, the rear ones sit between fan bay and radar
+WELL_W = dict(C0=14.0, C1=14.0, C2=17.0, C3=17.0, C4=13.0, C5=13.0, C6=17.0, C7=17.0)      # half width. The side cameras look down and need more room, the rear ones sit between fan bay and radar
 WELL_TOP, WELL_R = 139.0, 7.0           # upper end of the camera wells below the caps, corner radius
 LEDGE, FOOT_X = 104.0, -14.0            # seat of the camera holder: height, reach from the front of the well
 CAP_T = 4.0                             # caps on the wells
