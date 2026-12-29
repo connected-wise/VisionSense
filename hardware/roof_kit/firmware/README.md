@@ -1,6 +1,6 @@
 # Firmware of the roof kit
 
-Programs for the two boards with a microcontroller, RK-PWR and RK-NAV, the common base of both, and the protocol for the programs on the computer module that talk to them.
+Programs for the boards with a microcontroller, the common base, and the protocol for the programs on the computer module that talk to them.
 
 **State: nothing here has run on a real board.** The tests below run on a computer and in a processor emulator. See "What was not tried".
 
@@ -8,7 +8,8 @@ Programs for the two boards with a microcontroller, RK-PWR and RK-NAV, the commo
 |---|---|
 | [`rk-pwr/`](rk-pwr/README.md) | Program, boot loader and bring-up console of the power board |
 | [`rk-nav/`](rk-nav/README.md) | Program and boot loader of the navigation board |
-| `protocol/` | The messages. `protocol.yaml` is the only place to change them. `gen_protocol.py` writes the C header, the Python module, the test header and `PROTOCOL.md` |
+| [`rf-pwr/`](rf-pwr/README.md) | Program of RF-PWR in [revision F](../rev-f/README.md): ignition, battery limits, shutdown of the computer |
+| `protocol/` | The messages of RK-PWR and RK-NAV. `protocol.yaml` is the only place to change them. `gen_protocol.py` writes the C header, the Python module, the test header and `PROTOCOL.md` |
 | `common/pins/` | One header per board with pins, expander bits, multiplexer channels, scales, addresses and the letter of the board revision. Written by `common/gen_pins.py` from the board files. It accepts the STM32G474CET6 and the CET3, which is the same chip for 125 °C |
 | `common/include/`, `common/src/` | Shared C parts without any hardware access |
 | `common/stm32g474/` | Start code, linker script, clock, pins, reset cause, watchdog, crash record, flash and module UART |

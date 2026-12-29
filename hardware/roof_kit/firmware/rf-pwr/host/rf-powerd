@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Runs on the Jetson and talks to RF-PWR over CAN A: "I am running" once per second, orderly shutdown when RF-PWR asks for it.
+
+rf-powerd [INTERFACE]    default can0
+RF-PWR cuts the supply 10 s after the last message, so this program stays alive until the very end of the shutdown."""
+import socket
+import struct
+import subprocess
+import sys
+import time
+
+STATUS, HOST = 0x6F0, 0x6F2
+RUNS, GOES_DOWN = 1, 2
+STOP = 32                                                                            # flag in byte 2 of STATUS
+FRAME = '<IB3x8s'
+PATIENCE = 5.0                                                                       # seconds of STOP before the shutdown begins
+
+
+def message(word):
+    return struct.pack(FRAME, HOST, 2, bytes([word]))
+
+
+def serve(sock, shutdown, now=time.monotonic, rounds=None):
+    down, stop_since, next_word = False, None, 0.0
+    while rounds is None or rounds > 0:
+        rounds = rounds and rounds - 1
+        t = now()
+        if t >= next_word:
+            next_word = t + 1.0
+            try:
+                sock.send(message(GOES_DOWN if down else RUNS))
+            except OSError:                                                          # bus down or nobody there, try again
+                pass
+        try:
+            can_id, length, data = struct.unpack(FRAME, sock.recv(16))
+        except OSError:                                                              # nothing within the timeout
+            continue
+        if can_id & 0x1FFFFFFF != STATUS or length < 3:
+            continue
+        stop_since = (stop_since if stop_since is not None else t) if data[2] & STOP else None
+        if not down and stop_since is not None and t - stop_since >= PATIENCE:
+            down, next_word = True, 0.0
+            shutdown()
+
+
+def main():
+    interface = sys.argv[1] if len(sys.argv) > 1 else 'can0'
+    with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as s:
+        s.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER, struct.pack('=2I', STATUS, 0x7FF))
+        s.settimeout(0.5)
+        s.bind((interface,))
+        serve(s, lambda: subprocess.Popen(['systemctl', 'poweroff']))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,39 @@
+Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
+1,4,C1 C2 C4 C5,10u 50V X7R,CL32B106KBJNNNE,Samsung Electro-Mechanics,C_1210_3225Metric,Unpolarized capacitor,yes
+2,1,C3,100n 16V X7R,GRM155R71H104KE14D,Murata,C_0402_1005Metric,Unpolarized capacitor,yes
+3,2,C6 C7,100n 50V X7R,CL10B104KB8NNNC,Samsung Electro-Mechanics,C_0603_1608Metric,Unpolarized capacitor,yes
+4,4,C8 C9 C10 C11,22u 25V X7R,CL32B226KAJNNNE,Samsung Electro-Mechanics,C_1210_3225Metric,Unpolarized capacitor,yes
+5,1,D1,SMCJ26A,SMCJ26A,Littelfuse,D_SMC,Zener diode,yes
+6,3,D2 D3 D4,NUP2105L,NUP2105LT1G,onsemi,SOT-23,"Dual Line CAN Bus Protector, 24Vrwm",yes
+7,1,D5,green +24V,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+8,1,D6,green +12V,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+9,1,F1,15 A mini blade,3568,Keystone,Fuseholder_Blade_Mini_Keystone_3568,"Holder for a mini blade fuse. Fuse 0297015, 15 A",yes
+10,1,F2,1.85 A hold 33 V,2920L185DR,Littelfuse,Fuse_2920_7451Metric,"Resettable fuse, 1.07 A at 70 C",yes
+11,6,F3 F4 F5 F6 F7 F8,1.1 A hold 33 V,1812L110/33MR,Littelfuse,Fuse_1812_4532Metric,"Resettable fuse, 0.63 A at 70 C",yes
+12,1,J1,24 V IN,39-29-9046,Molex,Molex_Mini-Fit_Jr_5566-04A2_2x02_P4.20mm_Vertical,"Mini-Fit Jr. 2x2 vertical, from the power box",yes
+13,1,J2,CAN FROM RF-PWR,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, CAN from RF-PWR",yes
+14,1,J3,CARRIER,39-29-9026,Molex,Molex_Mini-Fit_Jr_5566-02A2_2x01_P4.20mm_Vertical,"Mini-Fit Jr. 2x1 vertical, to the XT30 of the carrier board",yes
+15,1,J4,RADAR FRONT LEFT,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, radar front left",yes
+16,1,J5,RADAR FRONT RIGHT,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, radar front right",yes
+17,1,J6,RADAR REAR LEFT,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, radar rear left",yes
+18,1,J7,RADAR REAR RIGHT,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, radar rear right",yes
+19,1,J8,LIDAR,43650-0215,Molex,Molex_Micro-Fit_3.0_43650-0215_1x02_P3.00mm_Vertical,"Micro-Fit 3.0 1x2 vertical, lidar",yes
+20,1,J9,FAN 1,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, fan 1",yes
+21,1,J10,FAN 2,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, fan 2",yes
+22,1,J11,FAN SIGNALS,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,"Micro-Fit 3.0 1x4 vertical, fan plugs of the carrier board",yes
+23,1,J12,CAN A,SM02B-GHS-TB(LF)(SN),JST,JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,"JST GH 1x2, to the carrier board",yes
+24,1,J13,CAN B,SM02B-GHS-TB(LF)(SN),JST,JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,"JST GH 1x2, to the carrier board",yes
+25,1,J14,CAR CAN,SM02B-GHS-TB(LF)(SN),JST,JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,"JST GH 1x2, to the carrier board",yes
+26,1,L1,10u 17.5A,XAL1010-103MED,Coilcraft,L_Coilcraft_XAL1010-XXX,Inductor,yes
+27,1,Q1,BSS138,BSS138,onsemi,SOT-23,"50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",yes
+28,2,R1 R2,330,CR0402-FX-3300GLF,Bourns,R_0402_1005Metric,Resistor,yes
+29,1,R3,22k,CR0402-FX-2202GLF,Bourns,R_0402_1005Metric,Resistor,yes
+30,1,R4,10k,CR0402-FX-1002GLF,Bourns,R_0402_1005Metric,Resistor,yes
+31,2,R5 R8,100k 1%,CR0402-FX-1003GLF,Bourns,R_0402_1005Metric,Resistor,yes
+32,1,R6,7.15k 1%,CR0402-FX-7151GLF,Bourns,R_0402_1005Metric,Resistor,yes
+33,1,R7,34.8k 1%,CR0402-FX-3482GLF,Bourns,R_0402_1005Metric,Resistor,yes
+34,1,R9,7.5k 1%,CR0402-FX-7501GLF,Bourns,R_0402_1005Metric,Resistor,yes
+35,4,R10 R11 R12 R13,120 1%,CR0805-FX-1200ELF,Bourns,R_0805_2012Metric,Resistor,yes
+36,1,R14,15k,CR0402-FX-1502GLF,Bourns,R_0402_1005Metric,Resistor,yes
+37,1,R15,6.8k,CR0402-FX-6801GLF,Bourns,R_0402_1005Metric,Resistor,yes
+38,1,U1,LMR51460SQDRRRQ1,LMR51460SQDRRRQ1,Texas Instruments,WSON-12-1EP_3x3mm_P0.5mm_EP1.5x2.5mm_ThermalVias,Switching Voltage Regulators Automotive 36V 6A Synchronous Buck Converter,yes

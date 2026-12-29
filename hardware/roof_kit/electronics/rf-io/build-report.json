@@ -1,0 +1,22 @@
+{
+ "board": "rf-io",
+ "title": "RF-IO supply and CAN junction",
+ "rev": "A",
+ "layers": 4,
+ "stackup": "4 layer, 1.6 mm, 1 oz outer, 0.5 oz inner, ENIG",
+ "size_mm": [
+  130.0,
+  44.0
+ ],
+ "parts": 71,
+ "erc_overrides": {},
+ "drc_overrides": {},
+ "nets": 35,
+ "erc": {},
+ "pairs": [],
+ "unrouted": 0,
+ "segments": 286,
+ "vias": 242,
+ "drc": {},
+ "ok": true
+}

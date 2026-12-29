@@ -19,9 +19,13 @@ import params as P
 WIDTH, LIDAR_Z = 500.0, 234.0           # width of the housing, optical centre of the lidar
 BODY_Z = (27.0, 122.0)
 CAM_Z, RADAR_Z, FAN_Z = 97.0, 74.5, 76.0
-SIDE = dict(x=86.0, yaw=75.0, shift=14.0, half=23.0)     # side cameras: place, direction, shift and half width of their windows
+TILT = dict(camera=-3.0, radar=-2.0)     # degrees, all sensors look only slightly down
+SIDE = dict(x=86.0, yaw=75.0, shift=13.0, half=26.0, out=.4, lens=2.5)      # side cameras: place, direction, shift and half width of their windows,
+                                        # glass further out than at the others, lens further in, because it stands at an angle
 LOW = 19.0                              # degrees below the horizon that stay free for the lidar over the shoulders of the dome
+GLASS = (3.0, 4.5)                      # windows, from the front of the lens. The skin lifts off over the cameras
 CONNECTOR = (-210.0, -106.0, 66.0)      # rear face, beside the grille
+NETWORK = (-210.0, -147.5, 66.0)        # M12 socket for the network cable into the car
 FLAT = dict(y=150.0, h=25.0, w=50.0, l=860.0, t=3.0)
 
 
@@ -40,11 +44,12 @@ def numbers():
         x, y, _ = u['pos']
         u['pos'] = [x, y + sign(y) * out, RADAR_Z]
         if u['id'] == 'R0':
-            u['size'] = [81, 235, 25.7]         # the front panel is a cover. The radar behind it is smaller, or left out
+            u['size'] = [81, 235, 25.7]         # the front panel is a cover. A fifth radar fits behind it
     cams = s['sensors']['camera']['units']
+    cams[:] = [u for u in cams if u['id'] != 'C5']           # one camera at the rear
     for u in cams:
         x, y, _ = u['pos']
-        u['pos'] = [x, y + sign(y) * out, CAM_Z]
+        u.update(pos=[x, y + sign(y) * out, CAM_Z], rpy=[0, TILT['camera'], u['rpy'][2]])
     for q, back in (('C2', 'C6'), ('C3', 'C7')):
         u = next(c for c in cams if c['id'] == q)
         n = sign(u['pos'][1])
@@ -63,7 +68,7 @@ import dims as D
 _body = types.ModuleType('body')
 _body.LID_X, _body.SHROUD, _body.SHROUD_X, _body.HOLD_X, _body.RAD_X = [], (-180.0, -178.0), [], [], {}
 _body.dome_columns = lambda: [(sx * (D.CX - 11.5), sy * (D.CY - 11.5), D.ZR) for sx in (1, -1) for sy in (1, -1)] + \
-    [(math.copysign(194, P.SENS[q]['pos'][0]), P.SENS[q]['pos'][1], 118.0) for q in ('C0', 'C1', 'C4', 'C5')]
+    [(sx * 194, sy * P.SENS['C0']['pos'][1], 118.0) for sx in (1, -1) for sy in (1, -1)]
 sys.modules['body'] = _body
 import export
 import sensors_cad
@@ -84,20 +89,20 @@ def window(q, x0, x1, grow, r):
     side = 'turn' in s
     w, h = (SIDE['half'] if side else 17.2) + grow, 17.2 + grow
     y = math.copysign(SIDE['shift'], s['pos'][0]) * (1 if s['pos'][1] < 0 else -1) if side else 0.0
-    z = -1.5 if side else 0.0
-    return yaw(bx(x0, x1, y - w, y + w, z - h, z + h).edges('|X').fillet(r), q)
+    z, o = (-.5, SIDE['out']) if side else (0.0, 0.0)
+    return yaw(bx(x0 + o, x1 + o, y - w, y + w, z - h, z + h).edges('|X').fillet(r), q)
 
 
 def housing():
     s = octagon(0, Z0, ZR).faces('<Z').edges().chamfer(4)
     for q in CAM:
-        s = s.cut(window(q, -9, 12, -2.2, 4)).cut(window(q, 2.2, 12, 0, 5)).cut(window(q, 4.5, 12, .5, 5.5))
+        s = s.cut(window(q, -9, 12, -2.2, 4)).cut(window(q, GLASS[0] - .1, 12, 0, 5)).cut(window(q, GLASS[1], 12, .5, 5.5))
     for q in RAD:
         s = s.cut(pocket(q))
     s = s.cut(bx(-A - 5, -A + 30, -BAY, BAY, 32, 119)).cut(prism(outline(3.2), ZR - 6, ZR + 1))      # fan bay, room below the dome
     for x in (-34.0, 0.0, 34.0):                         # drains
         s = s.cut(fuse([bx(x - 8, x + 8, sy * (B - 6), sy * (B + 1), 90.5, 95).edges('|Y').fillet(2.2) for sy in (1, -1)]))
-    return s.cut(cyl((-A - 1, *CONN[1:]), (1, 0, 0), 20.1, 12))
+    return s.cut(cyl((-A - 1, *CONN[1:]), (1, 0, 0), 20.1, 12)).cut(cyl((-A - 1, *NETWORK[1:]), (1, 0, 0), 8.1, 12))
 
 
 def lidar_seat():
@@ -131,13 +136,22 @@ def connector():
     return flange, rbx(x - .8, x, y - 23, y + 23, z - 23, z + 23, 4, 'X'), plug, cq.Workplane('YZ', origin=line[0]).circle(8.5).sweep(path)
 
 
+def network():
+    """M12 socket in the wall, with its nut inside and its cap on."""
+    x, y, z = NETWORK
+    d = (-1, 0, 0)
+    body = cyl((x + 18, y, z), d, 7.6, 24).union(wp(hexa((x, y, z), d, 20, 4).val())).union(wp(hexa((x + 7.5, y, z), d, 19, 3).val()))
+    cap = cyl((x - 4, y, z), d, 8.8, 10).edges('<X').fillet(1.5).cut(body)
+    return body, cap
+
+
 def rails():
     h, w, l, t = (FLAT[k] for k in 'hwlt')
     for i, sy in enumerate((1, -1)):
         y = sy * FLAT['y']
         add(f'rail_{i}', 'rails', bx(-l / 2, l / 2, y - w / 2, y + w / 2, 0, h).edges('|X').fillet(3).cut(bx(-l, l, y - w / 2 + t, y + w / 2 - t, t, h - t)), 'silver')
         add(f'rail_caps_{i}', 'rails', comp([bx(min(e, e + 3 * s), max(e, e + 3 * s), y - w / 2, y + w / 2, 0, h).edges('|X').fillet(3) for s, e in ((1, l / 2), (-1, -l / 2))]), 'black')
-        add(f'pads_{i}', 'rails', bx(-190, 190, y - w / 2 + 4, y + w / 2 - 4, h, Z0 + .5), 'rubber')
+        add(f'pads_{i}', 'rails', bx(-190, 190, y - w / 2 + 4, y + w / 2 - 4, h, Z0), 'rubber')
         for j, x in enumerate((380.0, -380.0)):          # clamps on the crossbars, spread 760
             a, b, c = w / 2 + .3, w / 2 + 7, w / 2 + 26
             half = [(c, 5), (c, 12), (b, 12), (b, h + 6)]
@@ -177,8 +191,8 @@ def build():
         s, n = P.SENS[q], q.lower()
         R, p = P.rot((0, s['rpy'][1], s.get('turn', s['rpy'][2]))), np.array(s['pos'], float)
         if 'turn' in s:
-            p[1] -= math.copysign(1.5, p[1])
-        add(f'window_{n}', 'mounts', window(q, 2.5, 4.5, -.3, 4.7), 'window')
+            p[1] -= math.copysign(SIDE['lens'], p[1])
+        add(f'window_{n}', 'mounts', window(q, *GLASS, -.3, 4.7), 'window')
         add(f'camera_{n}', 'sensors', put(comp([body.val(), plug.val()]), p, R), 'alu_dark')
         add(f'camera_{n}_lens', 'sensors', put(lens, p, R), 'glass')
     for n, s, c in zip(('base', 'window', 'cap'), sensors_cad.lidar(), ('alu_dark', 'lidar_window', 'alu_dark')):
@@ -189,6 +203,8 @@ def build():
         add(f'radar_{q.lower()}_housing', 'sensors', at(back, q), 'alu_dark')
     for (n, g, c), s in zip((('connector', 'box', 'steel'), ('connector_gasket', 'box', 'rubber'), ('cable_plug', 'cabling', 'grey'), ('cable', 'cabling', 'black')), connector()):
         add(n, g, s, c)
+    for n, s, c in zip(('network_socket', 'network_cap'), network(), ('steel', 'black')):
+        add(n, 'box', s, c)
     rails()
     return REG
 

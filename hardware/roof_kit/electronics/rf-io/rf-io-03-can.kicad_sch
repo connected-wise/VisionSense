@@ -1,0 +1,2028 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "769a7d99-2832-5b4e-9398-98800f6008b9")
+	(paper "A3")
+	(title_block (title "RF-IO supply and CAN junction: CAN") (date "2026-12-29") (rev "A") (company "VisionSense RK1") (comment 1 "24 V in, fused outputs for carrier, lidar and fans, 12 V for four radars, three CAN buses") (comment 2 "Unprototyped engineering release. See docs for open items."))
+	(lib_symbols
+		(symbol "rf-io:Conn_01x02_MountingPin"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02_MountingPin"
+				(at 1.27 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connectable mounting pin connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x02_MountingPin_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.016 -4.572)
+						(xy 1.016 -4.572)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(text "Mounting"
+					(at 0 -4.191 0)
+					(effects
+						(font
+							(size 0.381 0.381)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 3.048)
+					(name "MountPin"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "MP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:Conn_01x04"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x04"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x04_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:Fiducial"
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "FID"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fiducial"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fiducial Marker"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fiducial marker"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Fiducial*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fiducial_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762)
+						(xy -4.572 -2.286)
+						(xy -3.81 -2.286)
+						(xy -4.572 -2.286)
+						(xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762)
+						(xy -3.302 -2.286)
+						(xy -2.54 -2.286)
+						(xy -3.302 -2.286)
+						(xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0)
+						(xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+						(xy -1.27 0)
+						(xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:NUP2105L"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 5.715 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "NUP2105L"
+				(at 5.715 0.635 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.715 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.onsemi.com/pub_link/Collateral/NUP2105L-D.PDF"
+				(at 3.175 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Dual Line CAN Bus Protector, 24Vrwm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "can esd protection suppression transient"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "NUP2105L_0_0"
+				(pin passive line
+					(at 0 -5.08 90)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "NUP2105L_0_1"
+				(rectangle
+					(start -4.445 2.54)
+					(end 4.445 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 1.27)
+						(xy -3.175 0.635)
+						(xy -1.905 0.635)
+						(xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 2.54)
+						(xy -2.54 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 0.635)
+						(xy -2.54 -1.27)
+						(xy 2.54 -1.27)
+						(xy 2.54 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 0.635)
+						(xy -1.905 -0.635)
+						(xy -3.175 -0.635)
+						(xy -2.54 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 0.635)
+						(xy -3.175 1.905)
+						(xy -1.905 1.905)
+						(xy -2.54 0.635)
+						(xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -1.27)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27)
+						(xy 1.905 0.635)
+						(xy 2.54 0.635)
+						(xy 3.175 0.635)
+						(xy 3.81 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 0.635)
+						(xy 1.905 -0.635)
+						(xy 3.175 -0.635)
+						(xy 2.54 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 0.635)
+						(xy 3.175 1.905)
+						(xy 1.905 1.905)
+						(xy 2.54 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "NUP2105L_1_1"
+				(pin passive line
+					(at -2.54 5.08 270)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:PWR_+12V" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "+12V" (at 0 3.302 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net +12V" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_+12V_0_1" (polyline (pts (xy -1.016 1.778) (xy 1.016 1.778)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 1.778)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_+12V_1_1" (pin power_in line (at 0 0 90) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rf-io:PWR_+24V" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "+24V" (at 0 3.302 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net +24V" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_+24V_0_1" (polyline (pts (xy -1.016 1.778) (xy 1.016 1.778)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0 0) (xy 0 1.778)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_+24V_1_1" (pin power_in line (at 0 0 90) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rf-io:PWR_GND" (power global) (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "#PWR" (at 0 -6.35 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 0 -3.81 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Power symbol for net GND" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "PWR_GND_0_1" (polyline (pts (xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "PWR_GND_1_1" (pin power_in line (at 0 0 270) (length 0) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "rf-io:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "rf-io:SolderJumper_2_Bridged"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "JP"
+				(at 0 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SolderJumper_2_Bridged"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Solder Jumper, 2-pole, closed/bridged"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "solder jumper SPST"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SolderJumper*Bridged*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Bridged_0_1"
+				(rectangle
+					(start -0.508 0.508)
+					(end 0.508 -0.508)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.254 1.016)
+						(xy -0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.254 -1.016)
+					(mid -1.2656 0)
+					(end -0.254 1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start 0.254 1.016)
+					(mid 1.2656 0)
+					(end 0.254 -1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 1.016)
+						(xy 0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Bridged_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "CAN" (exclude_from_sim no) (at 17.78 17.78 0) (effects (font (size 3.0 3.0) (bold yes)) (justify left top)) (uuid "be17219a-e0c2-5958-967c-54b361f271f3"))
+	(text "Three buses. Bus A and B end here with 60 ohm in the middle of short branches. Open the jumpers if a radar or the carrier board has its own resistor." (exclude_from_sim no) (at 17.78 23.78 0) (effects (font (size 1.5 1.5)) (justify left top)) (uuid "d4d88a32-7d9b-5b34-b818-3b606d786c3a"))
+	(rectangle (start 17.78 39.37) (end 97.9065 104.65) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "929193e7-edef-5297-bd2c-6099a2156480"))
+	(text "Plugs" (exclude_from_sim no) (at 19.78 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "18f83dc3-2bff-51d1-a13a-afdab84cb549"))
+	(symbol (lib_id "rf-io:Conn_01x04") (at 40.64 57.15 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "924c617a-aba3-5f85-9bcc-9950fe442a8f")
+		(property "Reference" "J2" (at 22.281 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "CAN FROM RF-PWR" (at 22.281 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical" (at 40.64 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 40.64 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Micro-Fit 3.0 1x4 vertical, CAN from RF-PWR" (at 40.64 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "43650-0415" (at 40.64 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Molex" (at 40.64 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "af370047-72ec-5b62-a824-c5c4c3229d65"))
+		(pin "2" (uuid "a0274db5-39e5-5276-a057-dc7ab36625cb"))
+		(pin "3" (uuid "b38f7dd7-154f-5b59-a468-306e2928c754"))
+		(pin "4" (uuid "d688f2ed-5c37-5867-ace2-5e6177dab198"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "J2") (unit 1))))
+	)
+	(wire (pts (xy 35.56 54.61) (xy 33.02 54.61)) (stroke (width 0) (type default)) (uuid "e42a0907-ae91-58f5-8080-05711e28922b"))
+	(global_label "CANA_H" (shape passive) (at 33.02 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1830e214-9d0a-559c-b426-582791144266") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 35.56 57.15) (xy 33.02 57.15)) (stroke (width 0) (type default)) (uuid "60ca33e9-6d0a-59e6-9923-6045209dd35c"))
+	(global_label "CANA_L" (shape passive) (at 33.02 57.15 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f94272ee-9685-56d3-a4eb-84637004ac10") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 57.15 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 35.56 59.69) (xy 33.02 59.69)) (stroke (width 0) (type default)) (uuid "b61d59dd-b660-51bf-953d-db269c5290de"))
+	(global_label "CAR_H" (shape passive) (at 33.02 59.69 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a1827bee-e90e-511d-80c3-6925d5cd2c1c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 59.69 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 35.56 62.23) (xy 33.02 62.23)) (stroke (width 0) (type default)) (uuid "69ea3281-642c-57fd-b0b6-2264faf5e6a6"))
+	(global_label "CAR_L" (shape passive) (at 33.02 62.23 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ab28022e-6539-5081-bca2-96331563a6e7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 62.23 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:Conn_01x02_MountingPin") (at 66.04 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "180b45f6-5465-5442-a77d-62f9d4e18afa")
+		(property "Reference" "J12" (at 47.681 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "CAN A" (at 47.681 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal" (at 66.04 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 66.04 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "JST GH 1x2, to the carrier board" (at 66.04 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SM02B-GHS-TB(LF)(SN)" (at 66.04 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "JST" (at 66.04 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "af71a791-967d-5f6f-8552-bd197980a06d"))
+		(pin "2" (uuid "062e112e-41d9-59b6-ba3a-960ce4607851"))
+		(pin "MP" (uuid "16eab818-6226-5fe0-9ca5-831b9d850306"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "J12") (unit 1))))
+	)
+	(wire (pts (xy 60.96 54.61) (xy 58.42 54.61)) (stroke (width 0) (type default)) (uuid "fe5f5f40-dfba-59e8-bb78-4e0e08f80fab"))
+	(global_label "CANA_H" (shape passive) (at 58.42 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "10222414-10c4-533c-90dc-c5fec336245d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 58.42 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 60.96 57.15) (xy 58.42 57.15)) (stroke (width 0) (type default)) (uuid "5077210c-e6db-5fd1-b2e3-d51db02b1c26"))
+	(global_label "CANA_L" (shape passive) (at 58.42 57.15 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6a6601c1-022c-5b01-aa03-4fd44cbf8efd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 58.42 57.15 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 66.04 62.23) (xy 66.04 64.77)) (stroke (width 0) (type default)) (uuid "56805e16-c4e9-5cf9-9e97-04cf51dfa159"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 66.04 64.77 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "954b165a-e8af-59a4-8e6e-233c2c0141e2")
+		(property "Reference" "#PWR0059" (at 66.04 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 66.04 68.57 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 66.04 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 66.04 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 66.04 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "d0572a48-cc75-55c2-bfe6-f5da7e35e1ae"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0059") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:Conn_01x02_MountingPin") (at 91.44 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f185473d-39d6-53a7-8d59-91fcb720510a")
+		(property "Reference" "J13" (at 73.081 49.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "CAN B" (at 73.081 51.81 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal" (at 91.44 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 91.44 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "JST GH 1x2, to the carrier board" (at 91.44 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SM02B-GHS-TB(LF)(SN)" (at 91.44 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "JST" (at 91.44 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "5ee2646c-b693-5235-84b9-eb2a3c8748cd"))
+		(pin "2" (uuid "79855137-4cd6-5b67-87e9-de0e87e3d133"))
+		(pin "MP" (uuid "2fa40d76-35b4-5f5b-a085-414f459b6cfc"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "J13") (unit 1))))
+	)
+	(wire (pts (xy 86.36 54.61) (xy 83.82 54.61)) (stroke (width 0) (type default)) (uuid "85bfda30-f197-55d2-876e-a29bb206ea8f"))
+	(global_label "CANB_H" (shape passive) (at 83.82 54.61 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c43c496e-f313-5ccf-8c25-fa6d5f9f509a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 83.82 54.61 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 86.36 57.15) (xy 83.82 57.15)) (stroke (width 0) (type default)) (uuid "b933125f-65fe-51c1-bafc-20acc3f69f98"))
+	(global_label "CANB_L" (shape passive) (at 83.82 57.15 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "25fb528d-7b05-50ce-ae38-cc330e76d35a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 83.82 57.15 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 91.44 62.23) (xy 91.44 64.77)) (stroke (width 0) (type default)) (uuid "8aa4ca0d-780c-5732-8c41-35f4c9525b94"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 91.44 64.77 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b397f8bf-ca42-5603-aa54-901f54af696f")
+		(property "Reference" "#PWR0060" (at 91.44 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 91.44 68.57 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 91.44 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 91.44 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 91.44 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b5e9d371-8a5f-51b3-bd9f-227314b6813b"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0060") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:Conn_01x02_MountingPin") (at 39.37 81.28 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "2ef9e7a4-a8b0-5183-9803-33b9d94c1cf6")
+		(property "Reference" "J14" (at 22.2175 76.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "CAR CAN" (at 22.2175 78.48 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal" (at 39.37 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 39.37 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "JST GH 1x2, to the carrier board" (at 39.37 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SM02B-GHS-TB(LF)(SN)" (at 39.37 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "JST" (at 39.37 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "47424e65-c5b3-5d6f-b2e7-e70c8623b6db"))
+		(pin "2" (uuid "0ec36ccf-0061-5af1-986e-8b2316a8cf4c"))
+		(pin "MP" (uuid "f6b19daf-18ed-535a-b896-a85310b2ace5"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "J14") (unit 1))))
+	)
+	(wire (pts (xy 34.29 81.28) (xy 31.75 81.28)) (stroke (width 0) (type default)) (uuid "5683a886-b1a4-5a84-8168-0de114650425"))
+	(global_label "CAR_H" (shape passive) (at 31.75 81.28 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9314e991-1896-5728-a0e9-496552b285c6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 31.75 81.28 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 34.29 83.82) (xy 31.75 83.82)) (stroke (width 0) (type default)) (uuid "a8de4e8b-34f0-5967-8fe6-94206c5cbfa6"))
+	(global_label "CAR_L" (shape passive) (at 31.75 83.82 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "35074827-ddc1-5f4f-8412-21f7d102dacb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 31.75 83.82 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 39.37 88.9) (xy 39.37 91.44)) (stroke (width 0) (type default)) (uuid "3466d1d3-992f-53fc-b04d-76b14eacb7bb"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 39.37 91.44 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "ca94ed65-180e-51e2-924e-a044ac3890df")
+		(property "Reference" "#PWR0061" (at 39.37 91.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 39.37 95.24 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 39.37 91.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 39.37 91.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 39.37 91.44 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "feec5a91-85f7-556c-b259-4a819efa30d2"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0061") (unit 1))))
+	)
+	(rectangle (start 104.14 39.37) (end 230.4535 146.577) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "b0df1898-4eca-5c4e-a81c-d0558e241c6d"))
+	(text "Ends and protection" (exclude_from_sim no) (at 106.14 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "5a0d9e7c-86c5-54e7-b9a0-9ec0fec7cc33"))
+	(symbol (lib_id "rf-io:NUP2105L") (at 113.03 71.12 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "669bdd19-464a-5280-ad9a-a33e52869d1b")
+		(property "Reference" "D2" (at 108.585 49.061 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "NUP2105L" (at 108.585 51.261 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:SOT-23" (at 113.03 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.onsemi.com/pub_link/Collateral/NUP2105L-D.PDF" (at 113.03 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Dual Line CAN Bus Protector, 24Vrwm" (at 113.03 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "NUP2105LT1G" (at 113.03 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "onsemi" (at 113.03 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "3" (uuid "d022fd19-b62f-5371-aa26-c42942c7eab2"))
+		(pin "1" (uuid "f0b1356a-0684-50d1-bb50-db75bc9183da"))
+		(pin "2" (uuid "329deb17-2ec0-5b8a-a625-e3e6a52917b1"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "D2") (unit 1))))
+	)
+	(wire (pts (xy 113.03 76.2) (xy 113.03 78.74)) (stroke (width 0) (type default)) (uuid "2a5443c4-bfbf-5d46-aae7-9ae2af51ca03"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 113.03 78.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "fae06c00-01a0-5a3b-8a75-a13ea9b4f628")
+		(property "Reference" "#PWR0062" (at 113.03 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 113.03 82.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 113.03 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 113.03 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 113.03 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "a4e3ae66-beee-5a24-b030-92adf629c4c1"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0062") (unit 1))))
+	)
+	(wire (pts (xy 110.49 66.04) (xy 110.49 63.5)) (stroke (width 0) (type default)) (uuid "2ddfce43-12e1-5bc4-b01e-f3b78444cf36"))
+	(global_label "CANA_H" (shape passive) (at 110.49 63.5 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "390c0eab-b9e8-5cb4-b889-c898c677a927") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 110.49 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 115.57 66.04) (xy 115.57 63.5)) (stroke (width 0) (type default)) (uuid "2544863f-df5f-5c65-9222-6e456ecbd341"))
+	(global_label "CANA_L" (shape passive) (at 115.57 63.5 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7e81ccc5-67fb-5d1a-a2b9-ece2c40baffc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 115.57 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:NUP2105L") (at 128.27 71.12 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "6a18c4f8-17f9-54b3-95a4-00decf6cc4d3")
+		(property "Reference" "D3" (at 123.825 49.061 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "NUP2105L" (at 123.825 51.261 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:SOT-23" (at 128.27 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.onsemi.com/pub_link/Collateral/NUP2105L-D.PDF" (at 128.27 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Dual Line CAN Bus Protector, 24Vrwm" (at 128.27 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "NUP2105LT1G" (at 128.27 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "onsemi" (at 128.27 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "3" (uuid "31fbfa99-02db-5f57-abb6-7781257b0923"))
+		(pin "1" (uuid "d2df44ba-9f3b-5042-b59f-c1b67a96ced6"))
+		(pin "2" (uuid "fff45aa9-89e8-5110-be88-d966cd2daac8"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "D3") (unit 1))))
+	)
+	(wire (pts (xy 128.27 76.2) (xy 128.27 78.74)) (stroke (width 0) (type default)) (uuid "45d587c2-0206-576e-bfc0-c655e9770b57"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 128.27 78.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "aefe82e2-1bac-5f9a-bc51-086f62f5fdf2")
+		(property "Reference" "#PWR0063" (at 128.27 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 128.27 82.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 128.27 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 128.27 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 128.27 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c2b1bd4b-d5e6-528b-9475-c1f8b18ee3a8"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0063") (unit 1))))
+	)
+	(wire (pts (xy 125.73 66.04) (xy 125.73 63.5)) (stroke (width 0) (type default)) (uuid "73e0b59d-a376-53a6-aea4-7b9084cbd6cb"))
+	(global_label "CANB_H" (shape passive) (at 125.73 63.5 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "3e7cd7a3-6dcb-5c32-9ff3-b93c3ca72bef") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 125.73 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 130.81 66.04) (xy 130.81 63.5)) (stroke (width 0) (type default)) (uuid "d7546149-4273-51a4-85d7-3fee2bb736ed"))
+	(global_label "CANB_L" (shape passive) (at 130.81 63.5 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "116adb95-7689-596c-8d2b-9e3afe737eb4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 130.81 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:NUP2105L") (at 143.51 69.85 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "430c325a-f1ae-5c9e-98f6-5c0c5a9dfcea")
+		(property "Reference" "D4" (at 139.065 48.9975 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "NUP2105L" (at 139.065 51.1975 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:SOT-23" (at 143.51 69.85 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.onsemi.com/pub_link/Collateral/NUP2105L-D.PDF" (at 143.51 69.85 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Dual Line CAN Bus Protector, 24Vrwm" (at 143.51 69.85 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "NUP2105LT1G" (at 143.51 69.85 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "onsemi" (at 143.51 69.85 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "3" (uuid "8fc8278e-4c94-5532-8658-d68ce2225fdb"))
+		(pin "1" (uuid "d8cf530d-38fe-5a33-9169-2851bee01d5e"))
+		(pin "2" (uuid "b67ae621-a41b-59f3-908a-6c119527fd8c"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "D4") (unit 1))))
+	)
+	(wire (pts (xy 143.51 74.93) (xy 143.51 77.47)) (stroke (width 0) (type default)) (uuid "87346e9b-4aaa-5f96-8d55-6132b8cc51e0"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 143.51 77.47 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "913eb004-7405-5149-9858-bd2355de5df1")
+		(property "Reference" "#PWR0064" (at 143.51 77.47 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 143.51 81.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 143.51 77.47 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 143.51 77.47 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 143.51 77.47 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "ceed13c7-5044-5352-a75c-fd1f65dff73c"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0064") (unit 1))))
+	)
+	(wire (pts (xy 140.97 64.77) (xy 140.97 62.23)) (stroke (width 0) (type default)) (uuid "9dfb69e7-9250-5a0f-877f-808f254a0ae2"))
+	(global_label "CAR_H" (shape passive) (at 140.97 62.23 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9c057df6-b718-518b-8224-575ad39832e1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 140.97 62.23 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 146.05 64.77) (xy 146.05 62.23)) (stroke (width 0) (type default)) (uuid "7667a760-a55d-5869-a30d-c21cfcf5d420"))
+	(global_label "CAR_L" (shape passive) (at 146.05 62.23 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c6875243-d03d-5a18-bb49-44882413b9f7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 146.05 62.23 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:R") (at 125.73 92.71 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "4526cd09-e93b-5074-b2ad-ba8c6e4018f4")
+		(property "Reference" "R10" (at 125.73 90.094 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "120 1%" (at 125.73 95.326 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:R_0805_2012Metric" (at 125.73 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 125.73 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 125.73 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CR0805-FX-1200ELF" (at 125.73 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 125.73 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "3190905f-05cb-5800-bcab-b4447f1dd296"))
+		(pin "2" (uuid "90fae0ea-494b-5dcb-bd24-9f81be379fd5"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "R10") (unit 1))))
+	)
+	(wire (pts (xy 121.92 92.71) (xy 119.38 92.71)) (stroke (width 0) (type default)) (uuid "10d4eda2-891f-5f72-adae-d1cb54c6e37b"))
+	(global_label "CANA_H" (shape passive) (at 119.38 92.71 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "95f15f2c-2082-53bb-9989-fbcf431f9b70") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 119.38 92.71 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 129.54 92.71) (xy 132.08 92.71)) (stroke (width 0) (type default)) (uuid "aad8f46d-4d09-5a0a-8316-00f0dc0ae0bf"))
+	(global_label "CANA_T1" (shape passive) (at 132.08 92.71 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e42c81c4-80cc-58ae-b868-4ee8f9a8cef8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 92.71 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:R") (at 166.37 92.71 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "3d19bedf-c17a-5efa-8667-f30c45fe62a8")
+		(property "Reference" "R11" (at 166.37 90.094 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "120 1%" (at 166.37 95.326 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:R_0805_2012Metric" (at 166.37 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 166.37 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 166.37 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CR0805-FX-1200ELF" (at 166.37 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 166.37 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "4686fde9-d50b-5a09-becc-f74841b96cc0"))
+		(pin "2" (uuid "02be5e91-ad12-54ea-ac03-392dac5d84c1"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "R11") (unit 1))))
+	)
+	(wire (pts (xy 162.56 92.71) (xy 160.02 92.71)) (stroke (width 0) (type default)) (uuid "7f83ffa7-b459-5449-bb31-d25794494c43"))
+	(global_label "CANA_H" (shape passive) (at 160.02 92.71 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6a02c4e9-cbab-5743-abcc-1b0cc008fcd2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 160.02 92.71 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 170.18 92.71) (xy 172.72 92.71)) (stroke (width 0) (type default)) (uuid "f54c60cc-ecdf-5bf1-8304-a6302b9ec13e"))
+	(global_label "CANA_T2" (shape passive) (at 172.72 92.71 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8d9c972f-fbf1-53f4-b32a-f04fc0c51072") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 172.72 92.71 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:R") (at 207.01 92.71 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "05a24674-66e7-5755-94b8-afb889a39216")
+		(property "Reference" "R12" (at 207.01 90.094 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "120 1%" (at 207.01 95.326 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:R_0805_2012Metric" (at 207.01 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 207.01 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 207.01 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CR0805-FX-1200ELF" (at 207.01 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 207.01 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "cdf92ec0-c913-5e34-a9f3-331ad1295fc3"))
+		(pin "2" (uuid "5dee9e6d-be1d-5c63-96be-f60ebc996964"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "R12") (unit 1))))
+	)
+	(wire (pts (xy 203.2 92.71) (xy 200.66 92.71)) (stroke (width 0) (type default)) (uuid "e47bd9a4-eb05-5423-962f-ca434a465221"))
+	(global_label "CANB_H" (shape passive) (at 200.66 92.71 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "fd558ef4-21b7-525a-a01c-9693168109a6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 92.71 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 210.82 92.71) (xy 213.36 92.71)) (stroke (width 0) (type default)) (uuid "2e9bd3cb-69fe-525c-91a5-bf7e2b3520b1"))
+	(global_label "CANB_T1" (shape passive) (at 213.36 92.71 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7e28ae36-d014-5444-b50c-7f9f124f0421") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 213.36 92.71 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:R") (at 125.73 106.68 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "72711f92-b317-56f5-8b3f-5bec59d3096e")
+		(property "Reference" "R13" (at 125.73 104.064 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "120 1%" (at 125.73 109.296 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:R_0805_2012Metric" (at 125.73 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 125.73 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 125.73 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CR0805-FX-1200ELF" (at 125.73 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 125.73 106.68 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "77370103-bd60-5156-826e-a9a528a98379"))
+		(pin "2" (uuid "d5e7eaf9-3ec8-5141-94da-0d569684ef53"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "R13") (unit 1))))
+	)
+	(wire (pts (xy 121.92 106.68) (xy 119.38 106.68)) (stroke (width 0) (type default)) (uuid "b4b244e3-a839-52c6-8b36-97f213a84240"))
+	(global_label "CANB_H" (shape passive) (at 119.38 106.68 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "abe12aa2-df77-5537-93b4-6d6f7d11b693") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 119.38 106.68 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 129.54 106.68) (xy 132.08 106.68)) (stroke (width 0) (type default)) (uuid "87a9ef43-9037-53f9-a573-1f5db47ea3dc"))
+	(global_label "CANB_T2" (shape passive) (at 132.08 106.68 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1d0edd9e-4122-586e-abdf-f24803cf4b44") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 132.08 106.68 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:SolderJumper_2_Bridged") (at 128.27 119.38 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1c8c6ee7-2000-58ce-a4a8-b2367bc7ee66")
+		(property "Reference" "JP1" (at 128.27 116.764 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CANA END 1" (at 128.27 121.996 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm" (at 128.27 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 128.27 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged" (at 128.27 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 128.27 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 128.27 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "8ac588e0-40dd-509e-a562-c2b1136a7254"))
+		(pin "2" (uuid "a37472b9-440c-50fa-a19f-f57a5d999905"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "JP1") (unit 1))))
+	)
+	(wire (pts (xy 123.19 119.38) (xy 120.65 119.38)) (stroke (width 0) (type default)) (uuid "b7ff95fc-0087-5c2e-82d1-e179a7bdda0b"))
+	(global_label "CANA_T1" (shape passive) (at 120.65 119.38 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "97e5478d-3216-5fe1-a1b2-c24c6d8e9327") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 120.65 119.38 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 133.35 119.38) (xy 135.89 119.38)) (stroke (width 0) (type default)) (uuid "f6e6f721-b948-5ae3-9154-e292360695e2"))
+	(global_label "CANA_L" (shape passive) (at 135.89 119.38 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "48ed71d1-e7e0-5b3c-aed7-2d24797d62e7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 119.38 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:SolderJumper_2_Bridged") (at 171.45 119.38 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e5797121-365e-50c3-88b9-2c65288827e8")
+		(property "Reference" "JP2" (at 171.45 116.764 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CANA END 2" (at 171.45 121.996 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm" (at 171.45 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 171.45 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged" (at 171.45 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 171.45 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 171.45 119.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "9c1d0d53-2d14-59b0-a10b-9907cdd91135"))
+		(pin "2" (uuid "fc8e05be-1ac0-50e4-90d9-478acb81b101"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "JP2") (unit 1))))
+	)
+	(wire (pts (xy 166.37 119.38) (xy 163.83 119.38)) (stroke (width 0) (type default)) (uuid "8de6be61-4ff4-56cb-9cad-a502d9ab2136"))
+	(global_label "CANA_T2" (shape passive) (at 163.83 119.38 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8131453d-9c7b-599b-a226-e242cd2ead52") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 163.83 119.38 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 176.53 119.38) (xy 179.07 119.38)) (stroke (width 0) (type default)) (uuid "71128ee4-2dc9-5fb4-8423-ff8fb7ea1b1d"))
+	(global_label "CANA_L" (shape passive) (at 179.07 119.38 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e843c1f7-c5e5-57b3-9bce-02d00f508887") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 179.07 119.38 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:SolderJumper_2_Bridged") (at 128.27 133.35 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "12b3661a-4d3c-5bd6-bfb3-28585a53fdfb")
+		(property "Reference" "JP3" (at 128.27 130.734 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CANB END 1" (at 128.27 135.966 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm" (at 128.27 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 128.27 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged" (at 128.27 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 128.27 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 128.27 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b7d649b7-13b0-580b-8204-547b193d4a93"))
+		(pin "2" (uuid "b47f1b23-3656-5f9a-b174-be85f55d0985"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "JP3") (unit 1))))
+	)
+	(wire (pts (xy 123.19 133.35) (xy 120.65 133.35)) (stroke (width 0) (type default)) (uuid "9760292e-356a-5ee7-a53c-fb5cf6ac9bee"))
+	(global_label "CANB_T1" (shape passive) (at 120.65 133.35 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6620fac5-2d16-5255-b8cb-e707e8c359c9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 120.65 133.35 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 133.35 133.35) (xy 135.89 133.35)) (stroke (width 0) (type default)) (uuid "aa0da447-0d3a-59ae-a948-09dcff79d807"))
+	(global_label "CANB_L" (shape passive) (at 135.89 133.35 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "708ed9a7-d6d8-57eb-8bda-9d0aa69c6d70") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 135.89 133.35 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:SolderJumper_2_Bridged") (at 171.45 133.35 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "b64aa28d-7dbc-5131-b377-6d3adbb4b328")
+		(property "Reference" "JP4" (at 171.45 130.734 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CANB END 2" (at 171.45 135.966 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm" (at 171.45 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 171.45 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged" (at 171.45 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 171.45 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 171.45 133.35 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "59532dfc-f928-50e2-88cf-67858f37ab78"))
+		(pin "2" (uuid "f5870c91-c097-5687-98b5-5c27a58495b8"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "JP4") (unit 1))))
+	)
+	(wire (pts (xy 166.37 133.35) (xy 163.83 133.35)) (stroke (width 0) (type default)) (uuid "4b322c67-bdef-5bb7-9125-1367b4402614"))
+	(global_label "CANB_T2" (shape passive) (at 163.83 133.35 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "efda4a38-727b-5d81-92d3-970b0a096466") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 163.83 133.35 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(wire (pts (xy 176.53 133.35) (xy 179.07 133.35)) (stroke (width 0) (type default)) (uuid "6511123b-2906-5eb8-9068-57c6775c4b2d"))
+	(global_label "CANB_L" (shape passive) (at 179.07 133.35 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "fed81ad9-2231-57ec-b906-36f165454c58") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 179.07 133.35 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(rectangle (start 236.22 39.37) (end 334.3483 106.902) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "41e387cd-4fa4-50dd-9017-ada2610c609c"))
+	(text "Lamps" (exclude_from_sim no) (at 238.22 41.37 0) (effects (font (size 2.0 2.0) (bold yes)) (justify left top)) (uuid "38460782-37a8-5407-b13b-35fb0e15c907"))
+	(symbol (lib_id "rf-io:R") (at 255.27 52.07 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "95ea4496-c654-5d67-b787-9a0ffd36f759")
+		(property "Reference" "R14" (at 255.27 49.454 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "15k" (at 255.27 54.686 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:R_0402_1005Metric" (at 255.27 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 255.27 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 255.27 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CR0402-FX-1502GLF" (at 255.27 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 255.27 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "2b2d6bb3-b650-549f-a1b3-124367a9a11b"))
+		(pin "2" (uuid "a84e9281-d481-589b-a26d-7cf67b8383e8"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "R14") (unit 1))))
+	)
+	(wire (pts (xy 251.46 52.07) (xy 248.92 52.07)) (stroke (width 0) (type default)) (uuid "693dd5ae-dbf0-55ae-8d8b-e62c739b7193"))
+	(symbol (lib_id "rf-io:PWR_+24V") (at 248.92 52.07 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "19eaf3f1-0cbe-5e50-8a4f-b3eb44c703ac")
+		(property "Reference" "#PWR0065" (at 248.92 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+24V" (at 246.02 52.07 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 248.92 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 248.92 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 248.92 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "45fadc95-5e55-57bc-b090-714132af92ec"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0065") (unit 1))))
+	)
+	(wire (pts (xy 259.08 52.07) (xy 261.62 52.07)) (stroke (width 0) (type default)) (uuid "70f3af80-027a-5016-859f-cb04dce58fc6"))
+	(global_label "LED_24V" (shape passive) (at 261.62 52.07 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "df0927b9-99d6-5fb7-95b4-0e85f09f5c0e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 261.62 52.07 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:R") (at 293.37 52.07 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "a36a8a89-8736-5052-9585-46763f2104f8")
+		(property "Reference" "R15" (at 293.37 49.454 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "6.8k" (at 293.37 54.686 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:R_0402_1005Metric" (at 293.37 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 293.37 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Resistor" (at 293.37 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "CR0402-FX-6801GLF" (at 293.37 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Bourns" (at 293.37 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c76746b6-1738-5395-aaff-2036ebc9ee3e"))
+		(pin "2" (uuid "add81f4b-a8eb-5d00-9ab1-64f83334d7ba"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "R15") (unit 1))))
+	)
+	(wire (pts (xy 289.56 52.07) (xy 287.02 52.07)) (stroke (width 0) (type default)) (uuid "89bd9a0f-7125-5bff-8f83-e9185bcdb366"))
+	(symbol (lib_id "rf-io:PWR_+12V") (at 287.02 52.07 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "ac1962e0-1d4e-573c-8b0b-2beed7814485")
+		(property "Reference" "#PWR0066" (at 287.02 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+12V" (at 284.12 52.07 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 287.02 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 287.02 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 287.02 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c73e251e-69ae-5465-b347-4a3c658bf701"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0066") (unit 1))))
+	)
+	(wire (pts (xy 297.18 52.07) (xy 299.72 52.07)) (stroke (width 0) (type default)) (uuid "21779f60-d20d-552a-8969-31ae41f301f4"))
+	(global_label "LED_12V" (shape passive) (at 299.72 52.07 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "35b745f9-9d56-5638-86da-945f7ecc559b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 299.72 52.07 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:LED") (at 254 64.77 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "506261fd-a928-5092-bdf4-a2dd5cfc6e7f")
+		(property "Reference" "D5" (at 253.619 61.9 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "green +24V" (at 253.619 68.656 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:LED_0603_1608Metric" (at 254 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 254 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Light emitting diode" (at 254 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "LTST-C191KGKT" (at 254 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Lite-On" (at 254 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "22701e34-81f4-5ca6-8897-6993ae46840d"))
+		(pin "2" (uuid "0fd21d6e-d407-5ee5-a6e4-bdd6a47383d1"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "D5") (unit 1))))
+	)
+	(wire (pts (xy 250.19 64.77) (xy 247.65 64.77)) (stroke (width 0) (type default)) (uuid "6bbffcc7-295d-55de-b1b9-c43cb295dcae"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 247.65 64.77 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "a7d46023-02da-5c49-88cb-8e5f5c2b5d01")
+		(property "Reference" "#PWR0067" (at 247.65 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 244.65 64.77 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 247.65 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 247.65 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 247.65 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "90cf46b1-0175-5794-9253-318594f02308"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0067") (unit 1))))
+	)
+	(wire (pts (xy 257.81 64.77) (xy 260.35 64.77)) (stroke (width 0) (type default)) (uuid "d8b67371-5570-5e58-9f24-3dc13ae3ade8"))
+	(global_label "LED_24V" (shape passive) (at 260.35 64.77 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "6c6319d9-5969-597e-ab29-71110a3c7c6a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 260.35 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:LED") (at 290.83 64.77 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "522fd94b-5128-568c-b68d-c9234a743d5a")
+		(property "Reference" "D6" (at 290.449 61.9 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "green +12V" (at 290.449 68.656 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "rf-io:LED_0603_1608Metric" (at 290.83 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 290.83 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Light emitting diode" (at 290.83 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "LTST-C191KGKT" (at 290.83 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "Lite-On" (at 290.83 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "35167428-e27f-5c2f-995d-d1b1ed251b91"))
+		(pin "2" (uuid "961c6dd0-e7dd-5f24-b48b-21f8e9aec305"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "D6") (unit 1))))
+	)
+	(wire (pts (xy 287.02 64.77) (xy 284.48 64.77)) (stroke (width 0) (type default)) (uuid "3a563023-393f-5ec5-9ba0-2ab1e003d480"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 284.48 64.77 270) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "f340538f-1ab6-5fb9-bec2-b6773ca7760c")
+		(property "Reference" "#PWR0068" (at 284.48 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 281.48 64.77 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "" (at 284.48 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 284.48 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 284.48 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "fe634cbf-32f9-52a5-8c03-82eda7104736"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0068") (unit 1))))
+	)
+	(wire (pts (xy 294.64 64.77) (xy 297.18 64.77)) (stroke (width 0) (type default)) (uuid "62e5ec36-0a31-5dc5-b749-d78cc87e464f"))
+	(global_label "LED_12V" (shape passive) (at 297.18 64.77 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7c115297-beaa-5ddc-a3bd-d960fef0e5b4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 297.18 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "rf-io:MountingHole_Pad") (at 316.23 63.5 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "901fa0e0-27a1-5342-93d0-252555ccbf9e")
+		(property "Reference" "H1" (at 318.7 62.5 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "3.2mm_M3_" (at 318.7 64.5 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:MountingHole_3.2mm_M3_Pad_Via" (at 316.23 63.5 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 316.23 63.5 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Mounting Hole with connection" (at 316.23 63.5 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 316.23 63.5 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 316.23 63.5 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "fd24a289-de66-5981-a8a2-36aa70200941"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "H1") (unit 1))))
+	)
+	(wire (pts (xy 316.23 66.04) (xy 316.23 68.58)) (stroke (width 0) (type default)) (uuid "6d5129e3-a35a-5cb5-8a15-ffa11bc653f9"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 316.23 68.58 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e923bba0-6726-581a-845d-9c5c24e10353")
+		(property "Reference" "#PWR0069" (at 316.23 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 316.23 72.38 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 316.23 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 316.23 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 316.23 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "66127563-4c05-5539-b020-189f4f4ba984"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0069") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:MountingHole_Pad") (at 242.57 80.01 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "02afd59a-b816-5298-a424-78f174b5e4e8")
+		(property "Reference" "H2" (at 245.04 79.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "3.2mm_M3_" (at 245.04 81.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:MountingHole_3.2mm_M3_Pad_Via" (at 242.57 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 242.57 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Mounting Hole with connection" (at 242.57 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 242.57 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 242.57 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "55f218b4-2417-5620-87fb-9dce9f423009"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "H2") (unit 1))))
+	)
+	(wire (pts (xy 242.57 82.55) (xy 242.57 85.09)) (stroke (width 0) (type default)) (uuid "94eec958-0826-525c-be55-08fa75beaeb2"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 242.57 85.09 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "7d905131-3406-501e-9b65-2e3b640ec70d")
+		(property "Reference" "#PWR0070" (at 242.57 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 242.57 88.89 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 242.57 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 242.57 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 242.57 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "30a50fb5-4bf8-5f22-b780-b8a069d1a8bc"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0070") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:MountingHole_Pad") (at 264.16 80.01 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "794de50d-fc38-5287-a986-839f07ffac71")
+		(property "Reference" "H3" (at 266.63 79.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "3.2mm_M3_" (at 266.63 81.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:MountingHole_3.2mm_M3_Pad_Via" (at 264.16 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 264.16 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Mounting Hole with connection" (at 264.16 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 264.16 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 264.16 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "26da3812-3e5a-5eb1-99c0-4131c1b292a3"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "H3") (unit 1))))
+	)
+	(wire (pts (xy 264.16 82.55) (xy 264.16 85.09)) (stroke (width 0) (type default)) (uuid "d71d9aac-1bcd-58b7-aa75-d9eee5148805"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 264.16 85.09 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "621d8043-6aec-58a7-b118-1e0338716596")
+		(property "Reference" "#PWR0071" (at 264.16 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 264.16 88.89 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 264.16 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 264.16 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 264.16 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "79aca948-1118-5755-860e-90ee4711a6a5"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0071") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:MountingHole_Pad") (at 284.48 80.01 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "dc1f9221-e6ba-53a8-9f9a-c7ae22449899")
+		(property "Reference" "H4" (at 286.95 79.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "3.2mm_M3_" (at 286.95 81.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:MountingHole_3.2mm_M3_Pad_Via" (at 284.48 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 284.48 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Mounting Hole with connection" (at 284.48 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 284.48 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 284.48 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c74d50e3-bcc3-57a6-bb29-27768b79daef"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "H4") (unit 1))))
+	)
+	(wire (pts (xy 284.48 82.55) (xy 284.48 85.09)) (stroke (width 0) (type default)) (uuid "2f7a8299-f79f-5945-a693-3691ec2c7bf0"))
+	(symbol (lib_id "rf-io:PWR_GND") (at 284.48 85.09 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "5ab0ba01-a12e-584d-a930-f5b756e720d0")
+		(property "Reference" "#PWR0072" (at 284.48 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 284.48 88.89 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 284.48 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 284.48 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "" (at 284.48 85.09 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "7a9ef498-fb9b-51ea-9c8e-0338381793c4"))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "#PWR0072") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:Fiducial") (at 303.53 78.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "51b703fd-eff2-51c6-9846-f05c4158df1f")
+		(property "Reference" "FID1" (at 306 77.74 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "Fiducial" (at 306 79.74 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:Fiducial_1mm_Mask2mm" (at 303.53 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 303.53 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Fiducial Marker" (at 303.53 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 303.53 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 303.53 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "FID1") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:Fiducial") (at 242.57 96.52 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e6896518-88ce-53b1-bfda-59d0a2547a09")
+		(property "Reference" "FID2" (at 245.04 95.52 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "Fiducial" (at 245.04 97.52 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:Fiducial_1mm_Mask2mm" (at 242.57 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 242.57 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Fiducial Marker" (at 242.57 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 242.57 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 242.57 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "FID2") (unit 1))))
+	)
+	(symbol (lib_id "rf-io:Fiducial") (at 261.62 96.52 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files yes) (dnp no) (uuid "74be417f-a3c6-5986-ac31-d11d1f9aa1df")
+		(property "Reference" "FID3" (at 264.09 95.52 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "Fiducial" (at 264.09 97.52 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "rf-io:Fiducial_1mm_Mask2mm" (at 261.62 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 261.62 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Description" "Fiducial Marker" (at 261.62 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "" (at 261.62 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Manufacturer" "" (at 261.62 96.52 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "rf-io" (path "/cbf675cd-8fbe-59ac-8480-27b55bbbf711/76791693-2697-529d-bf67-ffa7d321ed30" (reference "FID3") (unit 1))))
+	)
+	(embedded_fonts no)
+)

@@ -14,7 +14,8 @@ sys.dont_write_bytecode = True
 import sight
 
 PLACE = dict(big=-.60, mid=-.55)        # middle of the unit from the middle of the car, m
-WIDE, MID, TELE = (118, 92), (60, 48), (30, 24)
+WIDE, FRONT = (118, 92), (100, 78)       # lens of the side and rear cameras, lens of the front pair
+TILT = -3                               # degrees, all cameras, TILT in outside.py
 PUPIL = .004                            # entrance pupil behind the front of the lens
 LIDAR = (0, 0, .234)
 
@@ -40,13 +41,11 @@ def cameras(off):
         a, b = math.radians(yaw), math.radians(pitch)
         d = np.array([math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)])
         out.append(sight.Cam(name, np.array([x, y, .097]) + off - PUPIL * d, yaw, pitch, lens))
-    cam('front wide', .205, .146, 0, -4, WIDE)
-    cam('front tele', .205, -.146, 0, 0, TELE)
-    cam('rear wide', -.205, .1475, 180, -12, WIDE)
-    cam('rear middle', -.205, -.1475, 180, 0, MID)
+    cam('rear', -.205, .1475, 180, TILT, WIDE)
     for s, n in ((1, 'left'), (-1, 'right')):
-        cam(n + ' front', .086, s * .2435, s * 75, -12, WIDE)
-        cam(n + ' rear', -.086, s * .2435, s * 105, -12, WIDE)
+        cam('front ' + n, .205, s * .146, 0, TILT, FRONT)
+        cam(n + ' front', .086, s * .2425, s * 75, TILT, WIDE)
+        cam(n + ' rear', -.086, s * .2425, s * 105, TILT, WIDE)
     return out
 
 

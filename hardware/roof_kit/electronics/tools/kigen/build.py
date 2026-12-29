@@ -269,7 +269,7 @@ def main():
 def render(b, pcb, stem, w=1600):
     h = max(400, int(w * b.size[1] / b.size[0]))
     for side in ('top', 'bottom'):
-        k10('kicad-cli', 'pcb', 'render', '--side', side, '-w', str(w), '--height', str(min(h, 1800)), '--quality', 'basic', '--background', 'opaque', '-o', inner(f'{stem}-{side}.png'), inner(pcb), check=False)
+        k10('kicad-cli', 'pcb', 'render', '--side', side, '-w', str(w), '--height', str(min(h, 1800)), '--zoom', str(b.zoom), '--quality', 'basic', '--background', 'opaque', '-o', inner(f'{stem}-{side}.png'), inner(pcb), check=False)
 
 
 def bom(b, path):
