@@ -1,11 +1,11 @@
 """Layer stackups. Thicknesses are nominal fab values; the fab adjusts trace widths to hit impedance."""
 CU1, CU05, CU2 = 0.035, 0.0152, 0.070
 
-# name: (list of (kind, thickness, er or None), inner layer types)
+# cu: copper of each layer, di: (kind, thickness, er) between them, z: False if the board has no line with a target impedance (job file)
 STACKS = {
     '4L': dict(desc='4 layer, 1.6 mm, 1 oz outer, 0.5 oz inner, ENIG',
                cu=[0.035, 0.0152, 0.0152, 0.035], di=[('prepreg', 0.2104, 4.4), ('core', 1.065, 4.6), ('prepreg', 0.2104, 4.4)]),
-    '4L-2oz': dict(desc='4 layer, 1.6 mm, 2 oz on all layers, ENIG',
+    '4L-2oz': dict(desc='4 layer, 1.6 mm, 2 oz on all layers, ENIG', z=False,
                    cu=[0.070, 0.070, 0.070, 0.070], di=[('prepreg', 0.18, 4.4), ('core', 0.93, 4.6), ('prepreg', 0.18, 4.4)]),
     '6L': dict(desc='6 layer, 1.6 mm, 1 oz outer, 0.5 oz inner, controlled impedance, ENIG',
                cu=[0.035, 0.0152, 0.0152, 0.0152, 0.0152, 0.035],
@@ -37,7 +37,8 @@ def board_text(board, plane_layers, mask='Green'):
             k, t, er = s['di'][i]
             st += f'\t\t\t(layer "dielectric {i + 1}" (type "{k}") (thickness {t}) (material "FR4") (epsilon_r {er}) (loss_tangent 0.02))\n'
     st += f'\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "{mask}") (thickness 0.01))\n\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))\n'
-    st += '\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))\n\t\t\t(copper_finish "ENIG")\n\t\t\t(dielectric_constraints yes)\n'
+    st += '\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))\n\t\t\t(copper_finish "ENIG")\n'
+    st += f'\t\t\t(dielectric_constraints {"yes" if s.get("z", True) else "no"})\n'
     th = sum(s['cu']) + sum(d[1] for d in s['di']) + .02
     return (f'(kicad_pcb\n\t(version 20260206)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n\t(general (thickness {th:.4f}) (legacy_teardrops no))\n\t(paper "A3")\n'
             f'\t(title_block (title "{board.title}") (date "{board.date}") (rev "{board.rev}") (company "{board.company}") (comment 1 "Unprototyped engineering release"))\n'

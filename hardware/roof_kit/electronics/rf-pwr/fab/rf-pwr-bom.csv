@@ -1,0 +1,70 @@
+Item,Qty,References,Value,MPN,Manufacturer,Footprint,Description,Fitted
+1,2,C1 C2,100n 250V X7R HV,C3216X7R2E104K160AA,TDK,C_1206_3216Metric,Unpolarized capacitor,yes
+2,1,C3,100n 100V X7R,C2012X7R2A104K125AA,TDK,C_0805_2012Metric,Unpolarized capacitor,yes
+3,2,C4 C6,10n 50V X7R,GRM155R71H103KA88D,Murata,C_0402_1005Metric,Unpolarized capacitor,yes
+4,1,C5,1n 50V X7R,CL05B102KB5NNNC,Samsung Electro-Mechanics,C_0402_1005Metric,Unpolarized capacitor,yes
+5,1,C7,6.8n 100V X7R,C0603C682K1RACTU,KEMET,C_0603_1608Metric,Unpolarized capacitor,yes
+6,3,C8 C16 C22,1u 16V X7R,CL10B105KO8NNNC,Samsung Electro-Mechanics,C_0603_1608Metric,Unpolarized capacitor,yes
+7,3,C9 C10 C11,10u 50V X7R,CL32B106KBJNNNE,Samsung Electro-Mechanics,C_1210_3225Metric,Unpolarized capacitor,yes
+8,15,C12 C17 C18 C19 C20 C23 C24 C27 C28 C29 C30 C31 C32 C33 C34,100n 16V X7R,GRM155R71H104KE14D,Murata,C_0402_1005Metric,Unpolarized capacitor,yes
+9,1,C13,10n 100V X7R,GRM188R72A103KA01D,Murata,C_0603_1608Metric,Unpolarized capacitor,yes
+10,1,C14,2.2u 100V X7R,C3225X7R2A225K230AB,TDK,C_1210_3225Metric,Unpolarized capacitor,yes
+11,1,C15,10u 10V X7R,CL21B106KPQNNNE,Samsung Electro-Mechanics,C_0805_2012Metric,Unpolarized capacitor,yes
+12,1,C21,4.7u 10V X7R,GRM188Z71A475KE15D,Murata,C_0603_1608Metric,Unpolarized capacitor,yes
+13,2,C25 C26,10p 50V C0G,CL05C100JB5NNNC,Samsung Electro-Mechanics,C_0402_1005Metric,Unpolarized capacitor,yes
+14,1,C35,4.7n 50V X7R,GRM155R71H472KA01D,Murata,C_0402_1005Metric,Unpolarized capacitor,yes
+15,1,D1,SMCJ120A,SMCJ120A,Littelfuse,D_SMC,Zener diode,yes
+16,1,D2,SMCJ18A,SMCJ18A,Littelfuse,D_SMC,Zener diode,yes
+17,1,D3,SMAJ58A,SMAJ58A,Littelfuse,D_SMA,Zener diode,yes
+18,1,D4,SMCJ24A,SMCJ24A,Littelfuse,D_SMC,Zener diode,yes
+19,1,D5,ES1D 200V,ES1D,onsemi,D_SMA,Diode,yes
+20,1,D6,BZT52B27,BZT52B27,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
+21,1,D7,BZT52B12,BZT52B12,Diotec,D_SOD-123F,"500mW Zener Diode, SOD-123F",yes
+22,2,D8 D9,SS1H10,SS1H10-E3/61T,Vishay,D_SMA,Schottky diode,yes
+23,1,D10,SMCJ26A,SMCJ26A,Littelfuse,D_SMC,Zener diode,yes
+24,1,D11,green RUN,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+25,1,D12,red ERR,LTST-C191KRKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+26,1,D13,green 24V,LTST-C191KGKT,Lite-On,LED_0603_1608Metric,Light emitting diode,yes
+27,2,D14 D15,NUP2105L,NUP2105LT1G,onsemi,SOT-23,"Dual Line CAN Bus Protector, 24Vrwm",yes
+28,1,D16,BAT54WS,BAT54WS,Diodes Inc,D_SOD-323,Schottky diode,yes
+29,1,FB1,600R 500mA,BLM18AG601SN1D,Murata,L_0603_1608Metric,Ferrite bead,yes
+30,1,J1,M5 BATTERY +,7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm",yes
+31,1,J2,M5 BATTERY -,7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm",yes
+32,1,J3,CAR,43650-0315,Molex,Molex_Micro-Fit_3.0_43650-0315_1x03_P3.00mm_Vertical,Micro-Fit 3.0 1x3 vertical,yes
+33,1,J4,M5 CONVERTER +,7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm",yes
+34,1,J5,M5 CONVERTER -,7466005R,Wuerth Elektronik,MP_Terminal_M5_SMD_7466005R,"REDCUBE SMT terminal M5, 70 A, 2.2 Nm",yes
+35,1,J6,24 V IN,39-29-9046,Molex,Molex_Mini-Fit_Jr_5566-04A2_2x02_P4.20mm_Vertical,"Mini-Fit Jr. 2x2 vertical, from the converter",yes
+36,1,J7,24 V OUT,39-29-9046,Molex,Molex_Mini-Fit_Jr_5566-04A2_2x02_P4.20mm_Vertical,"Mini-Fit Jr. 2x2 vertical, to the computer box",yes
+37,1,J8,CAN,43650-0415,Molex,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,Micro-Fit 3.0 1x4 vertical,yes
+38,1,J9,SWD,FTSH-105-01-L-DV-K,Samtec,PinHeader_2x05_P1.27mm_Vertical_SMD,"Cortex Debug Connector, standard ARM Cortex-M SWD and JTAG interface",yes
+39,2,Q1 Q2,IPB048N15N5LF,IPB048N15N5LFATMA1,Infineon,TO-263-3_TabPin2,"150 V 4.8 mOhm linear FET, D2PAK",yes
+40,1,Q3,IPB020N10N5,IPB020N10N5ATMA1,Infineon,TO-263-3_TabPin2,"100 V 2.0 mOhm FET, D2PAK",yes
+41,1,Q4,BSS138,BSS138,onsemi,SOT-23,"50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",yes
+42,1,Q5,IRFR220N,IRFR220NTRPBF,Infineon,TO-252-2,"N-MOSFET transistor, gate/drain/source",yes
+43,2,R1 R2,10,RC0603FR-0710RL,YAGEO,R_0603_1608Metric,Resistor,yes
+44,1,R3,2.2k 1% 0.5W HV,CRCW12102K20FKEAHP,Vishay,R_1210_3225Metric,Resistor,yes
+45,1,R4,187k 1% HV,CR1206-FX-1873ELF,Bourns,R_1206_3216Metric,Resistor,yes
+46,1,R5,22k 1%,CR0402-FX-2202GLF,Bourns,R_0402_1005Metric,Resistor,yes
+47,1,R6,15k 1%,CR0402-FX-1502GLF,Bourns,R_0402_1005Metric,Resistor,yes
+48,1,R7,71.5k 1%,RC0603FR-0771K5L,YAGEO,R_0603_1608Metric,Resistor,yes
+49,1,R8,4.99k 1%,CR0402-FX-4991GLF,Bourns,R_0402_1005Metric,Resistor,yes
+50,1,R9,33,RC0603FR-0733RL,YAGEO,R_0603_1608Metric,Resistor,yes
+51,4,R10 R24 R26 R27,1k,CR0402-FX-1001GLF,Bourns,R_0402_1005Metric,Resistor,yes
+52,3,R11 R12 R13,100k,CR0402-FX-1003GLF,Bourns,R_0402_1005Metric,Resistor,yes
+53,1,R14,470k HV,CR1206-FX-4703ELF,Bourns,R_1206_3216Metric,Resistor,yes
+54,1,R15,0,ERJ2GE0R00X,Panasonic,R_0402_1005Metric,Resistor,yes
+55,2,R16 R32,10k,CR0402-FX-1002GLF,Bourns,R_0402_1005Metric,Resistor,yes
+56,4,R17 R18 R29 R30,150k 1% HV,CR1206-FX-1503ELF,Bourns,R_1206_3216Metric,Resistor,yes
+57,4,R19 R21 R23 R25,10k 1%,CR0402-FX-1002GLF,Bourns,R_0402_1005Metric,Resistor,yes
+58,2,R20 R22,150k 1%,CR0402-FX-1503GLF,Bourns,R_0402_1005Metric,Resistor,yes
+59,1,R28,15k,CR0402-FX-1502GLF,Bourns,R_0402_1005Metric,Resistor,yes
+60,1,R31,100k 1%,CR0402-FX-1003GLF,Bourns,R_0402_1005Metric,Resistor,yes
+61,2,R33 R34,60.4 1%,RC0805FR-0760R4L,YAGEO,R_0805_2012Metric,Resistor,yes
+62,1,R201,1m 1% 3W,WSLP25121L000FEA,Vishay,R_2512_6332Metric,Resistor,yes
+63,1,TH1,10k B3435,NCP15XH103F03RC,Murata,R_0402_1005Metric,"Temperature dependent resistor, negative temperature coefficient",yes
+64,1,U1,LTC4364HMS-2,LTC4364HMS-2#PBF,Analog Devices,MSOP-16_3x4.039mm_P0.5mm,"Surge stopper with ideal diode, UV and OV protection -40V to +80V, -40°C to +125°C, MSOP-16",yes
+65,1,U2,INA290A2 (50 V/V),INA290A2IDCKR,Texas Instruments,SOT-353_SC-70-5,"Current Sense Amplifier, 2.7-V to 120-V Common Mode, 1.1-MHz, Ultra Precise, Gain 50 V/V, SC-70",yes
+66,1,U3,MCP1792T-3302H/DB,MCP1792T-3302H/DB,Microchip,SOT-223-3_TabPin2,"Low Quiescent Current LDO Regulator, 4.5-55V input, 3.3V, 100mA, SOT-223",yes
+67,1,U4,STM32G474CET6,STM32G474CET6,STMicroelectronics,LQFP-48_7x7mm_P0.5mm,"ARM MCU, STM32 Family STM32G4 Series Microcontrollers, ARM Cortex-M4F, 32 bit, 170 MHz, 512 KB",yes
+68,1,U5,TCAN3413DR,TCAN3413DR,Texas Instruments,SOIC-8_3.9x4.9mm_P1.27mm,"CAN FD transceiver, 8 Mbps, Vcc: 3-3.6V, Vio: 1.7-3.6V, SOIC-8, ±58 V bus fault protection, ±10 kV ESD protection, Stand-by mode",yes
+69,1,Y1,24 MHz 8 pF,ABM8-24.000MHZ-8-D1X-T,Abracon,Crystal_SMD_3225-4Pin_3.2x2.5mm,"Four pin crystal, GND on pins 2 and 4",yes

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 clocks to GNSS after a late fix
+# No Requires: this service restarts the time gate and must not be restarted with it.
+After=rk1-time-ready.service
+
+[Service]
+ExecStart=/usr/lib/rk1/rk1-time-ready --late
+ExecStopPost=-/usr/bin/rm -f /run/rk1/syncing
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

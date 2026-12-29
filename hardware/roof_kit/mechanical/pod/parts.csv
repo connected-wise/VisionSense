@@ -1,0 +1,157 @@
+part_number,name,quantity,material,process,finish,mass_each_kg,maker,order_code,basis
+RK1-101,Housing,1,EN AW-6061-T6,"milled from a block 422 x 402 x 142 mm, 10 setups","hard anodised type III, 25 um, seal and earth faces masked, light grey powder coat outside",6.0073,,,
+RK1-102,Lid with fins,1,EN AW-6063-T6,"milled from a plate 400 x 330 x 75 mm, 2 setups","anodised 10 to 15 um, black, bare below the seal and at the screws",4.4135,,,
+RK1-103,Cover sheet with side sheets,1,EN AW-5052 H32 sheet 1 mm,"laser cut and bent, side sheets riveted","anodised 10 to 15 um, black",0.1896,,,
+RK1-104,Lidar post,4,EN AW-6061-T6,"turned, threads","anodised 10 to 15 um, black",0.0393,,,
+RK1-105,Lidar plate with collar,1,EN AW-6061-T6,turned and milled,"hard anodised, white powder coat on the visible faces",0.3972,,,
+RK1-106,Antenna plate,2,EN AW-5052 H32 sheet 2 mm,laser cut,"anodised 10 to 15 um, black",0.0510,,,
+RK1-107,RK-NAV cup,1,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0910,,,
+RK1-108,RK-NAV cover,1,EN AW-6061-T6,milled,"chromate, conductive",0.0292,,,
+RK1-109,Dome post,4,EN AW-6061-T6,turned,"anodised 10 to 15 um, black",0.0027,,,
+RK1-110,Dome,1,"ASA sheet 4 mm, 3 mm after forming, UV stable","vacuum formed over a male tool, trimmed on a 5 axis router","white, fine texture",0.5243,,,
+RK1-111,Intake mesh with frame,1,"stainless 1.4404, mesh 1.6 mm wire spacing in the drawing, frame 1 mm","laser cut, bent, spot welded",black electrophoretic coat,0.0222,,,
+RK1-112,Spacer below the cover sheet,8,EN AW-6061-T6,turned,"anodised 10 to 15 um, black",0.0046,,,
+RK1-113,Spacer below the antenna plate,8,EN AW-6061-T6,turned,"anodised 10 to 15 um, black",0.0015,,,
+RK1-114,Cap for a dome screw,8,ASA,"printed or moulded, three shapes, left and right mirrored, the tops follow the dome",white,0.0011,,,
+RK1-115,Seam strip,1,"EPDM foam 0.8 mm, self adhesive",cut,black,0.0028,,,
+RK1-116,Camera holder 4 degrees,2,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0090,,,
+RK1-117,Camera holder 0 degrees,2,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0085,,,
+RK1-118,Camera holder 12 degrees,2,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0098,,,
+RK1-119,Camera window,6,chemically hardened glass 33.8 x 33.8 x 2 mm,"cut and ground, black print on the inner face, three patterns: C0 C1, C2 C3, C4 C5","antireflective on both sides, 420 to 680 nm",0.0056,,,
+RK1-121,Cap of a front camera well with dome post,2,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0294,,,
+RK1-122,Cap of a rear camera well with dome post,2,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0279,,,
+RK1-123,Cap of a side camera well,2,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0266,,,
+RK1-124,Light baffle on the lens,6,"black polyurethane foam, open cells",cut,none,0.0001,,,
+RK1-126,Carrier of the front radar,1,EN AW-5052 H32 sheet 2 mm,"laser cut, bent, two press nuts M4","anodised 10 to 15 um, black",0.0350,,,
+RK1-127,Carrier of a corner radar,4,EN AW-5052 H32 sheet 2 mm,"laser cut, bent, two press nuts M4","anodised 10 to 15 um, black",0.0199,,,
+RK1-128,Fan shroud,1,PA12,printed (MJF or SLS),black,0.0109,,,
+RK1-129,Rear grille,1,PA12,"printed (MJF or SLS), smoothed","dark grey, UV lacquer",0.0222,,,
+RK1-131,Camera shelf A,1,EN AW-5052 H32 sheet 2 mm,"laser cut, four press-in spacers M3 x 4","chromate, conductive",0.0209,,,
+RK1-132,Camera shelf B,1,EN AW-5052 H32 sheet 2 mm,"laser cut, four press-in spacers M3 x 4","chromate, conductive",0.0209,,,
+RK1-133,Spacer between RK-NET and RK-CAR,1,brass,"turned, M2.5 x 10 with stud M2.5 x 7",nickel,0.0014,,,
+RK1-134,Plug in the cover sheet,5,EPDM,"moulded, stock size 9 mm hole",black,0.0004,,,
+RK1-135,"Word mark, left",1,print,pad print or laser,dark grey,0.0002,,,
+RK1-136,"Word mark, right",1,print,pad print or laser,dark grey,0.0002,,,
+RK1-137,Type plate,1,aluminium foil 0.3 mm,"laser marked, glued into the recess",black,0.0017,,,
+RK1-138,Laminate of the lever shoe,2,glass fibre laminate G10 2 mm,cut,none,0.0008,,,
+RK1-139,Steel cap of the lever shoe,2,"steel 1.2379, hardened, yield 1000 MPa or more","milled, ground",zinc flake,0.0051,,,
+RK1-140,Lid seal,1,"silicone cord 3 mm, 50 Shore A, 1.25 m",cut and joined,none,0.0103,,,
+RK1-141,Seal of a well cap,6,silicone cord 1.8 mm,cut and joined,none,0.0004,,,
+RK1-142,Glue bead of a window,6,"primerless polyurethane or silicone adhesive, black, 0.3 mm",dispensed,none,0.0001,,,
+RK1-143,Gap pads P1 to P14,1,"silicone gap pad, modulus 0.06 MPa or less, thickness in README.md",cut,none,0.0353,,,
+RK1-144,Seal of the connector,1,conductive elastomer 0.64 mm,bought,none,0.0006,,,
+RK1-145,Rubber pad below a radar,5,"EPDM sponge 4 mm, pressed to 3 mm","cut, glued to the floor of the pocket",none,0.0004,,,
+RK1-146,"Foam in the trough below the fan shroud, set of 2",1,"EPDM sponge, closed cells",cut,none,0.0020,,,
+RK1-147,"Tape below an antenna, set of 4",2,"acrylic foam tape 1.0 mm, black",cut,none,0.0052,,,
+RK1-148,Clamp spring of a camera,6,"stainless 1.4310, 0.4 mm","laser cut, bent",none,0.0019,,,
+RK1-201,Rail,2,"EN AW-6061-T6, tube 40 x 40 x 3 mm","sawn, drilled","anodised 15 um, black",1.1426,,,
+RK1-202,Clamp over the rail,4,EN AW-6061-T6,"milled, or sawn from an extruded section, drilled","anodised 15 um, black",0.0992,,,
+RK1-203L,"Front hook, left",1,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0922,,,
+RK1-203R,"Front hook, right",1,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0922,,,
+RK1-204,"Liner of a hook, set of 4 pieces",2,"POM 1 mm, black","cut, glued",none,0.0015,,,
+RK1-205L,"Rear stop, left",1,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0948,,,
+RK1-205R,"Rear stop, right",1,EN AW-6061-T6,milled,"anodised 10 to 15 um, black",0.0948,,,
+RK1-206,Liner of a rear stop,2,"POM 1 mm, black","cut, glued",none,0.0005,,,
+RK1-207L,"Lever base, left",1,steel S355 6 mm,"laser cut, milled","zinc flake, black",0.0692,,,
+RK1-207R,"Lever base, right",1,steel S355 6 mm,"laser cut, milled","zinc flake, black",0.0692,,,
+RK1-208,Lever pin 10 mm,2,"steel 42CrMo4, class 10.9",turned,zinc flake,0.0279,,,
+RK1-209,Cam,2,"steel 42CrMo4, nose hardened to 50 HRC",milled,zinc flake,0.0253,,,
+RK1-210L,"Lever, left",1,EN AW-6061-T6,milled,orange powder coat,0.0388,,,
+RK1-210R,"Lever, right",1,EN AW-6061-T6,milled,orange powder coat,0.0388,,,
+RK1-211L,"Lever catch, left",1,stainless 1.4310 3 mm,"laser cut, bent",red coat on the grip,0.0158,,,
+RK1-211R,"Lever catch, right",1,stainless 1.4310 3 mm,"laser cut, bent",red coat on the grip,0.0158,,,
+RK1-212,Stop pin 6 mm,2,"steel, hardened",dowel pin 6 x 35,zinc flake,0.0078,,,
+RK1-214,Rear tie,1,EN AW-6061-T6,milled from bar 35 x 15 mm,"anodised 10 to 15 um, black",0.2247,,,
+RK1-215,End plate of the tie,2,EN AW-6061-T6,"laser cut, countersunk","anodised 10 to 15 um, black",0.0088,,,
+RK1-216,Insulation below the end plate,2,"glass fibre laminate G10 1 mm, PA bushes",cut,none,0.0022,,,
+RK1-217,Rear catch hook,1,stainless 1.4542 H900,milled,passivated,0.0422,,,
+RK1-218,Release tab,1,stainless 1.4301 3 mm,"laser cut, bent, two M3 screws",orange powder coat,0.0347,,,
+RK1-219,Rubber pad,2,"EPDM 2 mm, 70 Shore A, insulating","cut, glued",none,0.0043,,,
+RK1-220,Rail end cap,4,"PA6, black",stock part 40 x 40 x 3 mm,none,0.0206,,,
+RK1-221,Sleeve in the rail,16,stainless 1.4301,"tube 10 x 1.8 mm, sawn to 37 mm",none,0.0136,,,
+RK1-222,Cable clamp,2,stainless 1.4301 1.5 mm with rubber lined clip 21 mm,bent,black,0.0287,,,
+RK1-225,"Shim of a rear stop, 0.5 mm nominal",2,stainless 1.4310,cut,none,0.0020,,,
+RK1-223,Spring and pin of the rear catch,1,"spring steel 1.2 mm, pin 6 mm",wound,zinc flake,0.0085,,,
+RK1-224,Setting gauge for the rails,1,EN AW-5052 H32 sheet 5 mm,laser cut,"orange, anodised",0.0743,,,
+RK1-226,"Carrying grip, plate",2,EN AW-6061-T6 5 mm,"laser cut, countersunk","anodised 10 to 15 um, black",0.1319,,,
+RK1-227,"Rubber below a grip, set of 2",2,EPDM 1 mm,"cut, glued",none,0.0007,,,
+RK1-301,Lidar OS1,1,,bought,,0.5800,Ouster,"OS1-128, REV8 or REV7",DS
+RK1-302,Front radar,1,,bought,,0.4550,smartmicro,DRVEGRD 171,DS
+RK1-303,Corner radar,4,,bought,,0.1860,smartmicro,DRVEGRD 169,DS
+RK1-304,"Plug of a radar, angled type needed",5,,bought,,0.0120,,,OPEN
+RK1-305,Camera with lens,6,,bought,,0.0500,module with Sony ISX031,"maker open, housing 25 x 25 x 18.6 mm",OPEN
+RK1-306,"Angled coax jack at the camera, FAKRA code Z",6,,bought,,0.0040,,,OPEN
+RK1-307,Antenna for satellite navigation,2,,bought,,0.2600,u-blox,ANN-MB2-00,DS
+RK1-308,Main fan 80 x 80 x 25 mm,2,,bought,,0.1450,Sanyo Denki,9WPA0824P4G001,EX
+RK1-309,Inside fan 60 x 60 x 25 mm,1,,bought,,0.0900,Sanyo Denki,9GT0612P4G001,EX
+RK1-310,Connector for the car,1,,bought,,0.0900,Amphenol,TVP00QDT-25-17PA-LC,EX
+RK1-311,Plug of the car cable,1,,bought,,0.1200,Amphenol,TV06QDT-25-17SA,EX
+RK1-312,Car cable,1,,bought,,0.5000,made to drawing,mechanical/cable,OPEN
+RK1-313,Cable gland M12 x 1.5 for 3 to 6.5 mm,8,,bought,,0.0023,,,OPEN
+RK1-314,Cable gland M16 x 1.5,2,,bought,,0.0045,,,OPEN
+RK1-315,Cable gland M16 x 1.5 with insert for two cables,1,,bought,,0.0047,,,OPEN
+RK1-316,Pressure equalising membrane M12 x 1.5,1,,bought,,0.0020,Gore,PMF100585,EX
+RK1-317,"Plug pair of a fan, sealed, M8, 4 ways",2,,bought,,0.0040,,,OPEN
+RK1-318,Threaded insert M4 x 6 for plastic,8,,bought,,0.0008,,,OPEN
+RK1-319,"T-bolt M8 x 30 with 60 mm nut, washer, lock nut",8,,bought,,0.0851,,,OPEN
+RK1-320,"Rivet nuts M6 and M5, stainless",2,,bought,,0.0156,,,OPEN
+RK1-321,"Sling 25 mm polyester, 20 kN, with snap hook and slide buckle",1,,bought,,0.1300,,,OPEN
+RK1-322,"Coax of a camera, 3.2 mm, both ends FAKRA",6,,bought,,0.0058,made to length,mechanical/cable,OPEN
+RK1-323,"Flat cable 50 ways, 0.5 mm, 50 mm, contacts on opposite sides",2,,bought,,0.0005,Wuerth Elektronik,687750050002,EX
+RK1-324,Lidar cable,1,,bought,,0.0172,,,OPEN
+RK1-325,Cable of RK-NAV,1,,bought,,0.0077,made to length,mechanical/cable,OPEN
+RK1-326,"Antenna cable, part of the antenna",2,,bought,,0.0002,,,OPEN
+RK1-327,"Angled SMA plug, 13 mm high",1,,bought,,0.0100,,,OPEN
+RK1-328,Base for cable ties,10,,bought,,0.0005,,,OPEN
+RK1-329,Earth stud M5 x 20 with two nuts,1,,bought,,0.0049,,,OPEN
+RK1-330,"Spacer M2.5, 8 mm, comes with the carrier",5,,bought,,0.0011,,,DS
+RK1-333,Stud M2.5 x 12 in the spacer below the SFP cage,1,,bought,,0.0003,any,ISO 4026 M2.5 x 12,DS
+RK1-334,"Hexagon spacer M3 x 20 with stud 6 mm, stainless, for the covered corner of RK-PWR",1,,bought,,0.0041,,,OPEN
+RK1-335,"Cable of a radar, sheath sealed and cut behind the gland, four single wires to the plug",5,,bought,,0.0060,made to length,mechanical/cable,OPEN
+RK1-336,Stud M2.5 x 10 in the covered floor boss of RK-NET,1,,bought,,0.0003,any,ISO 4026 M2.5 x 10,DS
+RK1-337,"Plug screw M8 x 10 with seal in the threads of the grips, 5 Nm",4,,bought,,0.0028,,ISO 4026 M8 x 10,ASM
+RK1-338,"Bow handle, 120 mm between the screws",2,,bought,,0.0611,,,OPEN
+RK1-331,"Heat gel, 7.5 W/mK or more",1,,bought,,0.0095,,,OPEN
+RK1-332,Dowel pin 3 x 8 mm for a camera holder,6,,bought,,0.0004,,ISO 8734,ASM
+RK1-401,RK-CAR with module,1,,bought,,0.5150,,electronics/rk-car,DS
+RK1-402,RK-NET,1,,bought,,0.1100,,electronics/rk-net,DS
+RK1-403,RK-PWR,1,,bought,,0.2300,,electronics/rk-pwr,DS
+RK1-404,RK-CAM4,2,,bought,,0.0450,,electronics/rk-cam4,DS
+RK1-405,RK-NAV,1,,bought,,0.0400,,electronics/rk-nav,DS
+RK1-149,"Shim below the lever shoe, set of 0.05, 0.1, 0.1 and 0.2 mm",2,stainless 1.4310,cut,none,0.0020,,,
+RK1-150,"Shim plate 98 x 84 x 0.5 mm over the module, used when the gel gap is above 1.5 mm",1,EN AW-5052 H32 sheet,cut,none,0.0110,,,
+RK1-228,"Shims for a rear stop, set of 0.1, 0.2 and 0.5 mm",2,stainless 1.4310,cut,none,0.0080,,,
+RK1-501,"Screw: RK-PWR on its bosses; 0.8 Nm, thread lock, medium",7,stainless A2-70,bought,,0.0009,any,ISO 4762 M3 x 8,DS
+RK1-502,"Screw: RK-NET on its bosses; 0.45 Nm, thread lock, medium",3,stainless A2-70,bought,,0.0005,any,ISO 4762 M2.5 x 8,DS
+RK1-503,"Screw: RK-CAR through its 8 mm spacers; 0.25 Nm, thread lock, medium",4,stainless A2-70,bought,,0.0005,any,ISO 4762 M2 x 16,DS
+RK1-504,"Screw: RK-CAR on the spacer above RK-NET; 0.45 Nm, thread lock, medium",1,stainless A2-70,bought,,0.0005,any,ISO 4762 M2.5 x 6,DS
+RK1-505,"Screw: camera shelves on their bosses; 0.8 Nm, thread lock, medium",8,stainless A2-70,bought,,0.0007,any,DIN 7984 M3 x 8,DS
+RK1-506,"Screw: inside fan; 1 Nm, thread lock, medium",4,stainless A2-70,bought,,0.0039,any,ISO 4762 M4 x 35,DS
+RK1-507,"Screw: camera boards; 0.8 Nm, thread lock, medium",8,stainless A2-70,bought,,0.0008,any,ISO 4762 M3 x 6,DS
+RK1-508,"Screw: bases for cable ties; 0.6 Nm, thread lock, medium",10,stainless A2-70,bought,,0.0007,any,DIN 7984 M3 x 6,DS
+RK1-509,"Screw: camera holders in the wells; 0.45 Nm, thread lock, medium",12,stainless A4-70,bought,,0.0005,any,ISO 4762 M2.5 x 8,DS
+RK1-510,"Screw: clamp spring of a camera; 0.2 Nm, thread lock, medium",12,stainless A4-70,bought,,0.0002,any,ISO 7380-1 M2 x 3,DS
+RK1-511,"Screw: lid; 2 Nm, none, retighten after 24 h",22,stainless A2-70,bought,,0.0021,any,ISO 4762 M4 x 12,DS
+RK1-512,"Screw: fan shroud, from behind; 1 Nm, thread lock, medium",5,stainless A4-70,bought,,0.0010,any,ISO 10642 M4 x 10,DS
+RK1-513,"Screw: inner screws of the fans; 0.8 Nm, thread lock, medium",4,stainless A4-70,bought,,0.0035,any,ISO 7380-1 M4 x 35,DS
+RK1-514,"Screw: grille and outer corners of the fans; 0.8 Nm, thread lock, medium",4,stainless A4-70,bought,,0.0035,any,DIN 7984 M4 x 35,DS
+RK1-515,"Screw: carrier of the front radar, from above; 1.5 Nm, thread lock, medium",2,stainless A4-70,bought,,0.0016,any,ISO 7380-1 M4 x 10,DS
+RK1-516,"Screw: carriers of the corner radars, from above; 1.5 Nm, thread lock, medium",8,stainless A4-70,bought,,0.0016,any,ISO 7380-1 M4 x 10,DS
+RK1-517,"Screw: caps of the camera wells; 0.9 Nm, thread lock, medium",24,stainless A4-70,bought,,0.0008,any,ISO 7380-1 M3 x 10,DS
+RK1-518,"Screw: spacers of the cover sheet in the lid; 1 Nm, thread lock, strong",8,stainless A2-70,bought,,0.0012,any,ISO 4026 M4 x 16,DS
+RK1-519,"Screw: antenna plates; 0.8 Nm, thread lock, medium",8,stainless A4-70,bought,,0.0004,any,ISO 10642 M3 x 8,DS
+RK1-520,"Screw: frame of the intake mesh; 0.6 Nm, thread lock, medium",2,stainless A4-70,bought,,0.0006,any,ISO 7380-1 M3 x 6,DS
+RK1-521,"Screw: RK-NAV, its cover and spacers below the lidar plate; 0.8 Nm, thread lock, medium; washer 0.5 mm",4,stainless A2-70,bought,,0.0015,any,ISO 4762 M3 x 20,DS
+RK1-522,"Screw: cup around RK-NAV; 0.8 Nm, thread lock, medium",2,stainless A4-70,bought,,0.0009,any,ISO 4762 M3 x 8,DS
+RK1-523,"Screw: lidar plate on its posts, beside the lidar; 3.5 Nm, thread lock, medium",4,stainless A4-70,bought,,0.0025,any,ISO 10642 M5 x 16,DS
+RK1-524,"Screw: dome, with washer of 12 mm; 0.5 Nm, thread lock, medium; washer 1 mm",8,stainless A4-70,bought,,0.0026,any,ISO 7380-1 M4 x 12,DS
+RK1-525,"Screw: connector for the car; 0.8 Nm, thread lock, medium",4,stainless A4-70,bought,,0.0010,any,ISO 4762 M3 x 10,DS
+RK1-526,"Screw: hook, rear pair; 8 Nm, lock nut; with washer and lock nut",4,stainless A4-70,bought,,0.0154,any,ISO 10642 M6 x 55,DS
+RK1-527,"Screw: hook, front pair; 8 Nm, thread lock, medium; washer 1.6 mm",4,stainless A4-70,bought,,0.0155,any,ISO 4762 M6 x 60,DS
+RK1-528,"Screw: lever base and rear stop through the rail; 8 Nm, thread lock, medium",8,stainless A4-70,bought,,0.0115,any,ISO 10642 M6 x 60,DS
+RK1-529,"Screw: rear tie on the rails, in rivet nuts M6; 6 Nm, thread lock, medium",4,stainless A4-70,bought,,0.0052,any,ISO 7380-1 M6 x 16,DS
+RK1-530,"Screw: end plates of the rear tie; 8 Nm, thread lock, medium",4,stainless A4-70,bought,,0.0045,any,ISO 10642 M6 x 20,DS
+RK1-531,"Screw: pivot of the lever catch, shoulder of 4 mm; 1 Nm, thread lock, medium",2,stainless A4-70,bought,,0.0016,any,ISO 7380-1 M4 x 10,DS
+RK1-532,"Screw: cable clamps on the right rail, in rivet nuts M5; 3.5 Nm, thread lock, medium",2,stainless A4-70,bought,,0.0031,any,ISO 7380-1 M5 x 12,DS
+RK1-533,"Screw: carrying grips in the side walls, only while the pod is carried; 10 Nm, none",4,stainless A2-70,bought,,0.0122,any,ISO 7380-1 M8 x 20,DS
+RK1-534,"Screw: bow handle on the grip plate, from behind; 5 Nm, thread lock, medium",4,stainless A2-70,bought,,0.0038,any,ISO 10642 M6 x 16,DS

@@ -17,7 +17,8 @@ COLORS = {
     'lidar_window': ((.012, .012, .016), .0, .08), 'glass': ((.008, .010, .014), .0, .04), 'radar': ((.030, .035, .040), .0, .5),
     'pcb': ((.012, .10, .055), .0, .4), 'rubber': ((.018, .019, .021), .0, .85), 'orange': ((.80, .16, .01), .0, .5),
     'red': ((.55, .015, .012), .0, .4), 'green': ((.02, .35, .07), .0, .4), 'gel': ((.30, .36, .45), .0, .7), 'yellow': ((.72, .42, .01), .0, .45), 'gold': ((.75, .52, .15), 1., .3),
-    'silver': ((.62, .65, .68), .15, .42), 'window': ((.02, .025, .03), .0, .04),
+    'field': ((.03, .033, .037), .0, .6), 'gloss': ((.008, .009, .011), .0, .08), 'piano': ((.010, .011, .013), .0, .16), 'satin': ((.045, .049, .055), .0, .5), 'mark': ((.42, .44, .46), .0, .5),
+    'silver': ((.62, .65, .68), .15, .42), 'graphite': ((.045, .053, .062), .4, .45), 'window': ((.02, .025, .03), .0, .04), 'blue': ((.02, .17, .36), .0, .4),
 }
 
 
@@ -95,9 +96,7 @@ def write_stl(shape, path, tol=.05, ang=.15):
 def write_step(shape, path, name):
     """One part, named, with a neutral file header."""
     import cadquery as cq
-    a = cq.Assembly(name=name)
-    a.add(shape, name=name)
-    a.export(str(path), 'STEP')
+    cq.Assembly(shape, name=name).export(str(path), 'STEP', write_pcurves=False)      # less than half the size, the reader makes them again
     clean_header(path)
 
 
@@ -111,7 +110,7 @@ def write_step_assembly(parts, path, name):
                 c = COLORS[p.color][0]
                 s.add(p.shape, name=p.name, color=cq.Color(*c, 1.0))
         a.add(s, name=g)
-    a.export(str(path), 'STEP')
+    a.export(str(path), 'STEP', write_pcurves=False)
     clean_header(path)
 
 

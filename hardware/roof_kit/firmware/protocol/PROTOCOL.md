@@ -7,10 +7,10 @@ The protocol was tested between C and Python on a computer. It never ran on a bo
 | Item | Value |
 |---|---|
 | Protocol version | 1 |
-| Schema number | 0x8d60b4d9 |
+| Schema number | 0x8015a760 |
 | UART | 921600 baud. 8N1, no flow control. RK-PWR J12 to RK-NET J12 (module UART5) at 3.3 V. RK-NAV J1 to RK-NET J7 (module UART2) at RS-422 levels |
 | Service CAN FD | 500 kbit/s, data phase 2 Mbit/s (proposed here, no document gave a rate). RK-PWR J11 pins 3 and 4, 120 ohm fitted. It goes to the connector of the pod. No board connects it to the module |
-| Messages | 37 |
+| Messages | 38 |
 | Longest frame on the UART | 259 bytes, 2.81 ms |
 
 ## Frame
@@ -77,17 +77,17 @@ The last column adds, where they belong to the link: one LOG line of 80 characte
 | 0x04 | TIME_REQ | down | 1 Hz | 8 | always | `t1` u64 in ns (host time TAI) |
 | 0x05 | TIME_RESP | up | 1 Hz | 24 | - | `t1` u64 in ns (copied from TIME_REQ), `t2` u64 in ns (board time when the closing zero arrived), `t3` u64 in ns (board time when the answer left) |
 | 0x06 | GET | down | request | 4 | always | The board sends the wanted message once. A message or parameter it does not have gives ACK with UNKNOWN. `type` u8 (message to send once), `reserved` u8, `param_id` u16 (for PARAM_VALUE, else 0) |
-| 0x07 | PARAM_SET | down | command, ACK | 8 | service | `param_id` u16 (table of parameters), `value_type` u8 (enum value_type), `store` u8 (1 also writes the flash), `value` u32 (the 4 bytes of the value) |
+| 0x07 | PARAM_SET | down | command, ACK | 8 | service | To save the flash, the board stores 8 times at once and then once per minute. Else it answers BUSY to store 1 and leaves the value as it was. Try again later with a new seq. `param_id` u16 (table of parameters), `value_type` u8 (enum value_type), `store` u8 (1 also writes the flash), `value` u32 (the 4 bytes of the value) |
 | 0x08 | PARAM_VALUE | up | GET | 8 | sent | `param_id` u16, `value_type` u8 (enum value_type), `stored` u8 (1 if the value in flash is the same), `value` u32 |
-| 0x09 | FW_BEGIN | down | command, ACK | 104 | never | The board erases the download slot and reports with FW_STATUS. `target` u8 (enum board. The board refuses an image for another board), `reserved` u8[3], `image_size` u32 in byte, `sha256` u8[32] (over the image), `signature` u8[64] (Ed25519 over the image hash. Checked by the boot loader) |
+| 0x09 | FW_BEGIN | down | command, ACK | 104 | never | The board erases the download slot and reports with FW_STATUS. An image with a lower version than the running one ends with the error OLDER, unless service mode is on for the same link when this message comes. An equal version is taken. `target` u8 (enum board. The board refuses an image for another board), `reserved` u8[3], `image_size` u32 in byte, `sha256` u8[32] (over the image), `signature` u8[64] (Ed25519 over the image hash. Checked by the boot loader) |
 | 0x0a | FW_DATA | down | command, ACK | 4 to 236 | never | `offset` u32 in byte (must be next_offset of FW_STATUS, a multiple of 8), `data` up to 232 bytes, multiple of 8 bytes, except the last piece |
 | 0x0b | FW_END | down | command, ACK | 1 | never | `action` u8 (enum fw_action) |
 | 0x0c | RESET | down | command, ACK | 1 | service | RK-PWR refuses with NOT_NOW while the carrier is on, except for an update that keeps the outputs. `mode` u8 (enum reset_mode) |
 | 0x0d | HEARTBEAT | up | 1 Hz | 28 | sent | The board lives. A host that misses three of them treats the board as lost. `uptime_ms` u32 in ms (wraps after 49.7 days), `faults` u32 (bits power_faults or nav_faults), `rx_frames` u32 (good frames received), `rx_damaged` u32 (frames with a COBS, length or CRC error), `tx_dropped` u32 (frames not sent because the buffer was full), `rx_lost` u16 (gaps in the sequence number), `rx_version` u16 (frames with another protocol version), `cpu_load` u8 in %, `reserved` u8, `stack_free` u16 in byte (never used part of the stack) |
 | 0x0e | FW_STATUS | up | change of state, GET | 12 | sent | `state` u8 (enum fw_state), `error` u8 (enum fw_error), `reserved` u16, `next_offset` u32 in byte (the host continues here after a break), `image_size` u32 in byte |
-| 0x0f | SERVICE | down | command, ACK | 8 | always | Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off. `mode` u8 (0 off, 1 on), `reserved` u8, `timeout_s` u16 in s (1 to 3600), `key` u32 (0x4B523153. Protects against accidents, not against people) |
-| 0x50 | HOST_STATE | down | 1 Hz | 12 | never | Heartbeat of the host, for both boards. RK-NAV uses only state and flags. `state` u8 (enum host_state), `flags` u8 (bits host_flags), `module_type` u8 (enum module_type), `fan_request` u8 in % (255 is automatic. The board can always go higher), `module_temperature` i16 in 0.01 C (0x7fff if unknown), `module_power` u16 in 0.1 W (0xffff if unknown), `vehicle_speed` u16 in cm/s (0xffff if unknown, then the board takes it as standing), `reserved` u16 |
-| 0x70 | EVENT | up | event, or on EVENT_LOG_REQ | 20 | sent | The header time is the time of the event, also in a replay. `index` u32 (counts all events of the board, survives a restart), `start` u16 (number of the start of the board), `code` u16 (enum event), `source` u8 (channel or fan, 255 if none), `severity` u8 (enum level), `flags` u8 (bits event_flags), `reserved` u8, `value` i32 (depends on the code), `uptime_ms` u32 in ms (of that start) |
+| 0x0f | SERVICE | down | command, ACK | 8 | always | Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before the carrier gets power. While a service hold is on, RK-PWR also takes it with the carrier on. Every link has its own service mode: what the UART opens gives no right to the CAN bus, and the other way round. `mode` u8 (0 off, 1 on), `reserved` u8, `timeout_s` u16 in s (1 to 3600), `key` u32 (0x4B523153. Protects against accidents, not against people) |
+| 0x50 | HOST_STATE | down | 1 Hz | 12 | never | Heartbeat of the host, for both boards. RK-NAV uses only state. `state` u8 (enum host_state), `flags` u8 (bits host_flags), `module_type` u8 (enum module_type), `fan_request` u8 in % (255 is automatic. The board can always go higher), `module_temperature` i16 in 0.01 C (0x7fff if unknown), `module_power` u16 in 0.1 W (0xffff if unknown), `vehicle_speed` u16 in cm/s (0xffff if unknown, then the board takes it as standing), `reserved` u16 |
+| 0x70 | EVENT | up | event, or on EVENT_LOG_REQ | 20 | sent | The header time is the time of the event, also in a replay. `index` u32 (counts all events of the board, survives a restart), `start` u16 (number of the start of the board), `code` u16 (enum event), `source` u8 (channel or fan, 255 if none. SERVICE_MODE: the link, 1 UART, 2 CAN), `severity` u8 (enum level), `flags` u8 (bits event_flags), `reserved` u8, `value` i32 (depends on the code), `uptime_ms` u32 in ms (of that start) |
 | 0x71 | EVENT_LOG_REQ | down | command, ACK | 8 | always | Clearing needs the UART or service mode. Entries come as EVENT with REPLAY set, at most 50 per second. `first` u32 (index to start with), `count` u16 (0 is all), `action` u8 (enum log_action), `reserved` u8 |
 | 0x72 | EVENT_LOG_INFO | up | GET, end of a replay | 12 | sent | `oldest` u32 (first index still stored), `next` u32 (index of the next event), `starts` u16 (number of starts of the board), `capacity` u16 |
 
@@ -98,7 +98,7 @@ The last column adds, where they belong to the link: one LOG line of 80 characte
 | 0x10 | IMU | up | 200 Hz | 32 | - | The header time is the capture of the data ready edge. Axes of imu_link, x forward, y left, z up. At rest z reads about +9.81. `gyro` f32[3] in rad/s, `accel` f32[3] in m/s2, `temperature` i16 in 0.01 C (of the sensor), `status` u16 (bits imu_status), `sample` u32 (counts every data ready edge) |
 | 0x11 | GNSS_PVT | up | 20 Hz | 88 | - | The header time is the time of the position. `fix` u8 (enum fix), `satellites` u8, `flags` u16 (bits pvt_flags), `latitude` f64 in deg, `longitude` f64 in deg, `height` i32 in mm (above the ellipsoid), `velocity` f32[3] in m/s (east, north, up), `position_cov` f32[6] in m2 (ee, nn, uu, en, eu, nu), `velocity_cov` f32[6] in m2/s2 (same order), `correction_age` u16 in 0.01 s, `latency` u16 in ms (from the header time to sending) |
 | 0x12 | GNSS_HEADING | up | 20 Hz | 24 | - | `mode` u8 (enum heading_mode), `satellites` u8, `flags` u16 (0), `heading` f32 in rad (clockwise from true north. ROS yaw is pi/2 minus this), `pitch` f32 in rad (nose up is positive. The antennas are in line with the vehicle, so there is no roll here), `heading_sd` f32 in rad (one sigma), `pitch_sd` f32 in rad (one sigma), `baseline` f32 in m (measured distance of the antennas, 0.236 m in the pod) |
-| 0x13 | TIME_STATUS | up | 1 Hz, within 50 ms after each PPS | 24 | - | The header time is the PPS edge. `state` u8 (enum time_state), `flags` u8 (bits time_flags), `tai_minus_utc` i8 in s, `leap_pending` i8 in s (+1 or -1 at the end of the UTC day), `pps_count` u32, `pps_error` f32 in ns (last PPS against the filtered time base), `oscillator_offset` f32 in ppb, `holdover_s` u32 in s, `phase_error` i32 in ns (EVENTB stamp of the receiver minus the plan) |
+| 0x13 | TIME_STATUS | up | 1 Hz, within 50 ms after each PPS, later if the receiver takes longer for its xPPSOffset block | 24 | - | The header time is the PPS edge. `state` u8 (enum time_state), `flags` u8 (bits time_flags), `tai_minus_utc` i8 in s, `leap_pending` i8 in s (+1 or -1 at the end of the UTC day), `pps_count` u32, `pps_error` f32 in ns (last PPS against the filtered time base), `oscillator_offset` f32 in ppb, `holdover_s` u32 in s, `phase_error` i32 in ns (EVENTB stamp of the receiver minus the plan) |
 | 0x14 | CAM_TRIG | up | 30 Hz | 16 | - | The header time is the planned edge. `frame` u32 (counts every edge since the trigger was started), `event_time` u64 in ns (TAI, EVENTA stamp of the receiver, 0 if none), `width` u16 in us, `flags` u16 (bits trig_flags) |
 | 0x15 | NAV_HEALTH | up | 1 Hz | 26 | - | `input` u16 in mV (after fuse and diode), `board_temperature` i16 in 0.01 C (TMP102), `imu_temperature` i16 in 0.01 C, `chip_temperature` i16 in 0.01 C (microcontroller), `cn0_main` u8 in dBHz (mean), `cn0_heading` u8 in dBHz (mean), `rf_flags` u16 (bit 0 interference, bit 1 spoofing), `status` u16 (bits nav_status), `gnss_crc_errors` u32 (damaged blocks from the receiver), `pps_rejected` u16, `gnss_resets` u16, `receiver_cpu` u8 in %, `receiver_error` u8, `receiver_temperature` i16 in 0.01 C (0x7fff if unknown) |
 | 0x16 | GNSS_RAW | up | only when parameter NAV_RAW_OUTPUT is on | 0 to 240 | - | Unchanged receiver output in pieces. `data` up to 240 bytes |
@@ -110,14 +110,15 @@ The last column adds, where they belong to the link: one LOG line of 80 characte
 
 | ID | Name | Direction | When | Size | CAN | Fields |
 |---|---|---|---|---:|---|---|
-| 0x30 | PWR_STATE | up | 2 Hz (CAN 1 Hz), every change | 16 | sent | STOPPING with a running timer is the request to the module to shut down. `state` u8 (enum power_state), `reason` u8 (enum power_reason), `inputs` u16 (bits power_inputs), `faults` u32 (bits power_faults, now), `faults_latched` u32 (since the start or the last FAULT_CLEAR), `timer` u16 in s (until the power goes off, 0xffff if no stop is planned), `step` u8 (step of the sequence, for service), `carrier_restarts` u8 (in a row) |
+| 0x30 | PWR_STATE | up | 2 Hz (CAN 1 Hz), every change | 16 | sent | STOPPING with a running timer is the request to the module to shut down. SERVICE_HOLD: a service hold was asked for. With step 0 the kit is still off and the next start is a held one, with a higher step the bus is on and the carrier is held. The timer then runs to the end of the request or of the hold. `state` u8 (enum power_state), `reason` u8 (enum power_reason), `inputs` u16 (bits power_inputs), `faults` u32 (bits power_faults, now), `faults_latched` u32 (since the start or the last FAULT_CLEAR), `timer` u16 in s (until the power goes off, 0xffff if no stop is planned. In SERVICE_HOLD until that ends), `step` u8 (step of the sequence, for service), `carrier_restarts` u8 (in a row) |
 | 0x31 | PWR_RAILS | up | 5 Hz (CAN 1 Hz) | 24 | sent | `battery` u16 in 10 mV (J1), `battery_current` u16 in mA (65535 is 65.5 A or more), `input` u16 in 10 mV (after the surge stopper), `bus` u16 in mV (23.5 V main bus), `phase_a` u16 in mA, `phase_b` u16 in mA, `camera_bus` u16 in mV (12 V bus), `ignition` u16 in 10 mV (J11 pin 8), `stop_loop` u16 in mV (J11 pin 6), `vdda` u16 in mV (supply of the microcontroller), `energy` f32 in Wh (from the battery since the start) |
 | 0x32 | PWR_CHANNELS | up | 2 Hz (CAN 1 Hz) | 40 | sent | 13 times (`current` u16 in mA, `status` u8 (enum channel_status)), index is enum channel, `standby_5v` u8 (enum channel_status of the 5 V output on J11) |
 | 0x33 | PWR_THERMAL | up | 1 Hz | 16 | sent | `phase_a` i16 in 0.01 C (0x7fff if unknown, also below), `phase_b` i16 in 0.01 C, `front_end` i16 in 0.01 C, `chip` i16 in 0.01 C (microcontroller), `fan_speed` u16[2] in rpm, `fan_duty` u8[2] in %, `flags` u16 (bits thermal_flags) |
 | 0x38 | PWR_LIMIT | up | 1 Hz, every change | 4 | sent | REDUCE comes when one fan stops or a converter is hot. SHUT_DOWN comes when both fans stop and the vehicle stands. `request` u8 (enum limit_request), `reason` u8 (enum power_reason), `module_power` u16 in 0.1 W (0xffff if there is no limit) |
 | 0x51 | CHANNEL_SET | down | command, ACK | 2 | service | The host cannot switch the carrier and the fans. `channel` u8 (enum channel, 0 to 9), `action` u8 (enum channel_action) |
-| 0x52 | SHUTDOWN | down | command, ACK | 4 | service | The host sends it when it stops, also as the answer to STOPPING. `action` u8 (enum shutdown_action), `reserved` u8, `timeout` u16 in s (longest wait for the end of the operating system, 5 to 300) |
+| 0x52 | SHUTDOWN | down | command, ACK | 4 | service | The host sends it when it stops, also as the answer to STOPPING. Sending it again does not move the end without limit: outputs go off at the latest 300 s after the first one, or SHUTDOWN_TIMEOUT after STOPPING if the board has asked. `action` u8 (enum shutdown_action), `reserved` u8, `timeout` u16 in s (longest wait for the end of the operating system, 5 to 300) |
 | 0x54 | FAULT_CLEAR | down | command, ACK | 4 | service | Clears latched faults and lets the carrier restart again. A fault that is still there comes back. `mask` u32 (bits power_faults) |
+| 0x55 | SERVICE_HOLD | down | command, ACK | 4 | service | Keeps the carrier on without a running host, to flash the module in the pod. Motion stays forbidden and the sensors stay off. START needs service mode on the same link (else NOT_ALLOWED) and the kit off, or a console on J12 in the place of a module that has not spoken since its start (else NOT_NOW). It ends with END, with SERVICE_HOLD_LIMIT, with every stop and with the loss of the supply. See rk-pwr/README.md. `action` u8 (enum hold_action), `reserved` u8[3] |
 
 CAN column: `sent` goes out on the service bus too, `always`, `service` and `never` say when a command from the bus is accepted.
 
@@ -135,14 +136,15 @@ Reserved numbers: 0x34 was PWR_EVENT of the draft. EVENT 0x70 took its place for
 | value_type | How the 4 value bytes of a parameter are read. 0 U32, 1 I32, 2 F32 |
 | fw_action | Action in FW_END. 0 ABORT, 1 VERIFY_AND_USE |
 | fw_state | State of a firmware update. 0 IDLE, 1 ERASING, 2 RECEIVING, 3 VERIFYING, 4 READY, 5 FAILED |
-| fw_error | Why an update failed. 0 NONE, 1 WRONG_TARGET, 2 TOO_LARGE, 3 FLASH, 4 OFFSET, 5 HASH, 6 SIGNATURE, 7 TIMEOUT |
+| fw_error | Why an update failed. 0 NONE, 1 WRONG_TARGET, 2 TOO_LARGE, 3 FLASH, 4 OFFSET, 5 HASH, 6 SIGNATURE, 7 TIMEOUT, 8 OLDER |
+| hold_action | Action in SERVICE_HOLD. 0 END, 1 START |
 | reset_mode | Mode in RESET. 1 NORMAL, 2 BOOT_LOADER, 3 FACTORY_PARAMETERS |
 | log_action | Action in EVENT_LOG_REQ. 0 READ, 1 CLEAR |
 | time_state | State of the time base of RK-NAV. 0 FREE_RUN, 1 ACQUIRING, 2 LOCKED, 3 HOLDOVER |
 | fix | GNSS position type. 0 NO_FIX, 1 FIX_2D, 2 SINGLE, 3 DGNSS, 4 SBAS, 5 RTK_FLOAT, 6 RTK_FIXED |
 | heading_mode | Heading solution. 0 NO_HEADING, 1 FLOAT, 2 FIXED |
-| power_state | State of the power sequence. 0 OFF, 1 STANDBY, 2 STARTING, 3 RUNNING, 4 STOPPING, 5 FAULT |
-| power_reason | Why the power state changed last. 0 NONE, 1 BATTERY_CONNECTED, 2 PWR_EN_HIGH, 3 IGNITION_ON, 4 PWR_EN_LOW, 5 IGNITION_OFF, 6 BATTERY_LOW, 7 HOST_REQUEST, 8 OVER_TEMPERATURE, 9 FANS_STOPPED, 10 BUS_FAULT, 11 OVER_VOLTAGE, 12 CARRIER_FAULT, 13 HOST_SILENT, 14 SEQUENCE_TIMEOUT |
+| power_state | State of the power sequence. 0 OFF, 1 STANDBY, 2 STARTING, 3 RUNNING, 4 STOPPING, 5 FAULT, 6 SERVICE_HOLD |
+| power_reason | Why the power state changed last. 0 NONE, 1 BATTERY_CONNECTED, 2 PWR_EN_HIGH, 3 IGNITION_ON, 4 PWR_EN_LOW, 5 IGNITION_OFF, 6 BATTERY_LOW, 7 HOST_REQUEST, 8 OVER_TEMPERATURE, 9 FANS_STOPPED, 10 BUS_FAULT, 11 OVER_VOLTAGE, 12 CARRIER_FAULT, 13 HOST_SILENT, 14 SEQUENCE_TIMEOUT, 15 SERVICE_HOLD |
 | channel | Switched outputs of RK-PWR. 0 LIDAR_A, 1 LIDAR_B, 2 LIDAR_C, 3 RADAR_0, 4 RADAR_1, 5 RADAR_2, 6 RADAR_3, 7 RADAR_4, 8 CAMERA_A, 9 CAMERA_B, 10 CARRIER, 11 FAN_0, 12 FAN_1 |
 | channel_status | State of one output. 0 OFF, 1 ON, 2 TRIPPED, 3 RETRY, 4 LOCKED_OFF, 5 NOT_FITTED |
 | channel_action | Action in CHANNEL_SET. 0 OFF, 1 ON, 2 CLEAR_TRIP |
@@ -150,15 +152,15 @@ Reserved numbers: 0x34 was PWR_EVENT of the draft. EVENT 0x70 took its place for
 | host_state | State of the software on the module. 0 STARTING, 1 READY, 2 RECORDING, 3 STOPPING |
 | module_type | Fitted module. 0 UNKNOWN, 1 T4000, 2 T5000 |
 | shutdown_action | Action in SHUTDOWN. 1 POWER_OFF, 2 POWER_CYCLE, 3 CANCEL |
-| event | Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends. 1 START, 2 CRASH, 3 WATCHDOG, 4 PARAMETER_STORED, 5 UPDATE, 6 LOG_CLEARED, 7 SERVICE_MODE, 8 CLOCK_FALLBACK, 16 STATE, 17 CARRIER_RESTART, 18 CHANNEL_TRIP, 19 CHANNEL_SET, 20 STOP_PRESSED, 21 STOP_RELEASED, 22 SHUTDOWN_REQUEST, 32 TIME_STATE, 33 PPS_REJECTED, 34 GNSS_RESET, 35 TIME_STEP, 0x100 FAULT_SET, 0x200 FAULT_CLEARED |
+| event | Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends. SERVICE_MODE has the value 1 when it opens and 0 when it closes. SERVICE_HOLD has 1 when it was asked for, 2 when it begins and 0 when it ends. 1 START, 2 CRASH, 3 WATCHDOG, 4 PARAMETER_STORED, 5 UPDATE, 6 LOG_CLEARED, 7 SERVICE_MODE, 8 CLOCK_FALLBACK, 16 STATE, 17 CARRIER_RESTART, 18 CHANNEL_TRIP, 19 CHANNEL_SET, 20 STOP_PRESSED, 21 STOP_RELEASED, 22 SHUTDOWN_REQUEST, 23 SERVICE_HOLD, 32 TIME_STATE, 33 PPS_REJECTED, 34 GNSS_RESET, 35 TIME_STEP, 0x100 FAULT_SET, 0x200 FAULT_CLEARED |
 
 ## Bits
 
 | Name | Bits |
 |---|---|
-| power_inputs | Bits of PWR_STATE.inputs. 0 PWR_EN, 1 IGNITION, 2 LOOP_CLOSED, 3 MOTION_PERMITTED, 4 CABIN_UNIT, 5 HOST_ALIVE, 6 LOOP_SEEN, 7 IGNITION_SEEN, 8 FE_PG, 9 PG_A, 10 PG_B, 11 PG_12V, 12 CAR_PG, 13 OVP, 14 FRONT_END_FAULT, 15 SERVICE_MODE |
+| power_inputs | Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch. 0 PWR_EN, 1 IGNITION, 2 LOOP_CLOSED, 3 MOTION_PERMITTED, 4 CABIN_UNIT, 5 HOST_ALIVE, 6 LOOP_SEEN, 7 IGNITION_SEEN, 8 FE_PG, 9 PG_A, 10 PG_B, 11 PG_12V, 12 CAR_PG, 13 OVP, 14 FRONT_END_FAULT, 15 SERVICE_MODE |
 | power_faults | Fault bits of RK-PWR. 0 BATTERY_LOW, 1 BATTERY_HIGH, 2 BATTERY_CURRENT, 3 FRONT_END, 4 BUS_LOW, 5 BUS_HIGH, 6 PHASE_SHARING, 7 PHASE_A, 8 PHASE_B, 9 CAMERA_BUS, 10 CARRIER_CURRENT, 11 CARRIER_PG, 12 CARRIER_NO_LOAD, 13 HOST_SILENT, 14 CARRIER_LOCKED, 15 CHANNEL_TRIP, 16 STANDBY_5V, 17 FAN_0, 18 FAN_1, 19 HOT, 20 TOO_HOT, 21 THERMISTOR, 22 EXPANDER, 23 ADC, 24 CLOCK, 25 SETTINGS, 26 EVENT_LOG, 27 CAN_BUS, 28 SEQUENCE, 29 LOOP, 30 FLASH, 31 SELF_TEST |
-| nav_faults | Fault bits of RK-NAV. 0 INPUT_VOLTAGE, 1 RAIL_3V3A, 2 GNSS_SILENT, 3 GNSS_CONFIG, 4 GNSS_ERROR, 5 PPS_MISSING, 6 PPS_JITTER, 7 HOLDOVER_EXPIRED, 8 IMU_SILENT, 9 IMU_ID, 10 IMU_RANGE, 11 HOT, 12 TEMP_SENSOR, 13 ANTENNA_MAIN, 14 ANTENNA_HEADING, 15 INTERFERENCE, 16 SPOOFING, 17 HOST_SILENT, 18 TRIGGER_LATE, 24 CLOCK, 25 SETTINGS, 26 EVENT_LOG, 30 FLASH, 31 SELF_TEST |
+| nav_faults | Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s. 0 INPUT_VOLTAGE, 1 RAIL_3V3A, 2 GNSS_SILENT, 3 GNSS_CONFIG, 4 GNSS_ERROR, 5 PPS_MISSING, 6 PPS_JITTER, 7 HOLDOVER_EXPIRED, 8 IMU_SILENT, 9 IMU_ID, 10 IMU_RANGE, 11 HOT, 12 TEMP_SENSOR, 13 ANTENNA_MAIN, 14 ANTENNA_HEADING, 15 INTERFERENCE, 16 SPOOFING, 17 HOST_SILENT, 18 TRIGGER_LATE, 19 PPS_NOISE, 24 CLOCK, 25 SETTINGS, 26 EVENT_LOG, 30 FLASH, 31 SELF_TEST |
 | thermal_flags | Bits of PWR_THERMAL.flags. 0 SENSOR_A_BAD, 1 SENSOR_B_BAD, 2 SENSOR_FE_BAD, 3 FAN_0_STOPPED, 4 FAN_1_STOPPED, 5 FANS_FULL, 6 HOST_TEMPERATURE_USED |
 | host_flags | Bits of HOST_STATE.flags. 0 TIME_LOCKED, 1 HOST_FAULT, 2 PERMIT_MOTION, 3 UPDATE_RUNNING |
 | event_flags | Bits of EVENT.flags. 0 REPLAY, 1 TIME_IS_TAI |
@@ -208,8 +210,9 @@ Defaults are starting values, not measured. Those with a source name it in the t
 | 0x010c | TEMPERATURE_REDUCE | i32 | 9500 | 5000 to 11000 | 0.01 C | Ask for less power above this |
 | 0x010d | TEMPERATURE_OFF | i32 | 11000 | 6000 to 12000 | 0.01 C | Shut down above this |
 | 0x010e | LIMIT_T4000 | u32 | 860 | 100 to 2000 | 0.1 W | Module power with one fan |
-| 0x010f | LIMIT_T5000 | u32 | 1150 | 100 to 2000 | 0.1 W | Module power with one fan |
+| 0x010f | LIMIT_T5000 | u32 | 1000 | 100 to 2000 | 0.1 W | Module power with one fan. Above 100 W it has no effect, see rk-pwr/src/limits.h |
 | 0x0110 | STOP_LOOP_THRESHOLD | u32 | 1500 | 500 to 4000 | mV | Loop counts as closed above this at J11 pin 6 |
+| 0x0111 | SERVICE_HOLD_LIMIT | u32 | 7200 | 60 to 14400 | s | Longest service hold |
 | 0x0120 | GAIN_LIDAR_A | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
 | 0x0121 | GAIN_LIDAR_B | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
 | 0x0122 | GAIN_LIDAR_C | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
@@ -227,7 +230,7 @@ Defaults are starting values, not measured. Those with a source name it in the t
 | 0x012e | GAIN_PHASE_B | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
 | 0x012f | GAIN_BATTERY | f32 | 1.0 | 0.8 to 1.25 |  | Correction of the current monitor, set at the end of line test |
 
-## Changes against the draft in software-integration.md
+## Changes against the first draft
 
 - GNSS_HEADING: roll is now pitch. The antennas are in line with the vehicle (rk-nav/DESIGN.md, 12.3), so the receiver cannot give roll.
 - INFO has the new field schema at the end. HEARTBEAT, FW_STATUS and SERVICE are new.
@@ -239,3 +242,6 @@ Defaults are starting values, not measured. Those with a source name it in the t
 - FW_DATA carries at most 232 bytes, because the flash is written in steps of 8 bytes.
 - The defaults for ignition off (60 s) and low battery (11.5 V for 60 s) follow rk-pwr/DESIGN.md, 12.4. The draft had 300 s and 10.0 V for 10 s.
 - The longest frame on the wire has 259 bytes with the closing zero. The draft said 258.
+- SERVICE_HOLD 0x55 is new, with the state SERVICE_HOLD, the reason, the event and the parameter SERVICE_HOLD_LIMIT. No field of an older message moved, so both sides still read each other.
+- FW_STATUS has the new error OLDER. Service mode counts for the link that opened it.
+- RK-NAV has the new fault PPS_NOISE. The default of LIMIT_T5000 is 100 W instead of 115 W, because the firmware never asks for more than 100 W.

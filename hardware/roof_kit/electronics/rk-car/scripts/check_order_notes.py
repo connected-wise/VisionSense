@@ -30,6 +30,8 @@ for size, count in ((0.2, n[0.2]), (0.3, n[0.3])):
 job = json.load(open(os.path.join(fab, 'rk-car-job.gbrjob'), encoding='utf-8'))
 g = job['GeneralSpecs']
 assert g['Finish'] == 'ENIG' and g['ImpedanceControlled'] and g['LayerNumber'] == 10 and abs(g['BoardThickness'] - c.THICKNESS[1]) < 1e-6, g
+size = [round(g['Size'][k] - .05) for k in 'XY']                    # the job file adds the width of the outline
+assert f'Board: {size[0]} x {size[1]} mm' in notes, g['Size']
 cu = {m['Name']: m['Thickness'] for m in job['MaterialStackup'] if m['Type'] == 'Copper'}
 assert {k: v for k, v in cu.items() if v != 0.018} == {'F.Cu': 0.035, 'B.Cu': 0.035}, cu
 print(f'order notes, DESIGN.md, drill file and job file agree: {n[0.2]} holes of 0.20 mm, {n[0.3]} of 0.30 mm, smallest tool {min(n)} mm, job file {g}')

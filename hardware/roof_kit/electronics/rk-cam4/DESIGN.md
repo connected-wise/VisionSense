@@ -413,7 +413,7 @@ same addresses and do **not** clash, because they are on different mux channels.
 | Camera control, native | 0x5D in the Sensing overlay for Thor, 0x1A in the Sensing datasheet | E. Read it from the camera you buy |
 | Camera EEPROM, native | 0x51 | E |
 
-The cameras answer at the same native addresses. The driver gives each one an alias. The plan is the one in [software-integration.md](../../docs/software-integration.md), section 4.1:
+The cameras answer at the same native addresses. The driver gives each one an alias. The device tree [rk-cam4.dtsi](../../software/linux/dt/rk-cam4.dtsi) uses the values for C0 to C5:
 
 | Camera | Board, link | Serializer | Camera control | EEPROM |
 |---|---|---|---|---|
@@ -618,13 +618,31 @@ A healthy 2.4 W camera at 12 V reads about 67 steps (C). An open coax reads 0 to
 Stackup, from the board file (D): 35 um copper, 0.12 mm prepreg, 1.2 mm core, 0.12 mm prepreg, relative permittivity 4.5, 1.6 mm total. A 0.187 mm line over 0.12 mm gives 48.6 ohm with the IPC formula (C).
 Do **not** use the file `assets/stackup.csv` of the upstream project. It lists 0.474 mm dielectrics and does not match the board.
 
-Order notes for the board maker:
+**Holes in solder pads.** 32 of the 376 vias sit in the solder pads of U7, U9, J1, J6 and U4 (D). Upstream leaves them open. The 14 holes under U7 hold 2.2 mm³, and the paste on that pad leaves about 0.6 mm³ of solder with a 0.12 mm stencil (C). Open holes could take the solder away from the chip. So the order asks for filled and capped holes. Copper, holes and mask are the ones of upstream.
 
-- 4 layers, 1.6 mm, stackup as above, smallest track and gap 0.125 mm, smallest drill 0.35 mm.
-- ENIG surface. The board file and the job file say so. Upstream said "None".
-- Impedance control for both classes of the table, tolerance 10 %. The maker may change the track width to hit the impedance. The plane layers must stay solid under the GMSL2 and CSI-2 lines.
-- The ground areas on In1 and In2 come to 0.125 mm of the edge, ground vias to 0.18 mm (D). The maker may cut the planes back to 0.2 mm. Routed edges, no V-cut.
-- Parts sit on **both sides**, and the board has **no fiducials**. Order it in a frame of 5 mm with tooling holes and three fiducials on each side.
+**Order notes.** The gerber zip holds these notes for the board maker as plain text. They are the file [order-notes.txt](order-notes.txt). [scripts/order_notes.py](scripts/order_notes.py) compares them with the board file, the drill file and the job file:
+
+```text
+RK-CAM4 rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 75 x 60 mm, 4 layers, 1.6 mm, tolerance 10 %, ENIG, black mask, white print. Layer order and dielectrics stand in
+   rk-cam4-job.gbrjob. Finished copper 35 um on all four layers, inner layers too.
+2. Fill all 376 holes of 0.35 mm (T1 in rk-cam4-PTH.drl): resin filled, copper capped and plated flat, IPC-4761 type VII. 32 of them open
+   into solder pads: 14 under U7, 8 under J6, 5 under U9, 4 under J1 and 1 at U4. An open or only tented hole there is not allowed.
+   Pad 0.60 mm, ring 0.125 mm.
+3. Do not fill the plated holes of 1.45 mm (T2, 16 holes) and 3.70 mm (T3, 4 holes). There are no other holes.
+4. Smallest track 0.125 mm, smallest gap 0.125 mm.
+5. Controlled impedance, 10 %. The widths and gaps are the ones in the data. The maker may adjust the width to reach the target.
+     50 ohm single, F.Cu               0.187 to 0.20 mm wide              reference In1
+     90 ohm differential, F.Cu, B.Cu   0.155 mm wide, 0.125 mm gap        reference In1 and In2
+   Keep the planes under these lines whole. Send the stackup and the impedance report with the boards.
+6. The planes on In1 and In2 end 0.125 mm from the board edge, some ground vias 0.18 mm. You may cut the planes back to 0.2 mm.
+7. Panel: a frame of 5 mm with tooling holes and three fiducials on both sides. The board has parts on both sides and no fiducials of its
+   own. Agree the frame with the assembler. Routed edges, no V-cut.
+8. Electrical test of every board against the netlist in the gerber attributes.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.
+```
 
 Rules for later changes:
 
@@ -712,9 +730,9 @@ Needed: bench supply with current limit, multimeter, 200 MHz oscilloscope, one c
    - **I2C levels.** Read a register of U7 in a loop at 100 kHz. Put the scope on pad 2 of R162 (SDA) and R163 (SCL) on RK-CAR, the module side of the mux. The low of the ACK bit and of the read data comes from U7. It must be below 0.36 V, the target is below 0.30 V. Repeat with a read from U9.
      At TP24 and TP25 the low that the module drives must be below 0.54 V. The rise time must be below 1 us, and below 0.3 us before you go to 400 kHz. If a low is too high, see section 8.
    - **Camera outputs.** The four jacks now carry 12 V, because the outputs are on after reset. Hold TP29 at GND: all four go to 0 V.
-5. **Camera power.** Set CONFIG of U9 to 0x20 (all off). Check for 0 V at J2, then fit one camera there. Set CONFIG to 0x21. Record the current at switch-on with a probe, then the ADC1 reading. Below 200 mA at 12 V is right for the baseline camera.
-6. **Short test, without a camera.** Put 10 ohm, 20 W across the centre and shield of a FAKRA lead on one port at a time. The output must limit at 333 to 391 mA, report overcurrent for that channel only, and the other three stay at 12 V. Repeat with a hard short.
-7. **Link and video.** Set 3 Gbit/s, reset the link, read the lock bit. Then run the pattern generator and prove the CSI-2 path. Then the camera. Read the error counters of the link and the capture driver for 10 minutes: zero errors. Then two cameras per port, then four.
+5. **Camera power.** Limit 0.6 A on J1. Set CONFIG of U9 to 0x20 (all off). Check for 0 V at J2, then fit one camera there. Set CONFIG to 0x21. Record the current at switch-on with a probe, then the ADC1 reading. Below 200 mA at 12 V is right for the baseline camera.
+6. **Short test, without a camera.** Limit 0.6 A: the board takes 0.14 A and the shorted output up to 0.39 A (C). Put 10 ohm, 20 W across the centre and shield of a FAKRA lead on one port at a time. The output must limit at 333 to 391 mA, report overcurrent for that channel only, and the other three stay at 12 V. Repeat with a hard short.
+7. **Link and video.** Limit 1.2 A, enough for four cameras (0.95 A, C). Set 3 Gbit/s, reset the link, read the lock bit. Then run the pattern generator and prove the CSI-2 path. Then the camera. Read the error counters of the link and the capture driver for 10 minutes: zero errors. Then two cameras per port, then four.
 8. **Frame sync.** Feed 30 Hz at J7. Compare J7 pin 1 with the serializer pin or with the frame start on CSI-2. Record delay and jitter on all links. Enter the delay in the time model.
 9. **Heat.** Run four cameras for one hour in the closed pod at the highest inside temperature. Measure the case of U7, U9, U4 and L1 to L4.
 10. **Second board.** Repeat 4 to 8 on J10 with C4 and C5. Then run both boards.
@@ -726,7 +744,7 @@ If a link does not lock: check the rate first (3 or 6 Gbit/s), then the coax wit
 
 These are checks by scripts on the design files. They replace no measurement. Command:
 
-`/opt/avkit/venv/bin/python scripts/build.py`
+`python3 scripts/build.py`
 
 It rebuilds the whole board from the untouched upstream files, runs all checks and writes the fabrication files. It takes about a minute. Results are in [build-report.json](build-report.json).
 
@@ -744,6 +762,8 @@ It rebuilds the whole board from the untouched upstream files, runs all checks a
 | New copper within 0.5 mm of these tracks | None |
 | Net classes, assignments, rules | 3, 32 and 19, all equal to upstream |
 | Board of 2026-12-25 against the board of 2026-12-23, checked once with a separate script | 2760 tracks and vias, 646 pads, 227 positions and 15 copper areas identical. Copper, mask, paste, silkscreen and drill files have the same content |
+| Marking of the vias as filled and capped, checked once with a separate script against the board before it | All parts, pads, tracks, vias and copper areas identical, and every line, flash and area in the gerber files too |
+| Order notes (`scripts/order_notes.py`) | All 10 checks pass. DESIGN.md, order notes, board file, drill file and job file agree |
 | Board file | 2.3 MB |
 
 Rules that are switched off. The upstream project ignores these, and we kept that:
@@ -753,7 +773,7 @@ Rules that are switched off. The upstream project ignores these, and we kept tha
 
 A separate run of the electrical rule check with every rule switched on found no pin-to-pin conflict. It added only notes on four-way junctions, footprint filters and library links. That run was made by hand on a copy and is not part of the script.
 
-Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers and drill files), `rk-cam4-placement.csv`, `rk-cam4-bom.csv` (49 lines, each with manufacturer and part number, column "Fitted" says no for H1 to H4, R10, R12, R14, R58 and R59). The eight parts that Antmicro leaves off (R8, R18, R48, R50, R61, R63, R68, R69) are in neither file. Drawings: `rk-cam4-schematic.pdf`, `rk-cam4-top.jpg`, `rk-cam4-bottom.jpg`. The FAKRA jacks in the pictures are plain shapes with an assumed height.
+Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers, drill files and order notes), `rk-cam4-order-notes.txt`, `rk-cam4-placement.csv`, `rk-cam4-bom.csv` (49 lines, each with manufacturer and part number, column "Fitted" says no for H1 to H4, R10, R12, R14, R58 and R59). The eight parts that Antmicro leaves off (R8, R18, R48, R50, R61, R63, R68, R69) are in neither file. Drawings: `rk-cam4-schematic.pdf`, `rk-cam4-top.jpg`, `rk-cam4-bottom.jpg`. The FAKRA jacks in the pictures are plain shapes with an assumed height.
 
 ## 15. Open items
 
@@ -769,7 +789,7 @@ Fabrication files in `fab/`: `rk-cam4-gerbers.zip` (gerbers and drill files), `r
 | 8 | D1 clamps at up to 24.4 V, above the ratings of U4, U5 and maybe U9. Accept because RK-PWR regulates the bus, or add a cut-off | Electronics |
 | 9 | Clearance of mated FAKRA plugs. Use the real model of the TE part | Mechanical |
 | 10 | RK-CAR: leave R390, R391, R171 and R392 off if the measured I2C low level is above 0.30 V | RK-CAR |
-| 11 | `docs/software-integration.md`: add 0x28 to the address table, add the rules for the FFC supplies and the CSI outputs of section 4, change C4 and C5 to rear wide and rear long range, remove C6. Channels 1 and 3 of the mux no longer reach RK-CAM4 | Software |
+| 11 | Software for this board: addresses 0x27 and 0x28, cameras C0 to C5, channels 0 and 2 of the mux | Done in the device tree and the driver in software/linux. Not tried on a board |
 | 12 | The LED and test point branch of the input before the fuse is a 0.187 mm track of 114 mm on an inner layer (from upstream). A short on it is only covered by the limiter on RK-PWR | Electronics, rev B |
 
 ## 16. Sources

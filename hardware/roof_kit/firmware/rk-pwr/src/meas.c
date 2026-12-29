@@ -4,6 +4,8 @@
 #include <math.h>
 #include <string.h>
 
+#include "rk_chip_temp.h"
+
 #define MONITOR(name, mux, channel, scale) [(mux) * 8 + (channel)] = (scale),
 static const float scale[MEAS_MONITORS] = {RK_PWR_MUX_TABLE(MONITOR)}; /* uV per mA */
 #define ZERO_MAX 30.0f /* mV. More than this is no offset but a fault, and stays visible */
@@ -24,16 +26,6 @@ int32_t meas_ntc(uint16_t counts)
     const float r = RK_NTC_PULLUP * (float)counts / (float)(ADC_FULL - counts);
     const float t = 1.0f / (1.0f / 298.15f + logf(r / RK_NTC_R25) / RK_NTC_B) - 273.15f;
     return (int32_t)(t * 100.0f);
-}
-
-static int32_t chip_temperature(const meas_t *m, uint16_t counts)
-{
-    if (m->f.temp110 <= m->f.temp30 || counts == 0u)
-        return INT32_MAX;
-    /* The factory values belong to 3.0 V. */
-    const float at3v = (float)counts * (float)m->vdda / 3000.0f;
-    const float t = 30.0f + 80.0f * (at3v - (float)m->f.temp30) / (float)(m->f.temp110 - m->f.temp30);
-    return t > -60.0f && t < 160.0f ? (int32_t)(t * 100.0f) : INT32_MAX;
 }
 
 static void monitor(meas_t *m, unsigned n, uint16_t counts, float mv, uint32_t off, bool powered)
@@ -68,7 +60,7 @@ void meas_update(meas_t *m, const meas_raw_t *r, uint32_t off, bool powered)
     m->v_cam = (int32_t)((float)r->v_cam * mv * RK_V_12_RATIO);
     m->v_loop = (int32_t)((float)r->stop * mv * RK_STOP_STATE_RATIO);
     m->v_ign = (int32_t)((float)r->ign * mv * RK_IGN_ADC_RATIO * (m->cabin ? 5.0f : 1.0f));
-    m->t_chip = chip_temperature(m, r->temp);
+    m->t_chip = rk_chip_temperature(r->temp, r->vref, m->f.vref, m->f.temp30, m->f.temp130);
     m->t_a = powered ? meas_ntc(r->t_a) : INT32_MAX;
     m->t_b = powered ? meas_ntc(r->t_b) : INT32_MAX;
     m->t_fe = powered ? meas_ntc(r->t_fe) : INT32_MAX;

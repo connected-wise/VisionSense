@@ -6,7 +6,7 @@ Wants=sys-subsystem-net-devices-sens0.device
 Before=rk1-time-ready.service
 
 [Service]
-ExecStart=/usr/sbin/ts2phc -f /etc/linuxptp/ts2phc-rk1.conf
+ExecStart=/usr/lib/rk1/rk1-ts2phc -f /etc/linuxptp/ts2phc-rk1.conf
 Restart=on-failure
 RestartSec=2
 

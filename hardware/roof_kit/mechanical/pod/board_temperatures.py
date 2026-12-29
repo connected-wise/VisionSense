@@ -38,7 +38,7 @@ B = {
     'rk-cam4': dict(o=(115.496, 39.162), box=(0, 75, 0, 60), cu=.035 * 4, cover=.6, t=1.6, top=67.31, bot=65.71, h=(H_AIR, 12.0), sink=('air', 'shelf'),
                     kit=lambda x, y: (27.3 - y, 181 - x), regions=[]),       # position A. Position B: x = 126 - xb, y = -83 + yb
     'rk-pwr': dict(o=(100, 60), box=(0, 160, 0, 90), cu=.07 * 4, cover=.7, t=1.6, top=53.60, bot=52.00, h=(H_AIR, 10.0), sink=('air', 'floor'),
-                   kit=lambda x, y: (-60 - y, 45 - x),
+                   kit=lambda x, y: (-60 - y, 37 - x),
                    regions=[('B', 50, 110, 5, 85, 20.0, METAL['floor']), ('B', 110, 146, 38, 62, 20.0, METAL['floor'])]),      # 2 mm of air above the raised floor
     'rk-nav': dict(o=(100, 60), box=(0, 60, 0, 60), cu=.035 * 2 + .0152 * 2, cover=.6, t=1.6, top=198.0, bot=196.4, h=(5.0, 8.0), sink=('air', 'air'),
                    kit=lambda x, y: (33 - y, 30 - x), regions=[], posts=[(4, 4), (56, 4), (4, 56), (56, 56)], g_post=.15)}      # A  W/K per standoff to the lidar plate
@@ -60,7 +60,7 @@ def phase(p_bus, vin):
 def losses(module='T5000', vin=13.5):
     """Losses per part: watt, footprint mm x mm, resistance from the hot spot to the copper below K/W, free surface cm2. Resistances are A, unless noted."""
     t5 = module == 'T5000'
-    p = phase(265.0 if t5 else 223.0, vin)          # W on the main bus, analysis/results/power.json, worst case
+    p = phase(265.0 if t5 else 223.0, vin)          # W on the main bus, worst case. A little above the 256 / 214 W of analysis/results/power.json
     i2 = p['i_in'] ** 2
     fet = 3.0
     d = {'rk-car': {

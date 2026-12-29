@@ -1,489 +1,348 @@
 # Compliance and safety
 
-This document says what RK1 may be used for, what can go wrong, which rules apply in each market, and what must be tested before a
-kit is shipped. It is a plan. RK1 has not been built. No test in this document has been run and no approval has been applied for.
-
-Numbers without a link come from [spec/spec.yaml](../spec/spec.yaml) or are calculated here from it.
-
-**How to read the sources**
+**This is a plan. No pod exists, no test here has been run and no approval has been asked for.** It is not legal advice.
 
 | Mark | Meaning |
 |---|---|
-| (E) | Search excerpt only. We could not open the linked page from our work environment. Read the full text before you rely on it |
-| (K) | Background knowledge, no source read |
-| (C) | Calculated here or by a script in this folder |
-| (choice) | Our own engineering choice, not taken from a rule |
+| excerpt | Read in a search result. The page itself was not opened |
+| knowledge | From memory, no source read |
+| calculated | From a script of this repository or a short sum here |
+| our choice | Our own rule, not taken from a law or standard |
 
-Every web source below is marked (E). Nobody has read the full legal texts yet. This document is not legal advice. Section 9 lists what a
-lawyer, a test lab or an approval authority must decide.
+Values without a mark come from [spec.yaml](../spec/spec.yaml) or the linked document. More sources are in the [register](source-register.csv).
 
-"Maker" means the company that sells RK1. "Test operator" means the customer that drives a car with it.
+## 1. Who is responsible for what
 
-## 1. Intended use and limits
-
-### 1.1 Intended use
-
-RK1 records and processes sensor data on a car driven by a trained test driver. It is for professional teams that develop and test
-perception, mapping, localisation and planning software.
-
-| Condition | Limit |
-|---|---|
-| Users | Companies, universities and test fleets with a written test procedure. Not for sale to private drivers |
-| Vehicle | Car, SUV or van up to 3.5 t with crossbars rated for at least 65 kg and a roof limit that covers bars, kit and cables |
-| Driver | A trained driver holds the controls and watches the road at all times |
-| Speed | 130 km/h maximum, or the lower limit of the car or crossbar maker |
-| Ambient | -25 to +50 C in use, -40 to +70 C in storage |
-| Vehicle supply | 12 V system, negative ground, 9 to 16 V |
-| Vehicle data | Vehicle CAN is read only |
-
-### 1.2 Foreseeable misuse
-
-| Misuse | Why people will do it | What we do about it |
-|---|---|---|
-| Letting software drive the car on the kit's data without a proper drive-by-wire system and safety case | The computer is powerful enough to run driving software | No output to the car's controls. Vehicle CAN cannot transmit in the shipped hardware. Warning in the user guide and on first login |
-| Treating the cabin stop button as an emergency stop for the car | It looks like one | Label it "data stop". No red mushroom button on a yellow ground. See section 8 |
-| Driver watches the live view | The cabin network makes this easy | Live view needs a second person or a parked car. No screen is supplied for the driver |
-| Fitting the kit on weak, short or worn bars, or on a car with a low roof limit | The car already has bars | Vehicle check sheet in the [installation guide](installation-guide.md) |
-| Driving into a garage, car wash or drive-through | The driver forgets the extra height | Height label in the driver's view, value measured at installation |
-| Driving above 130 km/h or off road | Test plans may ask for it | Limit on the label and in the guide. Speed log in the recording |
-| Running the kit from a cigarette-lighter socket | Quick demo | Sockets are commonly limited to [120 W](https://www.mazda.ca/en/digital-owners-manual/2024/mx-5/contents/67150100.html) (E). The kit needs up to 280 W. No such cable is supplied |
-| Using the kit on a tripod, building or drone with the radars on | Easy way to test at a desk or a junction | US rules allow these radars as [vehicle radar](https://www.law.cornell.edu/cfr/text/47/95.3331) and in airport air-operations areas only (E). Bench mode must keep the radars off |
-| Putting a cover, film or second window over the lidar | Protection or styling | Forbidden in the guide. It can change the laser safety evidence |
-| Lifting the kit by the skin, lidar or antennas | They are the parts you can reach | Marked lift points, two people at least |
-| Moving the kit to another car without repeating the checks | Fleets share equipment | The check sheet belongs to the pair of kit and car, not to the kit |
-
-### 1.3 What RK1 is not
-
-- **No safety-rated stop.** The cabin stop loop removes a "motion permitted" signal and marks the recording. It does not stop the car.
-- **No vehicle control.** RK1 does not steer, brake or accelerate. It has no connection that can do so.
-- **No driver assistance function.** It gives no warning that a driver may rely on.
-- **No functional safety rating.** We make no ASIL, ISO 26262, ISO 21448 (SOTIF) or UL 4600 claim, for the kit or any part of it.
-  Distributor guidance steers in-vehicle production use to NVIDIA's DRIVE products instead of
-  [Jetson](https://www.macnica.co.jp/en/business/semiconductor/articles/nvidia/145407/) (E, older text, not specific to this module).
-- **Not for unattended driving.** Driving without a person at the controls is outside the intended use.
-- **Not type-approved, not certified.** See section 3.
-
-The words "developer kit" do not protect the maker. In September 2026 NHTSA opened defect investigation
-[PE26007](https://static.nhtsa.gov/odi/inv/2026/INOA-PE26007-17274.pdf) (E) into an aftermarket driving device and its open software. The
-agency also looks at [versions changed by third parties](https://electrek.co/2026/09/24/comma-ai-openpilot-nhtsa-investigation-crashes/) (E).
-No defect finding was reported in our searches up to 23 December 2026.
-
-## 2. Hazard analysis
-
-### 2.1 Scale
-
-| Level | Meaning |
-|---|---|
-| S3 | Death or serious injury is possible |
-| S2 | Injury that needs treatment, or loss of the vehicle |
-| S1 | Slight injury or property damage |
-| S0 | Loss of data or time only |
-
-We give severity only. There is no field data from which to state a probability. "Evidence needed" points to the test IDs in section 5.
-Except where a script is named, none of the evidence exists yet.
-
-A design measure is an intention, not a finished feature. "(proposed)" marks a measure that is asked for here and is not yet in
-spec.yaml or in a design document. Section 6 shows the state of each security measure.
-
-### 2.2 Hazard table
-
-| ID | Hazard | Cause | Effect | Severity | Design measure | Remaining measure | Evidence needed |
-|---|---|---|---|---|---|---|---|
-| H1 | Kit leaves the roof | Wrong or loose fixings, weak bars, bar slips on the car, crash, fatigue, excess speed | Strikes people or another vehicle. 30 kg at 130 km/h carries about 19.6 kJ (C) | S3 | Eight M8 T-bolts on two bars, strength factor 3 on yield at the spec loads, separate steel tether, mass limit 30 kg, security nuts (proposed) | Vehicle check sheet, torque wrench, paint marks, re-torque interval, 130 km/h limit. The tether protects against a failed kit fixing. It does not hold a crossbar that comes off the car unless it has its own anchor | T01 to T08, strength calculation in the [mechanical design](../mechanical/DESIGN.md) |
-| H2 | Vehicle too high | Kit adds 390 mm above the bar tops. Driver forgets | Collision with a garage, bridge or barrier. Kit torn off | S3 | Low body, 155 mm. Only the mast and lidar are higher. White colour | Measure after fitting, height label in the driver's view, route check | Height record for each car, see 2.3 |
-| H3 | Electrical fire | Chafed battery cable, short, loose terminal, water in a connector, failed input parts | Fire in the engine bay, cabin or roof | S3 | 40 A fuse at the battery, current limit on every output, cable sized above the fuse rating, sealed connectors, over-temperature switch-off | Fuse within 175 mm of the battery, edge protection, clips, fuse fitted last, no unfused splice. The T5000 kit draws up to 33 A at 9.5 V with cable loss, 83 percent of the fuse rating (C, [power analysis](../analysis/power.py)). This is above the 80 percent guide in that analysis, so fuse and holder temperature must be measured | T30 to T33, cable temperature test at fuse rating |
-| H4 | Load dump and other supply faults | Battery disconnected while the alternator charges, jump start, reversed cable | Input parts fail short and overheat. Kit stops | S2 | Input rated for ISO 16750-2 Test A, [79 to 101 V](https://www.vishay.com/docs/49748/49748.pdf) (E), 26 V jump start and -14 V reverse. Suppressor must stand off more than 101 V or it conducts the whole pulse | Never disconnect the car battery with the engine running | T30, T31, simulation in the [RK-PWR document](../electronics/rk-pwr/DESIGN.md) |
-| H5 | Flat vehicle battery | Kit left on with the engine off, supervisor fault, old battery | Car does not start. Stranded in an unsafe place | S1 | Standby below 5 mA, low-battery shutdown, ignition sense | Cabin switch off at the end of each drive. Pull the fuse for long parking | T34, see 2.4 |
-| H6 | Laser light | Lidar window damaged, lidar modified, rotation safeguard defeated, close viewing | Eye injury | S2 | Finished Class 1 product used unmodified. OS1 datasheets state [Class 1 to IEC/EN 60825-1:2014, 865 nm](https://autonomoustuff.com/-/media/Images/Hexagon/Hexagon-Core/autonomousstuff/pdf/ouster-os1-rev7-datasheet.ashx) (E, REV7). No extra window | Do not run a damaged lidar. The maker's manual advises against [looking into the window at close range](https://www.manualslib.com/manual/3021020/Ouster-Os1.html) (E) | T50, laser report from the lidar maker for the revision shipped |
-| H7 | Radio emissions | Five radars close to people, unapproved radio change, electrical noise from the kit | Exposure, interference with car radio, keyless entry, tyre sensors or emergency call | S2 | Finished approved radars only. Default kit has no cellular, Wi-Fi or Bluetooth transmitter. Metal box, filtered inputs | Keep 20 cm from an active radar, as the maker's [integration guide](https://manuals.plus/smartmicro/umrr9d98-moving-platform-manual) for a sister model asks (E). Radars off in bench mode. Function check of the car after fitting | T40 to T46 |
-| H8 | Hot surfaces | Heat sink fins near module temperature, sun, fan failure | Burn when touched. At 50 C with sun the skin is calculated at about 62 C, or 77 C when aged or dirty (C, [thermal analysis](../analysis/thermal.py)) | S2 | Fins inside a duct under the skin, over-temperature shutdown, white skin | Hot-surface label. Wait 30 minutes after switch-off (choice, to be confirmed) | T51 |
-| H9 | Driver distraction | Live view, alarms, fault finding while driving | Crash | S3 | No driver display supplied. Few lights and one tone. Kit starts and records without operator input | Second person operates the kit. Use NHTSA's [distraction guidelines](https://www.nhtsa.gov/document/visual-manual-nhtsa-driver-distraction-guidelines-vehicle-electronic-devices-0) as the reference for anything the driver can see (E) | Review of every in-drive screen and tone, T61 |
-| H10 | Wrong or late perception data | Blind ring round the car, dirt, rain on a radar face, shifted calibration, lost time sync, dropped frames, model error, radar interference | Customer software acts on false data. Crash if it is used for control | S3 | One time base, time stamps, health flags, stale-data marking, coverage gaps published | Trained driver in control. Calibration check after each fitting. Customer safety case. Blind zones in the user guide, see 2.6 | T60, T62, coverage script `analysis/coverage.py` |
-| H11 | Cyber access | Open network service, default password, stolen kit, malicious update | False data, stolen recordings, entry to the customer's network | S2, S3 if used for control | Vehicle CAN cannot transmit, no radio in the default kit. Signed updates, closed services and an encrypted disk (proposed) | Baseline in section 6. Isolate the cabin network | T63 |
-| H12 | Water ingress | Damaged seal, blocked vent, pressure washer, connector left open, water following the cable into the car | Short, corrosion, fogged windows, wet cabin | S2 | IP67 box, vent membrane, drip loops, sealed connectors, wet zone kept apart from the electronics | Caps on open connectors, no car wash with the kit fitted, seals replaced at service | T20 to T23 |
-| H13 | Theft and tampering | Valuable kit in plain sight, common tools | Loss of kit and recordings. Loosened fixings may go unnoticed | S1, S3 if fixings are left loose | Security nuts, lockable bars, encrypted disk, serial numbers inside (all proposed) | Remove the kit overnight or park indoors. Check fixings before each drive | T63, tool-access check |
-| H14 | Lifting injury | 25 to 30 kg, 1.1 m wide, lifted to roof height | Back or shoulder injury, dropped kit | S2 | Mass limit 30 kg. Marked lift points and feet that stand alone on the bars (proposed) | Hoist or four people preferred, two at least, stable platforms, see 2.5 | Lift trial with two fitters |
-| H15 | Kit defeats a safety feature of the car | Cable in an airbag path, sunroof blocked, stop lamp or mirror view hidden, vehicle aerial shaded | Airbag injures, other drivers miss the stop lamp, emergency call fails | S3 | Kit stays inside the roof outline, no forward red or flashing lights, no drilling | Tailgate cable route preferred, check of third stop lamp and vehicle aerials in the vehicle check sheet | Check sheet for each car model |
-| H16 | Changed vehicle behaviour | Mass high on the roof, drag, side wind | Longer stops, more body roll | S2 | 30 kg limit, compute box low on the bars | Load inside the car maker's limits, first drive at low speed, lower speed in wind | T08, lane-change part of T01 |
-| H17 | Loss of privacy | Seven cameras record faces and number plates | Harm to third parties, legal claims | S1 | Encrypted disk and no upload by default (proposed) | Test operator's privacy notice and retention rule | Data protection assessment by the test operator |
-
-### 2.3 Vehicle height
-
-The kit's highest point is 390 mm above the crossbar top.
-
-| | Low car | Reference SUV | High-roof van |
-|---|---|---|---|
-| Roof skin above ground | 1,450 mm | 1,680 mm | 2,700 mm |
-| Crossbar top above the roof (assumed the same) | 85 mm | 85 mm | 85 mm |
-| Kit above the crossbar top | 390 mm | 390 mm | 390 mm |
-| **Total height** (C) | **1,925 mm** | **2,155 mm** | **3,175 mm** |
-
-- US building codes based on the International Building Code ask for a clear height of at least
-  [7 ft (2,134 mm)](https://regulations.justia.com/states/massachusetts/780-cmr/chapter-4/section-406/subsection-406-2) in parking garages (E).
-  The reference SUV with RK1 is 21 mm higher than that. It does not fit every legal garage.
-- In Great Britain a vehicle with a travelling height above 3 m needs a
-  [height notice in the cab](https://www.legislation.gov.uk/uksi/1986/1078/regulation/10) (E). The high-roof van needs one.
-- The example with 85 mm bars is not valid for every car. The fitter measures the real height.
-
-### 2.4 Battery drain
-
-From [analysis/power.py](../analysis/power.py). It assumes a 60 Ah battery at 12 V of which 20 percent, 12 Ah, may be used with the
-engine off (C).
-
-| State | Time until 12 Ah are used |
-|---|---|
-| Kit in standby at the 5 mA design limit | 100 days |
-| Same, plus an assumed 30 mA for the parked car itself | 14 days |
-| Supervisor and cabin unit left on at 2 W | 2.6 days |
-| T4000 kit, worst case load, 235 W | 36 minutes |
-| T5000 kit, worst case load, 280 W | 30 minutes |
-
-The kit must therefore reach true standby after switch-off, and the cabin unit must go to sleep with it. T34 checks both. The user guide
-tells the user not to run the kit for more than a few minutes with the engine off.
-
-### 2.5 Lifting
-
-The NIOSH lifting equation starts from a [23 kg load](https://cdc.gov/niosh/ergonomics/about/RNLE.html) under ideal conditions (E). Its
-[tables](https://stacks.cdc.gov/view/cdc/110725/cdc_110725_DS1.pdf) give a limit of zero for hands above 175 cm (E). The bar top of the
-reference SUV is at 176.5 cm. A person standing on the ground is therefore outside the method.
-
-Screening result for hands at 136.5 cm, which means standing on a 40 cm platform, with a 50 cm reach, 61 cm of lift and good handles (C):
-recommended limit 8.4 kg per person.
-
-| People | 25 kg kit: load each, index | 30 kg kit: load each, index |
-|---|---|---|
-| 2 | 12.5 kg, 1.5 | 15 kg, 1.8 |
-| 3 | 8.3 kg, 1.0 | 10 kg, 1.2 |
-| 4 | 6.3 kg, 0.7 | 7.5 kg, 0.9 |
-
-An index above 1 means higher risk. The equation is made for one person, so this is a guide only. Result: two people are the minimum for
-an occasional fitting. For regular work use a hoist, a lift table or four people. The mechanical design needs marked lift points and
-handles that suit this.
-
-### 2.6 Known gaps in sensing
-
-From [analysis/results/coverage.json](../analysis/results/coverage.json) for the reference SUV, flat ground, no option fitted (C). The
-[analysis](../analysis/README.md) is the master if these values change.
-
-| Sensor | First ground seen ahead of the front bumper | Behind the rear bumper | Beside the car |
-|---|---|---|---|
-| Lidar | 2.9 m | 3.5 m | 4.3 m |
-| Cameras | 1.95 m | 6.9 m | 0.8 m |
-| Radars | 8.55 m | 9.0 m | 10.45 m |
-
-About 23 m2 of ground within 5 m of the car is seen by no sensor. A child, a kerb or an animal next to the car can be invisible to the
-kit. The user guide must show this area as a drawing.
-
-## 3. Regulatory plan
-
-### 3.1 Who carries which duty
-
-| Topic | Maker of RK1 | Fitter | Test operator |
-|---|---|---|---|
-| Safe product, defects, recall | Yes | Reports faults | Reports faults |
-| Not disabling required vehicle safety equipment | Gives instructions | Yes, if it is a repair or other listed business | Good practice in any case |
-| Emissions and radio papers | Yes | Keeps labels | Does not change radios |
-| Road test permit, insurance, driver training, crash reports | Supports with documents | No | Yes |
-| Personal data in recordings | Provides technical means | No | Yes |
-
-Commercial rule (choice): the maker does not fit kits to cars and does not sell cars with kits fitted until counsel has cleared it. Two
-reasons follow in the table for the USA.
-
-### 3.2 Items checked again on 23 December 2026
-
-| Item | What we found | Check again |
-|---|---|---|
-| Connected Vehicle Security Act, H.R. 8730 | House agreed to the final text [405 to 7 on 17 December](https://www.fleetowner.com/news/regulations/news/55426004/connected-vehicle-security-act-passes-what-fleets-need-to-know) (E). Enrolled text is dated [22 December](https://www.govinfo.gov/app/details/BILLS-119hr8730enr) (E). A news report said the President might sign it [on Monday 21 December](https://thenextweb.com/news/us-ban-chinese-cars-connected-vehicle-security-act-congress) (E). **We found no reliable report that it was signed.** One aggregator page called it signed, but other sources contradict it | Before any order for radios or cameras, and again after 4 January 2027. The President normally has ten days, not counting Sundays, after he receives a bill (K) |
-| NHTSA Standing General Order 2021-01 | Third Amended Order in force since [16 June 2025](https://www.nhtsa.gov/sites/nhtsa.gov/files/2025-04/third-amended-SGO-2021-01_2025.pdf) (E). Its text says the duty lasts three years after issuance, which points to April 2028. A [California bill analysis](https://calmatters.digitaldemocracy.org/bills/ca_202520260sb572) says June 2028 (E). NHTSA says it is [writing a rule](https://www.federalregister.gov/documents/2026/07/31/2026-15483/av-framework-updates-and-request-for-comments-on-interim-guidance) to make the reporting permanent (E) | Each quarter |
-| BIS connected vehicle rule | In effect since [17 March 2025](https://www.gibsondunn.com/bis-connected-vehicles-rule-effective-as-of-march-17-2025/) (E). Software ban from model year 2027. Hardware ban from model year 2030, or [1 January 2029 for units with no model year](https://nhimg.org/us-connected-vehicles-icts-rule-guide) (E). On 18 June 2026 BIS [narrowed General Authorization 1 to testing](https://www.afslaw.com/perspectives/national-security-counsel/bis-updates-connected-vehicle-rule-authorizations-amended) and opened an [approved supplier registry](https://www.bis.gov/media/documents/general-authorization-3-dtd-20260618-final.pdf) (E). We found no proposal that adds lidar or radar | Each quarter |
-| Lidar ban for commercial buyers | The SAFE LiDAR Act, [H.R. 6576](https://www.congress.gov/bill/119th-congress/house-bill/6576), was still in committee in our sources (E). A similar [amendment](https://rules.house.gov/bill/119/hr-8800) was offered to the 2027 defence bill (E). We could not confirm whether it is in the final bill or whether that bill is law | January 2027 |
-| NHTSA case PE26007 | Preliminary evaluation, [opened 21 September 2026](https://static.nhtsa.gov/odi/inv/2026/INOA-PE26007-17274.pdf) (E). No later news found | Each month |
-
-### 3.3 United States
-
-| Topic | Status for RK1 | Evidence needed | Who does it | Cost and time, where sourced |
+| Topic | Maker | Installer | Driver | Operator (runs the tests) |
 |---|---|---|---|---|
-| Vehicle Safety Act, defects | NHTSA letters say makers of aftermarket equipment must [notify and remedy safety defects](https://www.nhtsa.gov/interpretations/08-000233as) (E). Plan on this duty from the first sale | Serial number records, customer list, complaint log, defect decision procedure, 49 CFR [Part 573](https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-573) report template | Maker, counsel | No source |
-| FMVSS and the make-inoperative rule | No FMVSS for roof carriers was found. [49 U.S.C. 30122](https://www.nhtsa.gov/interpretations/08-000233as) forbids makers, dealers, rental companies and repair businesses to disable required safety equipment. The owner is not on that list (E). In a 2025 proposal NHTSA [took no position](https://www.federalregister.gov/documents/2025/01/15/2024-30854/ads-equipped-vehicle-safety-transparency-and-evaluation-program) on how this applies to automated driving add-ons (E) | Check of each fitted car model against FMVSS 103, 104, 108, 111, 201, 205, 214 and 226 (K for the list). Lamps matter most: added equipment must not [hide, mask or imitate required lamps](https://www.nhtsa.gov/interpretations/ncc-231121-001-autoliv-veoneer-spotlight-interpretation-1) (E) | Maker writes the check. Fitter does it. Counsel confirms | A NHTSA letter cites up to $22,329 for each violation (E). Read the present figure in 49 CFR 578.6 |
-| NHTSA Standing General Order | Applies to [named companies that are served with it](https://public-inspection.federalregister.gov/2026-10363.pdf) (E). We found no statement on a sensor kit without driving software. A customer that runs its own automated driving system may be a reporting entity. Reports of serious crashes are due [within five days](https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting) (E) | Written view from counsel on the maker's position. Contract clause that crashes with a fitted kit are reported to the maker within one day (choice) | Counsel, test operator | No source |
-| State test permits | California needs a testing permit before an autonomous vehicle is tested on public roads. The definition can include [a party that installs the technology](https://www.dmv.ca.gov/portal/uploads/2021/03/AVB_Program_Tester_Brochure.pdf) (E). New rules were adopted on [28 April 2026](https://www.dmv.ca.gov/portal/news-and-media/new-autonomous-vehicle-regulations-strengthen-oversight-and-enforcement-authorize-trucks-and-transit/) (E). Texas needs [authorisation for commercial automated vehicles](https://www.txdmv.gov/AVprogram) that carry goods or passengers, enforced from 28 May 2026 (E). Results for Arizona, Nevada, Florida, Michigan and New York [conflict with each other](https://www.recordinglaw.com/us-laws/self-driving-car-laws/) (E) | Permit, insurance, driver training record. Plain data recording with a human driver may need no permit. The state decides | Test operator, with its own counsel | California, from papers of 2017 to 2021: $3,600 for 10 vehicles and 20 drivers, two years, $5,000,000 insurance or bond (E). The 2026 fee was not found |
-| FCC Part 15 Subpart B | Digital devices used [only in a vehicle](https://www.law.cornell.edu/cfr/text/47/15.103) are exempt from the technical limits (E). RK1 also runs on a bench, so we do not use the exemption. Plan: Supplier's Declaration of Conformity, Class B target, Class A as fallback | Test report, declaration, US responsible party, user text | Maker, accredited lab | [$1,500 to $3,500, 1 to 4 weeks](https://www.celectronics.com/Resources/EMC-Testing-Cost-Guide) for a simple device (E). RK1 is not a simple device |
-| FCC Part 95 Subpart M, radars | Vehicle radar at 76 to 81 GHz needs certification, not an individual licence. Limits: [50 dBm average and 55 dBm peak](https://www.law.cornell.edu/cfr/text/47/95.3367) EIRP in 1 MHz (E). DRVEGRD 171 is certified as [W34UMRRA4AB-A](https://fccid.io/W34UMRRA4AB-A), but not as a module (E). DRVEGRD 169 is certified as [W34UMRR9FA9](https://manuals.plus/smartmicro/drvegrd-169-umrr-9f-multi-mode-corner-radar-manual). We found no module approval for it (E). Sister model 152 has a [module approval for OEM integrators](https://fccid.io/W34UMRR9D98) (E) | Letter from smartmicro that allows five radars in one kit at roof height, FCC IDs visible or repeated on the kit, measurements with all radars on | Maker, smartmicro, a certification body | No source |
-| FDA laser products | A maker that builds a certified laser product into its own product without change can be treated as a [distributor with record duties only](https://www.law.cornell.edu/cfr/text/21/1002.1) (E). A consultant says [eight conditions](https://www.advolocorp.com/en/us-compliance/fda-laser-product-registration/) must all be met and otherwise a product report on Form FDA 3632 is due before sale (E). FDA has a [product code for lidar](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD_rh/classification.cfm?PCD=RFC) (E) | Lidar accession number and class report from Ouster for the shipped revision, proof that nothing was changed, distribution records | Maker, laser safety consultant | No source |
-| BIS connected vehicle rule | Lidar, radar, video and GNSS are [outside the connectivity definition](https://www.sidley.com/en/insights/newsupdates/2025/01/us-department-of-commerce-finalizes-connected-vehicles-supply-chain-restrictions) (E). Aftermarket devices that directly provide connectivity [are covered](https://www.mayerbrown.com/en/insights/publications/2025/01/us-commerce-department-finalizes-rule-on-connected-vehicles-with-supply-chain-links-to-china-and-russia) (E). The default RK1 has no such radio. Fitting an automated driving system into a car can make the fitter a [connected vehicle manufacturer](https://www.law.cornell.edu/cfr/text/15/791.301) (E) | Origin list for every radio and every software part, supplier declarations. A separate file for any version with a modem | Maker, trade counsel | No source |
-| H.R. 8730 | Not in force as far as we can tell, see 3.2. If signed: vehicles and software from 1 January 2027, connectivity hardware [from 1 January 2030](https://www.fleetowner.com/news/regulations/news/55426004/connected-vehicle-security-act-passes-what-fleets-need-to-know) (E). A Senate summary gives a minimum penalty of [$1.5 million or five times the value of the deal](https://www.slotkin.senate.gov/wp-content/uploads/2026/12/CVSA_Summary_Final.pdf), whichever is higher (E). Covers China, Russia, Iran and North Korea. The bill defines an automated driving system as [hardware and software that together](https://www.congress.gov/bill/119th-congress/house-bill/8730/text) can drive the car (E). The hardware definition speaks of radio above 450 MHz. We could not confirm whether the final text excludes radar as the BIS rule does. There is a [testing exception with conditions](https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/xhtml/BILLS-119hr8730eh.html) (E, House text) | Counsel's reading of the enrolled text on radar, kits and testing | Trade counsel | No source |
-| Export classification | NVIDIA lists Jetson modules as [ECCN 5A992.c](https://developer.nvidia.com/embedded/faq) (E). Lidar entries are [6A008.j and 6A998](https://www.bis.gov/regulations/ear/774) (E). Ordinary time-of-flight lidar is probably outside 6A008.j, but the maker must say so. The complete kit needs its own classification | Letters from Ouster, smartmicro, the GNSS maker, the IMU maker and the camera maker. Classification memo. Customer and destination screening | Maker, export counsel | No source |
-| Lithium battery transport | Not applicable while the kit has no lithium battery. Check that no coin cell is fitted on RK-CAR | Parts list check | Maker | UN 38.3 would cost [$2,000 to $10,000](https://pacific-battery.com/blog/un-38-3-testing-cost/) (E) |
+| Safe product, defects, recall, serial numbers | **yes** | reports faults | reports | reports |
+| Papers for EMC, radio, laser, cyber security | **yes** | keeps labels | - | changes no sensor |
+| Car fits: roof limit, bars, battery, height | gives limits and check sheet | **checks, signs** | - | keeps the sheet of each car |
+| Meter checks, section 5 | writes them | **polarity at the first plug on each car, housing to car at each fitting** | - | sees that they are done and written down |
+| Levers, sling, plug, lamps, height label | writes the list | shows it | **checks before each drive** | trains the driver |
+| Control of the car | - | - | **always** | second person works the kit |
+| Drive-by-wire and its safety case | says what the pod does not do | - | - | **yes** |
+| Permit, insurance, crash reports, personal data | gives papers | - | - | **yes** |
 
-### 3.4 European Union and United Kingdom
+Our choice: the maker does not fit pods to cars and sells no cars with pods until a lawyer has cleared it (section 10).
 
-| Topic | Status for RK1 | Evidence needed | Who does it | Cost and time, where sourced |
-|---|---|---|---|---|
-| UN R10, vehicle EMC | Aftermarket parts [with no immunity-related function](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A42022X2263) need no type approval. The maker must declare that the emission limits of paragraphs 6.5 to 6.9 are met (E, paragraph 3.2.9). We believe the default kit fits this case because it cannot act on the car. A technical service must confirm it. We could not check whether revision 7 changes the text. Many buyers still ask for an E-mark | Emission report to R10, declaration, written opinion. Immunity tests are planned anyway | Maker, technical service | Tests [from about $3,500](https://testups.eu/ece-r10/) (E). Authority fee [EUR 1,500 to 2,000](https://www.gzsa.com/services/emc-certification/regulation-no-10-electromagnetic-compatibility.html) (E). [8 to 12 weeks](https://instacertify.com/certification/emea/e-mark) for an E-mark (E) |
-| Radio Equipment Directive and CE mark | The kit contains radars and GNSS receivers, so RED applies in place of the EMC Directive (K). Radar standards: [EN 302 264](https://standards.globalspec.com/std/10215588/en-302-264) for 77 to 81 GHz (E) and EN 301 091-1 for 76 to 77 GHz (K). CEPT limits the [77 to 81 GHz band](https://docdb.cept.org/download/1695) to -3 dBm/MHz mean e.i.r.p. for short-range vehicle radar on a no-interference basis (E). This is stricter than the FCC limit | smartmicro's EU declarations for both radars, combined test with all radios on, technical file, EU declaration, EU importer or representative | Maker, lab, notified body if a harmonised standard is not fully used | Multi-market EMC package [$10,000 to $20,000](https://www.celectronics.com/Resources/EMC-Testing-Cost-Guide) (E) |
-| RED cyber security, EN 18031 | In force for internet-connected radio equipment [from 1 August 2025 to 10 December 2027](https://declarable.io/guides/cra-and-red-side-by-side) (E). Assume that RK1 is in scope because it can reach the internet through the cabin network | EN 18031-1 and -2 assessment, evidence from section 6 | Maker, lab | No source |
-| Cyber Resilience Act | Reporting of exploited weaknesses has applied since [11 September 2026](https://www.kirkland.com/publications/kirkland-alert/2026/09/the-eu-cyber-resilience-act) (E). All other duties apply from 11 December 2027. Parts made [only for type-approved vehicles](https://www.lexology.com/library/detail.aspx?g=c53e3ad8-4863-4761-a8cd-1ff1856e3830) are excluded (E). RK1 also works on a bench, so assume it is in scope | Software parts list, weakness handling, support period, report channel, risk assessment | Maker | No source |
-| New Product Liability Directive | Applies to products placed on the market after [9 December 2026](https://www.sidley.com/en/insights/newsupdates/2026/10/revised-eu-product-liability-directive) (E). Software counts as a product. Several member states [missed the deadline](https://www.faegredrinker.com/en/insights/publications/2026/12/transposing-the-eu-new-product-liability-directive-a-member-state-progress-report-december-2026-update) (E) | Design file, risk file, test records, insurance | Maker, insurer, counsel | No source |
-| Roof load | We found no EU type-approval rule for roof carriers. We did not find a clear answer in [Regulation 2018/858](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex:32018R0858) (E). [ISO 11154:2023 with Amendment 1:2025](https://standards.iteh.ai/catalog/standards/iso/56a93902-c588-4d1a-a3c2-00a38febda4d/iso-11154-2023) is the test basis (E). The car maker's roof limit counts in every country. Germany also limits [load that projects forward](https://www.gesetze-im-internet.de/stvo_2013/__22.html) (E). RK1 stays behind the windscreen top edge on the reference car | ISO 11154 tests, City Crash test, load label, check sheet | Maker, TUV type lab | No source |
-| Great Britain, product marks | Radio equipment may carry [CE or UKCA](https://www.gov.uk/government/publications/radio-equipment-regulations-2017/radio-equipment-regulations-2017-great-britain) (E) | Same technical file, UK contact address | Maker | No source |
-| Great Britain, trials | Trials with a safety driver need [no permit or bond](https://www.gov.uk/government/publications/trialling-automated-vehicle-technologies-in-public/code-of-practice-automated-vehicle-trialling) if they follow UK law. A safety case is expected (E) | Safety case, insurance, driver training | Test operator | No source |
-| Germany, trials | Testing automated functions on public roads needs a [KBA test permit](https://www.kba.de/EN/Themen_en/Typgenehmigung_en/Autonomes_automatisiertes_Fahren_en/Erprobungsgenehmigung_en/erprobungsgenehmigung_node_en.html) (E). Other EU countries have their own rules. We did not research them | Permit, supervision plan | Test operator | No source |
-| Personal data | Companies that drive camera cars in Germany publish notices, mark their cars and [assess data protection risk](https://www.capgemini.com/de-de/test-vehicle-privacy-information/) (E). Follow that practice under the GDPR | Legal basis, notice on the car, retention time, deletion process | Test operator | No source |
-| RoHS, REACH, WEEE | Vehicles are outside RoHS. Equipment that [also works outside a vehicle](https://www.imds-professional.com/en/correct-implementation-of-the-eu-rohs-directive/) is inside (E). Build to RoHS and REACH | Supplier declarations, WEEE registration | Maker | No source |
+## 2. What the pod does and does not do
 
-### 3.5 Turkey
+The pod records and computes sensor data. It is for professional teams with a trained driver who holds the controls.
 
-| Topic | Status for RK1 | Evidence needed | Who does it |
-|---|---|---|---|
-| Radio equipment | The [Radio Equipment Regulation](https://www.resmigazete.gov.tr/eskiler/2020/11/20201105-6.htm) of 5 November 2020 follows Directive 2014/53/EU. BTK enforces it (E). BTK's list of licence-exempt devices has rows for [76 to 77 and 77 to 81 GHz](https://www.btk.gov.tr/uploads/pages/frekans-tahsisinden-muaf-telsiz-cihaz-sistemleri-olcutler-633d4ca68c0b1.pdf) that point to European standards (E, table badly readable). BTK published a [draft new text](https://www.btk.gov.tr/s3/web-btk-site/7708c26c-5161-4919-8b3d-daa31d4ac8fb/2026/05/1148cf1d-e114-4d99-af80-f2c933ec5ea1.docx) in 2026 (E, status not known) | EU technical file and CE mark, Turkish user guide, importer | Maker, importer |
-| Fitting to the roof | News reports of [30 July 2026](https://www.trthaber.com/haber/gundem/port-bagajlara-ceza-donemi-sona-erdi-952625.html) say that removable roof boxes, tents and carriers no longer count as a technical modification and need no entry in the registration paper (E). We did not see the circular. It names boxes, tents and carriers, not sensor kits | Written answer from the authority or a local lawyer | Importer, test operator |
-| Height | The [traffic regulation](https://www.mevzuat.gov.tr/mevzuatmetin/yonetmelik/7.5.8182.pdf) sets 4.00 m (E). A [2022 text](https://www.aso.org.tr/uploads/1/ui/50-06_22_22-94095201391.pdf) shows 3.00 m for cars (E, status not known). The reference SUV with RK1 is 2.16 m | Height record | Fitter |
-| Automated driving tests | A type-approval rule for [fully autonomous vehicles](https://www.morogluarseven.com/tr/insights/yayinlar/makaleler/turkiyede-otonom-araclar-icin-ilk-yasal-duzenlemeler-yayimlandi/) exists (E). A [draft law of February 2026](https://t24.com.tr/gundem/otonom-araclara-izin-denetim-ve-ceza-donemi-basliyor,1297309) would add a permit for tests on open roads (E). We found no sign that it was passed | Local counsel before any test of automated functions | Test operator |
+- **It does not steer, brake or accelerate.** It has no connection to the CAN bus of the car. The CAN pair in its cable is the service bus of the power board. Do not connect it to the car.
+- **It is not a parking sensor.** On an SUV, cameras and lidar see the road only from 2.7 m in front, 4.7 m behind and 2.9 m beside the car. 77 m² of road within 5 m are unseen, on a van 139 m² ([analysis](../analysis/README.md), calculated). Someone must look around the car before it moves.
+- **It has no functional safety rating** (ISO 26262, ISO 21448, UL 4600) and no approval. No driver may rely on its warnings.
+- **It is not for driving without a person at the controls,** and not for private drivers.
 
-We did not find a source for Turkish data protection rules on test vehicles, laser products or roof load tests. Treat them as open.
-
-### 3.6 Budget and time that have a source
-
-| Item | Range | Source and quality |
-|---|---|---|
-| FCC Part 15B only | $1,500 to $3,500, 1 to 4 weeks | [Lab guide](https://www.celectronics.com/Resources/EMC-Testing-Cost-Guide) (E), simple device |
-| EMC package for several markets | $10,000 to $20,000 | Same guide (E) |
-| Automotive component EMC to CISPR 25 and ISO 11452 | $30,000 to $120,000 | [Market report](https://dataintelo.com/report/global-automotive-emc-testing-market) (E), low confidence |
-| UN R10 tests, authority fee, duration | From $3,500, EUR 1,500 to 2,000, 8 to 12 weeks | Links in 3.4 (E) |
-| Lab booking, each repeat after a failure | 4 to 8 weeks, 2 to 6 weeks | [EMC guide](https://markready.io/guides/emc-testing) (E) |
-| ISO 11154, ISO 16750, IP, City Crash, laser and radio opinions | No usable source | Get two or three written quotes |
-
-Do not add these ranges up and call the result a budget. They come from different kinds of source and cover different work.
-
-## 4. Restricted vendors
-
-### 4.1 Rules that decide which parts we may use
-
-| Rule | What it does | Meaning for RK1 |
-|---|---|---|
-| DoD Section 1260H list | Names Chinese military companies. [Hesai and RoboSense](https://media.defense.gov/2026/Jun/08/2003945537/-1/-1/1/ENTITIES-IDENTIFIED-AS-CHINESE-MILITARY-COMPANIES-OPERATING-IN-THE-UNITED-STATES-IN-ACCORDANCE-WITH-SECTION-1260H.PDF) are on the June 2026 list (E). It limits defence contracts. It does not ban private sales. A court sent Hesai's case back in August 2026 [without removing the listing](https://www.courtlistener.com/opinion/10953100/hesai-technology-co-ltd-v-dod/) (E) | No listed maker in the default kit |
-| Section 805, FY2024 defence act | Direct contracts barred since 30 June 2026. Goods that contain listed makers' products follow [from 30 June 2027](https://federalnewsnetwork.com/defense-main/2026/07/dod-issues-guidance-as-ban-on-chinese-companies-takes-effect/) (E) | A kit with a listed lidar is closed to defence buyers and possibly to their suppliers |
-| Section 164, FY2025 defence act | Since [30 June 2026](https://www.suasnews.com/2026/07/section-164-is-here-the-complete-guide-to-ndaa-compliant-lidar-in-2026/) the US defence department may not buy or operate lidar from China, Russia, Iran or North Korea (E) | Same |
-| BIS rule and H.R. 8730 | Section 3.3 | No Chinese or Russian cellular, Wi-Fi or Bluetooth part. No driving software from those countries |
-| FCC Covered List | Blocks new equipment approvals. Foreign-made consumer routers were [added on 23 March 2026](https://docs.fcc.gov/public/attachments/DOC-420034A1.pdf) (E). Since 13 October 2026 a device with a [logic-bearing part from a listed maker](https://www.squirepattonboggs.com/insights/publications/fcc-logic-bearing-hardware-component-rules-take-effect/) gets no new approval (E) | Do not bundle a router. Screen every chip maker |
-| Section 1709, FY2025 defence act | Reaches [DJI affiliates](https://www.fddaction.org/policy-alerts/2025/09/23/policy-alert-urgent-u-s-response-needed-to-counter-chinas-strategic-use-of-lidar-technology/). Livox is described as one (E) | Livox lidar is rejected, also as an option |
-
-### 4.2 Default bill of materials
-
-| Part | Maker | Finding | State |
-|---|---|---|---|
-| Module | NVIDIA, USA | None found. A [US-origin order code](https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/) exists at a higher price (E) | Clear, needs supplier letter |
-| Lidar | Ouster, USA | Maker states that its lidar [meets the defence act rules](https://investors.ouster.com/news-releases/news-release-details/ouster-digital-lidar-approved-defense-department-unmanned) (E). Most units are [built in Thailand](https://www.stocktitan.net/sec-filings/OUST/10-k-ouster-inc-files-annual-report-89a034c79b9a.html) (E) | Clear, needs supplier letter |
-| Radars | smartmicro, Germany (K) | None found | Clear, needs supplier letter |
-| GNSS receiver and antennas, IMU | Septentrio, u-blox, Murata (K for origin) | None found. GNSS reception is outside the BIS definition | Clear, needs supplier letter |
-| Cameras | **Maker not named in the spec** | Several Sony ISX031 camera modules are made in China. Bring-up software from [SENSING](https://github.com/SENSING-Technology/nvidia-jetson-camera-drivers) includes a closed driver file. SENSING is based in Shenzhen (K). We found it on no list | **Open.** Name the maker before any origin claim |
-| Cellular, Wi-Fi, Bluetooth | None fitted | Not applicable | Clear by omission |
-| Router, switch box | None supplied | Not applicable | Clear by omission |
-| Fans, connectors, chips | See the [bill of materials](../bom/README.md) | Not screened yet | Open |
-
-Rules for changes:
-
-1. No radio is added without a new check by trade counsel.
-2. The RoboSense Fairy 96 option in the spec gets its own order code, its own label and a sentence on the 1260H list in the offer.
-   It must not be sold as the same product.
-3. The purchase file holds a signed origin declaration for every sensor, module and radio.
-4. The words "US-clean", "NDAA compliant" and "free of Chinese parts" stay out of all texts until the camera line is closed and counsel
-   agrees.
-
-## 5. Test plan
-
-### 5.1 Samples
-
-The [manufacturing plan](manufacturing-and-test.md) has 10 DVT kits. This table shares them out. Three extra compute boxes and three extra
-RK-PWR boards are needed.
-
-| Sample | Use, in this order |
+| Limit | Value |
 |---|---|
-| DVT-01 | T50 (laser file review), then T40 to T44, emissions, radio and immunity |
-| DVT-02 | T30 to T35 at kit level, T32 last because it can damage parts |
-| DVT-03, DVT-04 | T07, T05, T06, T07 again, then T22, T21 and T23 |
-| DVT-05 | T01 on 20 mm track, T02, T04, then T03 at 30 km/h. Destroyed |
-| DVT-06 | T01 on 24 mm track, then T03 at 50 km/h. Destroyed |
-| DVT-07 | T10 to T13, T51 |
-| DVT-08 | T14, then T34 and a full function test |
-| DVT-09, DVT-10 | T60 to T63, T45 and T46, then T08 on two different cars after T01, T02 and T04 have passed |
-| BOX-1 to BOX-3 | T12, T20, T21, with heaters in place of boards |
-| PWR-1 to PWR-3 | T30, T31 and T33 at board level, before any kit test |
+| Speed | 130 km/h, or the lower limit of car or bars. Loads are calculated to 160 km/h |
+| Speed where people can step on the road | 65 km/h for tests of automated functions (advice, calculated) |
+| Air | -20 to +45 °C at full module power (calculated). With less power to +55 °C (target, not checked). Storage -40 to +85 °C (target) |
+| Car | 12 V, minus on the body. Crossbars **600 to 940 mm** apart, rated for 65 kg or more. Way of the cable to the battery 6.0 m at most |
+| Switch off | Ignition wire or off switch fitted. Without both the pod runs until the battery is at 11.5 V (our choice, the owner decides) |
+| Module | 100 W or less. The [system design](system-design.md#13-limits), section 13, names the four tests and the two changes that a T5000 needs for more |
 
-Small sample counts show design faults. They do not prove a failure rate.
+The word "prototype" does not protect the maker. NHTSA opened the defect case [PE26007](https://static.nhtsa.gov/odi/inv/2026/INOA-PE26007-17274.pdf) in September 2026 on an aftermarket driving device (excerpt).
 
-### 5.2 Mechanical and road tests
+## 3. Safety concept
 
-| ID | Test | Standard | Level | Samples | Pass criteria |
-|---|---|---|---|---|---|
-| T01 | Roof load: forward, rearward, side, vertical, lane change, braking | [ISO 11154:2023 + Amd 1:2025](https://webstore.ansi.org/preview-pages/ISO/preview_ISO+11154-2023.pdf) (E) | As in the standard, at 30 kg. One case uses 1.5 times the permitted load (E) | 2 kits, 2 track types | As in the standard, and no foot moves more than 1 mm (choice) |
-| T02 | Tipping check of the high mast | Internal | 0.8 g forward, 0.5 g side, with drag at 160 km/h. Needed because the ISO test load has its centre of gravity only [50 to 80 mm](https://cdn.standards.iteh.ai/sist-preview/74148/c7f2e36e3b6d4bf98462d66d0ee9dbee/ISO-11154-2023.pdf) above the rack (E) | 1 kit | No yield, no slip, all feet stay in contact |
-| T03 | City Crash | Method described by [TUV SUD](https://www.tuvsud.com/fr-fr/services/marques-de-certification-des-produits/ps-cert/certification-mark-for-roof-racks) (E) | 30 and 50 km/h | 1 kit for each speed | Kit and bars stay on the car. No part above 0.1 kg comes off (choice) |
-| T04 | Tether after a failed fixing | Internal | Remove the fixings of one side, then 0.8 g forward load | 1 kit | Kit stays on the car |
-| T05 | Random vibration | [ISO 16750-3](https://cdn.standards.iteh.ai/samples/58049/7b18ead72b7f4b4e97f72f4b8fd8d185/ISO-16750-3-2012.pdf) Test IV, 2012 table (E) | 27.1 m/s2 rms, 10 to 1,000 Hz, 8 h on each of 3 axes | 2 kits | Works during and after. No crack, no loose screw, camera angle change below 0.1 degree |
-| T06 | Shock | ISO 16750-3, clause 4.2.2, as quoted in a [sensor datasheet](https://www.lem.com/sites/default/files/products_datasheets/hc16f_xx00-s00_public_v5.pdf) (E) | 500 m/s2, 6 ms half sine, 10 in each direction | 2 kits | As T05 |
-| T07 | Resonance search | Internal | 5 to 200 Hz sweep before and after T05 | 2 kits | First mode of parts above 60 Hz, of the assembly on bars above 25 Hz, change below 5 percent |
-| T08 | Road miles and torque loss | Internal | 5,000 km on two cars, with rough road and motorway (choice). Torque read at 50, 500 and 1,000 km and then every 1,000 km | 2 kits | No loose fixing. Torque loss below 20 percent between checks. No wind noise that masks warnings |
+The driver is the safety layer. Nothing in the pod replaces the driver.
 
-The [2023 edition](https://standards.iteh.ai/catalog/standards/iso/948d0715-7e28-448b-82f1-d0d5f31bac0c/iso-16750-3-2023) of ISO 16750-3 keeps
-Test IV for small and light parts and adds Test XIV for larger ones (E). Buy it. The lab decides which one fits a 25 kg kit.
+**Stop loop.** A stop switch in the car can open a wire loop. An open loop opens the contact "motion permitted" (J14, 60 V, 0.1 A) in hardware, without firmware. The bench limit is 10 ms, not measured. The computer keeps running. So do the sensors, unless jumper JP3 is closed.
 
-### 5.3 Climate and ingress tests
+**Motion permitted.** The contact closes only if the loop is closed, no fault is active, the module is ready and asks for it, and its last heartbeat is less than 3.5 s old. An operator can wire it into the enable of a drive-by-wire system.
 
-| ID | Test | Standard | Level | Samples | Pass criteria |
-|---|---|---|---|---|---|
-| T10 | Cold start | ISO 16750-4 (K for method) | -25 C, 12 h soak, then start | 1 kit | Starts without help. Fans stay off until the heat sink is above 5 C |
-| T11 | Hot operation with sun | ISO 16750-4 and internal sun load | 50 C ambient with 1,000 W/m2, full load, car standing still | 1 kit | Module plate below 75 C (T4000) or 80 C (T5000), no unplanned shutdown |
-| T12 | Storage and temperature cycles | ISO 16750-4 (K) | -40 to +70 C, cycle count from the lab | 1 kit, 3 boxes | Full function, box leak rate unchanged |
-| T13 | Damp heat | ISO 16750-4 (K) | Cyclic, from the lab | 1 kit | No water inside, no fogged window after 30 minutes |
-| T14 | Salt spray | [ISO 9227](https://www.iso.org/standard/81744.html) sets the method and no duration (E) | 480 h (choice) | 1 kit | No base metal attack on load-carrying parts, connectors open by hand |
-| T15 | Sunlight ageing of the skin | ISO 4892-2 (K) | 1,000 h (choice) | 5 sheet samples | No crack, colour change agreed on a reference sample |
-| T20 | Immersion, IP67 | ISO 20653. Level as in a [supplier guide](https://www.stockwell.com/ip-ratings-for-sealed-enclosures/) (E) | 1 m, 30 minutes | 3 boxes, after T12 | No water inside |
-| T21 | Hot high-pressure jet, IP6K9K | ISO 20653. Level as in a [test note](https://dam.schurter.com/m/48c4cc271dd81f6d/original/IP6K9K-Lab-Test.pdf) (E) | 80 to 100 bar, 80 C, 14 to 16 l/min, 100 to 150 mm, four angles, 30 s each | 3 boxes, 2 kits with plugs mated | No water inside, seals in place |
-| T22 | Dust | ISO 20653, code 6K (K) | From the standard | 2 kits | No dust inside |
-| T23 | Rain at speed and water along the cables | Internal | Spray for 1 h with the kit on a car, cables through the door or tailgate seal | 1 kit | No water in the cabin or the box |
+**This is not a safety function:**
 
-A 9K rating does not include an IP67 rating. Both tests are needed, and both come after vibration and temperature cycles on at least one
-sample.
+- It is one channel. Nothing reads the contact back, so a stuck contact is not seen.
+- Drive-by-wire needs its own safety analysis and its own stop.
+- If the software hangs, the contact opens up to 3.5 s later. At 130 km/h the car has then gone 126 m (calculated).
+- Without a stop switch the contact stays open. Jumper JP5 closes the loop on the board. **With JP5 closed, a stop switch does nothing.**
+- The board cannot tell "no switch fitted" from "switch pressed since the battery was connected".
+- Never call it an emergency stop and use no red button on yellow. Its label says: "Opens the release contact. Does not stop the car."
 
-### 5.4 Electrical tests
+Sources: [RK-PWR](../electronics/rk-pwr/DESIGN.md) sections 3.9 and 3.10, [its firmware](../firmware/rk-pwr/README.md). The firmware ran only in simulation and in an emulator.
 
-| ID | Test | Standard | Level | Samples | Pass criteria |
-|---|---|---|---|---|---|
-| T30 | Supply range, jump start, reverse, load dump | ISO 16750-2. Values from [2023 extracts](https://aetechron.com/wp-content/uploads/2024/11/ISO16750-2-2023.html) (E) and [Vishay](https://www.vishay.com/docs/49748/49748.pdf) (E) | 9 to 16 V. 26 V for 60 s. -14 V for 60 s. Test A: 79 and 101 V, 0.5 and 4 ohm, 40 and 400 ms, 10 pulses at 1 minute | 3 boards, 1 kit | Works in range. No damage after each pulse. No smoke. Bus never above 25.0 V |
-| T31 | Pulses and starting dip | [ISO 7637-2](https://www.analog.com/en/resources/technical-articles/ltspice-models-of-iso-7637-2-iso-16750-2-transients.html) and [ISO 16750-2 starting profile](https://www.analog.com/en/resources/analog-dialogue/articles/protecting-and-powering-automotive-electronics-systems-with-no-switching-noise.html) (E) | Pulses 1, 2a, 2b, 3a, 3b. Starting levels I to IV | 3 boards, 1 kit | No damage. Restart without help. Recording closed or marked |
-| T32 | Static discharge | ISO 10605 (K) | 8 kV contact, 15 kV air (choice) | 1 kit | No damage. Automatic recovery |
-| T33 | Short circuits | Internal | Short each output and the battery cable at the kit end | 3 boards, 1 harness | Fuse or limiter acts. Cable stays below its temperature rating, also at 40 A for 1 h. No flame |
-| T34 | Standby current and low-battery shutdown | Internal | -25, +23 and +50 C | 2 kits | Below 5 mA with the cabin unit connected. Shutdown at the voltage in the RK-PWR document |
-| T35 | Power cut during recording | Internal | 100 cuts at random times | 1 kit | File system opens. At most the last 2 s lost (choice) |
+### When a part fails
 
-### 5.5 EMC, radio, laser and touch
-
-| ID | Test | Standard | Level | Samples | Pass criteria |
-|---|---|---|---|---|---|
-| T40 | Emissions, automotive | [CISPR 25:2021](https://webstore.iec.ch/publication/64645) (E) | Class 3 target (choice), radars and all sensors on | 1 kit | Below the class limit, or a waiver for a named band |
-| T41 | Emissions, USA | 47 CFR Part 15 Subpart B | Class B target | 1 kit | Below the limit with 3 dB margin (choice) |
-| T42 | Emissions, UN R10 | R10, paragraphs 6.5 to 6.9 | As in the regulation | 1 kit | Pass, report from a recognised technical service |
-| T43 | Immunity | R10 with ISO 11452-2 and -4 (K) | R10 level for sub-assemblies | 1 kit | No damage. No false "healthy" flag. Restart without help |
-| T44 | Radio with everything on | EN 302 264, EN 301 091-1 and 47 CFR 95 Subpart M, as far as the lab asks | Five radars together | 1 kit | Radars stay inside their own approvals |
-| T45 | Self-interference on GNSS | Internal | Signal level with the kit on and off | 2 kits | Loss below 2 dB (choice) |
-| T46 | Effect on the car | Internal | Radio, keyless entry, tyre sensors, reversing camera, emergency call signal | 2 cars | No change that a driver would notice |
-| T50 | Laser file | IEC 60825-1 and 21 CFR 1040 | Review of the maker's papers and of the fitted lidar | 1 kit | Lidar unchanged, window free, labels visible or repeated |
-| T51 | Touch temperature | ISO 13732-1 (K) | During T11 | 1 kit | Parts that can be reached without tools stay below the burn limit for 1 s contact, or carry a label |
-
-### 5.6 Function, data and security
-
-| ID | Test | Standard | Level | Samples | Pass criteria |
-|---|---|---|---|---|---|
-| T60 | Late and missing data | Internal | Unplug each sensor, block each window, delay packets, remove GNSS | 2 kits | Every fault is flagged within 0.5 s (choice). Old data never carries a new time stamp |
-| T61 | Cabin unit | Internal | Stop loop open, short, cut cable, low supply | 2 kits | "Motion permitted" is removed in each case. The function is logged. No safety rating is claimed |
-| T62 | Vehicle CAN silence | Internal | 24 h on a live bus with every software fault we can create | 2 kits | No bit sent |
-| T63 | Security test | Section 6 | Port scan, login test, unsigned update, disk removed | 2 kits | All items in section 6 pass |
-
-## 6. Cyber security baseline
-
-Rule set: ISO/SAE 21434 as the working method (K), EN 18031 for the EU, and the Cyber Resilience Act. We do not claim compliance with any of
-them. All items must be done before the first kit leaves the maker. None is done today.
-
-| No. | Requirement | Check | Present state |
-|---|---|---|---|
-| C1 | No service answers on the network without a login. The dashboard listens only on the cabin port, over TLS | Port scan on every connector | **Fails today.** The dashboard server in this repository (`src/dashboard_server.cpp`) listens on all interfaces, port 8080, with no login and no encryption |
-| C2 | Each kit has its own password or key, printed on a card. No shared default | Two kits compared | Open |
-| C3 | Secure boot is on and debug ports are closed or locked on shipped kits | Try an unsigned image and the recovery port | Open |
-| C4 | Updates are signed. Going back to an older version needs a deliberate step. Microcontrollers check signatures too | Unsigned and old image refused | Open |
-| C5 | Recordings and keys are on an encrypted disk | Read the disk in another computer | Open |
-| C6 | Sensor ports, AUX port and cabin port are separate networks. A device on a sensor port cannot reach the cabin port | Ping and scan from each port | Open |
-| C7 | Vehicle CAN cannot transmit in hardware. The solder link that enables transmission, JP1 on RK-CAB, is open when shipped. A software setting alone is not accepted | Schematic review, T62 | Drawn in the RK-CAB schematic, not tested |
-| C8 | Position and time have a trust flag. A jump in position or time is reported | GNSS simulator with false signal | Open |
-| C9 | Logs of logins, updates, faults and setting changes with time stamps | Review after T63 | Open |
-| C10 | Software parts list with version, licence and country of origin for each part | Generated at each release | Open |
-| C11 | Published contact for weakness reports, answer within 5 working days (choice), stated support period | Test message | Open |
-| C12 | Duty roster for EU reports of exploited weaknesses. The first notice is due within 24 h (K) | Drill once a year | Open |
-| C13 | No data leaves the kit unless the user turns it on | Network capture over 24 h | Open |
-| C14 | Factory reset wipes recordings, keys and customer settings | Disk check after reset | Open |
-
-The customer's duties belong in the user guide: change the password, isolate the cabin network, install updates and report a stolen kit.
-
-## 7. Labels and information that ship with the kit
-
-### 7.1 Labels
-
-| Place | Text or content |
-|---|---|
-| Roof unit, type label | VisionSense RK1, variant, serial number, revision, measured mass in kg, 12 V, 40 A fuse, maker's name and address, country of origin |
-| Roof unit, side | "Max 130 km/h. Check fixings before each drive." |
-| Roof unit, near lift points | Lift points, "25 to 30 kg, two people or more" with the measured mass |
-| Heat sink outlet | Hot-surface symbol |
-| Lidar | The lidar maker's own laser labels, visible. If hidden, the same text on the kit |
-| Radars | FCC ID of each radar, visible or repeated: "Contains FCC ID ...". Wording from the certification body |
-| Battery harness, at the fuse | "40 A max. Fit fuse last. Disconnect before work on the kit." |
-| Cabin unit | "Data stop. Does not stop the vehicle." |
-| Windscreen or dashboard | "Vehicle height with kit: ____ m / ____ ft ____ in". Filled in by the fitter |
-| FCC, CE, UKCA, E-mark, WEEE symbols | Only after the evidence in section 3 exists. Prototype kits carry "Prototype. Not for sale." |
-
-### 7.2 Documents
-
-1. [Installation guide](installation-guide.md) with vehicle check sheet and torque record.
-2. User guide with intended use, misuse and limits from section 1, and the blind-zone drawing from 2.6.
-3. Test driver guide, based on [SAE J3018](https://saemobilus.sae.org/content/J3018_202012), December 2020 (E). It covers training, take-over,
-   crew roles and when to end a test. J3018 does not cover remote driving (E).
-4. Laser and radio notices with the makers' texts.
-5. Declarations of conformity, when they exist.
-6. Calibration record and test record for the serial number.
-7. Security sheet: ports, first login, update steps, support period, contact.
-8. Open source licences and software parts list.
-9. Known limits: ambient, rain, spray, dirt, radar shadows, GNSS loss, time sync loss.
-10. Disposal and return address.
-
-Ship documents in the language of the country of use.
-
-## 8. Claims the marketing text must not make
-
-| Do not write | Reason | You may write |
+| Fault | What the pod does | What stays |
 |---|---|---|
-| "Turns any car into a self-driving car", "autopilot", "hands-free", "driverless" | The kit does not drive. NHTSA acts on such products | "Sensor and compute kit for teams that develop and test automated driving" |
-| "Safe", "fail-safe", "crash-proof", "prevents accidents" | No evidence | Name the measure, for example "separate steel tether" |
-| "Emergency stop", "safety stop" | The loop is not safety rated | "Data stop input" |
-| "ASIL", "ISO 26262", "SOTIF", "UL 4600", "automotive grade" | No assessment. Single parts may have such grades. The kit has none | List a part's own grade with its name |
-| "FCC certified", "CE certified", "E-marked", "IP67 tested", "ISO 11154 tested" | Nothing is tested | "Designed for IP67. Not tested yet." |
-| "Street legal", "legal in all states", "no permit needed" | The operator and the state decide | "Check local rules before road tests" |
-| "Fits every car" | Roof limit, bar type, height | "Fits crossbars 600 to 940 mm apart, rated for 65 kg or more. Vehicle check needed." |
-| "Eye-safe" for the kit | The class belongs to the lidar | "Uses a Class 1 lidar" with the maker's data, once confirmed for the shipped revision |
-| "Sees everything", "no blind spots", "360 degree safety" | There is a blind ring round the car | "360 degree view beyond the near-field zone shown in the guide" |
-| "Works in all weather" | Not tested. Rain, dirt and ice reduce sensing | State the tested conditions when they exist |
-| "NDAA compliant", "US-clean", "no Chinese parts" | Camera maker open, no counsel review | Nothing, for now |
-| "Hacker-proof", "military-grade encryption" | Cannot be shown | List the measures from section 6 that are done |
-| Test results, miles driven, customers, ratings | None exist | Calculated values marked as calculated |
-| Pictures of a driver with hands off the wheel or eyes on a screen | Shows misuse | Pictures of a crew at work, driver's eyes on the road |
+| Computer hangs | Contact opens within 3.5 s, fault message, fans at full speed | No restart by the power board. Only a computer that never started is restarted, three times at most |
+| Supervisor hangs | Watchdog restarts it after 0.5 s, the contact opens | One chip carries it all |
+| Load dump, 101 V | Input shuts off and starts again. The computer reboots | Ten losses of the bus in a row lock the kit off. The count ends after 10 minutes of good running |
+| Over-voltage on the 23.5 V bus | The cut at 24.7 V acts in hardware, then the kit starts again | Three events without a quiet hour between them lock the kit off |
+| Battery below 11.5 V for 60 s | Orderly shutdown (proposed value), **but only if the board has not seen the ignition since it got power** | With the ignition on and the engine off the pod only reports it. It runs until the input stops at about 7.9 V and the car does not start any more |
+| One main fan stops | Module power goes down to 86 W (T4000) or 100 W (T5000) | Small margin at 50 °C |
+| Both fans stop, car stands | Orderly shutdown within 2 minutes | Plate reaches its limit in 3.0 to 4.0 minutes at 45 °C and in 1.4 to 2.0 minutes at 50 °C, counted at full power. The firmware asks for 30 W at once |
+| A sensor stops | `/rk1/health` goes to ERROR, the software takes back its request, the contact opens | Works only while the health node runs. A wrong but regular sensor is not seen |
+| GNSS lost | Time runs on, state "holdover" | Position ends |
+| One lever opens | Other lever and hooks hold, safety 3.7 at the toe and 2.8 at the right front lug | Below the required 3, so the driver must stop |
 
-## 9. Decisions we cannot make ourselves
+## 4. Roof load, holding, height and handling
 
-| Question | Who decides |
+The forces are calculated in [strength.md](../mechanical/pod/strength.md) with 18 kg for the pod. The required safety in driving is 3 against yield.
+
+| Point | Result |
 |---|---|
-| Is RK1 motor vehicle equipment, and which NHTSA duties start with the first sale? | US counsel for vehicle safety |
-| Is the maker or the customer a reporting entity under the Standing General Order? | US counsel |
-| Does the fitted kit disable any required equipment on a given car? | Fitter with the maker's check, counsel for the text of the check |
-| Is a state permit needed for data recording without automated driving? | State authority, customer's counsel |
-| Does H.R. 8730 cover radar, the kit's software or a kit sold for tests? Is it law? | US trade counsel |
-| Does a version with a modem count as connectivity hardware under 15 CFR 791? | US trade counsel, or an advisory opinion from BIS |
-| Can five radars without module approval share one kit under their own FCC grants? | smartmicro and a certification body |
-| Is the maker a distributor or a manufacturer of a laser product? | Laser safety consultant, FDA if unclear |
-| ECCN of the complete kit | Export counsel |
-| Does UN R10 paragraph 3.2.9 apply, or is an approval needed? | Technical service |
-| Which RED conformity route applies, and is EN 18031 in scope? | Notified body or accredited lab |
-| Is the kit outside the Cyber Resilience Act's vehicle exclusion? | EU counsel |
-| Which ISO 16750-3 profile and which ISO 11154 load cases fit a kit with a mast? | Accredited lab |
-| Does the July 2026 circular in Turkey cover a sensor kit? | Turkish authority or local counsel |
+| Worst pull in driving | 388 N per hook, 295 N per lever |
+| Preload | 1,200 N per lever, 4.1 times that pull, 2.0 times with one lever open |
+| Rear toe | Safety 5.5, with the other lever open 3.7 |
+| Front lugs | Safety 3.8 left and 3.5 right, with one lever open 3.0 and 2.8 |
+| Clamps on the crossbars | Safety 1.8 against yield, from tightening alone. Eight M8 at 4 Nm, metal on metal, no plastic below |
+| Crash, 15 g forward | **Slip safety of the clamps only 1.1 at 4 Nm.** At 6 Nm it is 1.7, but the clamps keep only 1.2 against yield and the lip of the slot carries 128 MPa. The sling is the second hold |
+| Both levers open | Pod lifts at 198 km/h, with a gust at 126, in the worst case at 68. The rear catch then holds 590 N of 1,770 N |
+| Sling | At 20 mm slack 6.8 kN with crossbars 600 mm apart, 5.3 kN at 760 mm, 4.5 kN at 940 mm. Its lug keeps a safety of 1.6 at 6.8 kN. **Pull it tight, 20 mm is a hard limit** |
+| Flutter of the dome edge | Cannot be excluded for a hot dome at 160 km/h with a gust. Check it on the first dome |
+| Not calculated | Fatigue, creep of the liners, the lever itself, hail, wind noise, a pod that is not centred between the bars |
+
+The sling does not hold a crossbar that comes off the car.
+
+**Roof load.** Pod 17.10 kg and about 0.25 kg of wires, glue and coats, rails 5.11 kg, cable part 0.62 kg ([CAD](../mechanical/README.md), calculated). With crossbars of 8 kg (assumed) this is about **31 kg** (our sum). strength.md has 31.9 kg, because it takes 18 kg for the pod. The lowest limit of car, bars and their feet counts. Under a limit of 34 kg only 2 to 3 kg are left.
+
+**Height.** The pod ends 296 mm above the bars. The table takes bars 85 mm above the roof (calculated). The first three cars are those of the [analysis](../analysis/README.md), the last one is an assumed high van. Measure each car.
+
+| | Hatchback | SUV, reference car | Van | High van |
+|---|---:|---:|---:|---:|
+| Roof above ground | 1.46 m | 1.68 m | 1.95 m | 2.70 m |
+| Top of the pod | 1.84 m | 2.06 m | 2.33 m | 3.08 m |
+
+US parking garages must give [7 ft, 2.134 m](https://regulations.justia.com/states/massachusetts/780-cmr/chapter-4/section-406/subsection-406-2), of clear height (excerpt, one state). Above 3 m Great Britain asks for a [height notice in the cab](https://www.legislation.gov.uk/uksi/1986/1078/regulation/10) (excerpt).
+
+**Transport.** A drop of 100 mm on the bare lugs breaks the pod: 478 g on both rear toes with a safety of 0.62, or 338 g on one toe with 0.44. They bend from about 40 mm on. So:
+
+- The pod always stands in a foam cradle that carries the body, not the lugs. About 10 mm of foam brings the load to 50 g (estimate). The cradle is not designed yet.
+- After a fall without it, a workshop checks toes and lugs before the next drive.
+
+**Lifting.** The NIOSH method starts from [23 kg](https://cdc.gov/niosh/ergonomics/about/RNLE.html) and allows nothing for hands [above 175 cm](https://stacks.cdc.gov/view/cdc/110725/cdc_110725_DS1.pdf) (excerpts). On the reference car the hands end at 1.8 to 1.9 m, so each person needs a stable platform. The pod lies 0.75 m inside the side of the car. That is more than the longest reach of the method, 63 cm. With 63 cm and a 40 cm platform it allows about 6 kg per person, and each of two persons carries about 8.7 kg (calculated, a guide only). **So two persons alone are not enough by this method.** The pod is lifted by two persons and a hoist, or by three persons, until a trial has shown that two are enough. Two grips screw onto the side walls for the lift (safety 3.4, calculated), with holes for the shackles of a hoist. The [installation guide](installation-guide.md) has the steps.
+
+## 5. Electrical safety
+
+12 V gives no dangerous shock, but a car battery can weld metal and start a fire. Never unplug a running kit. A kit that is plugged in starts at once, also with the ignition off ([installation guide](installation-guide.md), section 6).
+
+| Rule | Reason |
+|---|---|
+| Fuse 40 A (T4000) or 50 A (T5000) in plus, within 0.2 m of the battery. Fit it last. Holder in a dry place | The cable before the fuse has no protection. The holder is not sealed |
+| Two 8 AWG wires per pole in one tight bundle, 6.0 m at most | The limit of the loop is 4 µH, from 5 µH on the input swings (simulated). Many cars with the battery in the engine bay do not fit |
+| Minus to the battery post, never to the body | The body as return opens the loop |
+| Both minus contacts stay in use. Isolated USB adapter at the service port | If both open, 30 A look for a way through signal wires |
+| No socket of the car as supply | Sockets often give [120 W](https://www.mazda.ca/en/digital-owners-manual/2024/mx-5/contents/67150100.html) (excerpt). The pod takes up to 275 W |
+
+**The housing is battery minus and must not touch the car.** Plastic liners, laminate plates and rubber pads insulate it at eleven places. The sling is polyester. If plus and minus are swapped, the housing is battery plus. A second contact with the body is then a short circuit. The input survives -14 V by design, not tested.
+
+**Two checks with a meter:**
+
+1. **Polarity,** at the first plug on each car and after each work on the cable: battery voltage at the plug, plus on L1 and L2.
+2. **Housing to car,** at each fitting of the pod and after each work on rails, hooks or pads. Pod on the car, cable unplugged: resistance from the housing to bare metal of the body and to a crossbar. Dry it must be 1 MΩ or more (our choice). If not, look for worn liners, metal dirt and rubber that conducts.
+
+The second check comes at each fitting because dirt on the rails can bridge the insulation. It works only with the cable unplugged, so nobody can do it at each start of the engine. The [RK-PWR document](../electronics/rk-pwr/DESIGN.md), section 3.1, has the same rule. How often to measure is our choice, the owner decides. The [installation guide](installation-guide.md) has the steps, sections 4 and 5.
+
+**Battery drain** (calculated): switched off, the pod draws 1.1 mA. A running T5000 at typical load uses 12 Ah in 37 minutes.
+
+No lithium cell is fitted, the place for a clock cell on RK-CAR (BT1) stays empty. So transport rules for lithium cells do not apply (knowledge).
+
+## 6. Laser and radio
+
+**Lidar.** The Ouster OS1 REV7 is stated as [Class 1 to IEC/EN 60825-1:2014, 865 nm](https://autonomoustuff.com/-/media/Images/Hexagon/Hexagon-Core/autonomousstuff/pdf/ouster-os1-rev7-datasheet.ashx) (excerpt). **The pod uses REV8, and we found no such statement for REV8.** Get the class report before use. Class 1 counts for the unchanged product. No cover, film or second window. The maker advises against [looking into the window at close range](https://www.manualslib.com/manual/3021020/Ouster-Os1.html) (excerpt). A damaged lidar stays off.
+
+**Radars.** One DRVEGRD 171 (76 to 77 GHz) and four DRVEGRD 169 (77 to 81 GHz). The pod has no cover in front of them.
+
+- The FCC allows them only [in vehicles and in the operating areas of airports](https://www.law.cornell.edu/cfr/text/47/95.3331) (excerpt). We read this as: radars off on a tripod, a building or an open test bench.
+- FCC records: [W34UMRRA4AB-A](https://fccid.io/W34UMRRA4AB-A) for the 171, without module approval. [W34UMRR9FA9](https://manuals.plus/smartmicro/drvegrd-169-umrr-9f-multi-mode-corner-radar-manual) for the 169, no module approval found (excerpts).
+- The guide of a sister model asks for [20 cm distance to people](https://manuals.plus/smartmicro/umrr9d98-moving-platform-manual) (excerpt).
+
+**GNSS** only receives. A GNSS repeater or simulator transmits and needs its own permission (knowledge).
+
+**No cellular, Wi-Fi or Bluetooth radio is fitted.** Any such radio opens sections 10 and 13 again.
+
+## 7. EMC plan
+
+Nobody has made an EMC forecast. EMC was not part of the [hardware audit](hardware-audit.md).
+
+| Weak point | Why |
+|---|---|
+| Battery cable | RK-PWR has a small input filter and no common mode choke. The cable is up to 6 m long and the housing is insulated from the car, so noise returns along the cable |
+| Openings | Dome and lidar stand outside the metal box, six glass windows are in the wall |
+| Network and USB in the same plug | They carry noise into the car |
+
+| Step | When |
+|---|---|
+| 1. Near field probe and conducted noise of RK-PWR at 13.5 V and 9.5 V | First board. Leave room for a choke in the car cable |
+| 2. GNSS signal strength with all boards on and off, lid closed | First closed pod |
+| 3. Pre-test to CISPR 25 class 3 (our choice) in a rented chamber, all sensors on | Before any second set of boards |
+| 4. Each test car with the pod on: radio, keyless entry, tyre sensors, reversing camera, emergency call | Before the first drive |
+| 5. Accredited tests, section 9 | Final design only |
+
+## 8. Temperature and water
+
+At 45 °C air in the sun the module plate reaches 65 °C (T4000) or 71 °C (T5000 at 130 W), limits 75 and 80 °C ([cooling.md](../mechanical/pod/cooling.md), calculated, error about 4 °C). Converter U11 is at 103 or 122 °C, limit 125 °C, and a finer model gives about 8 °C more at 130 W. That is why the 100 W limit exists. In the cold the main fans rest until the module has passed 5 °C and rest again below 0 °C. While they rest, the module gets 90 W at most. The fans are rated from -20 °C (excerpt), and the firmware does not measure the outside air. So do not start the pod below -20 °C.
+
+The touch temperature was not calculated. The plate below the fins may reach 80 °C. **Treat fins and cover as hot.** Wait 30 minutes after switching off (our choice).
+
+IP67 is a target for the closed space with the boards. The rest gets wet by design: fins, fan bay, radar pockets and the space below the dome. Ten drains of 6 mm in the floor and six slots of 16 x 4.5 mm in the side walls must stay open. Weak points: the car plug (a dealer states IP66 only), a missing cap, the lid seal after each opening, and the cable at the tailgate, which needs a drip loop. No car wash and no pressure washer with the pod on the car.
+
+## 9. Hazards and tests
+
+"Limited by" is an intention in the design, not a proven effect. Steps are bring-up steps of the board documents.
+
+| ID | Hazard | Cause | Limited by | What is left | Test |
+|---|---|---|---|---|---|
+| H1 | Pod leaves the car, 11 kJ at 130 km/h | Lever open, weak bar, crash | Hooks, levers, rear catch, sling, orange side of an open lever | Fatigue, creep, a bar that comes off | T1, T2, T3 |
+| H2 | Hidden crack at a toe | Drop without cradle | Cradle, rule in section 4 | Nobody sees a small crack | T4 |
+| H3 | Hits a low roof | Driver forgets the height | Label in the driver's view | Human error | Measure each car |
+| H4 | Cable fire | Chafed wire, wrong or missing fuse | Fuse within 0.2 m, edge protection | The piece before the fuse | T5 |
+| H5 | Short through the car body | Swapped wires, worn liner | Eleven insulated places, two meter checks of section 5 | Nothing watches it in use | Meter, T5 |
+| H6 | Input swings, computer restarts | Cable too long or poles apart | 6.0 m, one bundle | The test has no reserve | RK-PWR step 13 |
+| H7 | Over-voltage destroys parts | Load dump, restart into a charged bus (audit PWR-2, unclear) | Input switch, clamp D113 | Simulated only | RK-PWR steps 9, 19 |
+| H8 | U11 overheats | Load above 100 W, pad P14 missing | 100 W limit, pad P14 | Loss is an estimate | RK-CAR step 7, then U11 at 130 W on a [plate at 75 °C](manufacturing-and-test.md#heat-test) |
+| H9 | Module loses supply at its peak | T5000 with a weak battery | 100 W limit | 12 V needed in the worst case | RK-PWR step 14, then RK-CAR step 14 |
+| H10 | Burn | Fins in the sun, fan failure | Cover sheet, label | Value not known | T6 |
+| H11 | Water at the boards | Seal, cap, blocked drain | Seals, drains, membrane | No water sensor | T7 |
+| H12 | Eye injury | Damaged or changed lidar | Class 1 product, no window | REV8 report missing | Paper check |
+| H13 | Radio or radar disturbs the car or others | Noise of converters, five radars | Metal box, approved radars | No forecast | T8, T9 |
+| H14 | Car moves on wrong data | Blind ring, dirt, wrong time, shifted camera | Driver, health messages, section 2 | Cameras do not follow the trigger yet | T10 |
+| H15 | Operator trusts the stop loop | Looks like an emergency stop, JP5 closed, stuck contact | Labels, section 3 | One channel, not read back | RK-PWR step 16, before each test day |
+| H16 | Late reaction to a hung computer | 3.5 s limit | Own watch in the drive-by-wire system | Up to 126 m | T10 |
+| H17 | Flat battery, car does not start | Pod left running, ignition on with the engine off, no ignition wire | Ignition wire or off switch. Stop below 11.5 V, only while the ignition was not seen | **Ignition on and engine off: nothing stops the pod before 7.9 V.** Old battery | Current in the off state, run down with the ignition on |
+| H18 | Attack over network or service port | No login on the dashboard, open ports | Section 13 | Most items open | T11 |
+| H19 | Injury while lifting | About 17.4 kg at roof height | Two people and a hoist, or three people. Grips, platforms | Weight and reach are over the NIOSH value for two people, section 4 | Trial with a dummy |
+| H20 | Driver distracted | Live view, fault finding | No driver display, second person | Discipline | Review |
+| H21 | Safety part of the car disabled | Cable in an airbag path, lamp or aerial covered | Way through the tailgate | Each car differs | Check sheet |
+| H22 | People recorded without a legal basis | Six cameras | Section 12 | Operator's duty | Review |
+
+| Test | What | Level | Pass |
+|---|---|---|---|
+| T1 | Roof load, [ISO 11154](https://webstore.ansi.org/preview-pages/ISO/preview_ISO+11154-2023.pdf) (excerpt), plus pull tests of hook, toe, rear catch and sling lug | Standard, 18 kg. Catch 1,770 N, lug 6.8 kN | No yield, clamps move less than 1 mm |
+| T2 | [City Crash](https://www.tuvsud.com/fr-fr/services/marques-de-certification-des-produits/ps-cert/certification-mark-for-roof-racks) (excerpt) with a dummy pod | 15 g in our design | Pod stays on the bars |
+| T3 | Road, torque check after 50 km, then each 1,000 km | 5,000 km (our choice) | Nothing loose |
+| T4 | Drop in the cradle. Vibration and shock of the pod on a fixture | 100 mm. [ISO 16750-3](https://cdn.standards.iteh.ai/samples/58049/7b18ead72b7f4b4e97f72f4b8fd8d185/ISO-16750-3-2012.pdf) Test IV, 27.1 m/s² rms, 8 h per axis. 500 m/s², 6 ms | No crack, full function |
+| T5 | Short circuit and long load of the car cable | Fuse rating, 1 h | Fuse opens, wire stays below its limit |
+| T6 | Heat with touch temperature, storage, damp heat, salt spray | 45 °C and 1000 W/m² with two fans, one, none. Storage -40 and +85 °C | Limits of section 8, orderly shutdown |
+| T7 | Water, after T4 | 1 m, 30 minutes for the closed box. 1 h spray on the car | Box and cabin dry |
+| T8 | Emissions, immunity, static discharge | UN R10, CISPR 25, 47 CFR 15, ISO 7637-2, ISO 10605 | Report of the lab |
+| T9 | All radars on together | EN 301 091-1, EN 302 264, 47 CFR 95 | Radars inside their own approvals |
+| T10 | Pull each sensor, stop the computer, remove GNSS, open the loop | On the bench | Every fault reported, contact opens |
+| T11 | Port scan, unsigned firmware, removed drive | Section 13 | List complete |
+
+The levers and toes do not carry the shock test, so the fixture holds the body. Board and pod tests of our own are in [manufacturing and test](manufacturing-and-test.md).
+
+## 10. Vehicle, product and radio rules by region
+
+The statements in **bold** were looked up again on 25 December 2026.
+
+### United States
+
+| Rule | Meaning for the pod |
+|---|---|
+| Vehicle safety law | Makers of aftermarket equipment must [notify and remedy defects](https://www.nhtsa.gov/interpretations/08-000233as) (excerpt). Plan it from the first sale, with 49 CFR [Part 573](https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-573) |
+| **49 U.S.C. 30122** | Makers, dealers, rental companies and repair businesses must not make required safety equipment inoperative ([text](https://www.law.cornell.edu/uscode/text/49/30122)). The installing business must [decide this itself](https://nhtsa.gov/interpretations/30122-make-inoperative-alan-nappier-april-14), NHTSA approves nothing in advance (excerpts). No letter on sensor kits was found, and in 2025 NHTSA [took no position](https://www.federalregister.gov/documents/2025/01/15/2024-30854/ads-equipped-vehicle-safety-transparency-and-evaluation-program) on driving add-ons (excerpt). Lamps must not be [hidden or imitated](https://www.nhtsa.gov/interpretations/ncc-231121-001-autoliv-veoneer-spotlight-interpretation-1) (excerpt) |
+| **NHTSA Standing General Order 2021-01** | The third version applies since [16 June 2025](https://www.nhtsa.gov/sites/nhtsa.gov/files/2025-04/third-amended-SGO-2021-01_2025.pdf). It binds [named makers and operators](https://public-inspection.federalregister.gov/2026-10363.pdf), no others. Serious crashes are due [within five days](https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting) (excerpts). An operator with its own automated driving system may be named. NHTSA [plans a permanent rule](https://www.federalregister.gov/documents/2026/07/31/2026-15483/av-framework-updates-and-request-for-comments-on-interim-guidance) (excerpt) |
+| **FCC, radars** | Certified radar, no single licence. [50 dBm mean and 55 dBm peak](https://www.law.cornell.edu/cfr/text/47/95.3367) in 1 MHz (excerpt). The radars have no module approval. smartmicro must allow five in one pod in writing |
+| FCC, digital part | Devices used [only in a vehicle](https://www.law.cornell.edu/cfr/text/47/15.103) are exempt from the technical limits (excerpt). The pod also runs on a bench, so we plan Part 15 B with a supplier's declaration |
+| FDA, laser | A firm that builds in a certified laser product unchanged may count as a [distributor](https://www.law.cornell.edu/cfr/text/21/1002.1) with record duties. A consultant lists [eight conditions](https://www.advolocorp.com/en/us-compliance/fda-laser-product-registration/) (excerpts) |
+| Export | NVIDIA lists Jetson modules as [5A992.c](https://developer.nvidia.com/embedded/faq). Lidar entries are [6A008.j and 6A998](https://www.bis.gov/regulations/ear/774) (excerpts). The pod needs its own classification |
+
+**Parts from restricted countries.** The [BIS rule on connected vehicles](https://www.law.cornell.edu/cfr/text/15/791.301) leaves out lidar, radar, video and GNSS reception, but covers [add-on devices that connect a car](https://www.mayerbrown.com/en/insights/publications/2025/01/us-commerce-department-finalizes-rule-on-connected-vehicles-with-supply-chain-links-to-china-and-russia) (excerpts). The pod has none. **H.R. 8730** goes further. Congress passed the final text on [17 December 2026](https://digitalpolicyalert.org/event/47205-congress-adopted-connected-vehicle-security-act-of-2026-hb-8730). We found **no proof that it was signed** (excerpt). It would ban connectivity hardware from China, Russia, Iran and North Korea [from 2030](https://www.fleetowner.com/news/regulations/news/55426004/connected-vehicle-security-act-passes-what-fleets-need-to-know) and software from 2027. Its hardware part speaks of radio above 450 MHz. Whether radar is left out was not found. Check again after 4 January 2027 and before ordering radars in quantity.
+
+US defence buyers may not buy [lidar from China](https://www.suasnews.com/2026/07/section-164-is-here-the-complete-guide-to-ndaa-compliant-lidar-in-2026/), and [Hesai and RoboSense](https://media.defense.gov/2026/Jun/08/2003945537/-1/-1/1/ENTITIES-IDENTIFIED-AS-CHINESE-MILITARY-COMPANIES-OPERATING-IN-THE-UNITED-STATES-IN-ACCORDANCE-WITH-SECTION-1260H.PDF) are on a list of the defence department (excerpts). The pod has an Ouster lidar. The cameras come from Sensing, based in Shenzhen (knowledge). The Livox lidar that the parts list names as an option for the bench has a [special FCC risk](https://www.fddaction.org/policy-alerts/2025/09/23/policy-alert-urgent-u-s-response-needed-to-counter-chinas-strategic-use-of-lidar-technology/) (excerpt) and must not go into a product.
+
+### European Union
+
+| Rule | Meaning for the pod |
+|---|---|
+| **UN R10, EMC of vehicles** | Aftermarket parts [without immunity-related function](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A42022X2263) need no type approval. The maker declares that the emission limits of paragraphs 6.5 to 6.9 are met (excerpt, paragraph 3.2.9, 06 series). The British authority [says the same](https://www.vehicle-certification-agency.gov.uk/download-publication/4513/Type-Approval-for-Electro-Magnetic-Compatibility%20(1)/) (excerpt). The pod cannot act on the car, so we expect this case. **The [07 series](https://www.applusidiada.com/global/en/news/new-series-07-of-amendments-to-un-r10-regulation-on-electromagnetic-compatibility-enters-into-force) is in force since 12 June 2025** (excerpt). We did not see its wording |
+| Radio equipment (RED), CE mark | Radars and GNSS make the pod radio equipment. RED then replaces the EMC directive (knowledge). Standards: [EN 302 264](https://standards.globalspec.com/std/10215588/en-302-264) (excerpt), EN 301 091-1, EN 303 413 for GNSS (knowledge). CEPT limits [77 to 81 GHz](https://docdb.cept.org/download/1695) to -3 dBm/MHz (excerpt), less than the FCC allows |
+| **RED cyber security and Cyber Resilience Act** | See section 13 |
+| Product liability | The new directive counts for products sold after [9 December 2026](https://www.sidley.com/en/insights/newsupdates/2026/10/revised-eu-product-liability-directive) and includes software (excerpt) |
+| Roof load | No EU approval rule for roof carriers found. UN R26 has rules on outer edges of racks (knowledge). The limit of the car maker counts. Germany also limits [load that stands out](https://www.gesetze-im-internet.de/stvo_2013/__22.html) (excerpt) |
+
+### Great Britain and Turkey
+
+Other countries were not researched.
+
+| Country | Rule |
+|---|---|
+| Great Britain | Radio equipment may carry [CE or UKCA](https://www.gov.uk/government/publications/radio-equipment-regulations-2017/radio-equipment-regulations-2017-great-britain) (excerpt). Height notice above 3 m, section 4 |
+| Turkey, radio | A [regulation of 2020](https://www.resmigazete.gov.tr/eskiler/2020/11/20201105-6.htm) follows the RED. The authority's [list of licence-free devices](https://www.btk.gov.tr/uploads/pages/frekans-tahsisinden-muaf-telsiz-cihaz-sistemleri-olcutler-633d4ca68c0b1.pdf) has rows for both radar bands (excerpts) |
+| Turkey, roof | Removable boxes and carriers need [no entry in the papers](https://www.trthaber.com/haber/gundem/port-bagajlara-ceza-donemi-sona-erdi-952625.html) since July 2026, says a news report (excerpt). It does not name sensor pods |
+
+## 11. Test permits
+
+Recording with a human driver may need no permit. The authority decides, not the maker.
+
+| Place | Automated functions on public roads |
+|---|---|
+| California | Permit first. The definition can include [the party that installs the technology](https://www.dmv.ca.gov/portal/uploads/2021/03/AVB_Program_Tester_Brochure.pdf). New rules since [28 April 2026](https://www.dmv.ca.gov/portal/news-and-media/new-autonomous-vehicle-regulations-strengthen-oversight-and-enforcement-authorize-trucks-and-transit/) (excerpts) |
+| Texas | [Authorisation](https://www.txdmv.gov/AVprogram) for commercial automated vehicles (excerpt) |
+| Other US states | Sources [contradict each other](https://www.recordinglaw.com/us-laws/self-driving-car-laws/) (excerpt). Ask the state |
+| Germany | [Test permit of the KBA](https://www.kba.de/EN/Themen_en/Typgenehmigung_en/Autonomes_automatisiertes_Fahren_en/Erprobungsgenehmigung_en/erprobungsgenehmigung_node_en.html) (excerpt) |
+| Great Britain | [No permit](https://www.gov.uk/government/publications/trialling-automated-vehicle-technologies-in-public/code-of-practice-automated-vehicle-trialling) with a safety driver under normal law. A safety case is expected (excerpt) |
+| Turkey | A [draft law](https://t24.com.tr/gundem/otonom-araclara-izin-denetim-ve-ceza-donemi-basliyor,1297309) of February 2026 would add a permit (excerpt). Ask a local lawyer |
+
+For the training of test drivers use [SAE J3018](https://saemobilus.sae.org/content/J3018_202012) (excerpt).
+
+## 12. Personal data
+
+Six cameras record faces and number plates. GNSS shows where the crew was. In the EU and in Great Britain this is personal data (knowledge). The operator needs:
+
+- a legal basis and a data protection impact assessment before the first drive (knowledge)
+- a notice on the car and a web page, as [test fleets in Germany](https://www.capgemini.com/de-de/test-vehicle-privacy-information/) have (excerpt)
+- a fixed time after which recordings are deleted, and access for named persons only
+- faces and plates blurred before data is passed on
+
+The software does not help yet. We found no blur, no deletion by age and no encryption of recordings in it (searched on 25 December 2026), and nothing that sends data to a cloud service. The drive sits inside the pod: a stolen pod is a data loss. We found no source for Turkey.
+
+## 13. Cyber security
+
+| Point | State today |
+|---|---|
+| Dashboard | **Not safe.** The [server of the repository](../../../src/dashboard_server.cpp) listens on all networks, port 8080, without login and without TLS. The [bridge launch file](../software/README.md) can start it. Do not start it on a shared network |
+| Uplink port | Takes an address by DHCP and also has 192.168.61.1/24. SSH and ROS 2 (UDP, no login) answer there. No firewall is described. Use a separate network for the pod |
+| USB console and service CAN | Both leave the pod in the car cable. Anyone at the plug can use them. Close the free ends |
+| Firmware of RK-PWR and RK-NAV | Images are signed (Ed25519). **The default key is public in this repository.** Before a board leaves the desk, build with `RELEASE=1` and an own key. The tools write the private key without a password, so keep the file offline |
+| Older firmware with a valid signature | The [protocol](../firmware/protocol/PROTOCOL.md) refuses an older version, unless service mode is open on the same link. The check is in the source of both boards, RK-PWR and RK-NAV. It was tested on a computer only |
+| Boot loader | Its write protection is set by hand, step 5 of the [first start](../firmware/rk-pwr/README.md). In recovery it takes files over CAN |
+| Service mode key | Protects against mistakes, not against people |
+| Secure boot, disk encryption, passwords for each pod, list of software parts, contact for weakness reports | Open. All needed before a sale |
+
+**EU rules, looked up again:**
+
+- **RED cyber security** applies to radio equipment that reaches the internet, sold from 1 August 2025. [Regulation 2026/339](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R0339) ends it on 11 December 2027 (excerpt). The standard is [EN 18031](https://eur-lex.europa.eu/eli/dec_impl/2025/138/oj/eng), cited with restrictions (excerpt). Assume that the pod is in scope.
+- **Cyber Resilience Act:** exploited weaknesses must be [reported since 11 September 2026](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting). All other duties start on 11 December 2027 (excerpts). [Article 2](https://www.springlex.eu/en/packages/cra/cra-regulation/article-2/) leaves out products under the vehicle approval law. Parts sold apart from the approved car are [probably inside](https://www.automotive-iq.com/cybersecurity/articles/article-22c-exempts-your-vehicle-from-the-eu-cyber-resilience-act-it-doesnt-exempt-what-you-bolted-to-it), says a commentator (excerpts). Plan for it.
+
+## 14. Materials and waste
+
+- Vehicles are outside RoHS, but equipment that [also works outside a vehicle](https://www.imds-professional.com/en/correct-implementation-of-the-eu-rohs-directive/) is inside (excerpt). Build to RoHS and REACH. All board parts are ordered lead-free. Letters of the suppliers are open.
+- WEEE registration in each EU country of sale (knowledge).
+- Waste: body, lid and rails are aluminium, the dome ASA, the grille PA12, liners POM, pads EPDM. Boards, module and lidar are electronic waste. Remove or wipe the drive first.
+
+## 15. What others must confirm
+
+| Question | Who |
+|---|---|
+| Is the pod motor vehicle equipment, and which NHTSA duties start with the first sale? Is the maker or the operator named by the crash order? | US lawyer |
+| Is H.R. 8730 law? Does it cover radar, or a pod sold for tests? | US trade lawyer |
+| Does R10 paragraph 3.2.9 in the 07 series fit the pod? | Technical service |
+| May five radars share one pod under their own FCC papers? | smartmicro, certification body |
+| RED route, EN 18031 scope, single test plan for all radios | Notified body or accredited lab |
+| Is the pod under the Cyber Resilience Act? | EU lawyer |
+| Laser class report for the OS1 REV8. Maker or distributor for the FDA? | Ouster, laser consultant |
+| Export class of the pod | Export lawyer |
+| Load cases of ISO 11154 and profile of ISO 16750-3 for an 18 kg pod | Accredited lab |
+| Permit for recording only, and data protection papers | State authority, operator's lawyer |
+| Turkey: roof, data protection, laser, tests | Local lawyer |
 | Product liability and test insurance | Insurer |
 
-## 10. Gate before the first kit leaves the maker
+## 16. Before a pod goes on a car
 
-- [ ] T01 to T04 passed. No prototype drives on a public road before T01, T02 and T04 have passed.
-- [ ] T30, T31 and T33 passed on RK-PWR boards. No kit is connected to a car before this.
-- [ ] Radar letter from smartmicro and laser file from Ouster in hand.
-- [ ] Emission tests passed for the country of delivery.
-- [ ] All items in section 6 passed.
-- [ ] Hazard table reviewed by a person who did not write it. Every S3 row signed.
-- [ ] Counsel's written answers for section 9 on file for the country of delivery.
-- [ ] Labels, guides and check sheet printed and tried by a technician who has never seen the kit.
-- [ ] Complaint and recall procedure ready, with serial number records.
+- [ ] All open tests of the [hardware audit](hardware-audit.md) passed. Until then the module stays at 100 W and no pod goes on a car.
+- [ ] T1, T4 (drop) and T5 passed. T-slot of this crossbar checked against the torque of the clamps (at 6 Nm its lip carries 128 MPa).
+- [ ] Radar letter and laser report in hand.
+- [ ] Crossbars 600 to 940 mm apart. Ignition wire or off switch fitted and tried.
+- [ ] Meter checks of section 5 written down, polarity for this car, housing to car for this fitting.
+- [ ] Labels on the pod: mass, two people with a hoist or three people, 130 km/h, hot surface, fuse size, FCC IDs of the radars, laser label visible, "Prototype. Not for sale."
+- [ ] Label of section 3 at the stop switch. Height label in the driver's view.
+- [ ] Hazard table reviewed by somebody who did not write it.
+
+Do not write "safe", "certified", "IP67 tested", "street legal", "hands-free", "emergency stop", "NDAA compliant" or "free of Chinese parts" in any text about the pod.

@@ -6,6 +6,7 @@
 #include "ed25519.h"
 #include "rk_crc32.h"
 #include "rk_fw_info.h"
+#include "rk_version.h"
 #include "sha2.h"
 
 #define TRAILER_MAGIC 0x54464b52u /* the bytes R K F T */
@@ -188,6 +189,15 @@ static bool revert(slots_t *s, rk_store_t *store, boot_record_t *r)
 {
     slot_trailer_t t;
 
+    /* Without a copy of the old program there is no way back, for example when it came over SWD without a trailer. The new one stays then,
+       and the update is over. Else FW_BEGIN would be refused for ever. */
+    if (r->state != BOOT_IDLE && !slot_good(s, SLOT_OLD_ADDR, &t) && slot_good(s, SLOT_RUN_ADDR, &t)) {
+        r->state = BOOT_IDLE;
+        r->tries = 0;
+        r->result = BOOT_NO_WAY_BACK;
+        (void)boot_record_save(store, r);
+        return false;
+    }
     r->state = BOOT_REVERT;
     (void)boot_record_save(store, r);
     if (!slot_good(s, SLOT_OLD_ADDR, &t) || !slot_copy(s, SLOT_OLD_ADDR, SLOT_RUN_ADDR))
@@ -202,8 +212,10 @@ static bool revert(slots_t *s, rk_store_t *store, boot_record_t *r)
 static bool install(slots_t *s, rk_store_t *store, boot_record_t *r)
 {
     slot_trailer_t t;
+    /* Only for an update. When RUN is damaged, any good program is better than none. */
+    const bool refused = r->state == BOOT_INSTALL && r->older_ok == 0u && rk_version_older(s->flash, SLOT_NEW_ADDR, SLOT_RUN_ADDR);
 
-    if (!slot_signed(s, SLOT_NEW_ADDR, &t) || !backup(s, &t)) {
+    if (refused || !slot_signed(s, SLOT_NEW_ADDR, &t) || !backup(s, &t)) {
         r->state = BOOT_IDLE;
         r->result = BOOT_REFUSED;
         (void)boot_record_save(store, r);
@@ -231,6 +243,8 @@ boot_go_t boot_decide(slots_t *s)
     const bool good = slot_good(s, SLOT_RUN_ADDR, &t);
     if (r.state == BOOT_TRIAL) {
         if (good && r.tries < BOOT_TRIES) {
+            if (s->no_try)
+                return BOOT_GO_TRIAL;
             r.tries++;
             /* Without this count a program that crashes would start for ever. */
             if (boot_record_save(&store, &r))

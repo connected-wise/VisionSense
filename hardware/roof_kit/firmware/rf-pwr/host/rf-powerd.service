@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=Ignition and shutdown over RF-PWR
+# Not stopped at the begin of a shutdown: RF-PWR cuts the supply 10 s after the last message.
+DefaultDependencies=no
+After=sysinit.target
+
+[Service]
+# Bus rates as on RF-PWR and the radars.
+ExecStartPre=-/usr/sbin/ip link set can0 down
+ExecStartPre=/usr/sbin/ip link set can0 up type can bitrate 500000 sample-point 0.8 dbitrate 2000000 dsample-point 0.75 fd on restart-ms 100
+ExecStart=/usr/local/bin/rf-powerd can0
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

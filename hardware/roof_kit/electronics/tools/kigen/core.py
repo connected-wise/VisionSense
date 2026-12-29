@@ -128,6 +128,7 @@ class Board:
         self.erc_off, self.drc_off = {}, {}
         self._n, self._sheet, self._block = {}, None, None
         self.place_keepouts, self.stitch = [], None
+        self.zoom = 1.0         # of the pictures
         self.dir = None
         self.rules = dict(clearance=0.15, track=0.15, via=0.5, drill=0.25, edge=0.3, hole_clearance=0.25,
                           hole_to_hole=0.25, annular=0.1, min_track=0.1, min_clearance=0.1)
@@ -258,8 +259,8 @@ class Board:
     def text(self, s, x, y, size=1.0, layer='F.SilkS', rot=0, bold=False, justify='center'):
         self.texts.append(dict(s=s, x=x, y=y, size=size, layer=layer, rot=rot, bold=bold, justify=justify))
 
-    def stitching(self, net='GND', pitch=5.0, d=0.5, drill=0.25):
-        self.stitch = dict(net=net, pitch=pitch, d=d, drill=drill)
+    def stitching(self, net='GND', pitch=5.0, d=0.5, drill=0.25, clearance=0.0):
+        self.stitch = dict(net=net, pitch=pitch, d=d, drill=drill, clearance=clearance)
 
     def ignore(self, kind, rule, reason, severity='ignore'):
         """Lower the severity of an ERC ('erc') or DRC ('drc') rule. The reason goes into the build report."""

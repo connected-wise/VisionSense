@@ -204,7 +204,14 @@ def finish():
         if not pcbnew.ImportSpecctraSES(bd, D['ses']):
             raise SystemExit('SES import failed')
     outline = D['outline']
-    # tracks the autorouter left as exact duplicates or zero length
+    # short necks and vias that the autorouter made a little smaller than the board rules allow
+    for t in bd.GetTracks():
+        if t.GetClass() == 'PCB_VIA':
+            room = t.GetWidth(pcbnew.F_Cu) - pcbnew.FromMM(2 * D['rules']['annular'] + .05)
+            if t.GetDrillValue() > room:
+                t.SetDrill(room)
+        elif t.GetWidth() < pcbnew.FromMM(D['rules']['min_track']):
+            t.SetWidth(pcbnew.FromMM(D['rules']['min_track']))
     for z in D['zones']:
         if z['late']:
             zone(bd, z, outline)
@@ -239,7 +246,7 @@ def finish():
         xs, ys = [p[0] for p in outline], [p[1] for p in outline]
         poly = pcbnew.SHAPE_POLY_SET(); poly.AddOutline(chain(outline))
         n = 0
-        pit, R, clr = st['pitch'], st['d'] / 2, D['rules']['clearance'] + .03
+        pit, R, clr = st['pitch'], st['d'] / 2, max(D['rules']['clearance'], st.get('clearance', 0)) + .03
         x = min(xs) + 1.2
         while x < max(xs) - 1:
             y = min(ys) + 1.2

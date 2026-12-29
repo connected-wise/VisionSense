@@ -1,7 +1,7 @@
 """What the sensors of the RK1 pod see near and far from the car, for a hatchback, an SUV and a van.
 
-Method: car, crossbars, rails and pod body are convex bodies. A point is seen when it lies in the field of view of a sensor, inside
-its range, and no body stands between them. The dome is not in the model: the CAD shows that the lowest lidar beam passes it.
+Method: car, crossbars, rails, rail clamps and pod body are convex bodies. A point is seen when it lies in the field of view of a sensor,
+inside its range, and no body stands between them. Dome, windows and camera wells are not in the model: mechanical/pod/check.py traces them on the CAD model.
 Ground frame: x forward, y left, z up, origin on the road below the kit origin. Metres and degrees.
 """
 import numpy as np
@@ -31,7 +31,8 @@ CARS = {
     'Van': dict(length=4.97, width=1.94, roof_z=1.95, sill_z=.25, hood_front_z=1.00, belt_z=1.15, belt_w=1.90, screen_base=.75, roof_front=1.35, roof_len=3.45,
                 glass_base=4.92, roof_w=1.50, kit_x=3.07),
 }
-RAIL_SHORT = 840                 # mm, rails cut to the crossbar spread of 760 mm plus the clamps
+RAIL_FRONT = 420                 # mm, front end of a shorter rail. It still takes a clamp on crossbars 800 mm apart
+CLAMP = dict(half_length=20, cap=(26.3, 5, 46), flange=(44, 5, 21))      # mm, clamp RK1-202 over the rail from mechanical/pod/hold.py: half width, lower and upper end. The flange includes the nuts
 ROOF_DROP = .040                 # m, curved roof, used in one check of the flat roof assumption
 VAN_FORWARD = 2.05               # m, kit position behind the front bumper when the pod stands on the front bars of the van
 BAR = dict(width=.080, height=.030, over=.05)     # crossbar profile and how far it stands out beyond the roof on each side
@@ -71,9 +72,10 @@ def box(x0, x1, y0, y1, z0, z1):
 
 
 class Car:
-    """Car with crossbars, rails and pod body around a kit at kit_x behind the front bumper. lift: extra height of the crossbars, drop: roof edge below the middle of the roof, m."""
+    """Car with crossbars, rails, clamps and pod body around a kit at kit_x behind the front bumper. lift: extra height of the crossbars, drop: roof edge below the middle of the roof, m.
+    spread: distance of the crossbars, rail_front: front end of the rails, mm."""
 
-    def __init__(self, name, kit_x=None, lift=0.0, rail_len=None, drop=0.0):
+    def __init__(self, name, kit_x=None, lift=0.0, rail_front=None, drop=0.0, spread=None):
         q = self.q = CARS[name]
         self.name, self.kit_x = name, q['kit_x'] if kit_x is None else kit_x
         X = lambda v: self.kit_x - v
@@ -86,11 +88,14 @@ class Car:
         upper = two(X(q['screen_base']), q['belt_w'], q['belt_z']) + two(X(q['glass_base']), q['belt_w'], q['belt_z'])
         upper += two(self.roof0, q['roof_w'], q['roof_z'] - drop) + two(self.roof1, q['roof_w'], q['roof_z'] - drop) + two((self.roof0 + self.roof1) / 2, q['roof_w'], q['roof_z'])
         self.body = [Body(lower), Body(upper)]
-        r, sp = spec['mounting']['rails'], spec['crossbars']['spread_nominal'] / 2000
+        r, sp = spec['mounting']['rails'], (spread or spec['crossbars']['spread_nominal']) / 2000
         k = lambda mm: self.h0 + mm / 1000
-        yb, rl = q['roof_w'] / 2 + BAR['over'], (rail_len or r['length']) / 2000
+        yb, x1 = q['roof_w'] / 2 + BAR['over'], (rail_front or r['length'] / 2) / 1000
         self.rack = [box(s * sp - BAR['width'] / 2, s * sp + BAR['width'] / 2, -yb, yb, self.h0 - BAR['height'], self.h0) for s in (1, -1)]
-        self.rack += [box(-rl, rl, (s * r['y'] - r['section'][0] / 2) / 1000, (s * r['y'] + r['section'][0] / 2) / 1000, k(r['underside_z']), k(r['underside_z'] + r['section'][1])) for s in (1, -1)]
+        self.rails = [box(-r['length'] / 2000, x1, (s * r['y'] - r['section'][0] / 2) / 1000, (s * r['y'] + r['section'][0] / 2) / 1000, k(r['underside_z']), k(r['underside_z'] + r['section'][1])) for s in (1, -1)]
+        h = CLAMP['half_length'] / 1000
+        self.rails += [box(e * sp - h, e * sp + h, (s * r['y'] - w) / 1000, (s * r['y'] + w) / 1000, k(z0), k(z1)) for s in (1, -1) for e in (1, -1) for w, z0, z1 in (CLAMP['cap'], CLAMP['flange'])]
+        self.rack += self.rails
         a, b, ch = spec['envelope']['length_x'] / 2, spec['envelope']['width_y'] / 2, POD['corner_cut']
         self.pod_poly = [(sx * x / 1000, sy * y / 1000) for sx in (1, -1) for sy in (1, -1) for x, y in ((a, b - ch), (a - ch, b))]
         self.pod = Body([(x, y, k(z)) for x, y in self.pod_poly for z in POD['body_z']])
@@ -176,13 +181,21 @@ def strip(car, side, d, share=1.0):
     return np.stack([np.repeat(t[None], len(d), 0), np.repeat(car.half + d[:, None], k, 1)], -1)
 
 
-def clear_from(car, sens, side, z, share=1.0, far=30.0):
-    """Distance from the bumper or the door beyond which every spot at height z is seen, over the whole width or length of the car."""
+def masks(sens, kinds, p):
+    """Points that are seen by each kind of sensor, and by any of these kinds."""
+    m = {k: any_sees(pick(sens, k), p) for k in kinds}
+    return {**m, 'either': np.logical_or.reduce(list(m.values()))}
+
+
+def clear_from(car, sens, side, z, kinds, share=1.0, far=30.0):
+    """Distance from the bumper or the door beyond which every spot at height z is seen, over the whole width or length of the car, for each kind of sensor."""
     d = np.arange(0, far, .02)
     xy = strip(car, side, d, share)
-    p = np.column_stack([xy.reshape(-1, 2), np.full(xy[..., 0].size, z)])
-    bad = ~any_sees(sens, p).reshape(xy.shape[:2]).all(1)
-    return 0.0 if not bad.any() else (None if bad[-1] else float(d[np.flatnonzero(bad)[-1] + 1]))
+    out = {}
+    for k, m in masks(sens, kinds, np.column_stack([xy.reshape(-1, 2), np.full(xy[..., 0].size, z)])).items():
+        bad = ~m.reshape(xy.shape[:2]).all(1)
+        out[k] = 0.0 if not bad.any() else (None if bad[-1] else float(d[np.flatnonzero(bad)[-1] + 1]))
+    return out
 
 
 ZS = np.arange(0, 2.501, .01)
@@ -210,22 +223,22 @@ def grid(car, step):
 GRID = 13.0
 
 
-def unseen_m2(car, sens, z=0.0, within=5.0, step=.1):
+def unseen_m2(car, sens, kinds, z=0.0, within=5.0, step=.1):
     gx, gy, dist = grid(car, step)
     ring = (dist > 0) & (dist <= within)
-    m = any_sees(sens, np.column_stack([gx[ring], gy[ring], np.full(ring.sum(), z)]))
-    return dict(m2=float((~m).sum() * step ** 2), pct=100 * float((~m).mean()))
+    q = masks(sens, kinds, np.column_stack([gx[ring], gy[ring], np.full(ring.sum(), z)]))
+    return {k: dict(m2=float((~m).sum() * step ** 2), pct=100 * float((~m).mean())) for k, m in q.items()}
 
 
 def summary(car, sens, kinds=('camera', 'lidar')):
-    out = {}
-    for k in kinds:
-        s = pick(sens, k)
-        out[k] = {side: dict(ground_m=clear_from(car, s, side, 0.0), child_m=clear_from(car, s, side, CHILD - .02)) for side in DIRS}
-        out[k]['unseen_within_5m'] = unseen_m2(car, s)
-    out['either'] = dict(unseen_within_5m=unseen_m2(car, pick(sens, 'camera') + pick(sens, 'lidar')), **{side: dict(ground_m=clear_from(car, pick(sens, 'camera') + pick(sens, 'lidar'), side, 0.0)) for side in DIRS})
+    area = unseen_m2(car, sens, kinds)
+    out = {k: dict(unseen_within_5m=v, **{side: {} for side in DIRS}) for k, v in area.items()}
+    for side in DIRS:
+        for key, z in (('ground_m', 0.0), ('child_m', CHILD - .02)):
+            for k, v in clear_from(car, sens, side, z, kinds).items():
+                if key == 'ground_m' or k != 'either':
+                    out[k][side][key] = v
     return out
-
 
 
 def body_cameras(car):
@@ -235,6 +248,27 @@ def body_cameras(car):
     at = [((car.front * 1000 + 20), 0, z(.7), -25, 0), (car.rear * 1000 - 20, 0, z(1.0), -40, 180)]
     at += [((car.kit_x - m) * 1000, k * (car.half * 1000 + 120), z(1.0), -50, k * 90) for k in (1, -1)]
     return [Sensor(f'B{i}', 'camera', (x, y, h), (0, e, w), 118, 94, CAM_RNG, car, car.body) for i, (x, y, h, e, w) in enumerate(at)]
+
+
+def behind_rails(car, s):
+    """Part of the field of view that ends on the rails or their clamps, %. Camera: share of the image, radar: share of the angles, mean over nine places of its antenna. Roof and crossbars do not count."""
+    if s.kind == 'camera':
+        wide, h = s.fov_h > 90, S['camera']['common']['resolution'][1] / S['camera']['common']['resolution'][0]
+        y, z = (v.ravel() for v in np.meshgrid(np.linspace(-1, 1, 161), np.linspace(-h, h, 129)))
+        r = np.hypot(y, z) + 1e-9
+        th = r * np.radians(s.fov_h / 2) if wide else np.arctan(r * np.tan(np.radians(s.fov_h / 2)))
+        d, at = np.column_stack([np.cos(th), np.sin(th) * y / r, np.sin(th) * z / r]), [(0, 0)]
+    else:
+        a, e = (np.radians(v.ravel()) for v in np.meshgrid(np.linspace(-s.fov_h / 2, s.fov_h / 2, 91), np.linspace(-s.fov_v / 2, s.fov_v / 2, 31)))
+        size = next(r['size'] for r in RADARS if r['id'] == s.id)
+        w, h = max(size[:2]) / 2000 - .008, min(size[:2]) / 2000 - .008      # the antenna lies 8 mm inside the edge, as in check.py
+        d, at = np.column_stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)]), [(y, z) for y in (-w, 0, w) for z in (-h, 0, h)]
+    d = d @ np.array([s.f, s.l, s.u])
+    part = 0.0
+    for y, z in at:
+        o = s.pos + y * s.l + z * s.u
+        part += np.logical_or.reduce([b.blocks(o, o + 1.5 * d) for b in car.rails]).mean()
+    return 100 * part / len(at)
 
 
 # ---------------------------------------------------------------- results near the car
@@ -249,14 +283,20 @@ near = {n: {t: summary(*q) for t, f in SETUPS.items() if (q := f(n))} for n in C
 for n in CARS:
     k = Car(n)
     near[n]['Pod as specified']['radar'] = summary(k, pod_sensors(k), kinds=('radar',))['radar']
-    k = Car(n, rail_len=RAIL_SHORT)
-    near[n]['Rails cut to 840 mm'] = summary(k, pod_sensors(k))
+    k = Car(n, rail_front=RAIL_FRONT)
+    near[n]['Rails end at x 420 mm in front'] = summary(k, pod_sensors(k))
     k = Car(n)
     near[n]['Same sensors at the roof edges, with two near-field lidars'] = summary(k, spread_sensors(k, near_lidars=True))
 k = Car('SUV', drop=ROOF_DROP)
 near['SUV']['Roof falls 40 mm to its front and rear edge'] = summary(k, pod_sensors(k))
-out = dict(assumptions=dict(cars=CARS, bar_over_roof_m=BAR_OVER_ROOF, crossbar=BAR, van_forward_kit_x_m=VAN_FORWARD, px_detect=PX_DETECT, pts_detect=PTS_DETECT, t_system_s=T_SYS, t_driver_s=T_HUMAN, decel=DECEL),
-           heights_m={n: {i: float(Sensor('', '', q['pos'], (0, 0, 0), 0, 0, 0, Car(n), []).pos[2]) for i, q in (('lidar', L0), ('radar', RADARS[0]), ('camera', CAMS[0]))} for n in CARS}, near_field=near)
+spreads, hid = {}, {}
+for v in ('spread_min', 'spread_nominal', 'spread_max'):
+    k = Car('SUV', spread=spec['crossbars'][v])
+    spreads[str(spec['crossbars'][v])] = summary(k, pod_sensors(k))
+    hid[str(spec['crossbars'][v])] = {s.id: behind_rails(k, s) for s in pod_sensors(k) if s.kind != 'lidar'}
+out = dict(assumptions=dict(cars=CARS, bar_over_roof_m=BAR_OVER_ROOF, crossbar=BAR, van_forward_kit_x_m=VAN_FORWARD, rail_front_short_mm=RAIL_FRONT, clamp_mm=CLAMP, px_detect=PX_DETECT, pts_detect=PTS_DETECT, t_system_s=T_SYS, t_driver_s=T_HUMAN, decel=DECEL),
+           heights_m={n: {i: float(Sensor('', '', q['pos'], (0, 0, 0), 0, 0, 0, Car(n), []).pos[2]) for i, q in (('lidar', L0), ('radar', RADARS[0]), ('camera', CAMS[0]))} for n in CARS}, near_field=near,
+           crossbar_distance_suv=spreads, behind_rails_pct=hid)
 
 # check of the ray model: the line over the front or rear roof edge down to the road, worked out by hand
 chk = {}

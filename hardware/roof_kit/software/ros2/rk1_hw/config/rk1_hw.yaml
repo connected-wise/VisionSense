@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Parameters of the board nodes for the kit.
+/rk1/rk_pwr:
+  ros__parameters:
+    device: /dev/rk_pwr              # the shared port of rk1-powerd (software/linux), which owns the UART
+    module: unknown                  # T4000 or T5000. Without it RK-PWR has to use the lower limit
+    thermal_zone_type: tj-thermal    # name of the zone in tegra264.dtsi. Not checked on a module
+    inside_fan_root: /sys/class/hwmon    # speed of the fan on J15 of RK-CAR. Empty: no check
+    shutdown_grace: 15.0             # s the recorder gets to close its files
+    shutdown_timeout: 60             # s RK-PWR waits for the end of the operating system
+    poweroff_command: [systemctl, poweroff]    # needs a polkit rule, see "Right to switch off" in software/linux/README.md
+    # Power limit of the module. rk1-powerd sets the mode, so it is off here. Only without that service the node has to do it.
+    # The numbers of the modes stand in /etc/nvpmodel.conf of the kit. Example:
+    # limit_command: [/usr/sbin/nvpmodel, -m, "{mode}"]
+    # limit_mode_watts: [40.0, 70.0]
+    # limit_mode_ids: [2, 1]
+    # normal_watt: 70.0
+/rk1/rk_nav:
+  ros__parameters:
+    device: /dev/rk_nav              # udev link to UART2 of the module, made in software/linux
+    imu_frame: imu_link
+    gps_frame: gps_link
+    kit_frame: rk1_kit_link
+    heading_offset_deg: 0.0          # direction of the antenna line in the kit, sensors.yaml
+    # Noise of the IIM-42652 at 200 Hz: 3.8 mdeg/s/sqrt(Hz) and 70 ug/sqrt(Hz) over 100 Hz.
+    # The two densities are from memory of the data sheet. Replace them with an Allan plot of the real part.
+    gyro_stddev: 0.00066             # rad/s
+    accel_stddev: 0.0069             # m/s2
+    tai_minus_utc: 37                # s, used until the receiver knows the leap seconds
+    rmc_address: 127.0.0.1           # ts2phc reads the number of the second here
+    rmc_port: 10110                  # -1 switches the server off

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Topics of the health monitor. {camera}, {radar} and {lidar} stand for every sensor of that kind that is switched on.
+# rate: messages per second. max_age: s from the stamp to the arrival, 0 is not checked. required: a fault is a fault of the kit.
+# The large topics are not watched directly, because every subscriber costs a copy. frame and scan come from the same data.
+topics:
+- {name: '/rk1/camera/{camera}/frame', type: rk1_msgs/msg/CameraFrame, rate: 30, max_age: 0.15}
+- {name: '/rk1/lidar/{lidar}/scan', type: sensor_msgs/msg/LaserScan, rate: 10, max_age: 0.3}
+- {name: '/rk1/radar/{radar}/targets', type: sensor_msgs/msg/PointCloud2, rate: 12, max_age: 0.25}   # 18 expected, not confirmed
+- {name: /rk1/camera/trigger, type: rk1_msgs/msg/CameraTrigger, rate: 30, max_age: 0.1}
+- {name: /rk1/nav/imu/data_raw, type: sensor_msgs/msg/Imu, rate: 200, max_age: 0.05}
+- {name: /rk1/nav/velocity, type: geometry_msgs/msg/TwistStamped, rate: 20, max_age: 0.3, required: false}
+- {name: /rk1/nav/fix, type: sensor_msgs/msg/NavSatFix, rate: 20, max_age: 0.3, required: false}
+- {name: /rk1/time/status, type: rk1_msgs/msg/TimeStatus, rate: 1, max_age: 0}
+- {name: /rk1/power/rails, type: rk1_msgs/msg/PowerRails, rate: 5, max_age: 0.3}
+- {name: /rk1/thermal, type: rk1_msgs/msg/ThermalStatus, rate: 1, max_age: 0}

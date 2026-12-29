@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>RK1-DR-09 3/3 Assembly order</title>
+<style>
+@font-face{font-family:"Sheet";font-weight:400;src:url(data:font/woff;base64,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) format("woff")}
+@font-face{font-family:"Sheet";font-weight:600;src:url(data:font/woff;base64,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) format("woff")}
+text{font-family:"Sheet","IBM Plex Sans",Arial,sans-serif}.b{font-weight:600}</style><rect width="420" height="297" fill="#fff"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 287l390 0l0 -277l-390 0z" stroke="#111111" stroke-width="0.6"/>
+<path d="M68.75 290.5l0 -3.5M68.75 10l0 -3.5M117.5 290.5l0 -3.5M117.5 10l0 -3.5M166.25 290.5l0 -3.5M166.25 10l0 -3.5M215 290.5l0 -3.5M215 10l0 -3.5M263.75 290.5l0 -3.5M263.75 10l0 -3.5M312.5 290.5l0 -3.5M312.5 10l0 -3.5M361.25 290.5l0 -3.5M361.25 10l0 -3.5M16.5 240.83l3.5 0M410 240.83l3.5 0M16.5 194.67l3.5 0M410 194.67l3.5 0M16.5 148.5l3.5 0M410 148.5l3.5 0M16.5 102.33l3.5 0M410 102.33l3.5 0M16.5 56.17l3.5 0M410 56.17l3.5 0" stroke="#111111" stroke-width="0.16"/>
+<path d="M225 287l185 0l0 -42l-185 0z" stroke="#111111" stroke-width="0.5" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M225 256l185 0M225 266.5l185 0M225 277l185 0M280 245l0 11M280 256l0 10.5M309 256l0 10.5M330 256l0 10.5M347 256l0 10.5M377 256l0 10.5M280 266.5l0 10.5M347 266.5l0 10.5M347 277l0 10" stroke="#111111" stroke-width="0.22"/>
+<path d="M24 21.65l189 0l0 -4.65l-189 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M24 17l189 0M24 21.65l189 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M24 48.26l189 0M24 63.89l189 0M24 94.16l189 0M24 109.79l189 0M24 132.74l189 0M24 141.05l189 0M24 149.36l189 0M24 154.01l189 0M24 165.98l189 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M24 177.95l189 0M24 17l0 160.95" stroke="#111111" stroke-width="0.3"/>
+<path d="M33 17l0 160.95M95 17l0 160.95M140 17l0 160.95" stroke="#111111" stroke-width="0.11"/>
+<path d="M213 17l0 160.95" stroke="#111111" stroke-width="0.3"/>
+<path d="M217 21.65l189 0l0 -4.65l-189 0z" fill="#e9ecef" fill-rule="evenodd"/>
+<path d="M217 17l189 0M217 21.65l189 0" stroke="#111111" stroke-width="0.3"/>
+<path d="M217 48.26l189 0M217 60.23l189 0M217 68.54l189 0M217 76.85l189 0M217 81.5l189 0M217 97.13l189 0M217 105.44l189 0M217 113.75l189 0" stroke="#111111" stroke-width="0.11"/>
+<path d="M217 133.04l189 0M217 17l0 116.04" stroke="#111111" stroke-width="0.3"/>
+<path d="M226 17l0 116.04M288 17l0 116.04M333 17l0 116.04" stroke="#111111" stroke-width="0.11"/>
+<path d="M406 17l0 116.04" stroke="#111111" stroke-width="0.3"/>
+</g>
+<text x="44.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="44.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">1</text>
+<text x="93.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="93.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">2</text>
+<text x="141.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="141.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">3</text>
+<text x="190.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="190.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">4</text>
+<text x="239.38" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="239.38" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">5</text>
+<text x="288.12" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="288.12" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">6</text>
+<text x="336.88" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="336.88" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">7</text>
+<text x="385.62" y="290.6" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="385.62" y="8.7" font-size="2.6" fill="#7a7a7a" text-anchor="middle">8</text>
+<text x="17.6" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="412.4" y="264.92" font-size="2.6" fill="#7a7a7a" text-anchor="middle">F</text>
+<text x="17.6" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="412.4" y="218.75" font-size="2.6" fill="#7a7a7a" text-anchor="middle">E</text>
+<text x="17.6" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="412.4" y="172.58" font-size="2.6" fill="#7a7a7a" text-anchor="middle">D</text>
+<text x="17.6" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="412.4" y="126.42" font-size="2.6" fill="#7a7a7a" text-anchor="middle">C</text>
+<text x="17.6" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="412.4" y="80.25" font-size="2.6" fill="#7a7a7a" text-anchor="middle">B</text>
+<text x="17.6" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="412.4" y="34.08" font-size="2.6" fill="#7a7a7a" text-anchor="middle">A</text>
+<text x="226.2" y="247.9" font-size="2.2" fill="#7a7a7a">Project</text>
+<text x="226.2" y="253.2" font-size="3.6" fill="#111111" class="b">VisionSense RK1 roof pod</text>
+<text x="281.2" y="247.9" font-size="2.2" fill="#7a7a7a">Title</text>
+<text x="281.2" y="253.2" font-size="4.3" fill="#111111" class="b">Assembly order</text>
+<text x="226.2" y="258.9" font-size="2.2" fill="#7a7a7a">Drawing number</text>
+<text x="226.2" y="263.6" font-size="3.2" fill="#111111" class="b">RK1-DR-09</text>
+<text x="281.2" y="258.9" font-size="2.2" fill="#7a7a7a">Sheet</text>
+<text x="281.2" y="263.6" font-size="3.2" fill="#111111">3 of 3</text>
+<text x="310.2" y="258.9" font-size="2.2" fill="#7a7a7a">Revision</text>
+<text x="310.2" y="263.6" font-size="3.2" fill="#111111">A</text>
+<text x="331.2" y="258.9" font-size="2.2" fill="#7a7a7a">Size</text>
+<text x="331.2" y="263.6" font-size="3.2" fill="#111111">A3</text>
+<text x="348.2" y="258.9" font-size="2.2" fill="#7a7a7a">Date</text>
+<text x="348.2" y="263.6" font-size="3.2" fill="#111111">2026-12-25</text>
+<text x="378.2" y="258.9" font-size="2.2" fill="#7a7a7a">Main scale</text>
+<text x="378.2" y="263.6" font-size="3.2" fill="#111111">none</text>
+<text x="226.2" y="269.4" font-size="2.2" fill="#7a7a7a">Status</text>
+<text x="226.2" y="274.1" font-size="3.4" fill="#b3261e" class="b">NOT RELEASED, NOT BUILT</text>
+<text x="281.2" y="269.4" font-size="2.2" fill="#7a7a7a">General tolerances</text>
+<text x="281.2" y="274.1" font-size="3" fill="#111111">ISO 2768-mK, dimensions in mm</text>
+<text x="348.2" y="269.4" font-size="2.2" fill="#7a7a7a">Edges</text>
+<text x="348.2" y="274.1" font-size="3" fill="#111111">broken 0.2 to 0.5, no burrs</text>
+<text x="226.2" y="279.9" font-size="2.2" fill="#7a7a7a">Part numbers</text>
+<text x="226.2" y="284.6" font-size="3" fill="#111111">RK1-000 pod with rails</text>
+<text x="348.2" y="279.9" font-size="2.2" fill="#7a7a7a">Made by</text>
+<text x="348.2" y="284.6" font-size="3" fill="#111111">drawings.py, model 53e11a9d</text>
+<text x="28.5" y="20.19" font-size="3" fill="#111111" text-anchor="middle" class="b">Step</text>
+<text x="33.9" y="20.19" font-size="3" fill="#111111" class="b">What goes in</text>
+<text x="95.9" y="20.19" font-size="3" fill="#111111" class="b">Parts RK1-</text>
+<text x="140.9" y="20.19" font-size="3" fill="#111111" class="b">Screws RK1-, with torque</text>
+<text x="28.5" y="24.84" font-size="3" fill="#111111" text-anchor="middle" class="b">0</text>
+<text x="33.9" y="24.84" font-size="3" fill="#111111">Rails on the car. Set the rails with the rear tie</text>
+<text x="33.9" y="28.5" font-size="3" fill="#111111">and the gauge 224, then tighten the clamps.</text>
+<text x="33.9" y="32.16" font-size="3" fill="#111111">See RK1-DR-07.</text>
+<text x="95.9" y="24.84" font-size="3" fill="#111111">201, 202, 203L, 203R, 204,</text>
+<text x="95.9" y="28.5" font-size="3" fill="#111111">205L, 205R, 206, 207L, 207R,</text>
+<text x="95.9" y="32.16" font-size="3" fill="#111111">208, 209, 210L, 210R, 211L,</text>
+<text x="95.9" y="35.82" font-size="3" fill="#111111">211R, 212, 214, 215, 216, 217,</text>
+<text x="95.9" y="39.48" font-size="3" fill="#111111">218, 219, 220, 221, 222, 223,</text>
+<text x="95.9" y="43.14" font-size="3" fill="#111111">225, 319, 320</text>
+<text x="140.9" y="24.84" font-size="3" fill="#111111">526: 4x ISO 10642 M6 x 55, 8 Nm, lock nut</text>
+<text x="140.9" y="28.5" font-size="3" fill="#111111">527: 4x ISO 4762 M6 x 60, 8 Nm</text>
+<text x="140.9" y="32.16" font-size="3" fill="#111111">528: 8x ISO 10642 M6 x 60, 8 Nm</text>
+<text x="140.9" y="35.82" font-size="3" fill="#111111">529: 4x ISO 7380-1 M6 x 16, 6 Nm</text>
+<text x="140.9" y="39.48" font-size="3" fill="#111111">530: 4x ISO 10642 M6 x 20, 8 Nm</text>
+<text x="140.9" y="43.14" font-size="3" fill="#111111">531: 2x ISO 7380-1 M4 x 10, 1 Nm</text>
+<text x="140.9" y="46.8" font-size="3" fill="#111111">532: 2x ISO 7380-1 M5 x 12, 3.5 Nm</text>
+<text x="28.5" y="51.45" font-size="3" fill="#111111" text-anchor="middle" class="b">1</text>
+<text x="33.9" y="51.45" font-size="3" fill="#111111">Housing with windows, connector, cable</text>
+<text x="33.9" y="55.11" font-size="3" fill="#111111">glands, membrane, inserts, shoes</text>
+<text x="95.9" y="51.45" font-size="3" fill="#111111">101, 115, 119, 135, 136, 137,</text>
+<text x="95.9" y="55.11" font-size="3" fill="#111111">138, 139, 142, 144, 310, 313,</text>
+<text x="95.9" y="58.77" font-size="3" fill="#111111">315, 316, 328, 329, 332, 336,</text>
+<text x="95.9" y="62.43" font-size="3" fill="#111111">337</text>
+<text x="140.9" y="51.45" font-size="3" fill="#111111">508: 10x DIN 7984 M3 x 6, 0.6 Nm</text>
+<text x="140.9" y="55.11" font-size="3" fill="#111111">525: 4x ISO 4762 M3 x 10, 0.8 Nm</text>
+<text x="28.5" y="67.08" font-size="3" fill="#111111" text-anchor="middle" class="b">2</text>
+<text x="33.9" y="67.08" font-size="3" fill="#111111">Lid beside the housing with its three cables</text>
+<text x="33.9" y="70.74" font-size="3" fill="#111111">in the loose glands. RK-PWR and its pads,</text>
+<text x="33.9" y="74.4" font-size="3" fill="#111111">slid in below the land, all its plugs with the</text>
+<text x="33.9" y="78.06" font-size="3" fill="#111111">one for the lidar. Lead the cables 324, 325</text>
+<text x="33.9" y="81.72" font-size="3" fill="#111111">and the power wires of the lidar through the</text>
+<text x="33.9" y="85.38" font-size="3" fill="#111111">loose glands of the lid before their lower</text>
+<text x="33.9" y="89.04" font-size="3" fill="#111111">plugs are fitted. J5 of RK-PWR and all its</text>
+<text x="33.9" y="92.7" font-size="3" fill="#111111">other plugs go in now.</text>
+<text x="95.9" y="67.08" font-size="3" fill="#111111">143, 334, 403</text>
+<text x="140.9" y="67.08" font-size="3" fill="#111111">501: 7x ISO 4762 M3 x 8, 0.8 Nm</text>
+<text x="28.5" y="97.35" font-size="3" fill="#111111" text-anchor="middle" class="b">3</text>
+<text x="33.9" y="97.35" font-size="3" fill="#111111">RK-NET on its spacer and its pin, not tight,</text>
+<text x="33.9" y="101.01" font-size="3" fill="#111111">plugs of the lidar and of RK-NAV. The three</text>
+<text x="33.9" y="104.67" font-size="3" fill="#111111">outer screws stay loose, so that RK-NET can</text>
+<text x="33.9" y="108.33" font-size="3" fill="#111111">follow the plug of RK-CAR.</text>
+<text x="95.9" y="97.35" font-size="3" fill="#111111">133, 143, 402</text>
+<text x="28.5" y="112.98" font-size="3" fill="#111111" text-anchor="middle" class="b">4</text>
+<text x="33.9" y="112.98" font-size="3" fill="#111111">Pads and drive, RK-CAR without the module</text>
+<text x="33.9" y="116.64" font-size="3" fill="#111111">with both flat cables plugged in from below,</text>
+<text x="33.9" y="120.3" font-size="3" fill="#111111">then the three screws of RK-NET. Plug the</text>
+<text x="33.9" y="123.96" font-size="3" fill="#111111">flat cables into the underside of RK-CAR</text>
+<text x="33.9" y="127.62" font-size="3" fill="#111111">first. Mate RK-CAR with RK-NET, tighten</text>
+<text x="33.9" y="131.28" font-size="3" fill="#111111">RK-CAR, then the screws of RK-NET.</text>
+<text x="95.9" y="112.98" font-size="3" fill="#111111">143, 323, 330, 333, 401</text>
+<text x="140.9" y="112.98" font-size="3" fill="#111111">502: 3x ISO 4762 M2.5 x 8, 0.45 Nm</text>
+<text x="140.9" y="116.64" font-size="3" fill="#111111">503: 4x ISO 4762 M2 x 16, 0.25 Nm</text>
+<text x="140.9" y="120.3" font-size="3" fill="#111111">504: 1x ISO 4762 M2.5 x 6, 0.45 Nm</text>
+<text x="28.5" y="135.94" font-size="3" fill="#111111" text-anchor="middle" class="b">5</text>
+<text x="33.9" y="135.94" font-size="3" fill="#111111">Module on RK-CAR. Heat gel comes in step</text>
+<text x="33.9" y="139.59" font-size="3" fill="#111111">10, not here.</text>
+<text x="95.9" y="135.94" font-size="3" fill="#111111">401</text>
+<text x="28.5" y="144.25" font-size="3" fill="#111111" text-anchor="middle" class="b">6</text>
+<text x="33.9" y="144.25" font-size="3" fill="#111111">Shelves of the camera boards, inside fan</text>
+<text x="95.9" y="144.25" font-size="3" fill="#111111">131, 132, 143, 309</text>
+<text x="140.9" y="144.25" font-size="3" fill="#111111">505: 8x DIN 7984 M3 x 8, 0.8 Nm</text>
+<text x="140.9" y="147.91" font-size="3" fill="#111111">506: 4x ISO 4762 M4 x 35, 1 Nm</text>
+<text x="28.5" y="152.56" font-size="3" fill="#111111" text-anchor="middle" class="b">7</text>
+<text x="33.9" y="152.56" font-size="3" fill="#111111">Camera boards</text>
+<text x="95.9" y="152.56" font-size="3" fill="#111111">404</text>
+<text x="140.9" y="152.56" font-size="3" fill="#111111">507: 8x ISO 4762 M3 x 6, 0.8 Nm</text>
+<text x="28.5" y="157.21" font-size="3" fill="#111111" text-anchor="middle" class="b">8</text>
+<text x="33.9" y="157.21" font-size="3" fill="#111111">Flat cables on the camera boards, wires,</text>
+<text x="33.9" y="160.87" font-size="3" fill="#111111">coax down to the wells. Bend radius of a</text>
+<text x="33.9" y="164.53" font-size="3" fill="#111111">coax 30 mm or more.</text>
+<text x="95.9" y="157.21" font-size="3" fill="#111111">322</text>
+<text x="28.5" y="169.18" font-size="3" fill="#111111" text-anchor="middle" class="b">9</text>
+<text x="33.9" y="169.18" font-size="3" fill="#111111">Cameras in their holders, from above. Seat</text>
+<text x="33.9" y="172.84" font-size="3" fill="#111111">on the dowel pin, tighten, then no force on</text>
+<text x="33.9" y="176.5" font-size="3" fill="#111111">the lens.</text>
+<text x="95.9" y="169.18" font-size="3" fill="#111111">116, 117, 118, 124, 148, 305,</text>
+<text x="95.9" y="172.84" font-size="3" fill="#111111">306</text>
+<text x="140.9" y="169.18" font-size="3" fill="#111111">509: 12x ISO 4762 M2.5 x 8, 0.45 Nm</text>
+<text x="140.9" y="172.84" font-size="3" fill="#111111">510: 12x ISO 7380-1 M2 x 3, 0.2 Nm</text>
+<text x="221.5" y="20.19" font-size="3" fill="#111111" text-anchor="middle" class="b">Step</text>
+<text x="226.9" y="20.19" font-size="3" fill="#111111" class="b">What goes in</text>
+<text x="288.9" y="20.19" font-size="3" fill="#111111" class="b">Parts RK1-</text>
+<text x="333.9" y="20.19" font-size="3" fill="#111111" class="b">Screws RK1-, with torque</text>
+<text x="221.5" y="24.84" font-size="3" fill="#111111" text-anchor="middle" class="b">10</text>
+<text x="226.9" y="24.84" font-size="3" fill="#111111">Lid with seal, gel and pads, its cables pulled</text>
+<text x="226.9" y="28.5" font-size="3" fill="#111111">up through the glands, then the glands tight.</text>
+<text x="226.9" y="32.16" font-size="3" fill="#111111">Measure the gel gap in every unit, above</text>
+<text x="226.9" y="35.82" font-size="3" fill="#111111">1.5 mm use shim plate 150. Clean land and</text>
+<text x="226.9" y="39.48" font-size="3" fill="#111111">cord. Pull the cables up while the lid goes</text>
+<text x="226.9" y="43.14" font-size="3" fill="#111111">down. Tighten crosswise, again after 24 h.</text>
+<text x="226.9" y="46.8" font-size="3" fill="#111111">Leave 150 mm of cable above the lid.</text>
+<text x="288.9" y="24.84" font-size="3" fill="#111111">102, 140, 143, 314, 331</text>
+<text x="333.9" y="24.84" font-size="3" fill="#111111">511: 22x ISO 4762 M4 x 12, 2 Nm, no lock</text>
+<text x="221.5" y="51.45" font-size="3" fill="#111111" text-anchor="middle" class="b">11</text>
+<text x="226.9" y="51.45" font-size="3" fill="#111111">Fans with shroud and grille, from behind</text>
+<text x="288.9" y="51.45" font-size="3" fill="#111111">128, 129, 146, 308, 317, 318</text>
+<text x="333.9" y="51.45" font-size="3" fill="#111111">512: 5x ISO 10642 M4 x 10, 1 Nm</text>
+<text x="333.9" y="55.11" font-size="3" fill="#111111">513: 4x ISO 7380-1 M4 x 35, 0.8 Nm</text>
+<text x="333.9" y="58.77" font-size="3" fill="#111111">514: 4x DIN 7984 M4 x 35, 0.8 Nm</text>
+<text x="221.5" y="63.42" font-size="3" fill="#111111" text-anchor="middle" class="b">12</text>
+<text x="226.9" y="63.42" font-size="3" fill="#111111">Spacers, cover sheet, lidar posts. Seats of</text>
+<text x="226.9" y="67.08" font-size="3" fill="#111111">the four lidar posts clean and dry, no paste.</text>
+<text x="288.9" y="63.42" font-size="3" fill="#111111">103, 104, 112, 113, 134</text>
+<text x="333.9" y="63.42" font-size="3" fill="#111111">518: 8x ISO 4026 M4 x 16, 1 Nm, strong lock</text>
+<text x="221.5" y="71.73" font-size="3" fill="#111111" text-anchor="middle" class="b">13</text>
+<text x="226.9" y="71.73" font-size="3" fill="#111111">Radars on their carriers, from outside</text>
+<text x="288.9" y="71.73" font-size="3" fill="#111111">126, 127, 145, 302, 303, 304,</text>
+<text x="288.9" y="75.39" font-size="3" fill="#111111">335</text>
+<text x="333.9" y="71.73" font-size="3" fill="#111111">515: 2x ISO 7380-1 M4 x 10, 1.5 Nm</text>
+<text x="333.9" y="75.39" font-size="3" fill="#111111">516: 8x ISO 7380-1 M4 x 10, 1.5 Nm</text>
+<text x="221.5" y="80.04" font-size="3" fill="#111111" text-anchor="middle" class="b">14</text>
+<text x="226.9" y="80.04" font-size="3" fill="#111111">Caps of the camera wells</text>
+<text x="288.9" y="80.04" font-size="3" fill="#111111">121, 122, 123, 141</text>
+<text x="333.9" y="80.04" font-size="3" fill="#111111">517: 24x ISO 7380-1 M3 x 10, 0.9 Nm</text>
+<text x="221.5" y="84.69" font-size="3" fill="#111111" text-anchor="middle" class="b">15</text>
+<text x="226.9" y="84.69" font-size="3" fill="#111111">Dome posts, mesh, antennas, RK-NAV with</text>
+<text x="226.9" y="88.35" font-size="3" fill="#111111">its cup on the lidar plate. The lidar plate</text>
+<text x="226.9" y="92.01" font-size="3" fill="#111111">(105) lies on the bench for this step.</text>
+<text x="288.9" y="84.69" font-size="3" fill="#111111">106, 107, 108, 109, 111, 143,</text>
+<text x="288.9" y="88.35" font-size="3" fill="#111111">147, 307, 313, 324, 325, 326,</text>
+<text x="288.9" y="92.01" font-size="3" fill="#111111">327, 405</text>
+<text x="333.9" y="84.69" font-size="3" fill="#111111">519: 8x ISO 10642 M3 x 8, 0.8 Nm</text>
+<text x="333.9" y="88.35" font-size="3" fill="#111111">520: 2x ISO 7380-1 M3 x 6, 0.6 Nm</text>
+<text x="333.9" y="92.01" font-size="3" fill="#111111">521: 4x ISO 4762 M3 x 20, 0.8 Nm</text>
+<text x="333.9" y="95.67" font-size="3" fill="#111111">522: 2x ISO 4762 M3 x 8, 0.8 Nm</text>
+<text x="221.5" y="100.32" font-size="3" fill="#111111" text-anchor="middle" class="b">16</text>
+<text x="226.9" y="100.32" font-size="3" fill="#111111">Lidar on its plate, plate on the posts. Do not</text>
+<text x="226.9" y="103.98" font-size="3" fill="#111111">touch the lidar window.</text>
+<text x="288.9" y="100.32" font-size="3" fill="#111111">105, 301</text>
+<text x="333.9" y="100.32" font-size="3" fill="#111111">523: 4x ISO 10642 M5 x 16, 3.5 Nm</text>
+<text x="221.5" y="108.63" font-size="3" fill="#111111" text-anchor="middle" class="b">17</text>
+<text x="226.9" y="108.63" font-size="3" fill="#111111">Dome, screws, caps. Snug only: the plastic</text>
+<text x="226.9" y="112.29" font-size="3" fill="#111111">creeps.</text>
+<text x="288.9" y="108.63" font-size="3" fill="#111111">110, 114</text>
+<text x="333.9" y="108.63" font-size="3" fill="#111111">524: 8x ISO 7380-1 M4 x 12, 0.5 Nm</text>
+<text x="221.5" y="116.94" font-size="3" fill="#111111" text-anchor="middle" class="b">18</text>
+<text x="226.9" y="116.94" font-size="3" fill="#111111">Pod on the rails, cable, sling. Two persons</text>
+<text x="226.9" y="120.6" font-size="3" fill="#111111">and a hoist or a third person. Hooks in front</text>
+<text x="226.9" y="124.26" font-size="3" fill="#111111">first, lower the rear until the catch snaps,</text>
+<text x="226.9" y="127.92" font-size="3" fill="#111111">then close both levers. Sling around the rear</text>
+<text x="226.9" y="131.58" font-size="3" fill="#111111">crossbar.</text>
+<text x="288.9" y="116.94" font-size="3" fill="#111111">311, 312, 321</text>
+<text x="217" y="139.74" font-size="3.2" fill="#111111" class="b">Notes</text>
+<text x="217" y="144.46" font-size="2.7" fill="#111111">1</text>
+<text x="222" y="144.46" font-size="2.7" fill="#111111">Steps, parts and screws come from the lists in pod.py and hardware.py. The script check.py in the folder pod tests the room for the driver at every</text>
+<text x="222" y="147.97" font-size="2.7" fill="#111111">screw and the free way of the parts.</text>
+<text x="217" y="152.29" font-size="2.7" fill="#111111">2</text>
+<text x="222" y="152.29" font-size="2.7" fill="#111111">Thread lock of medium strength on every screw where nothing else stands here. Torques are calculated or usual values for the thread in aluminium,</text>
+<text x="222" y="155.8" font-size="2.7" fill="#111111">nobody has tried them.</text>
+<text x="217" y="160.12" font-size="2.7" fill="#111111">3</text>
+<text x="222" y="160.12" font-size="2.7" fill="#111111">The cables 324 and 325 stand in step 15, where their upper plugs go in. They hang in the loose glands of the lid from step 2 on, their lower plugs go in</text>
+<text x="222" y="163.63" font-size="2.7" fill="#111111">with steps 2 and 3.</text>
+</svg>

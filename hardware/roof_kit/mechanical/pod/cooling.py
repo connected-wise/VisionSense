@@ -61,7 +61,7 @@ A = dict(
     patm=101325.0,                                   #    air pressure, for the altitude case
     # solids
     k_lid=200.0, k_body=167.0,                       # G  W/mK, 6063-T5 and 6061-T6
-    tim=0.30, tim_gel=0.80,                          # E  C cm2/W, phase change pad, or 0.6 mm gel at 7.5 W/mK
+    tim=0.30, tim_gel=D.GEL / .75,                   # E  C cm2/W, phase change pad under pressure, or the nominal gap of the CAD filled with gel at 7.5 W/mK. The gap differs from unit to unit, so gel is the design
     h_joint=1500.0, land=6.0,                        # A  W/m2K dry anodised metal joint between lid and body, land 6 mm wide beside the seal
     # outside surfaces
     h_plate=15.0,                                    # A  W/m2K, lid plate outside the fin field
@@ -184,8 +184,10 @@ def read_geometry():
     g['HT'][g['HT'] < .004] = 0
     for h in (g['HF'], g['HT']):
         h[x < -160, :] = 0                           # fan bay
-    g['lid'] = ras(cut(lid, 2, D.ZL - 1)[0]) > .5
-    g['lid_area_m2'] = cut(lid, 2, D.ZL - 1)[1] / 1e6
+    plate = cut(lid, 2, D.ZL - 1)[0]                 # seats of the lidar posts, cable glands and screws sit in holes of the lid. They are filled with metal, so they count as lid
+    plate = shapely.union_all([shapely.Polygon(q.exterior) for q in (plate.geoms if hasattr(plate, 'geoms') else [plate])])
+    g['lid'] = ras(plate) > .5
+    g['lid_area_m2'] = plate.area / 1e6
     ol = D.outline(0)
     g['top_area_m2'], g['perimeter_m'] = ol.area / 1e6, ol.length / 1e3
     # sealed space: free height of four levels, openings between them, thickness of the floor
@@ -214,13 +216,13 @@ def read_geometry():
     # is the place of the inside fan free?
     s = IFAN['size'] / 2
     box = bx(IFAN['x'] - s, IFAN['x'] + s, IFAN['y'] - s, IFAN['y'] + s, *IFAN['z'])
-    g['inside_fan_overlap_mm3'] = {p.name: v for p in REG if p.group in ('box', 'boards', 'sensors') and not p.name.startswith('inside_fan')
+    g['inside_fan_overlap_mm3'] = {p.name: v for p in REG if p.group in ('box', 'boards', 'sensors') and not p.name.startswith('fan_inside')
                                    for v in [sum(q.Volume() for q in cq.Workplane(obj=p.shape).intersect(box).solids().vals())] if v > .1}
     g['x'], g['y'] = x / 1e3, y / 1e3
     XC, YC = np.meshgrid(x, y, indexing='ij')
     g['edge_mm'] = shapely.distance(ol.exterior, shapely.points(XC, YC))
     g['module'] = P.c2k(*P.MODULE_C)
-    g['ped'] = dict(lx=98.0, ly=84.0, h=D.ZS - P.TTP_Z - .6)
+    g['ped'] = dict(lx=98.0, ly=84.0, h=D.ZS - P.TTP_Z - D.GEL)
     fy = g['fins']['y']
     g['fin_mask'] = (XC > f['x0']) & (XC < f['x1']) & (YC > fy[0]) & (YC < fy[1])
     g['XC'], g['YC'] = XC / 1e3, YC / 1e3
@@ -245,6 +247,9 @@ def budget(var, p=None):
     return dict(module=p, boards=boards, nvme=float(b['nvme']), cameras=float(b['cameras']), radars=float(b['radar']), lidar=float(b['lidar']), nav=float(b['rk_nav']), bus=bus, battery=bus / e['main_converter'] + b['supervisor_and_cabin'])
 
 
+next(q for q in BT.PADS if q['n'] == 'P1')['at'] = (167, 193, 66, 93)            # decided after the board audit: the copper pads of U11 reach y = 92.75
+
+
 def pads():
     """Heat that each gap pad takes, as share of the loss of its board, and where it lands. From board_temperatures.py at 70 C air."""
     out = {}
@@ -264,7 +269,7 @@ PADS = pads()
 BOX = {**{k: v for k, v in P.rects().items()}}                        # x0, x1, y0, y1 in mm
 LEVEL = {'RK-CAR': (1, 2), 'RK-CAM4-A': (1, 2), 'RK-CAM4-B': (1, 2), 'RK-NET': (0, 1), 'RK-PWR': (0, 1)}      # levels of air below and above each board
 
-DESIGN = dict(cover=True, slot=D.SLOT, slot_zone='front', fin_h=None, pitch=None, base=D.ZL - D.ZS, fan='fan', spread=1.0, grille=1.0, tim='tim', foul=1.0, posts=True,
+DESIGN = dict(cover=True, slot=D.SLOT, slot_zone='front', fin_h=None, pitch=None, base=D.ZL - D.ZS, fan='fan', spread=1.0, grille=1.0, tim='tim_gel', foul=1.0, posts=True,
               pads=True, ifan=.5, baffle=False, lid_ribs=1.0, floor_ribs=1.0, under_ribs=1.0)
 # ifan: speed of the inside fan, 1 = full. baffle: sheet between fan and rear part of the space. ribs: factor on the area for convection
 
@@ -987,11 +992,25 @@ def hand(g, ta=STRESS):
         r = np.array([B['module'] + pad_lid + rest / 2 + 6 + g_air * tin, pad_floor + rest / 2 + w_in + go * (ta + 4)])
         tl, tm = np.linalg.solve(M, r)
         spread = B['module'] / (math.pi * 200 * .0125) * (math.log(.105 / .051) - .5 + .25)   # disc of 51 mm radius in a disc of 105 mm, plate 10 mm and half a pedestal
-        ttp = tl + spread + B['module'] * (A['tim'] / 82.3 + .0088 / 200 / 82.3e-4)
+        ttp = tl + spread + B['module'] * (A['tim_gel'] / 82.3 + .0088 / 200 / 82.3e-4)
         hc = (A['h_nat'] ** 3 + (A['h_forced'] * .25 ** .5) ** 3) ** (1 / 3)
         area = .116 + .116 + .07                                                            # lid, floor, walls, m2
         gain = rest * .6 / (hc * area)
         out[v_] = dict(plate_c=ttp, lid_c=tl, floor_and_walls_c=tm, box_air_c=(tl * .116 + tm * .186) / .302 + gain)
+    return out
+
+
+def t5000_at(g, watt=100.0):
+    """T5000 at the power limit that holds until U11 is measured. U11 in two models that share no code: board_temperatures.py, and the finer copper model of the board audit (K above the air per watt)."""
+    audit = dict(without_p14=(146 - 70) / 5.7, with_p14=(129 - 70) / 5.7)
+    out = {}
+    for ta in (RATED, STRESS):
+        for n in ('standing in the sun', 'one main fan stopped'):
+            r = case(g, n, ta, p=dict(T4000=QMOD['T4000'], T5000=watt))['T5000']
+            loss, t = 3.9 + 1.8 * (watt - 90) / 40, r['air_at_boards_c']['RK-CAR']
+            out[f'{n}, {ta:.0f} C'] = dict(plate_c=r['ttp_c'], margin_k=r['margin_k'], box_air_c=r['box_air_c'], air_at_rk_car_c=t, drive_c=r['under_pads_c']['SSD'] + BT.drive(0.0)[0] - BT.METAL['floor'], u11_loss_w=loss, u11_c=parts('T5000', r)['u11_c'], u11_with_p14_c=parts('T5000', r, True)['u11_c'],
+                                           u11_audit_model_c=t + loss * audit['without_p14'], u11_audit_model_with_p14_c=t + loss * audit['with_p14'],
+                                           power_at_u11_limit_audit_model_w={k: 90 + 40 / 1.8 * ((U11_MAX - t) / v - 3.9) for k, v in audit.items()})
     return out
 
 
@@ -1039,6 +1058,11 @@ def main():
             out['power_held_w'][f'{n}, {ta:.0f} C'] = {v: dict(plate=b[v]['plate'], u11=a[v]['u11'], u11_with_p14=b[v]['u11'], held=b[v]['held']) for v in VARS}
             print(f'  {n:24s} {ta:.0f} C', {v: {k: round(x) for k, x in out['power_held_w'][f'{n}, {ta:.0f} C'][v].items()} for v in VARS})
 
+    out['t5000_at_100_w'] = t5000_at(g)
+    print('\nT5000 at 100 W')
+    for n, q in out['t5000_at_100_w'].items():
+        print('  ', n, json.dumps(clean(q)))
+
     out['u11_estimate_from_drive_and_module_power'] = u11_rule(g)
     print('  U11 with P14 =', json.dumps(clean(out['u11_estimate_from_drive_and_module_power'])))
 
@@ -1049,7 +1073,7 @@ def main():
                       ('open wire guard, 1.5 x free area', dict(grille=1.5), {}), ('80 x 38 mm fans', dict(fan='fan2'), {}), ('heat pipes, 5 x conductivity in 200 x 200 mm', dict(spread=5.0), {}), ('no gap pads, no inside fan', dict(pads=False, ifan=0), {}), ('gap pads, no inside fan', dict(ifan=0), {}),
                       ('inside fan, no gap pads', dict(pads=False), {}), ('inside fan 30 %', dict(ifan=.3), {}), ('inside fan 70 %', dict(ifan=.7), {}), ('inside fan 100 %', dict(ifan=1.0), {}), ('sheet between the fan and the rear part', dict(baffle=True), {}),
                       ('ribs under the lid at the fan, 8.5 mm high', dict(lid_ribs=ribs), {}), ('ribs on the floor, area x 2', dict(floor_ribs=2.0), {}), ('ribs under the body, area x 1.7', dict(under_ribs=1.7), {}), ('thermal paste in the lid joint', {}, dict(h_joint=5000.0)),
-                      ('flat gasket between lid and body, no metal contact', {}, dict(h_joint=150.0)), ('bare metal inside', {}, dict(h_rad=.5))):
+                      ('flat gasket between lid and body, no metal contact', {}, dict(h_joint=150.0)), ('bare metal inside', {}, dict(h_rad=.5)), ('phase change pad under pressure on the module', dict(tim='tim'), {})):
         with changed(**ch):
             out['changes'][n] = r = run(g, kw)
         line(n, r)

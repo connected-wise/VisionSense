@@ -103,6 +103,12 @@ static void correct(timebase_t *t, float e, float r)
     p[PP] *= 1.0f - k0;
 }
 
+/* How long the receiver takes for the block is not known before the first test with a real one, so it is measured. */
+static void learn_delay(timebase_t *t, uint64_t delay)
+{
+    t->block_delay = delay > t->block_delay ? (uint32_t)delay : t->block_delay - (t->block_delay - (uint32_t)delay) / 16u;
+}
+
 static uint32_t reject(timebase_t *t)
 {
     t->rejected++;
@@ -129,15 +135,16 @@ static uint32_t set_state(timebase_t *t, tb_state_t s)
 }
 
 /* The model takes over the phase of the last pulse. The output stays where it is, tb_poll finds the difference. */
-static void start_tracking(timebase_t *t, float corr)
+static void start_tracking(timebase_t *t, const tb_train_t *p, float corr)
 {
-    const uint32_t n = t->chain - 1u;
+    const uint32_t n = p->n - 1u;
 
     /* Measured again after holdover too, the crystal may be far from its old frequency. */
-    t->freq = (float)((int64_t)(t->last - t->first) - (int64_t)n * (int64_t)TB_HZ) / (float)n;
+    t->freq = (float)((int64_t)(p->last - p->first) - (int64_t)n * (int64_t)TB_HZ) / (float)n;
     t->freq_known = true;
+    t->crystal_bad = false;
     restart_filter(t, 2.0f * R_PPS, 2.0f * R_PPS, 1.0f);
-    t->m_edge = t->last;
+    t->m_edge = p->last;
     t->m_frac = corr;
     normalise(&t->m_edge, &t->m_frac);
     /* The model second must be the one closest to the output second. */
@@ -147,49 +154,101 @@ static void start_tracking(timebase_t *t, float corr)
         t->m_edge += TB_HZ + (uint64_t)(int64_t)t->freq;
     t->tracking = true;
     t->missed = 0;
-    t->chain = 0;
 }
 
-/* No PPS is followed. Looks at every pulse with the block that came after it. Three in a row with the right distance start the filter. */
+/* The place to use for a new train: a free one, else the one with the fewest blocks, of these the oldest. */
+static bool before(const tb_train_t *a, const tb_train_t *b)
+{
+    const bool a_free = a->n == 0u && !a->open, b_free = b->n == 0u && !b->open;
+
+    if (a_free || b_free)
+        return a_free && !b_free;
+    return a->n < b->n || (a->n == b->n && (int64_t)(a->last - b->last) < 0);
+}
+
+/* An edge continues the train whose last pulse was one second before it, or begins a new one. */
+static uint32_t sort_edge(timebase_t *t, uint64_t c)
+{
+    const int64_t gate = (int64_t)(TB_US * TB_GATE_PPM);
+    tb_train_t *place = &t->train[0];
+    bool other = false;
+
+    for (tb_train_t *p = t->train; p < &t->train[TB_TRAINS]; p++) {
+        const int64_t d = (int64_t)(c - p->last) - (int64_t)TB_HZ;
+        if ((p->n != 0u || p->open) && d >= -gate && d <= gate) {
+            if (p->open) { /* no block for the pulse before */
+                p->n = 0;
+                p->first = c;
+            }
+            p->last = c;
+            p->open = true;
+            return 0;
+        }
+        other = other || p->n != 0u;
+        if (before(p, place))
+            place = p;
+    }
+    *place = (tb_train_t){.first = c, .last = c, .open = true};
+    return other ? reject(t) : 0u;
+}
+
+/* No PPS is followed. Three pulses in a row with the right distance and a block after each of them start the filter. */
 static uint32_t search(timebase_t *t, uint64_t now)
 {
     uint32_t ev = 0;
-    const int64_t gate = (int64_t)(TB_US * TB_GATE_PPM);
+    const tb_train_t *best = NULL;
+    bool any = false;
 
-    while (!t->tracking && t->tail != __atomic_load_n(&t->head, __ATOMIC_ACQUIRE)) {
-        const uint64_t c = t->capture[t->tail % TB_CAPTURES];
-        const bool block = t->info_new && (int64_t)(t->info_tick - c) >= 0;
-        if (!block && (int64_t)(now - c) < (int64_t)TB_WAIT)
-            break;
-        t->tail++;
-        if (!block || !info_good(t) || t->info_tick - c > TB_HZ / 2u)
-            continue; /* no pulse, or one that is not GNSS time */
-        const int64_t d = (int64_t)(c - t->last) - (int64_t)TB_HZ - (t->freq_known ? (int64_t)t->freq : 0);
-        if (t->chain != 0u && d < -gate) {
-            ev |= reject(t);
-            continue;
+    for (; t->tail != __atomic_load_n(&t->head, __ATOMIC_ACQUIRE); t->tail++)
+        ev |= sort_edge(t, t->capture[t->tail % TB_CAPTURES]);
+    for (tb_train_t *p = t->train; p < &t->train[TB_TRAINS]; p++) {
+        const int64_t delay = (int64_t)(t->info_tick - p->last);
+        if (p->open && t->info_new && info_good(t) && delay >= 0 && delay <= (int64_t)TB_BLOCK) {
+            p->open = false;
+            p->n = (uint8_t)(p->n < 255u ? p->n + 1u : 255u);
+            if (best == NULL || p->n > best->n || (p->n == best->n && (int64_t)(p->last - best->last) > 0))
+                best = p;
+        } else if ((int64_t)(now - p->last) > (int64_t)(p->open ? TB_BLOCK + TB_MARGIN : TB_HZ / 2u * 3u)) {
+            p->n = 0;
+            p->open = false;
         }
-        if (d > gate)
-            t->chain = 0;
-        if (t->chain == 0u)
-            t->first = c;
-        t->last = c;
-        t->chain++;
-        t->info_new = false;
-        if (t->line.state == TB_FREE_RUN)
-            ev |= set_state(t, TB_ACQUIRING);
-        /* In holdover the pulse must also be where the crystal can have gone. Ten pulses in a row are believed anyway. */
-        const int64_t off = (int64_t)(c - t->line.edge) - (c - t->line.edge > TB_HZ / 2u ? (int64_t)TB_HZ : 0);
-        const int64_t reach = gate * ((int64_t)t->holdover_s + 1);
-        const bool near = t->line.state != TB_HOLDOVER || (off < reach && off > -reach);
-        if (t->chain >= (near ? 3u : 10u))
-            start_tracking(t, pulse_correction(t, true));
+        any = any || p->n != 0u;
     }
-    if (!t->tracking && t->chain != 0u && now - t->last > (uint64_t)TB_HZ * 3u / 2u + TB_WAIT) {
-        t->chain = 0;
-        if (t->line.state == TB_ACQUIRING)
-            ev |= set_state(t, TB_FREE_RUN);
+    t->info_new = false;
+    if (t->line.state == TB_FREE_RUN && any)
+        ev |= set_state(t, TB_ACQUIRING);
+    else if (t->line.state == TB_ACQUIRING && !any)
+        ev |= set_state(t, TB_FREE_RUN);
+    if (best == NULL)
+        return ev;
+    /* In holdover the pulse must also be where the crystal can have gone. Ten pulses in a row are believed anyway. */
+    const uint64_t since = best->last - t->line.edge;
+    const int64_t off = (int64_t)since - (since > TB_HZ / 2u ? (int64_t)TB_HZ : 0);
+    const int64_t reach = (int64_t)(TB_US * TB_GATE_PPM) * ((int64_t)t->holdover_s + 1);
+    const bool near = t->line.state != TB_HOLDOVER || (off < reach && off > -reach);
+    if (best->n < (near ? 3u : 10u))
+        return ev;
+    learn_delay(t, t->info_tick - best->last);
+    start_tracking(t, best, pulse_correction(t, true));
+    memset(t->train, 0, sizeof t->train);
+    return ev;
+}
+
+/* Edges that cannot be the PPS leave the ring at once, so noise does not take the place of the real pulse. The others move up to the head. */
+static uint32_t sift(timebase_t *t, uint64_t expected)
+{
+    const uint32_t h = __atomic_load_n(&t->head, __ATOMIC_ACQUIRE);
+    uint32_t keep = h, ev = 0;
+
+    for (uint32_t i = h; i != t->tail; i--) {
+        const uint64_t c = t->capture[(i - 1u) % TB_CAPTURES];
+        const int64_t d = (int64_t)(c - expected);
+        if (d < -(int64_t)(2u * TB_US * TB_GATE_PPM) || d > (int64_t)(2u * TB_US * TB_GATE_PPM))
+            ev |= reject(t);
+        else
+            t->capture[--keep % TB_CAPTURES] = c;
     }
+    __atomic_store_n(&t->tail, keep, __ATOMIC_RELEASE);
     return ev;
 }
 
@@ -206,6 +265,8 @@ static bool follow(timebase_t *t, uint32_t *ev, bool *with_block)
     float e = 0;
 
     *with_block = block;
+    if (block)
+        learn_delay(t, t->info_tick > t->m_edge ? t->info_tick - t->m_edge : 0u);
     t->info_new = false;
     t->last_age = block ? t->info.sync_age : (uint8_t)(t->last_age < 255u ? t->last_age + 1u : 255u);
     for (; t->tail != h; t->tail++) {
@@ -304,7 +365,15 @@ static uint32_t next_state(timebase_t *t, bool used, bool label)
 
 uint32_t tb_poll(timebase_t *t, uint64_t now, void (*publish)(void *ctx, const tb_line_t *line, bool step), void *ctx)
 {
-    uint32_t ev = t->tracking ? 0u : search(t, now);
+    uint32_t ev = 0;
+    const uint32_t lost = t->overrun;
+    if (lost != t->overrun_seen) {
+        t->rejected += lost - t->overrun_seen;
+        t->overrun_seen = lost;
+        ev = TB_EV_REJECTED;
+    }
+    if (!t->tracking)
+        ev |= search(t, now);
     const uint8_t state = t->line.state;
     uint64_t out = t->line.edge + TB_HZ;
     float out_frac = t->line.frac + t->line.dev;
@@ -314,9 +383,15 @@ uint32_t tb_poll(timebase_t *t, uint64_t now, void (*publish)(void *ctx, const t
     uint64_t due = out;
     if (t->tracking) {
         const uint64_t model = t->m_edge + TB_HZ + (uint64_t)(int64_t)t->freq;
+        const uint32_t wait = t->block_delay + TB_MARGIN < TB_BLOCK ? t->block_delay + TB_MARGIN : TB_BLOCK;
         if ((int64_t)(model - out) > 0)
             due = model;
-        if (!(t->info_new && (int64_t)(t->info_tick - model) > -(int64_t)TB_MS) && (int64_t)(now - model) < (int64_t)TB_WAIT)
+        ev |= sift(t, model);
+        if (t->info_new && t->info_tick - t->m_edge < TB_BLOCK) { /* for the second that is closed already: wait longer from now on */
+            learn_delay(t, t->info_tick - t->m_edge);
+            t->info_new = false;
+        }
+        if (!(t->info_new && (int64_t)(t->info_tick - model) > -(int64_t)TB_MS) && (int64_t)(now - model) < (int64_t)wait)
             return ev;
     }
     if ((int64_t)(now - due) < (int64_t)TB_MS)
@@ -328,8 +403,11 @@ uint32_t tb_poll(timebase_t *t, uint64_t now, void (*publish)(void *ctx, const t
         used = follow(t, &ev, &block);
         t->good = used ? (uint8_t)(t->good < 255u ? t->good + 1u : 255u) : 0u;
         t->missed = used ? 0u : (uint8_t)(t->missed + 1u);
-        if (t->missed >= TB_MISSED || (block && !info_good(t)))
+        t->crystal_bad = fabsf(t->freq) > (float)(TB_US * TB_GATE_PPM);
+        if (t->missed >= TB_MISSED || (block && !info_good(t)) || t->crystal_bad) {
             t->tracking = false;
+            used = used && !t->crystal_bad;
+        }
     }
     t->line.edge = out;
     t->line.frac = out_frac;

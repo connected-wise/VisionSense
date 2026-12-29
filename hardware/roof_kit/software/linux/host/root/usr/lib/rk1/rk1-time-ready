@@ -6,16 +6,23 @@ Reads the log of rk1-ts2phc.service. Result in /run/rk1/time:
   locked   ten seconds in a row the clock was within 1 us of the PPS
   free     no PPS for the whole time. The I210 clock was set from the system
            clock and runs by itself. ts2phc is stopped, so that a late GNSS fix
-           cannot make a step in a running recording. A restart of the kit, or
-           "systemctl restart rk1-ts2phc rk1-time-ready", tries again.
+           cannot make a step in a running recording.
+With --late (rk1-time-late.service) it does the step later, at a good moment:
+once RK-NAV is locked and nothing records, it starts ts2phc and this gate
+again. While that runs, the file /run/rk1/syncing exists, and the recorder of
+the kit does not start. By hand: systemctl restart rk1-ts2phc rk1-time-ready
 """
 import argparse
+import configparser
 import os
 import re
 import select
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rk1_time  # noqa: E402
 
 LINE = re.compile(r'\boffset\s+(-?\d+)\s+s(\d)\s+freq')     # ts2phc.c of linuxptp 4.0
 
@@ -43,13 +50,113 @@ def write_state(path, state):
     os.replace(path + '.new', path)
 
 
+def read(path):
+    try:
+        with open(path, encoding='ascii') as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
+def remove(path):
+    if os.path.exists(path):
+        os.unlink(path)
+
+
+def warn_leap(now):
+    days = rk1_time.days_left(now)
+    if days is None:
+        print('the system has no leap second list, install the package tzdata', flush=True)
+    elif days < rk1_time.WARN_DAYS:
+        print(f'the leap second list of the system {f"ends in {days} days" if days >= 0 else "has ended"}. '
+              'The kit goes on with the offset from RK-NAV. Update the package tzdata', flush=True)
+
+
+class Late:
+    """Sets the clocks to GNSS after a start without it."""
+
+    def __init__(self, folder, source, need=10, settle=3.0, pause=60.0):
+        self.folder, self.source, self.need, self.settle, self.pause = folder, source, need, settle, pause
+        self.told = set()
+
+    def tell(self, text):
+        """Every text once, because the loop can go round for hours."""
+        if text not in self.told:
+            print(text, flush=True)
+        self.told.add(text)
+
+    def locked(self):
+        """Waits until RK-NAV has been locked for some seconds."""
+        n = 0
+        for part in self.source():       # a new connection, so that no old sentences wait in it
+            if part and part[0] == 'PRK1T':
+                n = n + 1 if part[2:] == ['A', part[3], 'A'] else 0
+            elif not part:
+                n = 0
+            if n >= self.need:
+                return
+
+    def recording(self):
+        return read(f'{self.folder}/recording') == 'yes'
+
+    def sync(self):
+        """One try. True if it was possible to begin."""
+        flag = f'{self.folder}/syncing'
+        write_state(flag, 'yes')
+        try:
+            # A recorder that has just started tells it within this time.
+            time.sleep(self.settle)
+            if self.recording():
+                return False
+            print('RK-NAV is locked and nothing records, the clocks go to GNSS now', flush=True)
+            subprocess.run(['systemctl', 'restart', 'rk1-ts2phc.service', 'rk1-time-ready.service'], check=False)
+            if read(f'{self.folder}/time') == 'locked':
+                # chronyd moves an offset below 1 s slowly. Wait until the system clock is within 1 ms, at most 60 s.
+                subprocess.run(['chronyc', 'waitsync', '60', '0.001', '0', '1'], stdout=subprocess.DEVNULL, check=False)
+        finally:
+            remove(flag)
+        return True
+
+    def run(self):
+        while True:
+            state = read(f'{self.folder}/time')
+            if state == 'locked':
+                return 0
+            if not state:                  # the gate is still at work or has failed
+                time.sleep(self.settle)
+                continue
+            self.tell('the clocks run free, waiting for RK-NAV')
+            self.locked()
+            if self.recording() or not self.sync():
+                self.tell('RK-NAV is locked, but a recording runs. The clocks stay as they are until it ends')
+                time.sleep(self.settle)
+            elif read(f'{self.folder}/time') != 'locked':
+                self.tell('RK-NAV is locked, but no good PPS reaches the I210')
+                time.sleep(self.pause)
+                self.pause = min(2 * self.pause, 3600.0)
+
+
+def late(folder):
+    conf = configparser.ConfigParser(interpolation=None)
+    conf.read('/etc/rk1/host.conf')
+    if not conf.getboolean('time', 'late_sync', fallback=True):
+        print('late_sync is off in host.conf', flush=True)
+        return 0
+    return Late(folder, rk1_time.sentences).run()
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('--late', action='store_true', help='wait for a late GNSS fix')
     a.add_argument('--wait', type=float, default=120)
     a.add_argument('--clock', default='sens0')
     a.add_argument('--state', default='/run/rk1/time')
     a.add_argument('--follow', nargs=argparse.REMAINDER, help='last option: another command that prints the log', default=['journalctl', '-fu', 'rk1-ts2phc.service', '-n0', '-ocat'])
     args = a.parse_args()
+    if args.late:
+        return late(os.path.dirname(args.state))
+    remove(args.state)
+    warn_leap(time.time())
     gate, end = Gate(), time.monotonic() + args.wait
     log = subprocess.Popen(args.follow, stdout=subprocess.PIPE)
     os.set_blocking(log.stdout.fileno(), False)

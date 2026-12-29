@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=RK1 ROS 2 nodes, as set in /etc/rk1/host.conf
+# Does not wait for the time gate, because the gate needs the node rk_nav.
+After=rk1-powerd.service network.target
+Wants=rk1-powerd.service
+
+[Service]
+ExecStart=/usr/lib/rk1/rk1-ros
+# Only ros2 launch gets the signal. It stops its nodes, and the recorder closes its files.
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStopSec=50
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

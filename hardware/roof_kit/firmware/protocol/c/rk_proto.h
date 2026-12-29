@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 #define RKP_VERSION 1u
-#define RKP_SCHEMA 0x8d60b4d9u /* CRC-32 over the layout of all messages */
+#define RKP_SCHEMA 0x8015a760u /* CRC-32 over the layout of all messages */
 #define RKP_BAUD 921600u
 #define RKP_HEADER_SIZE 12u
 #define RKP_CRC_SIZE 4u
@@ -64,6 +64,7 @@ enum {
     RKP_ID_CHANNEL_SET = 0x51,
     RKP_ID_SHUTDOWN = 0x52,
     RKP_ID_FAULT_CLEAR = 0x54,
+    RKP_ID_SERVICE_HOLD = 0x55,
     RKP_ID_EVENT = 0x70,
     RKP_ID_EVENT_LOG_REQ = 0x71,
     RKP_ID_EVENT_LOG_INFO = 0x72,
@@ -143,6 +144,12 @@ enum rkp_fw_error {
     RKP_FW_ERROR_HASH = 5,
     RKP_FW_ERROR_SIGNATURE = 6,
     RKP_FW_ERROR_TIMEOUT = 7,
+    RKP_FW_ERROR_OLDER = 8,
+};
+/* Action in SERVICE_HOLD */
+enum rkp_hold_action {
+    RKP_HOLD_ACTION_END = 0,
+    RKP_HOLD_ACTION_START = 1,
 };
 /* Mode in RESET */
 enum rkp_reset_mode {
@@ -186,6 +193,7 @@ enum rkp_power_state {
     RKP_POWER_STATE_RUNNING = 3,
     RKP_POWER_STATE_STOPPING = 4,
     RKP_POWER_STATE_FAULT = 5,
+    RKP_POWER_STATE_SERVICE_HOLD = 6,
 };
 /* Why the power state changed last */
 enum rkp_power_reason {
@@ -204,6 +212,7 @@ enum rkp_power_reason {
     RKP_POWER_REASON_CARRIER_FAULT = 12,
     RKP_POWER_REASON_HOST_SILENT = 13,
     RKP_POWER_REASON_SEQUENCE_TIMEOUT = 14,
+    RKP_POWER_REASON_SERVICE_HOLD = 15,
 };
 /* Switched outputs of RK-PWR */
 enum rkp_channel {
@@ -261,7 +270,7 @@ enum rkp_shutdown_action {
     RKP_SHUTDOWN_ACTION_POWER_CYCLE = 2,
     RKP_SHUTDOWN_ACTION_CANCEL = 3,
 };
-/* Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends */
+/* Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends. SERVICE_MODE has the value 1 when it opens and 0 when it closes. SERVICE_HOLD has 1 when it was asked for, 2 when it begins and 0 when it ends */
 enum rkp_event {
     RKP_EVENT_START = 1,
     RKP_EVENT_CRASH = 2,
@@ -278,6 +287,7 @@ enum rkp_event {
     RKP_EVENT_STOP_PRESSED = 20,
     RKP_EVENT_STOP_RELEASED = 21,
     RKP_EVENT_SHUTDOWN_REQUEST = 22,
+    RKP_EVENT_SERVICE_HOLD = 23,
     RKP_EVENT_TIME_STATE = 32,
     RKP_EVENT_PPS_REJECTED = 33,
     RKP_EVENT_GNSS_RESET = 34,
@@ -286,7 +296,7 @@ enum rkp_event {
     RKP_EVENT_FAULT_CLEARED = 512,
 };
 
-/* Bits of PWR_STATE.inputs */
+/* Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch */
 #define RKP_POWER_INPUTS_PWR_EN (UINT32_C(1) << 0)
 #define RKP_POWER_INPUTS_IGNITION (UINT32_C(1) << 1)
 #define RKP_POWER_INPUTS_LOOP_CLOSED (UINT32_C(1) << 2)
@@ -336,7 +346,7 @@ enum rkp_event {
 #define RKP_POWER_FAULTS_LOOP (UINT32_C(1) << 29)
 #define RKP_POWER_FAULTS_FLASH (UINT32_C(1) << 30)
 #define RKP_POWER_FAULTS_SELF_TEST (UINT32_C(1) << 31)
-/* Fault bits of RK-NAV */
+/* Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s */
 #define RKP_NAV_FAULTS_INPUT_VOLTAGE (UINT32_C(1) << 0)
 #define RKP_NAV_FAULTS_RAIL_3V3A (UINT32_C(1) << 1)
 #define RKP_NAV_FAULTS_GNSS_SILENT (UINT32_C(1) << 2)
@@ -356,6 +366,7 @@ enum rkp_event {
 #define RKP_NAV_FAULTS_SPOOFING (UINT32_C(1) << 16)
 #define RKP_NAV_FAULTS_HOST_SILENT (UINT32_C(1) << 17)
 #define RKP_NAV_FAULTS_TRIGGER_LATE (UINT32_C(1) << 18)
+#define RKP_NAV_FAULTS_PPS_NOISE (UINT32_C(1) << 19)
 #define RKP_NAV_FAULTS_CLOCK (UINT32_C(1) << 24)
 #define RKP_NAV_FAULTS_SETTINGS (UINT32_C(1) << 25)
 #define RKP_NAV_FAULTS_EVENT_LOG (UINT32_C(1) << 26)
@@ -710,7 +721,7 @@ static inline int rkp_get_decode(rkp_get_t *m, const uint8_t *buf, size_t len)
     return RKP_OK;
 }
 
-/* 0x07 PARAM_SET, down.  */
+/* 0x07 PARAM_SET, down. To save the flash, the board stores 8 times at once and then once per minute. Else it answers BUSY to store 1 and leaves the value as it was. Try again later with a new seq */
 #define RKP_PARAM_SET_SIZE 8u
 typedef struct {
     uint16_t param_id; /* table of parameters */
@@ -794,7 +805,7 @@ static inline int rkp_param_value_decode(rkp_param_value_t *m, const uint8_t *bu
     return RKP_OK;
 }
 
-/* 0x09 FW_BEGIN, down. The board erases the download slot and reports with FW_STATUS */
+/* 0x09 FW_BEGIN, down. The board erases the download slot and reports with FW_STATUS. An image with a lower version than the running one ends with the error OLDER, unless service mode is on for the same link when this message comes. An equal version is taken */
 #define RKP_FW_BEGIN_SIZE 104u
 typedef struct {
     uint8_t target; /* enum board. The board refuses an image for another board */
@@ -1048,7 +1059,7 @@ static inline int rkp_fw_status_decode(rkp_fw_status_t *m, const uint8_t *buf, s
     return RKP_OK;
 }
 
-/* 0x0f SERVICE, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off */
+/* 0x0f SERVICE, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before the carrier gets power. While a service hold is on, RK-PWR also takes it with the carrier on. Every link has its own service mode: what the UART opens gives no right to the CAN bus, and the other way round */
 #define RKP_SERVICE_SIZE 8u
 typedef struct {
     uint8_t mode; /* 0 off, 1 on */
@@ -1626,7 +1637,7 @@ static inline int rkp_gnss_text_decode(rkp_gnss_text_t *m, const uint8_t *buf, s
     return RKP_OK;
 }
 
-/* 0x30 PWR_STATE, up. STOPPING with a running timer is the request to the module to shut down */
+/* 0x30 PWR_STATE, up. STOPPING with a running timer is the request to the module to shut down. SERVICE_HOLD: a service hold was asked for. With step 0 the kit is still off and the next start is a held one, with a higher step the bus is on and the carrier is held. The timer then runs to the end of the request or of the hold */
 #define RKP_PWR_STATE_SIZE 16u
 typedef struct {
     uint8_t state; /* enum power_state */
@@ -1634,7 +1645,7 @@ typedef struct {
     uint16_t inputs; /* bits power_inputs */
     uint32_t faults; /* bits power_faults, now */
     uint32_t faults_latched; /* since the start or the last FAULT_CLEAR */
-    uint16_t timer; /* s, until the power goes off, 0xffff if no stop is planned */
+    uint16_t timer; /* s, until the power goes off, 0xffff if no stop is planned. In SERVICE_HOLD until that ends */
     uint8_t step; /* step of the sequence, for service */
     uint8_t carrier_restarts; /* in a row */
 } rkp_pwr_state_t;
@@ -1906,7 +1917,7 @@ static inline int rkp_pwr_limit_decode(rkp_pwr_limit_t *m, const uint8_t *buf, s
     return RKP_OK;
 }
 
-/* 0x50 HOST_STATE, down. Heartbeat of the host, for both boards. RK-NAV uses only state and flags */
+/* 0x50 HOST_STATE, down. Heartbeat of the host, for both boards. RK-NAV uses only state */
 #define RKP_HOST_STATE_SIZE 12u
 typedef struct {
     uint8_t state; /* enum host_state */
@@ -2000,7 +2011,7 @@ static inline int rkp_channel_set_decode(rkp_channel_set_t *m, const uint8_t *bu
     return RKP_OK;
 }
 
-/* 0x52 SHUTDOWN, down. The host sends it when it stops, also as the answer to STOPPING */
+/* 0x52 SHUTDOWN, down. The host sends it when it stops, also as the answer to STOPPING. Sending it again does not move the end without limit: outputs go off at the latest 300 s after the first one, or SHUTDOWN_TIMEOUT after STOPPING if the board has asked */
 #define RKP_SHUTDOWN_SIZE 4u
 typedef struct {
     uint8_t action; /* enum shutdown_action */
@@ -2064,13 +2075,45 @@ static inline int rkp_fault_clear_decode(rkp_fault_clear_t *m, const uint8_t *bu
     return RKP_OK;
 }
 
+/* 0x55 SERVICE_HOLD, down. Keeps the carrier on without a running host, to flash the module in the pod. Motion stays forbidden and the sensors stay off. START needs service mode on the same link (else NOT_ALLOWED) and the kit off, or a console on J12 in the place of a module that has not spoken since its start (else NOT_NOW). It ends with END, with SERVICE_HOLD_LIMIT, with every stop and with the loss of the supply. See rk-pwr/README.md */
+#define RKP_SERVICE_HOLD_SIZE 4u
+typedef struct {
+    uint8_t action; /* enum hold_action */
+    uint8_t reserved[3];
+} rkp_service_hold_t;
+static inline int rkp_service_hold_encode(const rkp_service_hold_t *m, uint8_t *buf, size_t cap)
+{
+    const size_t size = 4u;
+    if (cap < size)
+        return RKP_ERR_SPACE;
+    uint8_t *p = buf;
+    rkp_put_u8(p, m->action);
+    p += 1;
+    memcpy(p, m->reserved, 3);
+    p += 3;
+    (void)p;
+    return (int)size;
+}
+static inline int rkp_service_hold_decode(rkp_service_hold_t *m, const uint8_t *buf, size_t len)
+{
+    if (len < 4u) /* extra bytes at the end come from a newer sender and are ignored */
+        return RKP_ERR_LENGTH;
+    const uint8_t *p = buf;
+    m->action = rkp_get_u8(p);
+    p += 1;
+    memcpy(m->reserved, p, 3);
+    p += 3;
+    (void)p;
+    return RKP_OK;
+}
+
 /* 0x70 EVENT, up. The header time is the time of the event, also in a replay */
 #define RKP_EVENT_SIZE 20u
 typedef struct {
     uint32_t index; /* counts all events of the board, survives a restart */
     uint16_t start; /* number of the start of the board */
     uint16_t code; /* enum event */
-    uint8_t source; /* channel or fan, 255 if none */
+    uint8_t source; /* channel or fan, 255 if none. SERVICE_MODE: the link, 1 UART, 2 CAN */
     uint8_t severity; /* enum level */
     uint8_t flags; /* bits event_flags */
     uint8_t reserved;
@@ -2329,6 +2372,9 @@ static inline bool rkp_msg_info(uint8_t id, rkp_msg_info_t *out)
     case RKP_ID_FAULT_CLEAR:
         *out = (rkp_msg_info_t){84, false, true, true, 1, 4, 4, 4};
         return true;
+    case RKP_ID_SERVICE_HOLD:
+        *out = (rkp_msg_info_t){85, false, true, true, 1, 4, 4, 4};
+        return true;
     case RKP_ID_EVENT:
         *out = (rkp_msg_info_t){112, true, false, false, 0, 6, 20, 20};
         return true;
@@ -2374,8 +2420,9 @@ static inline bool rkp_msg_info(uint8_t id, rkp_msg_info_t *out)
     X(TEMPERATURE_REDUCE, 0x010c, RKP_VALUE_TYPE_I32, 0x0000251cu, 0x00001388u, 0x00002af8u) \
     X(TEMPERATURE_OFF, 0x010d, RKP_VALUE_TYPE_I32, 0x00002af8u, 0x00001770u, 0x00002ee0u) \
     X(LIMIT_T4000, 0x010e, RKP_VALUE_TYPE_U32, 0x0000035cu, 0x00000064u, 0x000007d0u) \
-    X(LIMIT_T5000, 0x010f, RKP_VALUE_TYPE_U32, 0x0000047eu, 0x00000064u, 0x000007d0u) \
+    X(LIMIT_T5000, 0x010f, RKP_VALUE_TYPE_U32, 0x000003e8u, 0x00000064u, 0x000007d0u) \
     X(STOP_LOOP_THRESHOLD, 0x0110, RKP_VALUE_TYPE_U32, 0x000005dcu, 0x000001f4u, 0x00000fa0u) \
+    X(SERVICE_HOLD_LIMIT, 0x0111, RKP_VALUE_TYPE_U32, 0x00001c20u, 0x0000003cu, 0x00003840u) \
     X(GAIN_LIDAR_A, 0x0120, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u) \
     X(GAIN_LIDAR_B, 0x0121, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u) \
     X(GAIN_LIDAR_C, 0x0122, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u) \
@@ -2392,7 +2439,7 @@ static inline bool rkp_msg_info(uint8_t id, rkp_msg_info_t *out)
     X(GAIN_PHASE_A, 0x012d, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u) \
     X(GAIN_PHASE_B, 0x012e, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u) \
     X(GAIN_BATTERY, 0x012f, RKP_VALUE_TYPE_F32, 0x3f800000u, 0x3f4ccccdu, 0x3fa00000u)
-#define RKP_PWR_PARAM_COUNT 32u
+#define RKP_PWR_PARAM_COUNT 33u
 enum {
     RKP_PARAM_IMU_RATE = 0x0001,
     RKP_PARAM_PPS_DELAY = 0x0002,
@@ -2423,6 +2470,7 @@ enum {
     RKP_PARAM_LIMIT_T4000 = 0x010e,
     RKP_PARAM_LIMIT_T5000 = 0x010f,
     RKP_PARAM_STOP_LOOP_THRESHOLD = 0x0110,
+    RKP_PARAM_SERVICE_HOLD_LIMIT = 0x0111,
     RKP_PARAM_GAIN_LIDAR_A = 0x0120,
     RKP_PARAM_GAIN_LIDAR_B = 0x0121,
     RKP_PARAM_GAIN_LIDAR_C = 0x0122,

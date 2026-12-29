@@ -8,6 +8,9 @@
   image.py new-key KEY.pem                                    makes a key and prints PUBKEY for make
   image.py public KEY.pem                                     prints PUBKEY of a key
 
+A program and a boot loader hold the public key that they accept. sign and factory refuse a file with another key than the one that signs,
+because a board with it could not be updated any more, or would take programs that anybody has signed.
+
 Everybody who has this file knows the development key. It is for the desk only: make RELEASE=1 refuses it. The tool for RK-NAV uses the same
 key and the same signature file."""
 import argparse
@@ -50,6 +53,11 @@ def check(image, board=BOARD_PWR):
     if start != RUN or size != len(image):
         sys.exit(f'start {start:#x} and size {size} do not fit: build it with APP_OFFSET=0x8000')
     return f'{major}.{minor}.{patch}, build {build:08x}, {size} bytes'
+
+
+def check_key(data, key, what):
+    if key.public_key().public_bytes_raw() not in data:
+        sys.exit(f'{what} does not hold the public key of this signature. Build both images with PUBKEY={public(key)}')
 
 
 def sign(image, key):
@@ -96,10 +104,13 @@ def main():
     key = development_key() if a.development else load_key(a.key)
     image = a.program.read_bytes()
     print(check(image))
+    check_key(image, key, a.program)
     if a.what == 'sign':
         Path(f'{a.program}.sig').write_bytes(sign(image, key))
     else:
-        a.out.write_bytes(factory(a.loader.read_bytes(), image, sign(image, key)))
+        loader = a.loader.read_bytes()
+        check_key(loader, key, a.loader)
+        a.out.write_bytes(factory(loader, image, sign(image, key)))
 
 
 if __name__ == '__main__':

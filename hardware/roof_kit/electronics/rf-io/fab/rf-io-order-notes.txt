@@ -1,0 +1,14 @@
+RF-IO rev A, notes for the board maker. Please confirm every point before production.
+
+1. Board: 130 x 44 mm, 4 layers, 1.6 mm, tolerance 10 %, ENIG, green mask, white print. Layer order, dielectrics and copper weights
+   stand in rf-io-job.gbrjob. Outer copper 35 um finished, inner copper 15 um.
+2. Smallest track 0.16 mm, smallest gap 0.16 mm, smallest via ring 0.125 mm.
+3. Fill the 6 holes of 0.20 mm below U1 (T1 in rf-io-PTH.drl). Resin filled, copper capped and plated flat, IPC-4761 type VII.
+   All other vias are covered with solder mask on both sides.
+4. No controlled impedance.
+5. Panel: a frame with conveyor rails and tooling holes. Connectors stand near the board edges, so cut no slot under them.
+6. Electrical test of every board against the netlist in the gerber attributes.
+7. For the assembler: all parts are on the top side. The pins of J1 to J11 and of the fuse holder F1 are soldered by hand or with a
+   selective machine. The blade fuse 0297015 comes loose with the boards.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.

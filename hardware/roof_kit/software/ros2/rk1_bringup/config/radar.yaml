@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Radars of sensors.yaml in the terms of umrr_ros2_driver, commit 12c8707. Names from its model_uif_catalogue.yaml.
+# The version of the interface has to fit the firmware of the sensor: DRVEGRD 171 V2.7.2, DRVEGRD 169 V3.3.0 (readme of the driver).
+models:
+  DRVEGRD 171: {model: umrra4_can_v2_0_0, uifname: umrra4_automotive, uifmajorv: 2, uifminorv: 0, uifpatchv: 0}
+  DRVEGRD 169: {model: umrr9f_can_v4_0_0, uifname: umrr9f_t169_automotive, uifmajorv: 4, uifminorv: 0, uifpatchv: 0}
+# The driver has no setting for the data phase of CAN FD. Its library knows 8 data bytes per frame (CAN_MAX_DATA_BYTES in Types.h).
+baudrate: 500000
+history_size: 10
+guard:
+  max_stamp_age: 0.2       # s, older stamps of the driver are replaced by the arrival
+  stamp_with_arrival: false
+  min_rate: 10.0           # target lists per second
+  can_fd: true             # warn if an interface runs without CAN FD

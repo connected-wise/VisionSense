@@ -1,0 +1,332 @@
+{
+"C1-01-housing-front-left.3mf": {
+"g": 433.02,
+"h": 11.96,
+"support_g": 59.5,
+"brim_g": 1.2,
+"layers": 429,
+"msg": []
+},
+"C1-02-housing-front-right.3mf": {
+"g": 408.95,
+"h": 11.36,
+"support_g": 56.0,
+"brim_g": 1.1,
+"layers": 429,
+"msg": [
+"Error: Potentially lost branch!, critical: 1"
+]
+},
+"C1-03-housing-rear-left.3mf": {
+"g": 460.89,
+"h": 12.2,
+"support_g": 42.5,
+"brim_g": 1.5,
+"layers": 429,
+"msg": [
+"Error: Potentially lost branch!, critical: 1 (3 times)"
+]
+},
+"C1-04-housing-rear-right.3mf": {
+"g": 345.45,
+"h": 9.54,
+"support_g": 42.2,
+"brim_g": 1.2,
+"layers": 429,
+"msg": [
+"Error: Potentially lost branch!, critical: 1 (2 times)",
+"Trying to keep area by moving faster than intended: FAILURE! WRONG BRANCHES LIKLY!"
+]
+},
+"C1-05-housing-small-parts.3mf": {
+"g": 89.72,
+"h": 2.61,
+"support_g": 0,
+"brim_g": 2.6,
+"layers": 109,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Loose extrusions, Long bridging extrusions"
+]
+},
+"C1-06-lid-and-cover-1.3mf": {
+"g": 173.07,
+"h": 4.24,
+"support_g": 0,
+"brim_g": 0.0,
+"layers": 77,
+"msg": [
+"print warning: Detected print stability issues:",
+"Long bridging extrusions"
+]
+},
+"C1-07-lid-and-cover-2.3mf": {
+"g": 281.49,
+"h": 7.23,
+"support_g": 0,
+"brim_g": 0.0,
+"layers": 153,
+"msg": []
+},
+"C1-08-lid-and-cover-3.3mf": {
+"g": 128.91,
+"h": 3.36,
+"support_g": 0,
+"brim_g": 0.0,
+"layers": 157,
+"msg": []
+},
+"C1-09-dome-front.3mf": {
+"g": 325.8,
+"h": 6.42,
+"support_g": 20.5,
+"brim_g": 2.0,
+"layers": 1036,
+"msg": []
+},
+"C1-10-dome-rear.3mf": {
+"g": 339.47,
+"h": 6.73,
+"support_g": 22.4,
+"brim_g": 1.8,
+"layers": 1038,
+"msg": [
+"Error: Potentially lost branch!, critical: 1 (2 times)"
+]
+},
+"C1-11-posts-and-mounts-1.3mf": {
+"g": 205.1,
+"h": 5.45,
+"support_g": 0,
+"brim_g": 3.8,
+"layers": 129,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Long bridging extrusions"
+]
+},
+"C1-12-posts-and-mounts-2.3mf": {
+"g": 136.97,
+"h": 3.78,
+"support_g": 0,
+"brim_g": 4.8,
+"layers": 61,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Loose extrusions, Long bridging extrusions"
+]
+},
+"C1-13-posts-and-mounts-3.3mf": {
+"g": 32.83,
+"h": 1.25,
+"support_g": 0,
+"brim_g": 1.6,
+"layers": 53,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Loose extrusions, Long bridging extrusions"
+]
+},
+"C1-14-small-parts-supported.3mf": {
+"g": 116.35,
+"h": 3.65,
+"support_g": 10.2,
+"brim_g": 3.8,
+"layers": 220,
+"msg": []
+},
+"C1-15-fins.3mf": {
+"g": 224.23,
+"h": 3.59,
+"support_g": 0,
+"brim_g": 1.0,
+"layers": 150,
+"msg": [
+"print warning: Detected print stability issues:",
+"Thin fragile part"
+]
+},
+"C1-16-dummies-1.3mf": {
+"g": 216.24,
+"h": 5.86,
+"support_g": 0,
+"brim_g": 4.5,
+"layers": 209,
+"msg": [
+"print warning: Detected print stability issues:",
+"Long bridging extrusions"
+]
+},
+"C1-17-dummies-2.3mf": {
+"g": 342.85,
+"h": 8.53,
+"support_g": 0,
+"brim_g": 0.0,
+"layers": 107,
+"msg": [
+"print warning: Detected print stability issues:",
+"Long bridging extrusions"
+]
+},
+"C1-18-dummies-3.3mf": {
+"g": 132.35,
+"h": 3.67,
+"support_g": 0,
+"brim_g": 0.0,
+"layers": 104,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Long bridging extrusions"
+]
+},
+"C1-19-dummies-supported.3mf": {
+"g": 191.59,
+"h": 6.27,
+"support_g": 21.4,
+"brim_g": 0.0,
+"layers": 309,
+"msg": []
+},
+"C1-20-tall-parts.3mf": {
+"g": 286.89,
+"h": 8.44,
+"support_g": 0,
+"brim_g": 5.1,
+"layers": 491,
+"msg": [
+"print warning: Detected print stability issues:",
+"Long bridging extrusions"
+]
+},
+"C1-21-rail-parts.3mf": {
+"g": 320.61,
+"h": 8.61,
+"support_g": 0,
+"brim_g": 6.0,
+"layers": 167,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Loose extrusions, Long bridging extrusions"
+]
+},
+"C1-22-rail-tubes-left.3mf": {
+"g": 503.02,
+"h": 9.79,
+"support_g": 0,
+"brim_g": 1.8,
+"layers": 1269,
+"msg": []
+},
+"C1-23-rail-tubes-right.3mf": {
+"g": 503.33,
+"h": 9.8,
+"support_g": 0,
+"brim_g": 1.8,
+"layers": 1269,
+"msg": []
+},
+"C2-01-wall-front-left.3mf": {
+"g": 321.12,
+"h": 16.87,
+"support_g": 40.0,
+"brim_g": 1.5,
+"layers": 465,
+"msg": []
+},
+"C2-02-wall-front-right.3mf": {
+"g": 324.96,
+"h": 17.08,
+"support_g": 42.5,
+"brim_g": 1.5,
+"layers": 465,
+"msg": []
+},
+"C2-03-wall-rear-left.3mf": {
+"g": 269.59,
+"h": 14.44,
+"support_g": 34.2,
+"brim_g": 1.6,
+"layers": 465,
+"msg": []
+},
+"C2-04-wall-rear-right.3mf": {
+"g": 239.05,
+"h": 12.93,
+"support_g": 30.7,
+"brim_g": 1.4,
+"layers": 465,
+"msg": []
+},
+"C2-05-dome-front.3mf": {
+"g": 269.0,
+"h": 10.85,
+"support_g": 16.8,
+"brim_g": 1.7,
+"layers": 1036,
+"msg": []
+},
+"C2-06-dome-rear.3mf": {
+"g": 280.24,
+"h": 11.29,
+"support_g": 18.4,
+"brim_g": 1.5,
+"layers": 1038,
+"msg": [
+"Error: Potentially lost branch!, critical: 1 (2 times)"
+]
+},
+"C2-07-small-parts.3mf": {
+"g": 34.68,
+"h": 1.69,
+"support_g": 0,
+"brim_g": 2.2,
+"layers": 59,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Loose extrusions"
+]
+},
+"T-01-T1-fit-coupon-PETG.3mf": {
+"g": 40.1,
+"h": 1.31,
+"support_g": 0,
+"brim_g": 1.2,
+"layers": 142,
+"msg": []
+},
+"T-02-T1-fit-coupon-ASA.3mf": {
+"g": 46.22,
+"h": 2.51,
+"support_g": 1.6,
+"brim_g": 1.6,
+"layers": 170,
+"msg": []
+},
+"T-03-T2-long-corner.3mf": {
+"g": 136.06,
+"h": 4.7,
+"support_g": 0,
+"brim_g": 1.3,
+"layers": 300,
+"msg": []
+},
+"T-04-T3-leak-box.3mf": {
+"g": 138.8,
+"h": 6.42,
+"support_g": 0,
+"brim_g": 1.4,
+"layers": 220,
+"msg": [
+"print warning: Detected print stability issues:",
+"Floating bridge anchors, Long bridging extrusions"
+]
+},
+"T-05-T4-dome-sample.3mf": {
+"g": 32.36,
+"h": 1.82,
+"support_g": 1.7,
+"brim_g": 0.4,
+"layers": 396,
+"msg": []
+}
+}

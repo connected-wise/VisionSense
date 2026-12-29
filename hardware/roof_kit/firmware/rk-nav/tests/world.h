@@ -61,6 +61,11 @@ static struct {
     double pps_rise, pps_fall, block_at;
     int64_t pps_second;
     bool pps_dead, pps_from_receiver;
+    double pps_late;     /* ns, constant part of xPPSOffset */
+    double pps_shift;    /* ns, the pulse comes this much too late, and the receiver does not know it */
+    double noise_per_s;  /* extra edges on the PPS line */
+    bool storm_armed, storm_fired; /* more edges than allowed, all of them between poll_time and poll_health of the same pass */
+    bool time_polled;              /* poll_time has asked for the levels in this pass */
     pending_t pending[64];
     unsigned pending_count;
     double epoch_at;
@@ -114,6 +119,8 @@ static void w_compare(void *ctx, unsigned ch, pulse_order_t o)
     /* Planning and writing takes up to 800 instructions on the chip (tests/test_image.py), taken here as 2000 cycles. An edge that comes
        earlier is lost until the counter has gone round. An order that is in the registers already may be as close as it likes. */
     const bool same = w.order[ch].arm && w.order[ch].tick == o.tick && w.order[ch].level == o.level;
+    if (!o.arm)
+        CHECK(!w.level[ch]); /* hw_timer.c forces the pin low now. tests/test_image.py looks at the registers */
     if (o.arm && !same)
         CHECK((int64_t)(o.tick - (uint64_t)sim_ticks_at(&w.c, w.t)) > 2000);
     w.order[ch] = o;
@@ -143,6 +150,7 @@ static bool w_power_good(void *ctx)
 static void w_pps_levels(void *ctx, bool *gnss, bool *own)
 {
     (void)ctx;
+    w.time_polled = true;
     *gnss = w.pps_level;
     *own = w.level[NAV_OWN_PPS];
 }
@@ -162,6 +170,7 @@ static void cable(void)
 static void w_pps_select(void *ctx, bool own)
 {
     (void)ctx;
+    CHECK(!w.pps_level && !w.level[NAV_OWN_PPS]); /* else the cable sees a broken pulse or two edges */
     w.pps_sel = own;
     cable();
 }
@@ -174,6 +183,12 @@ static void w_leds(void *ctx, bool sync, bool fault)
 static bool w_link_send(void *ctx, const uint8_t *d, size_t len)
 {
     (void)ctx;
+    if (w.storm_armed && w.time_polled && (int32_t)(w.nav.now - w.nav.next_fault) >= 0 && w.nav.now % 1000u < 100u) {
+        w.storm_armed = false;
+        w.storm_fired = true;
+        for (unsigned i = 0; i < 25u; i++)
+            nav_isr_pps(&w.nav, w_tick(NULL));
+    }
     if (w.up_head - w.up_tail + len > LINK_TX_RING) {
         w.up_refused++;
         return false;
@@ -318,9 +333,9 @@ static void receiver_ms(double t0, double t1)
     if (w.pps_second < s && (double)s * 1e9 - t0 < 1.5e6) { /* the pulse can come 100 us early */
         w.pps_second = s;
         if (runs && w.rcv.current.pps && !w.pps_dead && (w.rcv.fix || w.rcv.sync_age < 60u)) {
-            w.rcv.offset_ns = (uniform() * 2.0 - 1.0) * 5.0;
+            w.rcv.offset_ns = w.pps_late + (uniform() * 2.0 - 1.0) * 5.0;
             w.rcv.sync_age = w.rcv.fix ? 0u : (uint8_t)(w.rcv.sync_age + 1u);
-            w.pps_rise = fmax((double)s * 1e9 + w.rcv.offset_ns + gauss() * 10.0, t0);
+            w.pps_rise = fmax((double)s * 1e9 + w.rcv.offset_ns + w.pps_shift + gauss() * 10.0, t0);
             w.pps_fall = w.pps_rise + 1e8;
         }
         w.block_at = (double)s * 1e9 + 4e6 + uniform() * 4e6;
@@ -367,18 +382,21 @@ static void receiver_ms(double t0, double t1)
 
 static void interrupts_ms(double t0, double t1)
 {
+    double noise = w.noise_per_s > 0 && uniform() < w.noise_per_s * 1e-3 ? t0 + uniform() * SIM_MS : t1;
+
     for (;;) {
         double t = t1;
         int what = -1;
-        const double at[7] = {w.pps_rise,
+        const double at[8] = {w.pps_rise,
                               w.pps_fall,
                               w.order[0].arm ? sim_time_of(&w.c, (double)w.order[0].tick) : t1,
                               w.order[1].arm ? sim_time_of(&w.c, (double)w.order[1].tick) : t1,
                               w.next_sample < 0 || w.imu_dead ? t1 : w.next_sample,
                               w.burst_on ? w.burst_end : t1,
                               /* open PPS pins of a receiver that starts */
-                              w.pps_capture && w.rcv.power && w.rcv.boot_at - t0 > 5e9 ? t0 + uniform() * 1e5 : t1};
-        for (int i = 0; i < 7; i++) {
+                              w.pps_capture && w.rcv.power && w.rcv.boot_at - t0 > 5e9 ? t0 + uniform() * 1e5 : t1,
+                              noise};
+        for (int i = 0; i < 8; i++) {
             if (at[i] < t && at[i] >= t0 - 1000.0) {
                 t = at[i];
                 what = i;
@@ -438,7 +456,10 @@ static void interrupts_ms(double t0, double t1)
             break;
         default:
             w.t += 200.0;
-            nav_isr_pps(&w.nav, captured);
+            if (what == 7)
+                noise = t1;
+            if (w.pps_capture)
+                nav_isr_pps(&w.nav, captured);
             break;
         }
     }
@@ -487,6 +508,7 @@ static void run(double seconds)
             nav_link_rx(&w.nav, w.down, w.down_len, rx, (uint32_t)w.ms);
             w.down_len = 0;
         }
+        w.time_polled = false;
         nav_poll(&w.nav, (uint32_t)w.ms);
     }
 }
@@ -507,6 +529,7 @@ static void power_on(double offset_ppm, bool receiver_known, uint8_t slot)
     w.rcv.current.dual_active = w.rcv.boot.dual;
     w.rcv.fix = true;
     w.rcv.bias_ns = 123456.7;
+    w.pps_late = 250;
     w.rcv.meas_satellites = 40;
     w.who = 0x6f;
     w.supply = true;

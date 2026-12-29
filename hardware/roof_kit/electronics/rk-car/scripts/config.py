@@ -110,11 +110,14 @@ PD_20V = (['U65', 'L4', 'R94', 'R125', 'R29', 'R30', 'R217', 'C279', 'C280', 'C2
 DISPLAYPORT = (['U33'] + [f'C{n}' for n in (127, 128, 129, 130, 141, 142, 144, 145)]
                + [f'C{n}' for n in range(314, 324)])
 CLOCK_CELL = ['BT1']                                    # rated -20 to 60 C, the kit needs -40 to 70 C
-DNP = AUTO_START + PD_20V + DISPLAYPORT + CLOCK_CELL
+NOT_USED = ['J8']                                       # power connector for large FMC cards, RK-NET does not reach it
+DNP = AUTO_START + PD_20V + DISPLAYPORT + CLOCK_CELL + NOT_USED
+CABLE_PADS = ['J4', 'J20']                              # bare pads for a Tag-Connect cable: no part, not in the BOM and not in the placement file
 REASON = {**{r: 'ECO-05 automatic start' for r in AUTO_START},
           **{r: 'ECO-07a no 20 V USB PD source in the kit' for r in PD_20V},
           **{r: 'ECO-07b no DisplayPort in the kit' for r in DISPLAYPORT},
-          **{r: 'ECO-10 temperature range too small' for r in CLOCK_CELL}}
+          **{r: 'ECO-10 temperature range too small' for r in CLOCK_CELL},
+          **{r: 'ECO-19 not used in the kit' for r in NOT_USED}}
 FIT_REASON = {**{r: 'ECO-06 power for RK-NET on the FMC+ connector' for r in FMC_LINKS},
               **{r: 'ECO-11 camera supplies on without software' for r in CAM_POWER}}
 

@@ -1,443 +1,287 @@
-"""RK1 compact pod: every sensor and the computer in one housing. Concept model, millimetres.
+"""RK1 compact pod: one housing with the computer and all sensors, two rails on the crossbars, one cable to the car.
 
-Kit frame: x forward, y left, z up, origin on the crossbar top plane, below the lidar axis.
-Cooling follows design E of cooling.md, the holding parts follow strength.md.
-Air path: slot under the front dome edge, over the radar pockets, down in front of the fins, back between the fins under the
-cover sheet, through the opening in the fan bay wall, down in front of the fans, out through the rear grille.
+    python pod.py OUT.glb      model for rendering, and a comparison with spec/spec.yaml
+    python pod.py --step       STEP files in step/ and parts.csv
+    python check.py            all checks
+
+dims.py numbers and plan views | body.py housing | top.py lid, dome, lidar support | mounts.py cameras, radars, fans | inside.py shelves, pads
+hold.py rails, hooks, levers, catch | harness.py connector and cables | hardware.py screws | catalog.py part list | stepfiles.py STEP files
+Kit frame: x forward, y left, z up, origin on the crossbar top plane, below the lidar axis. Millimetres.
 """
-import math
+import re
 import sys
 from pathlib import Path
 
 import cadquery as cq
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / 'cad'))
-import params as P
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent / 'cad')]
+import body as Q
 import boards
+import catalog
+import hardware
+import harness as N
+import hold as H
+import inside as I
+import mounts as M
 import sensors_cad
-from boards import cam_holes
-from params import rects
-from util import REG, add, at, bx, comp, cyl, fuse, pipe, poly, put, rbx, wp
+import top as W
+# names that cooling.py, strength.py and mechanical/cable/cable.py take from here
+from dims import *                      # noqa: F401
+from dims import ANT as _ant            # noqa: F401
+from body import body, body_lugs, dome_columns, striker          # noqa: F401
+from mounts import rear_grille          # noqa: F401
+from shape import *                     # noqa: F401
+from top import COLLAR, PROFILE, antenna_plate, cover, dome, dome_solid, intake_mesh, lid, lidar_plate, nav_cover      # noqa: F401
 
-# Dimensions and positions that other files need come from spec/spec.yaml through params.py. Values set here belong to this model alone.
-# ------------------------------------------------------------------ outline
-A, B = P.SPEC['envelope']['length_x'] / 2, P.SPEC['envelope']['width_y'] / 2      # half length, half width
-CH, CORNER_R = float(P.POD['corner_cut']), float(P.POD['corner_radius'])
-RAIL = dict(zip('ywhtl', map(float, (P.MOUNT['rails']['y'], *P.MOUNT['rails']['section'], P.MOUNT['rails']['length']))))
-Z0, ZR = map(float, P.POD['body_z'])    # underside of the body, top of the sensor ring
-WALL = float(P.POD['wall'])
-ZS, ZL = map(float, P.POD['lid_z'])     # seal plane, top of the lid plate
-HS = P.SPEC['thermal']['heatsink']
-_l, _w = HS['base'][0] / 2, (HS['base'][1] - HS['fin_thickness']) / 2
-FINS = dict(x0=HS['centre'][0] - _l, x1=HS['centre'][0] + _l, y0=HS['centre'][1] - _w, y1=HS['centre'][1] + _w,      # y0, y1: middle of the outer fins
-            z1=ZL + HS['fin_height'], t=HS['fin_thickness'], p=HS['fin_pitch'])
-NFIN = round((FINS['y1'] - FINS['y0']) / FINS['p']) + 1
-COVER = tuple(map(float, P.POD['cover_z']))      # cover sheet over fins and fan bay
-DOME = P.POD['dome']
-SLOT = float(DOME['intake_slot'])       # air intake under the dome edge, in front and at both front corners
-SLOT_X = float(DOME['intake_from_x'])   # the intake lies in front of this x
-SEAM = .8                               # seam strip on the sensor ring
-ZD = ZR + SEAM + SLOT                   # lower edge of the dome above the intake
-SUP = P.POD['lidar_support']
-LIDAR_Z = float(P.SENS['L0']['pos'][2]) # optical centre
-NECK_Z = float(SUP['plate_top_z'])      # base of the lidar
-PLATE = float(SUP['plate_t'])           # lidar plate
-POST_D = float(SUP['post_d'])           # lidar posts, in pairs in line with the air, beside RK-NAV
-POSTS = [(float(x), float(y)) for x, y in SUP['posts']]
-XR, XF = map(float, P.POD['inside_x'])  # inside faces of the sealed space, rear and front
-FACE = (A + B - CH) / math.sqrt(2)      # distance of the corner faces from the axis
-FAN = P.SPEC['thermal']['fans']         # 16 mm behind the bay wall, 1 mm in front of the grille
-FAN_X = (FAN['centre'][0] - FAN['size'][2] / 2, FAN['centre'][0] + FAN['size'][2] / 2)
-FAN_Y, FAN_Z = float(FAN['centre'][1]), float(FAN['centre'][2])
-
-# ------------------------------------------------------------------ sensors and connector
-CX, CY = (A + A - CH) / 2, (B + B - CH) / 2        # middle of a corner face
-ZRAD, ZCAM = float(P.SENS['R1']['pos'][2]), float(P.SENS['C0']['pos'][2])
-RAD = tuple(k for k in P.SENS if k[0] == 'R')
-CAM = tuple(k for k in P.SENS if k[0] == 'C')
-_ant = P.antennas()
-ANT_Z = _ant[0]['pos'][2] - _ant[0]['size'][2] / 2      # underside of the antennas: air passes below them
-CONN = tuple(map(float, P.SPEC['interfaces']['vehicle']['pos']))
-PAD = float(P.POD['radar_gap'])         # gap around a radar in its pocket
-SHELF_T, STANDOFF = 2.0, 4.0            # shelf and standoffs under the camera boards
-CAMP, CAMR, PULL = (-183.0, 29.0), 16.0, math.radians(35)      # cam lever: pivot (x, z), radius at the contact point, force direction from vertical
+# Steps of the assembly: number, what happens, pattern of the parts that go in. The cables that pass the lid (lidar, power of the lidar, RK-NAV) hang in the loose glands of the lid
+# from the start, because their plugs do not pass a gland. A cable stands here at the step after which it has its last form.
+STAGE = [
+    (0, 'rails on the car', r'crossbar_\d|rail_.*|foot_.*|t_bolt_\d|hook_.*|rear_stop_.*|stop_(liner|shim)_\d|clamp_.*|lever_.*|cam_\d|stop_pin_\d|rear_tie.*|tie_plate_.*|rear_catch.*|pads_\d|rivet_nuts_\d|cable_clamp.*'),
+    (1, 'housing with windows, connector, cable glands, membrane, inserts, shoes', r'pod_body|window_.*|connector.*|pod_gland_.*|pod_vent|pod_shoe.*|ground_stud|type_plate|wordmark_.*|pod_seam|camera_pins|tie_base.*|lift_plugs|rk_net_pin'),
+    (2, 'lid beside the housing with its three cables in the loose glands. RK-PWR and its pads, slid in below the land, all its plugs with the one for the lidar', r'rk_pwr.*|pad_p1[012]'),
+    (3, 'RK-NET on its spacer and its pin, not tight, plugs of the lidar and of RK-NAV', r'rk_net.*|pad_p[678]'),
+    (4, 'pads and drive, RK-CAR without the module with both flat cables plugged in from below, then the three screws of RK-NET', r'rk_car.*|pad_p[123]|pad_drive.*|ffc_.*'),
+    (5, 'module on RK-CAR', r'jetson.*'),
+    (6, 'shelves of the camera boards, inside fan', r'cam_shelf.*|fan_inside.*|pad_p9.*'),
+    (7, 'camera boards', r'rk_cam4.*'),
+    (8, 'flat cables on the camera boards, wires, coax down to the wells', r'coax_.*'),
+    (9, 'cameras in their holders, from above', r'camera_.*'),
+    (10, 'lid with seal, gel and pads, its cables pulled up through the glands, then the glands tight', r'pod_lid|pod_fins|pod_lid_seal|pod_lid_screws|gel_module|pad_p4|pad_p5|pad_p14|pod_lid_gland.*'),
+    (11, 'fans with shroud and grille, from behind', r'fan_.*|rear_grille.*'),
+    (12, 'spacers, cover sheet, lidar posts', r'pod_lid_cover|pod_lid_side_.*|pod_lid_plugs|pod_lid_spacer_\d|pod_lid_studs|lidar_post_\d|gnss_post_\d'),
+    (13, 'radars on their carriers, from outside', r'radar_.*'),
+    (14, 'caps of the camera wells', r'pod_lid_cap_.*'),
+    (15, 'dome posts, mesh, antennas, RK-NAV with its cup on the lidar plate', r'pod_dome_post_\d|pod_seam_mesh.*|gnss_.*|rk_nav.*|nav_.*|lidar_cable|pad_p13'),
+    (16, 'lidar on its plate, plate on the posts', r'lidar_.*'),
+    (17, 'dome, screws, caps', r'pod_dome.*'),
+    (18, 'pod on the rails, cable, sling', r'cable.*|sling.*'),
+]
 
 
-def octagon(off, z0, z1, r=CORNER_R):
-    a, b, c = A - off, B - off, CH - off * (2 - math.sqrt(2))
-    p = [(a, b - c), (a - c, b), (-a + c, b), (-a, b - c), (-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c)]
-    s = cq.Workplane('XY').workplane(offset=z0).polyline(p).close().extrude(z1 - z0)
-    return s.edges('|Z').fillet(max(3.0, r - off)) if r else s
+def stage(name):
+    for s in hardware.all_screws():
+        if s.name == name:
+            return s.stage
+    return next(n for n, _, p in STAGE if re.fullmatch(p, name))
 
 
-def pocket(sid, grow=0.0):
-    s = P.SENS[sid]
-    deep = 18.0 if sid == 'R0' else 14.0
-    w, h, d = max(s['size'][:2]), min(s['size'][:2]), s['size'][2]
-    g = PAD + grow
-    return wp(at(bx(-d - deep - grow, 30, -w / 2 - g, w / 2 + g, -h / 2 - g, h / 2 + g).edges('|X').fillet(7 + g), sid))
-
-
-def cam_hole(sid, half=16.0, grow=0.0, x0=-50.0, x1=40.0):
-    s = P.SENS[sid]
-    h = half + grow
-    q = bx(x0, x1, -h, h, -h, h).edges('|X').fillet(5)
-    if s['rpy'][1] < -8 and x0 < -40:                   # a camera that looks down needs headroom behind the window
-        q = q.union(bx(x0, -13, -h, h, -h, h + 5))
-    return wp(put(q, s['pos'], P.rot((0, 0, s['rpy'][2]))))
-
-
-def fan_bay(g=0.0):
-    return bx(-A - 5, XR - 4 + g, -83 - g, 83 + g, FAN_Z - 42 - g, ZR + 5)
-
-
-# ------------------------------------------------------------------ holding parts, left side (y > 0). The right side is the mirror image
-def mirror(s, sy):
-    return s if sy > 0 else wp(comp(s.vals()).mirror('XZ'))
-
-
-def body_lugs():
-    """Lugs under the body: front tongue, rear stop, toe for the cam lever. All beside the rail, nothing goes into the body."""
-    y0, y1 = 69.0, 95.0                                 # 26 mm wide
-    front = bx(168, 180, y0, y1, 12, Z0 + 1).union(wp(cq.Workplane('XZ').workplane(offset=-y0).polyline([(179, 12), (200, 12), (200, 22.6), (180, 28), (179, 28)]).close().extrude(-(y1 - y0)).val()))
-    rear = bx(-186, -174, y0, y1, 22.5, Z0 + 1)
-    z = lambda x: CAMP[1] - CAMR * math.cos(PULL) + (x - CAMP[0] - CAMR * math.sin(PULL)) * math.tan(PULL)      # toe face, square to the lever force
-    toe = wp(cq.Workplane('XZ').workplane(offset=-146.0).polyline([(-175, 3), (-152, 3), (-152, Z0 + 1), (-162, Z0 + 1), (-162, z(-162)), (-175, z(-175))]).close().extrude(-14.0).val())
-    return front.union(rear).union(toe)
-
-
-def hook():
-    """On the inner side wall of the rail: lip with 15 degree taper over the tongue, flat stop in front, side faces."""
-    s = bx(166, 210, 95.2, 100, 3, 39)                                                   # base on the side wall
-    s = s.union(wp(cq.Workplane('XZ').workplane(offset=-63.0).polyline([(180, 28), (200, 22.6), (200, 3), (210, 3), (210, 39), (180, 39)]).close().extrude(-37.0).val()))
-    return s.union(bx(180, 210, 63, 68.8, 3, 39)).edges('>X and |Y').fillet(3)
-
-
-def rear_stop():
-    """0.5 mm behind the rear lug, takes a hit from behind."""
-    s = bx(-206, -184, 95.2, 100, 3, 39).union(bx(-206, -186.5, 66, 100, 14, 39))
-    return s.edges('<X and |Y').fillet(3)
-
-
-def lever():
-    """Cam lever on the outer side wall. The cam presses on the toe under the body, down and forward, 35 degrees from vertical.
-    The handle opens upward and passes behind the corner of the body."""
-    x, z = CAMP
-    base = rbx(x - 18, x + 13, 140, 144, 3, 38, 3, 'Y').union(cyl((x, 143, z), (0, 1, 0), 4.5, 28))
-    n = (math.sin(PULL), -math.cos(PULL))                                                # from the pivot to the contact point
-    r = 5.0
-    c = (x + n[0] * (CAMR - r), z + n[1] * (CAMR - r))
-    q = math.degrees(math.atan2(n[1], n[0]))
-    cam = cyl((x, 146, z), (0, 1, 0), 6, 14).union(cyl((c[0], 146, c[1]), (0, 1, 0), r, 14))
-    cam = cam.union(bx(0, CAMR - r, 146, 160, -r, r).rotate((0, 0, 0), (0, 1, 0), -q).translate((x, 0, z)))
-    arm = cyl((x, 160, z), (0, 1, 0), 9, 10).union(rbx(x - 82, x, 162, 170, z - 6, z + 6, 3, 'Y')).union(rbx(x - 82, x - 44, 160, 179, z - 6, z + 6, 4, 'Z'))
-    return base, cam.union(arm).cut(cyl((x, 140, z), (0, 1, 0), 4.6, 40))
-
-
-def rear_catch():
-    """Second retention: tie between the rails, spring hook on it that snaps over the striker under the body, release tab behind the pod."""
-    tie = bx(-178, -148, -100, 100, 6, 21)
-    h = bx(-184, -178.2, -11, 11, 8, 37).union(bx(-184, -172, -11, 11, 31.3, 37))
-    tab = rbx(-236, -184.2, -11, 11, 8, 12, 4)
-    return tie, h, tab
-
-
-def striker():
-    return bx(-170, -162, -12, 12, 26, Z0 + 1).union(bx(-177.5, -169, -12, 12, 26, 31))
-
-
-def rails():
-    r, out = RAIL, []
-    for sy in (1, -1):
-        y = sy * r['y']
-        s = bx(-r['l'] / 2, r['l'] / 2, y - r['w'] / 2, y + r['w'] / 2, 0, r['h']).edges('|X').fillet(3)
-        out.append(s.cut(bx(-r['l'], r['l'], y - r['w'] / 2 + r['t'], y + r['w'] / 2 - r['t'], r['t'], r['h'] - r['t'])))
-    return out
-
-
-def foot(x, y, s):
-    """Clamp angle at a side wall of the rail for one M8 T-bolt."""
-    q = bx(x - 30, x + 30, y, y + s * 24, 0, 5).union(bx(x - 30, x + 30, y, y + s * 4, 0, 32))
-    return q.cut(cyl((x, y + s * 14, -1), (0, 0, 1), 4.5, 8))
-
-
-# ------------------------------------------------------------------ body
-def dome_columns():
-    """Eight posts on the roofs of the sensor pockets. The dome screws down on them."""
-    d = 6.5
-    p = [(sx * (CX - d), sy * (CY - d), ZRAD + 40) for sx in (1, -1) for sy in (1, -1)]
-    p += [(P.SENS[q]['pos'][0] - math.copysign(6, P.SENS[q]['pos'][0]), P.SENS[q]['pos'][1], ZCAM + 17) for q in ('C0', 'C1', 'C4', 'C5')]
-    return p
-
-
-def body():
-    out = octagon(0, Z0, ZR)
-    out = out.faces('<Z').edges().chamfer(4)
-    walls = fuse([pocket(s, WALL) for s in RAD] + [cam_hole(s, grow=3) for s in CAM] + [fan_bay(WALL)]).intersect(out)
-    cav = octagon(WALL, Z0 + WALL, ZR + 1).intersect(bx(XR, XF, -B, B, 0, ZR + 2))
-    up = octagon(WALL, ZL, ZR + 1)                      # air space above the lid runs out to the skin
-    seat = octagon(WALL, ZS, ZL + 1).intersect(bx(XR - 3.6, XF + 20.6, -B, B, 0, 300))      # ledge for the lid, in front and behind
-    s = out.cut(cav).cut(up).cut(seat).union(walls)
-    for q in RAD:
-        s = s.cut(pocket(q))
-    for q in CAM:
-        s = s.cut(cam_hole(q))
-    s = s.cut(fan_bay())
-    s = s.cut(bx(XR - 5, XR + 1, -83, 83, ZL, ZR + 1))                                   # air from the fins to the fans, 166 x 37 mm below the cover sheet
-    for x in (-60, 60):                                                                  # rain drains at the lid edge
-        s = s.cut(bx(x - 6, x + 6, -B - 5, B + 5, ZL, ZL + 4))
-    for y in (-70, 70):                                                                  # and in the fan bay floor
-        s = s.cut(cyl((-172, y, Z0 - 1), (0, 0, 1), 3, 30))
-    f, h = Z0 + WALL, P.POD['raised_floor_h']
-    s = s.union(bx(-145, -65, -65, -5, f - 1, f + h)).union(bx(-122, -98, -101, -65, f - 1, f + h))       # raised floor for the gap pads of RK-PWR
-    s = s.cut(cyl((-A - 5, CONN[1], CONN[2]), (1, 0, 0), 15.5, 60))
-    lugs = body_lugs()
-    s = s.union(lugs).union(mirror(lugs, -1)).union(striker())
-    inner = dome_solid(DOME['wall'])
-    for x, y, z in dome_columns():
-        s = s.union(cyl((x, y, z), (0, 0, 1), 4.5, ZR + 1.5 - z).union(cyl((x, y, ZR + 1), (0, 0, 1), 4.5, 50).intersect(inner)))
-    return s
-
-
-def rear_grille():
-    s = bx(-A + .6, -A + 4, -81, 81, 59, 142.5).edges('|X').fillet(7)
-    for i in range(12):
-        z = 64 + i * 6.1
-        for y0, y1 in ((-75, -2), (2, 75)):
-            s = s.cut(bx(-A - 2, -A + 7, y0, y1, z, z + 4.0))
-    return s
-
-
-def lid():
-    s = octagon(WALL + .6, ZS, ZL).intersect(bx(XR - 3, XF + 20, -B, B, 0, 300))
-    s = s.cut(fuse([pocket(q, WALL + .6) for q in RAD] + [cam_hole(q, grow=3.6) for q in CAM] + [fan_bay(WALL + .6)]))
-    mx, my = P.c2k(*P.MODULE_C)
-    s = s.union(bx(mx - 49, mx + 49, my - 42, my + 42, P.TTP_Z + .6, ZS))
-    f = FINS
-    keep = fuse([pocket(q, WALL + 2) for q in RAD] + [cam_hole(q, grow=5) for q in CAM] + [cyl((x, y, ZL), (0, 0, 1), POST_D / 2 + 1, 60) for x, y in POSTS])
-    fins = [bx(f['x0'], f['x1'], y - f['t'] / 2, y + f['t'] / 2, ZL - .2, f['z1']) for y in (f['y0'] + i * f['p'] for i in range(NFIN))]
-    fins = comp(fins).cut(keep.val())
-    return s, wp(fins)
-
-
-def cover():
-    """Sheet over fins and fan bay, with side sheets from the fins to the fan bay."""
-    z0, z1 = COVER
-    f, xw = FINS, -155.0                                # xw: front face of the rear camera pockets
-    ya, yb = f['y0'] - f['t'] / 2 - 1, f['y1'] + f['t'] / 2 + 1
-    s = poly([(f['x1'], ya), (f['x1'], yb), (f['x0'], yb), (xw, 118.8), (XR + .3, 118.8), (XR + .3, 82.8), (-A + 2, 82.8), (-A + 2, -82.8), (XR + .3, -82.8), (XR + .3, ya)], z0, z1)
-    for x, y in POSTS:
-        s = s.cut(cyl((x, y, z0 - 1), (0, 0, 1), POST_D / 2 + .5, 4))
-    s = s.union(bx(xw - .9, xw + .1, 82.8, 118.8, ZCAM + 19.2, z0)).union(bx(xw - .9, xw + .1, ya, -82.8, ZCAM + 19.2, z0))       # lips on the camera pockets
-    side = {'left': poly([(f['x0'] + 2, yb), (f['x0'], yb), (xw + .2, 118.8), (xw + .2, 117.8), (f['x0'], yb - 1), (f['x0'] + 2, yb - 1)], ZL, z0),
-            'right': bx(xw + .2, f['x0'] + 2, ya, ya + 1, ZL, z0)}
-    k = fuse([pocket(q, WALL + .3) for q in ('R1', 'R2', 'R3', 'R4')])
-    return s.cut(k), {n: v.cut(k) for n, v in side.items()}
-
-
-def outline(off):
-    """Rounded octagon as a shapely polygon, the same one that octagon() extrudes."""
-    from shapely.geometry import Polygon
-    r = max(3.0, CORNER_R - off)
-    o = off + r
-    a, b, c = A - o, B - o, CH - o * (2 - math.sqrt(2))
-    return Polygon([(a, b - c), (a - c, b), (-a + c, b), (-a, b - c), (-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c)]).buffer(r, 32)
-
-
-def ray(th, off):
-    """Distance from the axis to the outline along the angle th."""
-    from shapely.geometry import LineString
-    return LineString([(0, 0), (400 * math.cos(th), 400 * math.sin(th))]).intersection(outline(round(off, 3))).length
-
-
-PROFILE = [  # z, offset from the outline, share of the circle, circle radius
-    (ZD, 0, 0, 0), (ZD + 2.5, .25, 0, 0), (ZD + 5, 1, 0, 0), (ZD + 9.5, 3.6, 0, 0), (ZD + 15, 9, 0, 0), (ZD + 20.5, 18, 0, 0), (ZD + 25, 28, 0, 0), (ZD + 28, 39, .1, 150),
-    (ZD + 29.6, 70, .6, 118), (ZD + 31.6, 90, 1, 84), (ZD + 34.6, 0, 1, 67), (ZD + 37.6, 0, 1, 58)]
-BEAM = math.tan(math.radians(-P.SENS['L0']['fov_v'][0]))     # lowest lidar beam
-CLEAR = 3.0                             # mm between the dome and the lowest beam
-COLLAR = (49.5, 53.0, 66.0)             # radii of the lidar collar: inside, outside, cooling rings
-
-
-def dome_solid(d=0.0):
-    """Outside of the dome for d = 0, inside for d = wall thickness. The lowest lidar beam trims the shoulders at the corners."""
-    ws, N = [], 144
-    for z, off, k, rc in PROFILE:
-        pts = []
-        cone = (LIDAR_Z - CLEAR - z) / BEAM
-        for i in range(N):
-            th = 2 * math.pi * i / N
-            r = rc if k == 1 else (1 - k) * ray(th, off) + k * rc
-            r = min(r, cone) - max(0.0, 4 - abs(r - cone)) ** 2 / 16       # smooth minimum
-            r -= d
-            pts.append(cq.Vector(r * math.cos(th), r * math.sin(th), z - (d if k > 0 or off > 8 else 0)))
-        ws.append(cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)]))
-    skirt = cq.Solid.extrudeLinear(ws[0], [], cq.Vector(0, 0, -SLOT))
-    return wp(cq.Solid.makeLoft(ws, False)).union(wp(skirt))
-
-
-def dome():
-    s = dome_solid().cut(dome_solid(DOME['wall'])).cut(cyl((0, 0, ZR + 30), (0, 0, 1), COLLAR[1] + .4, 60))
-    return s.cut(bx(SLOT_X, A + 5, -B - 5, B + 5, ZR - 1, ZD))
-
-
-def intake_mesh():
-    """Bars of 1.6 mm every 8 mm stand for the mesh in the intake, 80 % open."""
-    o = outline(1.6).exterior
-    p = [o.interpolate(i * 8.0) for i in range(int(o.length // 8))]
-    return comp([cyl((q.x, q.y, ZR + SEAM), (0, 0, 1), .8, SLOT) for q in p if q.x > SLOT_X + 1.5])
-
-
-def lidar_plate():
-    """Lidar plate, collar and cooling rings in one part. About 400 cm2 lie in the open air."""
-    ri, ro, rr = COLLAR
-    s = cyl((0, 0, NECK_Z - PLATE), (0, 0, 1), rr, PLATE).edges().fillet(1.0)
-    s = s.union(cyl((0, 0, NECK_Z - 31), (0, 0, 1), ro, 26).cut(cyl((0, 0, NECK_Z - 32), (0, 0, 1), ri, 32 - PLATE)))
-    for z in (NECK_Z - 23.5, NECK_Z - 15.0):
-        s = s.union(cyl((0, 0, z), (0, 0, 1), rr, 2.5).cut(cyl((0, 0, z - 1), (0, 0, 1), ro - .5, 5)))
-    return s
-
-
-def antenna_plate(x):
-    """Ground plate 1 mm below the antenna, on four legs above the cover sheet."""
-    s = rbx(x - 46, x + 46, -54, 54, ANT_Z - 2, ANT_Z - 1, 20)
-    a, b = (-38, 0) if x > 0 else (0, 38)
-    return s.union(fuse([cyl((x + u, v, COVER[1]), (0, 0, 1), 3, ANT_Z - 2 - COVER[1]) for u in (a, b) for v in (-44, 44)]))
-
-
-def cam_shelf(which):
-    """2 mm shelf on legs from the floor, 4 mm standoffs. Open below the solder pins of the camera jacks."""
-    h = cam_holes(which)
-    x0, x1, y0, y1 = rects()[f'RK-CAM4-{which}']
-    top = P.CAM_TOP - P.PCB_T - STANDOFF
-    s = bx(x0, x1, y0, y1, top - SHELF_T, top)
-    lx, ly = (x1 - 14, (y0 + y1) / 2) if which == 'A' else ((x0 + x1) / 2, y0 + 14)
-    if which == 'A':                                    # jacks at the front edge
-        s = s.cut(bx(lx, x1 + 1, 118.5, 169.5, 0, 200))
-        legs = [(-26, 121), (-26, 174), (20, 121), (20, 174)]                            # RK-NET lies below y = 111
-    else:                                               # jacks at the right edge
-        s = s.cut(bx(62, 113, y0 - 1, ly, 0, 200))
-        legs = [(x, y) for x in (57, 120) for y in (-29, -77)]
-    for x, y in h:
-        s = s.union(cyl((x, y, top), (0, 0, 1), 3, STANDOFF))
-    for x, y in legs:
-        s = s.union(cyl((x, y, Z0 + WALL), (0, 0, 1), 4, top - SHELF_T - Z0 - WALL))
-    return s
-
-
-def nav_cover():
-    """Metal cover 10 mm high over the top side of RK-NAV, four standoffs up to the lidar plate."""
-    cx, cy = [(a + b) / 2 for a, b in zip(P.nav2k(0, 0), P.nav2k(60, 60))]
-    z = P.NAV_TOP
-    s = bx(cx - 29.8, cx + 29.8, cy - 29.8, cy + 29.8, z, z + 10).edges('|Z').fillet(3).cut(bx(cx - 28.3, cx + 28.3, cy - 28.3, cy + 28.3, z - 1, z + 8.5))
-    return s.union(fuse([cyl((cx + a, cy + b, z), (0, 0, 1), 3, NECK_Z - PLATE - z) for a in (25, -25) for b in (25, -25)]))
+def wordmark(sy):
+    t = comp(cq.Workplane('XZ').text('VisionSense', 20, .08, font='Inter', kind='bold', combine=False).vals())
+    if sy > 0:
+        return t.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).moved(cq.Location(cq.Vector(0, B + .09, 82)))
+    return t.moved(cq.Location(cq.Vector(16, -B - .01, 82)))      # further forward, the connector sits behind it
 
 
 def build(ctx=True):
+    """All parts of the pod and of the rails. ctx: with the crossbars of the car."""
+    # housing
     add('pod_body', 'box', body(), 'silver', '6061', 'machined')
+    for q, (p, d, m) in Q.GL.items():
+        add(f'pod_gland_{q.lower()}', 'box', M.gland(p, d, m, 15 if m == 12 else 20, 8 if m == 12 else 10), 'black', 'pa12', 'bought')
+    add('pod_vent', 'box', M.vent(*Q.VENT[:2]), 'black', 'pa12', 'bought')
+    add('lift_plugs', 'box', comp([cyl((x, sy * (B - .6), z), (0, -sy, 0), CORE_M8, 10) for x, z in Q.LIFT_X for sy in (1, -1)]), 'steel', 'stainless', 'bought')
+    add('ground_stud', 'box', I.ground_stud(), 'steel', 'stainless', 'bought')
+    add('type_plate', 'box', bx(30, 90, -18, 18, Z0 - .01, Z0 + .29), 'alu', '5052', 'cut')
+    sp, ss = H.shoe()
+    for i, sy in enumerate((1, -1)):
+        add(f'pod_shoe_pad_{i}', 'box', H.mirror(sp, sy), 'yellow', 'fr4', 'cut')
+        add(f'pod_shoe_{i}', 'box', H.mirror(ss, sy), 'steel', 'steel', 'machined')
+        add('wordmark_' + ('left', 'right')[i], 'skin', wordmark(sy), 'grey', mass=.0002)
+    # lid and what stands on it
     l, f = lid()
-    add('pod_lid', 'box', l, 'alu', '6063', 'machined')
-    add('pod_fins', 'box', f, 'alu', '6063', 'machined')
+    add('pod_lid', 'box', l, 'alu', '6061', 'machined')
+    add('pod_fins', 'box', f, 'alu', '6061', 'machined')
+    add('pod_lid_seal', 'box', W.lid_seal(), 'rubber', 'silicone', 'cut')
     c, side = cover()
     add('pod_lid_cover', 'box', c, 'alu', '5052', 'sheet')
     for n, q in side.items():
         add(f'pod_lid_side_{n}', 'box', q, 'alu', '5052', 'sheet')
-    for i, (x, y) in enumerate(POSTS):
-        add(f'lidar_post_{i}', 'box', cyl((x, y, ZL), (0, 0, 1), POST_D / 2, NECK_Z - PLATE - ZL), 'alu', '6061', 'turned')
+    add('pod_lid_plugs', 'box', W.cover_plugs(), 'rubber', 'epdm', 'bought')
+    for i, p in enumerate(W.PILLARS):
+        add(f'pod_lid_spacer_{i}', 'box', W.pillar_low(p), 'alu', '6061', 'turned')
+        add(f'gnss_post_{i}', 'box', W.pillar_high(p), 'alu', '6061', 'turned')
+    for i, p in enumerate(W.LID_GL):
+        add(f'pod_lid_gland_{i}', 'box', M.gland((*p, ZL - 8.5), (0, 0, 1), 16, 20, 9), 'black', 'pa12', 'bought')
+    for u in ANT:
+        add(f'gnss_plate_{u["id"].lower()}', 'box', antenna_plate(u['pos'][0]), 'alu', '5052', 'sheet')
+        add(f'gnss_tape_{u["id"].lower()}', 'box', W.antenna_tape(u['pos'][0]), 'black', 'epdm', 'cut')
+    for i, p in enumerate(POSTS):
+        add(f'lidar_post_{i}', 'box', W.lidar_post(p), 'alu', '6061', 'turned')
     add('lidar_plate', 'box', lidar_plate(), 'white', '6061', 'turned')
+    add('rk_nav_housing', 'box', W.nav_cup(), 'alu', '6061', 'machined')
+    add('rk_nav_cover', 'box', nav_cover(), 'steel', '6061', 'machined')
+    for i, (p, d) in enumerate(W.CUP_GL):
+        add(f'rk_nav_gland_{i}', 'box', M.gland(move(p, d, -6.5), d, 12, 15, 8), 'black', 'pa12', 'bought')
+    # dome
     add('pod_dome', 'skin', dome(), 'white', 'asa', 'thermoformed')
-    add('pod_seam', 'skin', octagon(1.2, ZR, ZR + SEAM).cut(octagon(WALL, ZR - 1, ZR + 2)), 'black', mass=.01)
-    add('pod_seam_mesh', 'skin', intake_mesh(), 'black', 'pa12', 'printed')
+    for i, q in enumerate(W.dome_caps()):
+        add(f'pod_dome_cap_{i}', 'skin', q, 'white', 'asa', 'printed')
+    for i in range(4):
+        add(f'pod_dome_post_{i}', 'box', W.dome_post(i), 'alu', '6061', 'turned')
+    add('pod_seam', 'skin', W.seam().cut(comp([cyl((200, y, ZR - 1), (0, 0, 1), 1.7, 4) for y in W.MESH_Y])), 'black', 'epdm', 'cut')
+    add('pod_seam_mesh', 'skin', intake_mesh(), 'black', 'stainless', 'sheet')
+    # fans
     add('rear_grille', 'skin', rear_grille(), 'grey', 'pa12', 'printed')
-    xa, xb = FAN_X
     for sy, n in ((1, 'left'), (-1, 'right')):
-        y = sy * FAN_Y
-        fr = rbx(xa, xb, y - 40, y + 40, FAN_Z - 40, FAN_Z + 40, 4, 'X').cut(cyl((xa - 2, y, FAN_Z), (1, 0, 0), 38, 30))
-        fr = fr.union(cyl((xa + 2, y, FAN_Z), (1, 0, 0), 15, 20))
-        for k in range(4):
-            fr = fr.union(bx(xb - 4, xb - 1, y - 1.5, y + 1.5, FAN_Z, FAN_Z + 39).rotate((0, y, FAN_Z), (1, y, FAN_Z), 45 + 90 * k))
-        add(f'fan_{n}', 'box', fr, 'black', mass=FAN['mass_kg'])
-        xm = (xa + xb) / 2
-        bl = [wp(bx(xm - 6, xm + 6, -1, 1, 14, 36).val().rotate(cq.Vector(xm, 0, 25), cq.Vector(xm, 0, 26), 40)).rotate((0, 0, 0), (1, 0, 0), 360 / 7 * k).translate((0, y, FAN_Z)) for k in range(7)]
-        add(f'fan_{n}_rotor', 'box', comp(bl), 'black', mass=0)
-    sh = bx(xb, xb + 2, -82.8, 82.8, FAN_Z - 41.8, COVER[0])                             # seals the fan frames to the bay
-    for sy in (1, -1):
-        sh = sh.cut(cyl((xb - 1, sy * FAN_Y, FAN_Z), (1, 0, 0), 38, 5))
-    add('fan_shroud', 'box', sh, 'black', 'pa12', 'printed')
-    for q in CAM:                                       # window and bezel
-        bez = cam_hole(q, 15.8, x0=-9, x1=30).cut(cam_hole(q, 12.5, x0=-14, x1=31)).intersect(octagon(.3, Z0, ZR))
-        gl = cam_hole(q, 12.4, x0=1.4 if P.SENS[q]['rpy'][1] < -8 else .2, x1=30).intersect(octagon(1.0, Z0, ZR))
-        add(f'bezel_{q.lower()}', 'skin', bez, 'black', 'pa12', 'printed')
-        add(f'window_{q.lower()}', 'mounts', gl, 'window', 'glass')
-    for sy, n in ((1, 'left'), (-1, 'right')):
-        t = cq.Workplane('XZ').text('VisionSense', 25, .5, font='Inter', kind='bold', combine=False)
-        t = comp(t.vals())
-        t = t.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).moved(cq.Location(cq.Vector(0, B + .02, 82))) if sy > 0 else t.moved(cq.Location(cq.Vector(0, -B - .02, 82)))
-        add(f'wordmark_{n}', 'skin', t, 'grey', mass=.001)
-    # one connector, one cable
-    x, y, z = CONN
-    add('connector', 'box', cyl((x + 2, y, z), (-1, 0, 0), 15.2, 5).union(cyl((x + 2, y, z), (1, 0, 0), 13, 26)), 'steel', mass=.09)
-    pl = cyl((x - 3, y, z), (-1, 0, 0), 16.5, 24).edges('%CIRCLE').fillet(2).union(cyl((x - 26, y, z), (-1, 0, 0), 10.5, 18).edges('<X').fillet(3))
-    add('cable_plug', 'cabling', pl, 'grey', mass=.12)
-    cab = pipe([(x - 40, y, z), (x - 70, y + 4, z - 5), (x - 105, y + 26, z - 36), (x - 145, y + 38, 12), (x - 205, y + 40, 8), (x - 260, y + 32, -20), (x - 330, y + 20, -46)], 6.2)
-    add('cable', 'cabling', cab, 'black', mass=.5)
-    for i, r in enumerate(rails()):
-        add(f'rail_{i}', 'rails', r, 'silver', '6061', 'cut')
-    base, arm = lever()
-    tie, catch, tab = rear_catch()
-    for i, sy in enumerate((1, -1)):
-        add(f'hook_{i}', 'rails', mirror(hook(), sy), 'grey', '6061', 'machined')
-        add(f'rear_stop_{i}', 'rails', mirror(rear_stop(), sy), 'grey', '6061', 'machined')
-        add(f'clamp_{i}', 'rails', mirror(base, sy), 'grey', 'steel', 'machined')
-        add(f'lever_{i}', 'rails', mirror(arm, sy), 'orange', '6061', 'machined')
-        add(f'pads_{i}', 'rails', comp([bx(x - 16, x + 16, sy * RAIL['y'] - 14, sy * RAIL['y'] + 14, RAIL['h'], Z0) for x in (175, -175)]), 'rubber', 'epdm', 'cut')
-    for i, (sx, sy, s) in enumerate((sx, sy, s) for sx in (1, -1) for sy in (1, -1) for s in (1, -1)):
-        add(f'foot_{i}', 'rails', foot(sx * P.SPREAD / 2, sy * RAIL['y'] + s * RAIL['w'] / 2, s), 'grey', '6061', 'cut')
-    add('rear_tie', 'rails', tie, 'grey', '6061', 'cut')
-    add('rear_catch', 'rails', catch, 'steel', 'steel', 'machined')
-    add('rear_catch_tab', 'rails', tab, 'orange', 'steel', 'machined')
+        add(f'fan_{n}', 'box', M.fan(sy * FAN_Y), 'black', mass=FAN['mass_kg'])
+        add(f'fan_{n}_rotor', 'box', M.rotor(sy * FAN_Y), 'black', mass=0)
+    add('fan_shroud', 'box', M.shroud(), 'black', 'pa12', 'printed')
+    add('fan_inserts', 'box', M.fan_inserts(), 'gold', 'steel', 'bought')
+    add('fan_foam', 'box', M.fan_foam(), 'black', 'epdm', 'cut', mass=.002)
+    for i, q in enumerate(M.fan_plugs()):
+        add(f'fan_plug_{i}', 'box', q, 'black', 'pa12', 'bought')
+    # cameras and radars
+    for q in CAM:
+        n = q.lower()
+        add(f'window_{n}', 'mounts', M.window(q), 'window', 'glass', 'cut')
+        add(f'window_glue_{n}', 'mounts', M.glue(q), 'black', 'silicone', 'cut')
+        add(f'window_print_{n}', 'mounts', M.window_print(q), 'black', 'none', 'cut', mass=0)
+        add(f'camera_{n}_holder', 'mounts', M.holder(q), 'alu', '6061', 'machined')
+        add(f'camera_{n}_spring', 'mounts', M.spring(q), 'steel', 'stainless', 'sheet')
+        add(f'camera_{n}_baffle', 'mounts', M.baffle(q), 'rubber', 'none', 'cut', mass=.0001)
+        add(f'camera_{n}_plug', 'cabling', M.camera_plug(q), 'black', 'pa12', 'bought', mass=.004)
+        add(f'pod_lid_cap_{n}', 'box', M.cap(q), 'alu', '6061', 'machined')
+        add(f'pod_lid_cap_seal_{n}', 'box', M.cap_seal(q), 'rubber', 'silicone', 'cut')
+    add('camera_pins', 'mounts', comp([cyl((*spot(q, -8.0), LEDGE - 5), (0, 0, 1), 1.5, 8) for q in CAM]), 'steel', 'stainless', 'bought')
+    for q in RAD:
+        add(f'radar_carrier_{q.lower()}', 'mounts', M.radar_carrier(q), 'alu', '5052', 'sheet')
+        add(f'radar_pad_{q.lower()}', 'mounts', M.radar_pad(q), 'rubber', 'epdm', 'cut', mass=.0004)
+        add(f'radar_cable_{q.lower()}', 'cabling', N.radar_cable(q), 'black', mass=.006)
+    # connector and cables
+    c, g = N.connector()
+    add('connector', 'box', c, 'steel', mass=.09)
+    add('connector_gasket', 'box', g, 'rubber', 'silicone', 'bought')
+    add('cable_plug', 'cabling', N.plug(), 'grey', mass=.12)
+    for q, p in N.coax().items():
+        add(f'coax_{q.lower()}', 'cabling', N.tube(p, N.COAX_R, N.COAX_D), 'black', mass=round(N.length(p, N.COAX_R) * 2.0e-5, 4))
+    for w in 'AB':
+        add(f'ffc_{w.lower()}', 'cabling', N.ffc(w), 'white', mass=.0005)
+    for n, (p, r, d) in N.upper().items():
+        add(n, 'cabling', N.tube(p, r, d), 'black', mass=round(N.length(p, r) * d * d * 1.5e-6, 4))
+    # sealed space
     boards.build()
     for w in 'AB':
-        add(f'cam_shelf_{w.lower()}', 'box', cam_shelf(w), 'alu', '5052', 'sheet')
-    add('rk_nav_cover', 'box', nav_cover(), 'steel', '5052', 'sheet')
+        add(f'cam_shelf_{w.lower()}', 'box', I.cam_shelf(w), 'alu', '5052', 'sheet')
+    for n, q in I.pads().items():
+        add(n if n == 'gel_module' else f'pad_{n}', 'box', q, 'gel', 'silicone', 'cut')
+    add('rk_net_spacer', 'box', I.net_spacer(), 'gold', 'steel', 'bought')
+    add('rk_car_spacers', 'box', I.car_spacers(), 'steel', 'steel', 'bought')
+    add('rk_car_pin', 'box', I.car_pin(), 'steel', 'stainless', 'bought')
+    add('rk_net_pin', 'box', I.net_pin(), 'steel', 'stainless', 'bought')
+    add('rk_pwr_post', 'box', I.pwr_post(), 'gold', 'steel', 'bought')
+    add('fan_inside', 'box', I.inside_fan(), 'black', mass=.09)
+    add('tie_bases', 'box', I.tie_bases(), 'black', 'pa12', 'bought')
     sensors_cad.build()
-    for u in _ant:
-        add(f'gnss_plate_{u["id"].lower()}', 'box', antenna_plate(u['pos'][0]), 'alu', '5052', 'sheet')
-    if ctx:
-        for i, x in enumerate((P.SPREAD / 2, -P.SPREAD / 2)):
-            prof = cq.Workplane('XZ').workplane(offset=-635).center(x, -15).ellipse(40, 15).extrude(1270)
-            prof = prof.union(bx(x - 28, x + 28, -635, 635, -16, 0))
-            add(f'crossbar_{i}', 'crossbars', prof, 'black')
+    # rails
+    for i, sy in enumerate((1, -1)):
+        m = lambda s: H.mirror(s, sy)
+        add(f'rail_{i}', 'rails', m(H.rail()), 'silver', '6061', 'cut')
+        add(f'rail_sleeves_{i}', 'rails', m(H.sleeves()), 'steel', 'stainless', 'cut')
+        add(f'rail_caps_{i}', 'rails', m(H.rail_caps()), 'black', 'pa12', 'bought')
+        add(f'rivet_nuts_{i}', 'rails', m(H.rivet_nuts()), 'steel', 'stainless', 'bought')
+        add(f'hook_{i}', 'rails', m(H.hook()), 'grey', '6061', 'machined')
+        add(f'hook_liner_{i}', 'rails', m(H.hook_liner()), 'black', 'pa12', 'cut')
+        add(f'rear_stop_{i}', 'rails', m(H.rear_stop()), 'grey', '6061', 'machined')
+        a, b = H.stop_liner()
+        add(f'stop_liner_{i}', 'rails', m(a), 'black', 'pa12', 'cut')
+        add(f'stop_shim_{i}', 'rails', m(b), 'steel', 'stainless', 'cut')
+        add(f'clamp_{i}', 'rails', m(H.lever_base()), 'grey', 'steel', 'machined')
+        a, b = H.lever_pins()
+        add(f'lever_pin_{i}', 'rails', m(a), 'steel', 'steel', 'turned')
+        add(f'stop_pin_{i}', 'rails', m(b), 'steel', 'steel', 'bought')
+        add(f'cam_{i}', 'rails', m(H.cam()), 'steel', 'steel', 'machined')
+        add(f'lever_{i}', 'rails', m(H.lever()), 'orange', '6061', 'machined')
+        add(f'lever_catch_{i}', 'rails', m(H.lever_catch()), 'red', 'stainless', 'sheet')
+        add(f'tie_plate_{i}', 'rails', m(H.tie_plate()), 'grey', '6061', 'cut')
+        add(f'tie_plate_pad_{i}', 'rails', m(H.tie_plate_pad()), 'yellow', 'fr4', 'cut')
+        add(f'pads_{i}', 'rails', m(H.pads()), 'rubber', 'epdm', 'cut')
+    add('rear_tie', 'rails', H.rear_tie(), 'grey', '6061', 'machined')
+    a, b = H.rear_catch()
+    add('rear_catch', 'rails', a, 'steel', 'stainless', 'machined')
+    add('rear_catch_tab', 'rails', b, 'orange', 'stainless', 'sheet')
+    add('rear_catch_spring', 'rails', H.catch_spring(), 'steel', 'steel', 'bought')
+    for q in on_bars(None, ctx):
+        add(*q[:3], **q[3])
+    for s in hardware.all_screws():
+        add(s.name, s.group, hardware.solid(s), 'steel', mass=round(hardware.steel_mass(s), 5))
+    for p in REG:
+        p.pid = catalog.find(p.name)
     return REG
+
+
+def on_bars(spread=None, ctx=True):
+    """Parts whose place depends on the distance of the crossbars: (name, group, shape, further values for add())."""
+    out, k, j = [], 0, 0
+    for x in H.foot_x(spread):
+        for sy in (1, -1):
+            out.append((f'foot_{j}', 'rails', H.mirror(H.foot(x), sy), dict(color='grey', mat='6061', made='machined')))
+            j += 1
+            for s in (1, -1):
+                out.append((f't_bolt_{k}', 'rails', H.mirror(H.t_bolt(x, s), sy), dict(color='steel', mat='stainless')))
+                k += 1
+    a, b = H.sling(spread)
+    out += [('cable_clamps', 'rails', N.cable_clamps(spread), dict(color='steel', mat='stainless', made='sheet')), ('cable', 'cabling', N.cable(spread), dict(color='black', mass=.5)),
+            ('sling', 'cabling', a, dict(color='black', mass=.08)), ('sling_hook', 'cabling', b, dict(color='steel', mass=.05))]
+    if ctx:
+        out += [(f'crossbar_{i}', 'crossbars', H.crossbar(x), dict(color='black')) for i, x in enumerate(H.foot_x(spread))]
+    return out
+
+
+def kit_parts():
+    """Parts of the kit that do not stay on the car: setting gauge for the rails, carrying grips. Not in build(), so not in the renderings."""
+    n = len(REG)
+    add('gauge', 'kit', H.gauge(), 'orange', '5052', 'cut')
+    for i, sy in enumerate((1, -1)):
+        add(f'grip_{i}', 'kit', H.mirror(H.grip(), sy), 'grey', '6061', 'cut')
+        add(f'grip_pad_{i}', 'kit', H.mirror(H.grip_pad(), sy), 'rubber', 'epdm', 'cut')
+        add(f'grip_handle_{i}', 'kit', H.mirror(H.grip_handle(), sy), 'black', '6061', 'bought')
+    for s in hardware.kit_screws():
+        add(s.name, s.group, hardware.solid(s), 'steel', mass=round(hardware.steel_mass(s), 5))
+    out = REG[n:]
+    del REG[n:]
+    for p in out:
+        p.pid = catalog.find(p.name)
+    return out
+
+
+CORE_M8 = hardware.CORE['M8'] / 2 - .03
+POD_ONLY = ('crossbars', 'rails', 'kit')
+OFF_POD = ('cable', 'cable_plug', 'sling', 'sling_hook')      # stay on the car
+
+
+def pod_parts(ps):
+    return [p for p in ps if p.group not in POD_ONLY and p.name not in OFF_POD]
 
 
 def measured(ps):
     """Values of the finished model that spec.yaml repeats for readers without a CAD library, as (name, model, spec, allowed difference)."""
     kg, m, e = {}, P.SPEC['mass'], P.SPEC['envelope']
-    for p in ps:
+    pod = pod_parts(ps)
+    for p in pod:
         kg[p.group] = kg.get(p.group, 0) + p.kg()
-    pod = [p for p in ps if p.group not in ('crossbars', 'rails', 'cabling')]
     tot = sum(p.kg() for p in pod)
     c = [p.shape.Center() for p in pod]
     com = [sum(p.kg() * q.toTuple()[i] for p, q in zip(pod, c)) / tot for i in range(3)]
     top = lambda n: next(p.shape.BoundingBox().zmax for p in ps if p.name == n)
-    out = [('mass.pod_kg', tot, m['pod_kg'], .01), ('mass.rails_kg', kg['rails'], m['rails_kg'], .01), ('mass.cable_kg', kg['cabling'], m['cable_kg'], .01),
+    out = [('mass.pod_kg', tot, m['pod_kg'], .01), ('mass.rails_kg', sum(p.kg() for p in ps if p.group == 'rails'), m['rails_kg'], .01), ('mass.cable_kg', sum(p.kg() for p in ps if p.name in OFF_POD[:2]), m['cable_kg'], .01),
            ('envelope.height_above_crossbar', top('lidar_cap'), e['height_above_crossbar'], .1), ('pod.dome.top_z', top('pod_dome'), DOME['top_z'], .1)]
     out += [(f'mass.pod_groups_kg.{n}', kg[g], m['pod_groups_kg'][n], .01) for n, g in (('housing', 'box'), ('dome_and_trim', 'skin'), ('windows', 'mounts'), ('boards', 'boards'), ('sensors', 'sensors'))]
     return out + [(f'mass.pod_centre_of_mass[{i}]', v, m['pod_centre_of_mass'][i], 1) for i, v in enumerate(com)]
 
 
 if __name__ == '__main__':
-    import export as X
     ps = build()
-    bad = 0
+    print('Values that spec/spec.yaml must take over from this model:')
     for n, a, b, d in measured(ps):                     # before the export: a mesh on the shapes widens their bounding boxes
-        ok = abs(a - b) <= d
-        bad += not ok
-        print(f"{'ok  ' if ok else 'FAIL'} {n}: model {a:.2f}, spec {b}")
-    for p in sorted(ps, key=lambda q: -q.kg())[:12]:
-        print(p.name, round(p.kg(), 2))
-    bb = [p.shape.BoundingBox() for p in ps if p.group not in ('crossbars', 'rails', 'cabling')]
-    print('pod', *(f'{n} {min(getattr(b, n + "min") for b in bb):.1f} to {max(getattr(b, n + "max") for b in bb):.1f}' for n in 'xyz'))
-    X.write_glb(ps, sys.argv[1], .12, .25)
-    sys.exit('spec.yaml does not match the model' if bad else 0)
+        if abs(a - b) > d:
+            print(f'  {n}: {b} -> {a:.2f}')
+    if '--step' in sys.argv:
+        import stepfiles
+        kit = kit_parts()
+        for n, b in stepfiles.write_all(ps, kit):
+            print(f'  step/{n}: {b / 1e6:.2f} MB')
+        catalog.write(ps + kit, HERE / 'parts.csv')
+    for a in sys.argv[1:]:
+        if a.endswith('.glb'):
+            import export as X
+            X.write_glb(ps, a, .12, .25)

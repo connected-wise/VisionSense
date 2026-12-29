@@ -3,6 +3,8 @@
 
 #include <string.h>
 
+#include "handover.h"
+
 #define SETTLE 20u /* ms after an output went off until its monitor shows the zero */
 
 void ctl_config(ctl_t *c, const ctl_config_t *cfg)
@@ -103,7 +105,7 @@ static uint32_t cooling(ctl_t *c)
 {
     const bool alive = ctl_host_alive(c), power = pwr_fans_allowed(&c->pwr);
     const uint16_t fault_lines = c->expand.ok ? c->expand.in : 0xffffu;
-    fans_in_t f = {.now = c->now, .power = power, .t_host = TEMP_UNKNOWN, .t_own = warmest(&c->meas), .host_alive = alive, .host_was_alive = c->host_was_alive, .request = 255};
+    fans_in_t f = {.now = c->now, .power = power, .t_host = TEMP_UNKNOWN, .t_own = warmest(&c->meas), .host_alive = alive, .host_was_alive = c->host_was_alive || pwr_held(&c->pwr), .request = 255};
     uint32_t faults = 0;
 
     if (alive) {
@@ -148,11 +150,15 @@ static void remember(ctl_t *c)
     }
     k->sequence = c->saved.sequence;
     k->crc = c->saved.crc;
-    const uint32_t ms = c->saved.carrier_ms;
-    c->saved.carrier_ms = k->carrier_ms; /* changes with every tick, so it does not count here */
+    /* These two change with every tick, so they do not count here. The begin and the end of a hold do. */
+    const uint32_t ms = c->saved.carrier_ms, hold = c->saved.hold_ms;
+    c->saved.carrier_ms = k->carrier_ms;
+    if (hold != 0u && k->hold_ms != 0u)
+        c->saved.hold_ms = k->hold_ms;
     const bool same = memcmp(k, &c->saved, sizeof *k) == 0;
     c->saved.carrier_ms = ms;
-    if (same && (k->carrier_ms == ms || c->now - c->saved_at < 100u))
+    c->saved.hold_ms = hold;
+    if (same && ((k->carrier_ms == ms && k->hold_ms == hold) || c->now - c->saved_at < 100u))
         return;
     keep_save(c->store, k);
     c->saved = *k;
@@ -233,13 +239,13 @@ bool ctl_off_enter(ctl_t *c)
     return false;
 }
 
-bool ctl_off_poll(ctl_t *c)
+bool ctl_off_poll(ctl_t *c, bool can)
 {
     keep_t *k = &c->pwr.k;
     const keep_t before = *k;
     meas_raw_t r = {0};
     hw_pins_t pins;
-    bool good = false;
+    bool good = false, start;
 
     for (unsigned i = 0; i < 4u && !good; i++) { /* the first reads only start the converters */
         hw_adc_mux(0);
@@ -250,10 +256,13 @@ bool ctl_off_poll(ctl_t *c)
         good = c->meas.ok;
     }
     hw_pins_read(&pins);
-    if (!good)
-        return pins.pwr_en; /* cannot measure: the full program finds out what is wrong. It does not switch on without the converters */
-    const bool start = pwr_off_check(k, &c->cfg.pwr, pins.pwr_en, c->meas.v_bat, c->meas.v_ign);
+    if (good)
+        start = pwr_off_check(k, &c->cfg.pwr, pins.pwr_en, c->meas.v_bat, c->meas.v_ign);
+    else
+        start = pins.pwr_en; /* cannot measure: the full program finds out what is wrong. It does not switch on without the converters */
+    if (can && !start)
+        k->go = GO_BUS;
     if (memcmp(&before, k, sizeof before) != 0)
         keep_save(c->store, k);
-    return start;
+    return start || can;
 }

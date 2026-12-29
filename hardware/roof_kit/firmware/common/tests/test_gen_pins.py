@@ -40,6 +40,9 @@ def change(path, old, new):
 
 CASES = [
     ('a document names another net for a pin', 'rk-pwr/DESIGN.md', r'(\|[^|\n]*PB6[^|\n]*\|[^\n]*)EN_MAIN', r'\1EN_OTHER'),
+    ('the board has a type with another memory size', 'rk-nav/rk-nav.kicad_pcb', r'STM32G474CET([36])', r'STM32G474CBT\1'),
+    ('the BOM orders another type than the board shows', 'rk-nav/fab/rk-nav-bom.csv', r'(STM32G474CET[36]),STM32G474CET[36]', r'\1,STM32G474CBT6'),
+    ('the document has no revision letter', 'rk-pwr/DESIGN.md', r'\| Revision \| [A-Z],', '| Revision | 2,'),
     ('two nets are swapped on the board', 'rk-pwr/rk-pwr.kicad_pcb', None, ('MUX_S1', 'MUX_S2')),
     ('two nets are swapped on the board', 'rk-nav/rk-nav.kicad_pcb', None, ('FSYNC_MCU', 'PPS_SYN')),
 ]

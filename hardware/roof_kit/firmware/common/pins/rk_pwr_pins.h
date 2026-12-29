@@ -271,6 +271,7 @@
 #define RK_NTC_R25                       10000.0f /* ohm at 25 deg C, TH1 to TH3 */
 #define RK_NTC_B                         3435.0f
 #define RK_NTC_PULLUP                    10000.0f /* ohm to +3V3S */
+#define RK_HW_REV                        'B' /* revision of the board, INFO.hw_rev */
 #define RK_FLASH_BYTES                   (512u * 1024u) /* STM32G474CET6: E means 512 KB */
 
 #endif /* RK_PWR_PINS_H */

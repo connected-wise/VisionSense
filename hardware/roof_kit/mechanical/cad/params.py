@@ -44,7 +44,7 @@ def antennas():
 SENS = {s['id']: s for s in sensors() + antennas()}
 
 # --------------------------------------------------------------------------- boards
-LAYOUT = SPEC['board_layout_in_carrier_coords']
+LAYOUT = {k: dict(v) for k, v in SPEC['board_layout_in_carrier_coords'].items()}
 CARRIER_X0, CARRIER_Y0 = (float(SPEC['carrier_to_kit'][k]) for k in ('x0', 'y0'))
 
 

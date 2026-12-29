@@ -1,0 +1,854 @@
+{
+"T": {
+"T_T1P-A": {
+"thin": 1.4,
+"below": 0.006,
+"overhang_cm2": 3.5,
+"span": 10.0
+},
+"T_T1P-B": {
+"thin": 1.4,
+"below": 0.002,
+"overhang_cm2": 3.6,
+"span": 10.0
+},
+"T_T1P-X": {
+"thin": 2.4,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"T_T1S-A": {
+"thin": 1.4,
+"below": 0.189,
+"overhang_cm2": 5.5,
+"span": 11.0
+},
+"T_T1S-B": {
+"thin": 1.4,
+"below": 0.152,
+"overhang_cm2": 5.4,
+"span": 11.0
+},
+"T_T1S-X": {
+"thin": 2.4,
+"below": 0.704,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"T_T2": {
+"thin": 3.99,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"T_T3-A": {
+"thin": 3.0,
+"below": 0.004,
+"overhang_cm2": 4.5,
+"span": 4.0
+},
+"T_T3-B": {
+"thin": 1.91,
+"below": 0.031,
+"overhang_cm2": 4.4,
+"span": 4.0
+},
+"T_T3-C": {
+"thin": 3.7,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"T_T4": {
+"thin": 2.49,
+"below": 0.003,
+"overhang_cm2": 1.8,
+"span": 2.0
+}
+},
+"C2": {
+"C2_RK1-101-A": {
+"thin": 0.8,
+"below": 0.089,
+"overhang_cm2": 95.6,
+"span": 37.0
+},
+"C2_RK1-101-B": {
+"thin": 1.3,
+"below": 0.087,
+"overhang_cm2": 98.6,
+"span": 37.0
+},
+"C2_RK1-101-C": {
+"thin": 1.5,
+"below": 0.034,
+"overhang_cm2": 46.8,
+"span": 32.0
+},
+"C2_RK1-101-D": {
+"thin": 1.5,
+"below": 0.041,
+"overhang_cm2": 47.4,
+"span": 32.0
+},
+"C2_RK1-110-A": {
+"thin": 1.36,
+"below": 0.061,
+"overhang_cm2": 4.6,
+"span": 2.0
+},
+"C2_RK1-110-B": {
+"thin": 1.37,
+"below": 0.07,
+"overhang_cm2": 4.6,
+"span": 2.0
+},
+"C2_RK1-110-C": {
+"thin": 1.37,
+"below": 0.049,
+"overhang_cm2": 5.7,
+"span": 7.0
+},
+"C2_RK1-110-D": {
+"thin": 1.38,
+"below": 0.048,
+"overhang_cm2": 5.7,
+"span": 7.0
+},
+"C2_RK1-129": {
+"thin": 1.25,
+"below": 0.009,
+"overhang_cm2": 0.6,
+"span": 0.0
+},
+"C2_RK1-111-A": {
+"thin": 1.0,
+"below": 0.403,
+"overhang_cm2": 2.3,
+"span": 1.0
+},
+"C2_RK1-111-B": {
+"thin": 1.0,
+"below": 0.37,
+"overhang_cm2": 1.4,
+"span": 1.0
+},
+"C2_RK1-111-C": {
+"thin": 1.0,
+"below": 0.351,
+"overhang_cm2": 1.4,
+"span": 1.0
+},
+"C2_RK1-114-A": {
+"thin": 0.99,
+"below": 0.353,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C2_RK1-114-B": {
+"thin": 0.99,
+"below": 0.336,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C2_RK1-114-C": {
+"thin": 0.99,
+"below": 0.357,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C2_RK1-114-D": {
+"thin": 0.99,
+"below": 0.357,
+"overhang_cm2": 1.2,
+"span": 12.0
+}
+},
+"C1": {
+"C1_RK1-101-A": {
+"thin": 1.4,
+"below": 0.002,
+"overhang_cm2": 133.0,
+"span": 40.0
+},
+"C1_RK1-101-B": {
+"thin": 1.39,
+"below": 0.003,
+"overhang_cm2": 121.7,
+"span": 37.0
+},
+"C1_RK1-101-C": {
+"thin": 1.5,
+"below": 0.003,
+"overhang_cm2": 105.5,
+"span": 32.0
+},
+"C1_RK1-101-D": {
+"thin": 1.4,
+"below": 0.003,
+"overhang_cm2": 87.8,
+"span": 32.0
+},
+"C1_RK1-101-E1": {
+"thin": 0.03,
+"below": 0.051,
+"overhang_cm2": 0.5,
+"span": 0.0
+},
+"C1_RK1-101-E2": {
+"thin": 0.09,
+"below": 0.047,
+"overhang_cm2": 0.5,
+"span": 0.0
+},
+"C1_RK1-101-F": {
+"thin": 1.93,
+"below": 0.001,
+"overhang_cm2": 0.5,
+"span": 1.0
+},
+"C1_RK1-101-G": {
+"thin": 0.05,
+"below": 0.049,
+"overhang_cm2": 3.2,
+"span": 12.0
+},
+"C1_RK1-101-H": {
+"thin": 0.02,
+"below": 0.051,
+"overhang_cm2": 3.2,
+"span": 12.0
+},
+"C1_RK1-101-J": {
+"thin": 0.85,
+"below": 0.02,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-101-K": {
+"thin": 1.52,
+"below": 0.001,
+"overhang_cm2": 0.1,
+"span": 0.0
+},
+"C1_RK1-101-L": {
+"thin": 0.74,
+"below": 0.088,
+"overhang_cm2": 0.5,
+"span": 1.0
+},
+"C1_RK1-101-X": {
+"thin": 2.4,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-110-A": {
+"thin": 1.36,
+"below": 0.061,
+"overhang_cm2": 4.6,
+"span": 2.0
+},
+"C1_RK1-110-B": {
+"thin": 1.37,
+"below": 0.07,
+"overhang_cm2": 4.6,
+"span": 2.0
+},
+"C1_RK1-110-C": {
+"thin": 1.37,
+"below": 0.049,
+"overhang_cm2": 5.7,
+"span": 7.0
+},
+"C1_RK1-110-D": {
+"thin": 1.38,
+"below": 0.048,
+"overhang_cm2": 5.7,
+"span": 7.0
+},
+"C1_RK1-102-A": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 9.2,
+"span": 10.0
+},
+"C1_RK1-102-B": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 9.2,
+"span": 10.0
+},
+"C1_RK1-102-C": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 7.0,
+"span": 10.0
+},
+"C1_RK1-102-D": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 7.0,
+"span": 10.0
+},
+"C1_RK1-102-X": {
+"thin": 2.4,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-102-F": {
+"thin": 1.06,
+"below": 0.011,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-103-A": {
+"thin": 1.0,
+"below": 0.99,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-103-B": {
+"thin": 0.77,
+"below": 0.968,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-103-C": {
+"thin": 1.2,
+"below": 0.0,
+"overhang_cm2": 0.6,
+"span": 1.0
+},
+"C1_RK1-104": {
+"thin": 4.29,
+"below": 0.0,
+"overhang_cm2": 0.1,
+"span": 2.0
+},
+"C1_RK1-112": {
+"thin": 2.24,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 1.0
+},
+"C1_RK1-113": {
+"thin": 2.19,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-109": {
+"thin": 2.64,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-106": {
+"thin": 1.6,
+"below": 0.002,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-105": {
+"thin": 2.0,
+"below": 0.0,
+"overhang_cm2": 2.7,
+"span": 1.0
+},
+"C1_RK1-107": {
+"thin": 1.6,
+"below": 0.0,
+"overhang_cm2": 1.6,
+"span": 3.0
+},
+"C1_RK1-108": {
+"thin": 1.1,
+"below": 0.018,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-134": {
+"thin": 1.2,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-116": {
+"thin": 1.36,
+"below": 0.008,
+"overhang_cm2": 0.2,
+"span": 2.0
+},
+"C1_RK1-117": {
+"thin": 1.32,
+"below": 0.009,
+"overhang_cm2": 0.2,
+"span": 2.0
+},
+"C1_RK1-118": {
+"thin": 1.42,
+"below": 0.007,
+"overhang_cm2": 0.3,
+"span": 2.0
+},
+"C1_RK1-121-A": {
+"thin": 0.8,
+"below": 0.067,
+"overhang_cm2": 1.5,
+"span": 1.0
+},
+"C1_RK1-121-B": {
+"thin": 3.24,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-122-A": {
+"thin": 0.8,
+"below": 0.068,
+"overhang_cm2": 1.5,
+"span": 1.0
+},
+"C1_RK1-122-B": {
+"thin": 3.24,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-123": {
+"thin": 0.8,
+"below": 0.063,
+"overhang_cm2": 1.4,
+"span": 1.0
+},
+"C1_RK1-126": {
+"thin": 1.6,
+"below": 0.0,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-127": {
+"thin": 1.6,
+"below": 0.0,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-131": {
+"thin": 1.49,
+"below": 0.0,
+"overhang_cm2": 0.3,
+"span": 1.0
+},
+"C1_RK1-132": {
+"thin": 1.49,
+"below": 0.001,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-128": {
+"thin": 1.32,
+"below": 0.009,
+"overhang_cm2": 0.1,
+"span": 0.0
+},
+"C1_RK1-129": {
+"thin": 1.25,
+"below": 0.009,
+"overhang_cm2": 0.6,
+"span": 0.0
+},
+"C1_RK1-111-A": {
+"thin": 1.0,
+"below": 0.403,
+"overhang_cm2": 2.3,
+"span": 1.0
+},
+"C1_RK1-111-B": {
+"thin": 1.0,
+"below": 0.37,
+"overhang_cm2": 1.4,
+"span": 1.0
+},
+"C1_RK1-111-C": {
+"thin": 1.0,
+"below": 0.351,
+"overhang_cm2": 1.4,
+"span": 1.0
+},
+"C1_RK1-119": {
+"thin": 2.0,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-114-A": {
+"thin": 0.99,
+"below": 0.353,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C1_RK1-114-B": {
+"thin": 0.99,
+"below": 0.336,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C1_RK1-114-C": {
+"thin": 0.99,
+"below": 0.357,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C1_RK1-114-D": {
+"thin": 0.99,
+"below": 0.357,
+"overhang_cm2": 1.2,
+"span": 12.0
+},
+"C1_RK1-201L-D": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 0.2,
+"span": 1.0
+},
+"C1_RK1-201L-C": {
+"thin": 2.99,
+"below": 0.0,
+"overhang_cm2": 0.8,
+"span": 2.0
+},
+"C1_RK1-201L-B": {
+"thin": 2.99,
+"below": 0.0,
+"overhang_cm2": 0.6,
+"span": 2.0
+},
+"C1_RK1-201L-A": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 0.1,
+"span": 1.0
+},
+"C1_RK1-201R-D": {
+"thin": 2.99,
+"below": 0.0,
+"overhang_cm2": 0.2,
+"span": 1.0
+},
+"C1_RK1-201R-C": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 0.8,
+"span": 2.0
+},
+"C1_RK1-201R-B": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 0.6,
+"span": 2.0
+},
+"C1_RK1-201R-A": {
+"thin": 2.8,
+"below": 0.0,
+"overhang_cm2": 0.1,
+"span": 1.0
+},
+"C1_RK1-201-X": {
+"thin": 6.0,
+"below": 0.003,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-221": {
+"thin": 1.79,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-202": {
+"thin": 6.0,
+"below": 0.001,
+"overhang_cm2": 0.3,
+"span": 2.0
+},
+"C1_RK1-203L": {
+"thin": 2.27,
+"below": 0.001,
+"overhang_cm2": 4.8,
+"span": 14.0
+},
+"C1_RK1-205L": {
+"thin": 1.01,
+"below": 0.018,
+"overhang_cm2": 1.3,
+"span": 3.0
+},
+"C1_RK1-207L": {
+"thin": 2.27,
+"below": 0.003,
+"overhang_cm2": 0.2,
+"span": 0.0
+},
+"C1_RK1-210L": {
+"thin": 2.06,
+"below": 0.0,
+"overhang_cm2": 4.8,
+"span": 9.0
+},
+"C1_RK1-211L": {
+"thin": 2.95,
+"below": 0.0,
+"overhang_cm2": 2.6,
+"span": 7.0
+},
+"C1_RK1-215L": {
+"thin": 0.89,
+"below": 0.226,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-203R": {
+"thin": 1.95,
+"below": 0.002,
+"overhang_cm2": 4.9,
+"span": 14.0
+},
+"C1_RK1-205R": {
+"thin": 1.01,
+"below": 0.016,
+"overhang_cm2": 1.3,
+"span": 3.0
+},
+"C1_RK1-207R": {
+"thin": 2.07,
+"below": 0.004,
+"overhang_cm2": 0.2,
+"span": 0.0
+},
+"C1_RK1-210R": {
+"thin": 1.95,
+"below": 0.0,
+"overhang_cm2": 4.7,
+"span": 9.0
+},
+"C1_RK1-211R": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 2.6,
+"span": 7.0
+},
+"C1_RK1-215R": {
+"thin": 0.89,
+"below": 0.221,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-208-A": {
+"thin": 3.0,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-208-B": {
+"thin": 2.1,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-212": {
+"thin": 5.98,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-209-L": {
+"thin": 0.05,
+"below": 0.073,
+"overhang_cm2": 0.4,
+"span": 3.0
+},
+"C1_RK1-209-R": {
+"thin": 0.05,
+"below": 0.074,
+"overhang_cm2": 0.4,
+"span": 3.0
+},
+"C1_RK1-214": {
+"thin": 3.46,
+"below": 0.0,
+"overhang_cm2": 2.1,
+"span": 1.0
+},
+"C1_RK1-217": {
+"thin": 2.44,
+"below": 0.001,
+"overhang_cm2": 0.8,
+"span": 3.0
+},
+"C1_RK1-220": {
+"thin": 3.0,
+"below": 0.002,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-222": {
+"thin": 1.5,
+"below": 0.0,
+"overhang_cm2": 1.2,
+"span": 1.0
+},
+"C1_RK1-219": {
+"thin": 2.0,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-301": {
+"thin": 2.05,
+"below": 0.0,
+"overhang_cm2": 1.2,
+"span": 3.0
+},
+"C1_RK1-302": {
+"thin": 7.32,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-303": {
+"thin": 7.34,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-304-A": {
+"thin": 3.12,
+"below": 0.004,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-304-B": {
+"thin": 3.28,
+"below": 0.006,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-305": {
+"thin": 6.63,
+"below": 0.0,
+"overhang_cm2": 1.9,
+"span": 8.0
+},
+"C1_RK1-306": {
+"thin": 0.89,
+"below": 0.233,
+"overhang_cm2": 0.3,
+"span": 2.0
+},
+"C1_RK1-307": {
+"thin": 23.05,
+"below": 0.0,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-401-A": {
+"thin": 0.84,
+"below": 0.707,
+"overhang_cm2": 0.8,
+"span": 2.0
+},
+"C1_RK1-401-B": {
+"thin": 0.84,
+"below": 0.83,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-401-C": {
+"thin": 1.59,
+"below": 0.0,
+"overhang_cm2": 0.6,
+"span": 1.0
+},
+"C1_RK1-402": {
+"thin": 1.2,
+"below": 0.0,
+"overhang_cm2": 0.4,
+"span": 1.0
+},
+"C1_RK1-403": {
+"thin": 1.6,
+"below": 0.0,
+"overhang_cm2": 0.5,
+"span": 1.0
+},
+"C1_RK1-404": {
+"thin": 1.2,
+"below": 0.0,
+"overhang_cm2": 0.5,
+"span": 1.0
+},
+"C1_RK1-405-A": {
+"thin": 0.8,
+"below": 0.776,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-405-B": {
+"thin": 0.8,
+"below": 0.793,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-308": {
+"thin": 2.02,
+"below": 0.0,
+"overhang_cm2": 4.8,
+"span": 9.0
+},
+"C1_RK1-309": {
+"thin": 1.53,
+"below": 0.0,
+"overhang_cm2": 0.5,
+"span": 1.0
+},
+"C1_RK1-317": {
+"thin": 9.98,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-310-A": {
+"thin": 1.98,
+"below": 0.0,
+"overhang_cm2": 0.6,
+"span": 1.0
+},
+"C1_RK1-310-B": {
+"thin": 4.28,
+"below": 0.0,
+"overhang_cm2": 0.2,
+"span": 0.0
+},
+"C1_RK1-311": {
+"thin": 3.38,
+"below": 0.0,
+"overhang_cm2": 14.7,
+"span": 39.0
+},
+"C1_RK1-330": {
+"thin": 1.69,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+},
+"C1_RK1-133": {
+"thin": 1.24,
+"below": 0.0,
+"overhang_cm2": 0.0,
+"span": 0.0
+}
+}
+}

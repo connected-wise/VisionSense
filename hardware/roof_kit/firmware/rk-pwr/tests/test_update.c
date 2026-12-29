@@ -95,6 +95,7 @@ static uint8_t send_all(update_t *u, uint32_t size, uint32_t piece)
     }
     return RKP_RESULT_OK;
 }
+static bool allow_older; /* service mode is on */
 static void download(update_t *u, unsigned version, bool backup)
 {
     const slots_t s = slots();
@@ -103,7 +104,7 @@ static void download(update_t *u, unsigned version, bool backup)
 
     update_init(u, &s, backup);
     (void)image(version, SLOT_RUN_ADDR);
-    (void)update_begin(u, &b, 0);
+    (void)update_begin(u, &b, allow_older, 0);
     settle(u, 0);
     (void)send_all(u, test_program[version].size, 128);
     (void)update_end(u, &e, 0);
@@ -152,6 +153,27 @@ static void test_normal(void)
     F[SLOT_RUN_ADDR - 0x08000000u + 3000u] ^= 4u;
     F[SLOT_OLD_ADDR - 0x08000000u + 3000u] ^= 4u;
     CHECK(boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 3));
+
+    /* The first program came over SWD without a trailer, so there is no copy of it in OLD. The update fails three times. */
+    flash_erase_all();
+    put(SLOT_RUN_ADDR, 1);
+    memset(FW_AT(SLOT_RUN_ADDR + SLOT_IMAGE_MAX), 0xff, SLOT_PAGE);
+    CHECK(boot() == BOOT_GO_BARE);
+    download(&u, 2, true);
+    CHECK(u.state == RKP_FW_STATE_READY && update_install(&u));
+    for (unsigned i = 0; i < BOOT_TRIES; i++)
+        CHECK(boot() == BOOT_GO_TRIAL);
+    CHECK(boot() == BOOT_GO_RUN && holds(SLOT_RUN_ADDR, 2) && record().state == BOOT_IDLE && record().result == BOOT_NO_WAY_BACK);
+    CHECK(boot() == BOOT_GO_RUN);
+    download(&u, 3, true); /* a better one is still welcome */
+    CHECK(u.state == RKP_FW_STATE_READY && update_install(&u) && boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 3) && holds(SLOT_OLD_ADDR, 2));
+    /* OLD is good but cannot be copied now: that is not the end, the next start tries again. */
+    CHECK(boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_TRIAL);
+    flash_steps_left = 5;
+    (void)boot();
+    flash_steps_left = -1;
+    CHECK(record().state == BOOT_REVERT && boot() == BOOT_GO_PREVIOUS && holds(SLOT_RUN_ADDR, 2));
+
     /* A program with a good CRC and a wrong signature in the NEW slot never starts. */
     flash_erase_all();
     put(SLOT_NEW_ADDR, 2);
@@ -185,17 +207,17 @@ static void test_refused(void)
     CHECK(update_data(&u, &d, 0) == RKP_RESULT_NOT_NOW && update_end(&u, &use, 0) == RKP_RESULT_NOT_NOW && !update_install(&u));
     b = begin_for(2);
     b.target = RKP_BOARD_NAV;
-    CHECK(update_begin(&u, &b, 0) == RKP_RESULT_BAD_VALUE && u.error == RKP_FW_ERROR_WRONG_TARGET);
+    CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_BAD_VALUE && u.error == RKP_FW_ERROR_WRONG_TARGET);
     b = begin_for(2);
     b.image_size = SLOT_IMAGE_MAX + 1u;
-    CHECK(update_begin(&u, &b, 0) == RKP_RESULT_BAD_VALUE && u.error == RKP_FW_ERROR_TOO_LARGE);
+    CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_BAD_VALUE && u.error == RKP_FW_ERROR_TOO_LARGE);
     b.image_size = 100;
-    CHECK(update_begin(&u, &b, 0) == RKP_RESULT_BAD_VALUE);
+    CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_BAD_VALUE);
 
     /* Wrong pieces, then the right ones with a break of the link in between. */
     b = begin_for(2);
     const uint32_t size = image(2, SLOT_RUN_ADDR);
-    CHECK(update_begin(&u, &b, 0) == RKP_RESULT_OK && update_data(&u, &d, 0) == RKP_RESULT_BUSY);
+    CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_OK && update_data(&u, &d, 0) == RKP_RESULT_BUSY);
     settle(&u, 0);
     CHECK(u.state == RKP_FW_STATE_RECEIVING && update_changed(&u) && !update_changed(&u));
     d.offset = 8;
@@ -206,7 +228,7 @@ static void test_refused(void)
     d.data_len = 0;
     CHECK(update_data(&u, &d, 0) == RKP_RESULT_BAD_VALUE);
     CHECK(send_all(&u, 4096, 64) == RKP_RESULT_OK && update_end(&u, &use, 0) == RKP_RESULT_NOT_NOW);
-    CHECK(update_begin(&u, &b, 5) == RKP_RESULT_OK && update_status(&u).next_offset == 4096);
+    CHECK(update_begin(&u, &b, false, 5) == RKP_RESULT_OK && update_status(&u).next_offset == 4096);
     d.offset = 4096;
     for (; d.offset < size; d.offset += d.data_len) {
         d.data_len = (uint8_t)(size - d.offset < 64u ? size - d.offset : 64u);
@@ -216,13 +238,13 @@ static void test_refused(void)
     d.offset = size;
     d.data_len = 8;
     CHECK(update_data(&u, &d, 5) == RKP_RESULT_BAD_VALUE); /* behind the end */
-    CHECK(update_end(&u, &use, 5) == RKP_RESULT_OK && update_end(&u, &stop, 5) == RKP_RESULT_BUSY && update_begin(&u, &b, 5) == RKP_RESULT_BUSY);
+    CHECK(update_end(&u, &use, 5) == RKP_RESULT_OK && update_end(&u, &stop, 5) == RKP_RESULT_BUSY && update_begin(&u, &b, false, 5) == RKP_RESULT_BUSY);
     settle(&u, 5);
     CHECK(u.state == RKP_FW_STATE_READY);
     CHECK(update_end(&u, &stop, 5) == RKP_RESULT_OK && u.state == RKP_FW_STATE_IDLE && !update_install(&u));
 
     /* Timeout. */
-    CHECK(update_begin(&u, &b, 0) == RKP_RESULT_OK);
+    CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_OK);
     settle(&u, 0);
     update_poll(&u, UPDATE_TIMEOUT + 1u);
     CHECK(u.state == RKP_FW_STATE_FAILED && u.error == RKP_FW_ERROR_TIMEOUT);
@@ -242,7 +264,7 @@ static void test_refused(void)
             memcpy(b.sha256, test_wrong_sha256, 32);
             memcpy(b.signature, test_wrong_signature, 64);
         }
-        CHECK(update_begin(&u, &b, 0) == RKP_RESULT_OK);
+        CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_OK);
         settle(&u, 0);
         CHECK(send_all(&u, size, 128) == RKP_RESULT_OK && update_end(&u, &use, 0) == RKP_RESULT_OK);
         settle(&u, 0);
@@ -254,13 +276,13 @@ static void test_refused(void)
     CHECK(update_install(&u) && boot() == BOOT_GO_TRIAL);
     b = begin_for(3);
     update_init(&u, &s, true);
-    CHECK(update_begin(&u, &b, 0) == RKP_RESULT_NOT_NOW);
+    CHECK(update_begin(&u, &b, false, 0) == RKP_RESULT_NOT_NOW);
 }
 
 /* The power goes away after n words or pages, and once more during the repair. The board must always start one of the two programs whole. */
 static void test_power_cuts(void)
 {
-    static uint8_t start[sizeof F];
+    static uint8_t start[sizeof F], before[sizeof F];
     unsigned cuts = 0, old = 0, fresh = 0;
     update_t u;
 
@@ -268,7 +290,8 @@ static void test_power_cuts(void)
     put(SLOT_RUN_ADDR, 1);
     put(SLOT_OLD_ADDR, 3);
     memcpy(start, F, sizeof F);
-    for (long n = 0;; n += 13) {
+    memcpy(before, F, sizeof F);
+    for (long n = 0; n < 20000; n += 13) { /* the limit is only for a program that never installs anything */
         memcpy(F, start, sizeof F);
         flash_steps_left = n;
         download(&u, 2, true);
@@ -293,7 +316,7 @@ static void test_power_cuts(void)
     download(&u, 2, true);
     CHECK(update_install(&u) && boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_TRIAL);
     memcpy(start, F, sizeof F);
-    for (long n = 0;; n += 13) {
+    for (long n = 0; n < 20000; n += 13) {
         memcpy(F, start, sizeof F);
         flash_steps_left = n;
         (void)boot();
@@ -308,7 +331,104 @@ static void test_power_cuts(void)
             break;
     }
     printf("  %u power cuts, %u ended with the old program, %u with the new one\n", cuts, old, fresh);
-    CHECK(old > 20 && fresh > 20);
+    CHECK(old > 20 && fresh > 20 && cuts < 1000); /* both ways came to their end */
+
+    /* Word by word through the first page of the copy. In one place the run slot has half of an information block, without the last part of the
+       version. That is no newer program, so the installation must go on. */
+    unsigned half = 0;
+    memcpy(F, before, sizeof F);
+    download(&u, 2, true);
+    CHECK(update_install(&u));
+    memcpy(start, F, sizeof F);
+    for (long n = 0; n < 400; n++) {
+        const uint32_t erased[2] = {0xffffffffu, 0xffffffffu};
+        memcpy(F, start, sizeof F);
+        flash_steps_left = n;
+        (void)boot();
+        flash_steps_left = -1;
+        half += *FW_AT(SLOT_RUN_ADDR + 0x206u) == 2u && memcmp(FW_AT(SLOT_RUN_ADDR + 0x208u), erased, sizeof erased) == 0;
+        CHECK(boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 2) && holds(SLOT_OLD_ADDR, 1));
+    }
+    CHECK(half == 1);
+}
+
+/* An older program is refused, unless service mode was on when its FW_BEGIN came. The ways back never ask for the version. */
+static void test_older(void)
+{
+    static uint8_t start[sizeof F];
+    const rkp_fw_end_t use = {.action = RKP_FW_ACTION_VERIFY_AND_USE};
+    update_t u;
+    rk_store_t st;
+
+    flash_erase_all();
+    put(SLOT_RUN_ADDR, 2);
+    put(SLOT_OLD_ADDR, 3);
+    download(&u, 1, true);
+    CHECK(u.state == RKP_FW_STATE_FAILED && u.error == RKP_FW_ERROR_OLDER);
+    CHECK(version_in(SLOT_NEW_ADDR) == 0 && holds(SLOT_OLD_ADDR, 3) && !update_install(&u) && boot() == BOOT_GO_RUN && holds(SLOT_RUN_ADDR, 2));
+    download(&u, 2, true); /* the same version once more is no step back */
+    CHECK(u.state == RKP_FW_STATE_READY);
+    /* The last FW_BEGIN counts, also when it only goes on after a break of the link. */
+    for (unsigned i = 0; i < 2u; i++) {
+        const slots_t s = slots();
+        const rkp_fw_begin_t b = begin_for(1);
+        update_init(&u, &s, true);
+        (void)image(1, SLOT_RUN_ADDR);
+        CHECK(update_begin(&u, &b, i == 0u, 0) == RKP_RESULT_OK);
+        settle(&u, 0);
+        CHECK(update_begin(&u, &b, i != 0u, 0) == RKP_RESULT_OK && send_all(&u, test_program[1].size, 128) == RKP_RESULT_OK && update_end(&u, &use, 0) == RKP_RESULT_OK);
+        settle(&u, 0);
+        CHECK(i == 0u ? u.state == RKP_FW_STATE_FAILED && u.error == RKP_FW_ERROR_OLDER : u.state == RKP_FW_STATE_READY);
+    }
+
+    /* In service mode it goes in. It is on trial like every other one, and the way back leads to the newer one. */
+    allow_older = true;
+    download(&u, 1, true);
+    allow_older = false;
+    CHECK(u.state == RKP_FW_STATE_READY && holds(SLOT_OLD_ADDR, 2) && update_install(&u));
+    memcpy(start, F, sizeof F);
+    for (unsigned i = 0; i < BOOT_TRIES; i++)
+        CHECK(boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 1));
+    CHECK(boot() == BOOT_GO_PREVIOUS && holds(SLOT_RUN_ADDR, 2) && record().result == BOOT_REVERTED);
+    /* The permission does not get lost with the power in the middle of the installation. */
+    bool whole = false;
+    for (long n = 0; n < 40000 && !whole; n += 7) {
+        memcpy(F, start, sizeof F);
+        flash_steps_left = n;
+        whole = boot() == BOOT_GO_TRIAL && flash_steps_left > 0;
+        flash_steps_left = -1;
+        CHECK(boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 1) && holds(SLOT_OLD_ADDR, 2));
+    }
+    CHECK(whole);
+    CHECK(boot_confirm(&flash_model) && boot() == BOOT_GO_RUN);
+    /* And it does not stay for the next one. */
+    download(&u, 3, true);
+    CHECK(update_install(&u) && record().older_ok == 0 && boot() == BOOT_GO_TRIAL && boot_confirm(&flash_model));
+    download(&u, 2, true);
+    CHECK(u.error == RKP_FW_ERROR_OLDER);
+
+    /* The boot loader looks once more, whatever the program before it has allowed. */
+    for (uint8_t i = 0; i < 2u; i++) {
+        boot_record_t r;
+        flash_erase_all();
+        put(SLOT_RUN_ADDR, 2);
+        put(SLOT_NEW_ADDR, 1);
+        boot_record_load(&flash_model, &st, &r);
+        r = (boot_record_t){.state = BOOT_INSTALL, .older_ok = i};
+        CHECK(boot_record_save(&st, &r));
+        CHECK(i == 0u ? boot() == BOOT_GO_RUN && holds(SLOT_RUN_ADDR, 2) && record().result == BOOT_REFUSED : boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 1));
+    }
+
+    /* A new one that fails goes back to a lower version, and a damaged RUN slot takes what is there. */
+    flash_erase_all();
+    put(SLOT_RUN_ADDR, 1);
+    download(&u, 3, true);
+    CHECK(update_install(&u) && boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_TRIAL && boot() == BOOT_GO_PREVIOUS && holds(SLOT_RUN_ADDR, 1));
+    flash_erase_all();
+    put(SLOT_RUN_ADDR, 3);
+    put(SLOT_NEW_ADDR, 1);
+    F[SLOT_RUN_ADDR - 0x08000000u + 3000u] ^= 4u;
+    CHECK(boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 1));
 }
 
 /* ------------------------------------------------------------------ over the link, with the kit running */
@@ -348,16 +468,17 @@ static void test_running_kit(void)
 {
     start_kit();
     send_program(2);
-    CHECK(P.fw.state == RKP_FW_STATE_READY);
+    CHECK(P.fw.state == RKP_FW_STATE_READY && P.pin_sup_ok);
     const unsigned cars = P.car_starts, starts = P.en_starts;
     P.start_ms = 1500; /* checking and copying takes the boot loader about this long */
     SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
-    unsigned lost = 0;
+    unsigned lost = 0, permitted = 0;
     for (unsigned i = 0; i < 7000u; i++) {
         plant_run(1);
+        permitted += i >= 2u && P.restarts_update == 0u && P.pin_sup_ok; /* nobody watches the vehicle during the restart */
         lost += P.converter && P.car_on && P.ch_on[0] ? 0u : 1u;
     }
-    CHECK(P.restarts_update == 1 && lost == 0);
+    CHECK(P.restarts_update == 1 && lost == 0 && permitted == 0);
     CHECK(holds(SLOT_RUN_ADDR, 2) && P.info.slot == RKP_SLOT_SLOT_TRIAL && record().state == BOOT_TRIAL);
     CHECK(P.car_on && P.car_starts == cars && P.en_starts <= starts + 1u && P.pin_sup_ok);
     plant_run(31000);
@@ -382,6 +503,133 @@ static void test_running_kit(void)
     CHECK(P.info.slot == RKP_SLOT_SLOT_PREVIOUS && P.module == MOD_READY && P.pin_sup_ok);
 }
 
+/* The rule about the version, as the module sees it. Only its own service mode counts. */
+static void test_older_kit(void)
+{
+    start_kit();
+    put(SLOT_RUN_ADDR, 2);
+    send_program(1);
+    CHECK(P.fw.state == RKP_FW_STATE_FAILED && P.fw.error == RKP_FW_ERROR_OLDER && P.pin_sup_ok);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(P.ack.acked_type == RKP_ID_RESET && P.ack.result == RKP_RESULT_NOT_NOW && holds(SLOT_RUN_ADDR, 2) && P.resets == 1);
+    SAY(SERVICE, service, {.mode = 1, .timeout_s = 1, .key = RK_SERVICE_KEY});
+    plant_run(5);
+    send_program(1); /* the time of the service mode is over long before the end */
+    plant_run(1000);
+    CHECK((P.state.inputs & RKP_POWER_INPUTS_SERVICE_MODE) == 0 && P.fw.state == RKP_FW_STATE_READY);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(holds(SLOT_RUN_ADDR, 1) && P.info.slot == RKP_SLOT_SLOT_TRIAL && P.car_on && P.car_starts == 1);
+    P.module_hung = true;
+    for (unsigned i = 0; i < 500000u && version_in(SLOT_RUN_ADDR) != 2u; i++)
+        plant_run(1);
+    P.module_hung = false;
+    plant_run(60000);
+    CHECK(holds(SLOT_RUN_ADDR, 2) && P.info.slot == RKP_SLOT_SLOT_PREVIOUS && P.module == MOD_READY && P.pin_sup_ok);
+}
+
+/* A program on trial during a service hold: the silent module is no fault of the program, so there is no restart and no way back. */
+static void test_trial_in_hold(void)
+{
+    start_kit();
+    send_program(2);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(P.info.slot == RKP_SLOT_SLOT_TRIAL);
+    SAY(SHUTDOWN, shutdown, {.action = RKP_SHUTDOWN_ACTION_POWER_OFF, .timeout = 60});
+    CHECK(plant_until(ST_BUS_OFF, 90000) && plant_until(ST_IDLE, 60000));
+    SAY_CAN(SERVICE, service, {.mode = 1, .timeout_s = 3600, .key = RK_SERVICE_KEY});
+    plant_run(5);
+    SAY_CAN(SERVICE_HOLD, service_hold, {.action = RKP_HOLD_ACTION_START});
+    plant_run(5);
+    CHECK(P.ack.acked_type == RKP_ID_SERVICE_HOLD && P.ack.result == RKP_RESULT_OK);
+    for (unsigned i = 0; i < 90000u && P.module != MOD_READY; i++)
+        plant_run(1);
+    plant_run(5000);
+    P.module_hung = true;
+    const unsigned resets = P.resets;
+    plant_run(300000);
+    CHECK(P.resets == resets && P.state.state == RKP_POWER_STATE_SERVICE_HOLD && P.car_on && record().state == BOOT_TRIAL);
+    CHECK(P.broken == NULL);
+}
+
+/* A program on trial, and the kit goes off before the module has confirmed it. Frames of other units on the service bus wake the board again and
+   again. These starts say nothing about the program, so they are no tries. */
+static void test_trial_and_bus(void)
+{
+    start_kit();
+    send_program(2);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(P.info.slot == RKP_SLOT_SLOT_TRIAL && record().tries == 1);
+    P.pwr_en = false;
+    const long erases = flash_erases;
+    for (unsigned i = 0; i < 12u; i++) {
+        for (unsigned t = 0; t < 120000u && !P.asleep; t++)
+            plant_run(1);
+        CHECK(P.asleep);
+        const unsigned resets = P.resets;
+        plant_cabin();
+        plant_run(200);
+        CHECK(P.resets == resets + 1u && P.alive && !P.asleep && !P.pin_en);
+        CHECK(P.info.slot == RKP_SLOT_SLOT_TRIAL && holds(SLOT_RUN_ADDR, 2) && record().state == BOOT_TRIAL && record().tries == 1);
+    }
+    CHECK(flash_erases - erases < 4); /* no wear by a talkative bus */
+    /* A frame and the wish to run at the same moment are a start like any other. */
+    for (unsigned t = 0; t < 120000u && !P.asleep; t++)
+        plant_run(1);
+    P.pwr_en = true;
+    plant_cabin();
+    plant_run(200);
+    CHECK(record().tries == 2);
+    CHECK(plant_until(ST_RUN, 60000));
+    plant_run(75000);
+    CHECK(record().state == BOOT_IDLE && record().result == BOOT_CONFIRMED && holds(SLOT_RUN_ADDR, 2) && P.pin_sup_ok);
+
+    /* A program that crashes behind such a start still goes away. */
+    send_program(3);
+    SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
+    plant_run(3000);
+    CHECK(record().tries == 1 && holds(SLOT_RUN_ADDR, 3));
+    P.pwr_en = false;
+    for (unsigned t = 0; t < 120000u && !P.asleep; t++)
+        plant_run(1);
+    plant_cabin();
+    for (unsigned i = 0; i < 3u; i++) {
+        plant_run(200);
+        CHECK(record().tries == 1 + i && holds(SLOT_RUN_ADDR, 3));
+        plant_reset(RKP_RESET_CAUSE_WATCHDOG);
+    }
+    plant_run(5000);
+    CHECK(holds(SLOT_RUN_ADDR, 2) && record().state == BOOT_IDLE && P.info.slot == RKP_SLOT_SLOT_PREVIOUS);
+    CHECK(P.broken == NULL);
+}
+
+/* The supply of the chip dips. The boot loader clears the reset flags, so the program knows about it only from the record. The SRAM can
+   still hold the record of the running kit. */
+static void test_dip(void)
+{
+    for (unsigned i = 0; i < 6u; i++) {
+        start_kit();
+        plant_run(i % 3u * 51u); /* the newest record is in the one or in the other copy */
+        P.pwr_en = i < 3u;
+        const unsigned starts = P.en_starts;
+        plant_brown_out(5, false);
+        unsigned high = 0;
+        for (unsigned t = 0; t < 45u; t++) { /* the start needs 50 ms of a stable wish */
+            plant_run(1);
+            high += P.pin_en || P.held;
+        }
+        CHECK(high == 0 && !P.car_on && !P.ch_on[0]);
+        plant_run(5000);
+        CHECK(P.info.reset_cause == RKP_RESET_CAUSE_POWER && !P.car_on && P.en_starts == starts + (i < 3u ? 1u : 0u));
+        plant_run(60000);
+        CHECK(i < 3u ? P.module == MOD_READY && P.pin_sup_ok && P.min_car_off >= 9990 : !P.pin_en && !P.car_on);
+        CHECK(P.broken == NULL);
+    }
+}
+
 /* ------------------------------------------------------------------ recovery mode */
 static recover_t R;
 static recover_next_t recover_run(unsigned ms)
@@ -401,7 +649,7 @@ static void recover_start(const keep_t *k, bool asked)
     recover_init(&R, &s, k);
 }
 
-static void recover_download(unsigned version, bool can)
+static void recover_send(unsigned version, bool can)
 {
     void (*const say)(uint8_t, const uint8_t *, size_t) = can ? plant_can : plant_say;
     const uint32_t size = image(version, SLOT_RUN_ADDR);
@@ -422,6 +670,10 @@ static void recover_download(unsigned version, bool can)
     const rkp_fw_end_t e = {.action = RKP_FW_ACTION_VERIFY_AND_USE};
     say(RKP_ID_FW_END, p, (size_t)rkp_fw_end_encode(&e, p, sizeof p));
     (void)recover_run(20);
+}
+static void recover_download(unsigned version, bool can)
+{
+    recover_send(version, can);
     CHECK(P.fw.state == RKP_FW_STATE_READY);
 }
 
@@ -465,6 +717,21 @@ static void test_recovery(void)
     SAY(RESET, reset, {.mode = RKP_RESET_MODE_NORMAL});
     CHECK(recover_run(200) == RECOVER_RESTART && boot() == BOOT_GO_TRIAL && holds(SLOT_RUN_ADDR, 3));
 
+    /* The boot loader was asked for, a good program is there. The version counts here as well, and each link has its own service mode. */
+    put(SLOT_RUN_ADDR, 3);
+    for (unsigned i = 0; i < 4u; i++) {
+        const bool can = i == 1u || i == 2u;
+        memset(FW_AT(SLOT_NEW_ADDR), 0xff, SLOT_SIZE);
+        recover_start(&k, true);
+        if (i == 1u || i == 3u)
+            SAY(SERVICE, service, {.mode = 1, .timeout_s = 60, .key = RK_SERVICE_KEY});
+        if (i == 2u)
+            SAY_CAN(SERVICE, service, {.mode = 1, .timeout_s = 60, .key = RK_SERVICE_KEY});
+        (void)recover_run(5);
+        recover_send(2, can);
+        CHECK(i < 2u ? P.fw.state == RKP_FW_STATE_FAILED && P.fw.error == RKP_FW_ERROR_OLDER : P.fw.state == RKP_FW_STATE_READY);
+    }
+
     /* Nobody sends anything. */
     recover_start(&k, false);
     CHECK(recover_run(RECOVER_LIMIT - 1000u) == RECOVER_WAIT && recover_run(2000) == RECOVER_SLEEP);
@@ -477,7 +744,12 @@ int main(void)
     test_normal();
     test_refused();
     test_power_cuts();
+    test_older();
     test_running_kit();
+    test_older_kit();
+    test_trial_in_hold();
+    test_trial_and_bus();
+    test_dip();
     test_recovery();
     CHECK(alive_calls > 1000);
     return check_result("test_update");

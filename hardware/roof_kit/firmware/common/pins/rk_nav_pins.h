@@ -164,6 +164,7 @@
 
 /* Divider: voltage at the source = voltage at the pin x ratio. VIN_FLT is the input after fuse and diode. */
 #define RK_VIN_SENSE_RATIO               7.6667f /* VIN_FLT */
-#define RK_FLASH_BYTES                   (512u * 1024u) /* STM32G474CET6: E means 512 KB */
+#define RK_HW_REV                        'A' /* revision of the board, INFO.hw_rev */
+#define RK_FLASH_BYTES                   (512u * 1024u) /* STM32G474CET3: E means 512 KB */
 
 #endif /* RK_NAV_PINS_H */

@@ -3403,7 +3403,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "Conn_02x05_Top_Bottom"
+	(symbol "Conn_02x06_Top_Bottom"
 		(pin_names
 			(offset 1.016)
 			(hide yes)
@@ -3423,8 +3423,8 @@
 				)
 			)
 		)
-		(property "Value" "Conn_02x05_Top_Bottom"
-			(at 1.27 -7.62 0)
+		(property "Value" "Conn_02x06_Top_Bottom"
+			(at 1.27 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3455,7 +3455,7 @@
 				)
 			)
 		)
-		(property "Description" "Generic connector, double row, 02x05, top/bottom pin numbering scheme (row 1: 1...pins_per_row, row2: pins_per_row+1 ... num_pins), script generated (kicad-library-utils/schlib/autogen/connector/)"
+		(property "Description" "Generic connector, double row, 02x06, top/bottom pin numbering scheme (row 1: 1...pins_per_row, row2: pins_per_row+1 ... num_pins), script generated (kicad-library-utils/schlib/autogen/connector/)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3488,10 +3488,10 @@
 				)
 			)
 		)
-		(symbol "Conn_02x05_Top_Bottom_1_1"
+		(symbol "Conn_02x06_Top_Bottom_1_1"
 			(rectangle
 				(start -1.27 6.35)
-				(end 3.81 -6.35)
+				(end 3.81 -8.89)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -3556,6 +3556,17 @@
 				)
 			)
 			(rectangle
+				(start -1.27 -7.493)
+				(end 0 -7.747)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
 				(start 3.81 5.207)
 				(end 2.54 4.953)
 				(stroke
@@ -3602,6 +3613,17 @@
 			(rectangle
 				(start 3.81 -4.953)
 				(end 2.54 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 -7.493)
+				(end 2.54 -7.747)
 				(stroke
 					(width 0.1524)
 					(type default)
@@ -3701,7 +3723,7 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 5.08 180)
+				(at -5.08 -7.62 0)
 				(length 3.81)
 				(name "Pin_6"
 					(effects
@@ -3719,7 +3741,7 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 2.54 180)
+				(at 7.62 5.08 180)
 				(length 3.81)
 				(name "Pin_7"
 					(effects
@@ -3737,7 +3759,7 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 0 180)
+				(at 7.62 2.54 180)
 				(length 3.81)
 				(name "Pin_8"
 					(effects
@@ -3755,7 +3777,7 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 -2.54 180)
+				(at 7.62 0 180)
 				(length 3.81)
 				(name "Pin_9"
 					(effects
@@ -3773,7 +3795,7 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 -5.08 180)
+				(at 7.62 -2.54 180)
 				(length 3.81)
 				(name "Pin_10"
 					(effects
@@ -3783,6 +3805,42 @@
 					)
 				)
 				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -5.08 180)
+				(length 3.81)
+				(name "Pin_11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -7.62 180)
+				(length 3.81)
+				(name "Pin_12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
 					(effects
 						(font
 							(size 1.27 1.27)

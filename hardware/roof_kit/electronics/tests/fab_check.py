@@ -229,7 +229,7 @@ def replot(files, folder):
     new = {n: open(os.path.join(folder, n), encoding='latin-1').read() for n in os.listdir(folder)}
     out = {}
     for n, s in files.items():
-        if n.endswith('.gbrjob') or 'drl_map' in n:
+        if n.endswith(('.gbrjob', '.txt')) or 'drl_map' in n:      # job file, order notes, drill map
             continue
         if n not in new:
             out[n] = 'not in the fresh plot'
@@ -380,7 +380,7 @@ def mask_paste(b, rep, lay):
         vip, big = collections.Counter(), []
         copper = [p for p in b.pads if cu + '.Cu' in p.layers and p.kind == 'smd']
         for p in copper:
-            k = [b.vias[m] for m in vt.query(p.geom, predicate='dwithin', distance=0.1)]      # the drilled hole, at least 0.2 mm wide, cuts the pad
+            k = [v for v in (b.vias[m] for m in vt.query(p.geom, predicate='dwithin', distance=0.25)) if p.geom.distance(Point(v.x, v.y)) < v.drill / 2 + 1e-6]     # the drilled hole cuts or touches the pad
             k += [q for q in b.pads if q.ref == p.ref and q.kind == 'thru_hole' and q.drill and q.drill <= 0.35 and p.geom.contains(Point(q.x, q.y))]
             if k:
                 area = p.geom.area

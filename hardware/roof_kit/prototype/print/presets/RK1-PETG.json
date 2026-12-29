@@ -1,0 +1,13 @@
+{
+    "type": "filament",
+    "name": "RK1 PETG (not tried)",
+    "inherits": "Bambu PETG HF @BBL H2C",
+    "filament_settings_id": [
+        "RK1 PETG (not tried)"
+    ],
+    "version": "02.09.00.89",
+    "filament_shrink": [
+        "99.6%"
+    ],
+    "from": "User"
+}

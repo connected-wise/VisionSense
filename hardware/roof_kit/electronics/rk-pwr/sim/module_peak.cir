@@ -2,12 +2,13 @@
 * average current limit through the soft start pin, hiccup counter, UVLO, overvoltage cut and the carrier output. Run with run_sims.py.
 * VB battery voltage at the board before the peak, RB battery and cable, U1L limit of U1, VCS boost peak limit, HIC 1 = hiccup on,
 * ISB and IHY EN pin currents of both controllers together, CCZ the compensation capacitor, SLP 1 = slope ramp lowers the peak limit,
+* LB inductance of the battery cable loop, TEND length of the run.
 * PO other loads, P0 and P1 module power behind the carrier with 35 W carrier loads, VOV trip level, VEN and IEN EN pin, KC bus capacitors.
-.param VB=9.5 RB=15m R1S=0.75m U1L=50m VCSA=120m VCSB=120m HIC=0 PO=89.3 P0=172 P1=383 VOV=24.68 VEN=1.22 ISB=4u IHY=6.3u RU1=71.5k RU2=11.8k CEN=100n CCZ=100n KC=1 VREF=0.8 VCM=2.7 SLP=0 GML=1m TPK=1m
+.param VB=9.5 RB=15m R1S=0.75m U1L=50m VCSA=120m VCSB=120m HIC=0 PO=89.3 P0=172 P1=383 VOV=24.68 VEN=1.22 ISB=4u IHY=6.3u RU1=71.5k RU2=11.8k CEN=100n CCZ=100n KC=1 VREF=0.8 VCM=2.7 SLP=0 GML=1m TPK=1m LB=2u TEND=72m
 .param RS=4m ACS=5 L=4.7u FS=260k I0={(PO+P0)/23.47/0.94*23.47/VB}
 Vemf emf 0 {VB+RB*I0}
 Rb emf r1 {RB}
-Lb r1 raw 2u ic={I0}
+Lb r1 raw {LB} ic={I0}
 Cb raw 0 0.2u ic={VB}
 * front end: Q1 || Q2, Q3 and R201 with the U1 current limit; blocks reverse current
 Bfe raw vprot I = max(0,min((V(raw)-V(vprot))/(5.7m+{R1S}),{U1L/R1S}))
@@ -97,7 +98,7 @@ Blo bus 0 I = V(bus)>1 ? min(1,V(bus)/16)*max(0,min(1,(time-25m)/1m))*{PO}/max(V
 .options method=gear reltol=1e-3 itl4=60
 .control
 set wr_singlescale
-tran 2u 72m 0 3u uic
+tran 2u TENDVAL 0 3u uic
 wrdata OUTFILE v(bus) v(car) v(vin) v(raw) v(ila) v(ilb) v(ss) v(run) v(cnt) v(compa) v(en) v(limb) v(vprot)
 .endc
 .end

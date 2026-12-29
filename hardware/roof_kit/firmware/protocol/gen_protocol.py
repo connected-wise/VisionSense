@@ -647,7 +647,7 @@ def make_md(spec, msgs, params, schema):
     for board, rows in params.items():
         o += [f'### RK-{board}', '', '| ID | Name | Type | Default | Range | Unit | Meaning |', '|---|---|---|---:|---|---|---|']
         o += [f'| 0x{i:04x} | {n} | {t} | {d if n != "CHANNELS_AT_START" else hex(d)} | {a} to {b} | {u} | {x} |' for i, n, t, d, a, b, u, x in rows] + ['']
-    o += ['## Changes against the draft in software-integration.md', ''] + [f'- {c}' for c in spec['changes']] + ['']
+    o += ['## Changes against the first draft', ''] + [f'- {c}' for c in spec['changes']] + ['']
     return '\n'.join(o)
 
 

@@ -1,13 +1,25 @@
 """Router for the RK-PWR board: negotiated congestion on a 0.1 mm grid.
 
     python route.py placed.kicad_pcb out.ses [--minutes N] [--state FILE]
+    python route.py placed.kicad_pcb out.ses --revise old.ses [--minutes N] [--redo NET,NET]
 
-Reads the placed board (pads, locked vias, zones, keepouts, net classes) and writes a Specctra session file. The build
+Reads the board (pads, locked vias and tracks, zones, keepouts, net classes; what is not locked is an older route and is left out) and writes a Specctra session file. The build
 toolkit imports it like the session of the external autorouter (`kigen.build ... --reuse-route`).
 
 Method: every net is routed as a tree with A* over F.Cu, In2.Cu and B.Cu. Tracks may first cross each other at a price.
 The price of every contested cell rises from round to round until no two nets share copper or clearance. Nets with a pour
 count as connected where the pour really reaches them. In1.Cu stays a whole ground plane: only GND vias land on it.
+
+--revise is for a board of which only a few parts have moved. It takes the stored session, cuts out the pieces that now touch
+foreign copper or holes, closes the gaps and connects the new pads. Every other track and via stays as it is. Then:
+
+1. The nets in AGAIN are routed again with a high price on vias, the pieces in HAND are set as written there.
+2. Every single via that carries the current of a net in TWIN gets a second one beside it.
+3. The small signals that are in the way are taken out in small windows and put back in another order until nothing touches.
+4. The changed small signals are shortened, one with some neighbours at a time.
+
+The end of the output lists what is left: OPEN, CONFLICT, SINGLE VIA. The search is random and stops by the clock, so every run gives
+another result. If a signal cuts a pour in two, name it with --redo. Empty AGAIN and HAND before the next revision.
 """
 import collections
 import fnmatch
@@ -223,6 +235,7 @@ class Board:
         s.cls = {}
         s.klass = lambda n: s.cls[n] if n in s.cls else s.cls.setdefault(n, next((c for c, p in pats if fnmatch.fnmatchcase(n, p)), 'Default'))
         nn = lambda x: str(kid(x, 'net')[-1]) if kid(x, 'net') else ''
+        locked = lambda x: kid(x, 'locked') is not None and str(kid(x, 'locked')[1]) == 'yes'
         s.pads, s.npth, gaps, s.ties = [], [], [], []
         for fp in kids(t, 'footprint'):
             at = [float(v) for v in kid(fp, 'at')[1:]]
@@ -256,7 +269,9 @@ class Board:
                 s.ties.append(((a['net'], b['net']), np.array([q + v, q + u + v, q + u - v, q - v]), a['layers'][0]))
                 f = .22 / math.hypot(a['x'] - b['x'], a['y'] - b['y'])
                 gaps.append((a['x'] + (b['x'] - a['x']) * (.5 - f), a['y'] + (b['y'] - a['y']) * (.5 - f), a['x'] + (b['x'] - a['x']) * (.5 + f), a['y'] + (b['y'] - a['y']) * (.5 + f), a['layers'][0]))
-        s.fixed = [dict(net=nn(v), x=float(kid(v, 'at')[1]) - OX, y=float(kid(v, 'at')[2]) - OY, r=float(kid(v, 'size')[1]) / 2, d=float(kid(v, 'drill')[1]) / 2) for v in kids(t, 'via')]
+        s.fixed = [dict(net=nn(v), x=float(kid(v, 'at')[1]) - OX, y=float(kid(v, 'at')[2]) - OY, r=float(kid(v, 'size')[1]) / 2, d=float(kid(v, 'drill')[1]) / 2) for v in kids(t, 'via') if locked(v)]
+        s.given = [dict(net=nn(v), l=LN.index(str(kid(v, 'layer')[1])), a=[float(kid(v, e)[q]) - o for e in ('start', 'end') for q, o in ((1, OX), (2, OY))], r=float(kid(v, 'width')[1]) / 2)
+                   for v in kids(t, 'segment') if locked(v)]                      # the two sense tracks of R201
         s.zones, s.keep = [], []
         for z in kids(t, 'zone'):
             P = np.array([[float(q[1]) - OX, float(q[2]) - OY] for q in kid(kid(z, 'polygon'), 'pts')[1:]])
@@ -284,6 +299,7 @@ class Board:
             for q in (s.SV[k, :e], s.SV[k, -e:], s.SV[k, :, :e], s.SV[k, :, -e:]): q += 1
         for i in range(len(s.pads)): s.pad(i, 1)
         for i in range(len(s.fixed)): s.fvia(i, 1)
+        for i in range(len(s.given)): s.strip(i, 1)
         for p in s.pads:
             for k, (h, d, c) in enumerate(VKEYS):
                 if p['drill']: stamp_seg(s.HV[k], p['x'], p['y'], p['x'], p['y'], p['drill'] + d + .25 + M, 1)
@@ -319,6 +335,13 @@ class Board:
         s.hk = np.empty(12_000_000, np.float32); s.hvv = np.empty(12_000_000, np.int32); s.tm = np.zeros((4, NY, NX), np.int16)
         s.cells = [s.pad_cells(p) for p in s.pads]; s.cellsn = [np.array(c) for c in s.cells]
         s.cells3 = [[(l, j, q) for l in p['layers'] if l != 1 for j, q in c] for p, c in zip(s.pads, s.cells)]
+        s.joined = collections.defaultdict(list)               # pads that such a track joins
+        for v in s.given:
+            on = []
+            for i in s.byp[v['net']]:
+                a, c = np.zeros((2, NY, NX), np.int16); stamp_seg(a, *v['a'], v['r'], 1); s.shape(c, s.pads[i], 0, 1)
+                if v['l'] in s.pads[i]['layers'] and (a * c).any(): on.append(i)
+            s.joined[v['net']] += [(on[0], i) for i in on[1:]]
 
     def tie(s, i, v):
         n, P, l = s.ties[i]
@@ -328,6 +351,8 @@ class Board:
         """take the copper of a net itself out of the maps (v = -1) and put it back"""
         for i in s.byp[net]: s.pad(i, v)
         for i in s.byv[net]: s.fvia(i, v)
+        for i, q in enumerate(s.given):
+            if q['net'] == net: s.strip(i, v)
         for i, t in enumerate(s.ties):
             if net in t[0]: s.tie(i, v)
 
@@ -349,6 +374,11 @@ class Board:
         for k, (h, c) in enumerate(KEYS):
             for l in (0, 2, 3): stamp_seg(s.S[k, l], q['x'], q['y'], q['x'], q['y'], q['r'] + max(c, ci) + h + M, v)
         for k, (h, d, c) in enumerate(VKEYS): stamp_seg(s.SV[k], q['x'], q['y'], q['x'], q['y'], q['r'] + max(c, ci) + h + M, v)
+
+    def strip(s, i, v):
+        q = s.given[i]; ci = s.clr(q['net'])
+        for k, (h, c) in enumerate(KEYS): stamp_seg(s.S[k, q['l']], *q['a'], q['r'] + max(c, ci) + h + M, v)
+        for k, (h, d, c) in enumerate(VKEYS): stamp_seg(s.SV[k], *q['a'], q['r'] + max(c, ci) + h + M, v)
 
     def dyn(s, net, v):
         ci = s.clr(net)
@@ -394,6 +424,8 @@ class Board:
                 if p['net'] != z['net'] and l in p['layers']: s.shape(b, p, max(z['clr'], s.clr(p['net'])) + .125, 1)
             for v in s.fixed:
                 if v['net'] != z['net']: stamp_seg(b, v['x'], v['y'], v['x'], v['y'], v['r'] + max(z['clr'], s.clr(v['net'])) + .125, 1)
+            for v in s.given:
+                if v['net'] != z['net'] and v['l'] == l: stamp_seg(b, *v['a'], v['r'] + max(z['clr'], s.clr(v['net'])) + .125, 1)
             for x, y, r in s.npth: stamp_seg(b, x, y, x, y, r + .25 + .125, 1)
             for z2 in s.zones:
                 if z2['l'] == l and z2['net'] != z['net'] and z2['prio'] > z['prio']: stamp_poly(b, z2['P'], max(z['clr'], z2['clr']) + .125, 1)
@@ -435,6 +467,7 @@ class Board:
                     if s.zones[zi]['l'] == 1:
                         if (zi, 'b') not in s.fillc: s.fillc[zi, 'b'] = int(np.bincount(lab.ravel())[1:].argmax()) + 1
                         u(('p', i), ('z', zi, s.fillc[zi, 'b']))
+        for i, k in s.joined[net]: u(('p', i), ('p', k))
         vias = [(v['x'], v['y'], v['r'], ('v', i)) for i in s.byv[net] for v in (s.fixed[i],)]
         if routed: vias += [(t[1], t[2], t[3], ('d', i)) for i, t in enumerate(s.items[net]) if t[0] == 'v']
         for x, y, r, k in vias:
@@ -685,10 +718,339 @@ def session(b, path):
     open(path, 'w').write('\n'.join(L))
 
 
+# ------------------------------------------------------------------------------------------------- revision of a routed board
+TWIN = ['+V_LIDAR*', '+V_RADAR*', '+V_FAN*']
+# revision B of the board: supply nets that are routed again with a high price on vias (via price, price of foreign copper), and the places
+# that were set by hand: a box to clear on one layer (None: all), then tracks and vias as in Board.items.
+# +V_RADAR2 stays on In2.Cu down to its connector pin, so the via between the pin rows is not needed. +V_RADAR3 makes room beside D13 for the
+# two vias of +V_RADAR1 (the second one is in rk_pwr.py), +V_RADAR4 for the pins of U23
+AGAIN = [('+V_LIDAR1', 60., 50.), ('+V_LIDAR2', 60., 50.), ('+V_RADAR3', 60., 4.), ('+V_RADAR4', 60., 1.5)]
+HAND = [('+V_RADAR2', None, (12.8, 54.4, 13.95, 57.6), [('t', 2, 13.0, 54.0, 13.0, 56.7, .125), ('t', 2, 13.0, 56.7, 13.0, 57.0, .25), ('t', 2, 13.0, 57.0, 13.8, 57.8, .25)]),
+        ('+V_RADAR1', None, (18.4, 56.9, 18.6, 57.3), [('v', 18.5, 57.0, .35, .175), ('t', 0, 18.5, 57.0, 18.5, 57.6, .25), ('t', 0, 18.5, 57.6, 18.4, 57.7, .25),
+                                                       ('t', 0, 18.5, 57.2, 19.2, 57.2, .25), ('t', 2, 18.5, 56.8, 18.5, 57.0, .25), ('t', 3, 18.5, 57.0, 18.5, 57.2, .25),
+                                                       ('t', 3, 18.5, 57.2, 18.3, 57.4, .25), ('t', 3, 18.4, 57.3, 18.4, 57.7, .25)]),
+        ('+V_RADAR3', 0, (17.2, 57.0, 18.8, 58.9), [('t', 0, 17.2, 57.5, 18.4, 58.7, .125), ('t', 0, 18.4, 58.7, 18.6, 58.5, .125), ('t', 0, 18.6, 58.5, 18.9, 58.5, .125)]),
+        ('+V_RADAR4', 0, (28.0, 54.2, 28.6, 56.3), [('t', 0, 28.1, 54.1, 28.1, 55.5, .25), ('t', 0, 28.1, 55.5, 28.4, 55.8, .25), ('t', 0, 28.4, 55.8, 28.4, 56.5, .25)])]
+
+
+def load_session(path):
+    """tracks and vias of a session file, as in Board.items"""
+    out = collections.defaultdict(list); u = lambda v, o: round(abs(int(v)) / 10000 - o, 3)
+    for n in kids(kid(kid(loads(open(path, encoding='utf-8').read()), 'routes'), 'network_out'), 'net'):
+        for w in n[2:]:
+            if w[0] == 'wire':
+                p = kid(w, 'path'); c = [float(v) for v in p[3:]]
+                out[str(n[1])].append(('t', LN.index(str(p[1])), u(c[0], OX), u(c[1], OY), u(c[2], OX), u(c[3], OY), int(p[2]) / 20000))
+            else:
+                d, q = str(w[1]).split('_')[1].split(':'); out[str(n[1])].append(('v', u(w[2], OX), u(w[3], OY), int(d) / 2000, int(q) / 2000))
+    return out
+
+
+def as_path(b, net, t):
+    """one track or via as a path of its own, so that a piece of it can be cut out"""
+    c = b.clr(net)
+    if t[0] == 'v':
+        k = VKEYS.index((t[3], t[4], c)); j, i = int(round(t[2] / G)), int(round(t[1] / G))
+        return (0, 0, k), [(0, j, i, 0), (3, j, i, 0)]
+    k = KEYS.index((t[6], c)); n = max(1, int(round(max(abs(t[4] - t[2]), abs(t[5] - t[3])) / G)))
+    return (k, k, 0), [(t[1], int(round((t[3] + (t[5] - t[3]) * a / n) / G)), int(round((t[2] + (t[4] - t[2]) * a / n) / G)), 0) for a in range(n + 1)]
+
+
+def put(b, net, paths):
+    b.dyn(net, -1); b.paths[net] = paths; b.items[net] = [t for (kw, kn, kv), p in paths for t in b.emit(net, p, kw, kn, kv)]; b.dyn(net, 1)
+
+
+def split(b, net):
+    """routes of the search (they change layers) into one path per track and via"""
+    b.paths[net] = [as_path(b, net, t) for t in b.items[net]]
+
+
+def lock(b, net, v):
+    """the copper of a finished net counts as fixed (v = 1), so that no other net can push it away"""
+    ci = b.clr(net)
+    for t in b.items[net]:
+        x0, y0, x1, y1, r, ls = (t[1], t[2], t[1], t[2], t[3], (0, 2, 3)) if t[0] == 'v' else (*t[2:6], t[6], (t[1],))
+        for k, (h, c) in enumerate(KEYS):
+            for l in ls: stamp_seg(b.S[k, l], x0, y0, x1, y1, r + max(c, ci) + h + M, v)
+        for k, (h, d, c) in enumerate(VKEYS): stamp_seg(b.SV[k], x0, y0, x1, y1, r + max(c, ci) + h + M, v)
+
+
+def cut_out(b, net, grow=2):
+    """take out what touches foreign pads, holes, fixed vias or keepouts; returns the places"""
+    out, at = [], []; b.hide(net, -1)
+    for (kw, kn, kv), p in b.paths[net]:
+        if p[0][0] != p[-1][0]:
+            c = p[0]
+            if b.SV[kv][c[1], c[2]] > 0 or b.HV[kv][c[1], c[2]] > 0: at.append((c[2] * G, c[1] * G))
+            else: out.append(((kw, kn, kv), p))
+            continue
+        bad = {a for a, c in enumerate(p) if b.S[kw][c[0], c[1], c[2]] > 0}
+        if not bad: out.append(((kw, kn, kv), p)); continue
+        at += [(p[a][2] * G, p[a][1] * G) for a in sorted(bad)[:1]]; run = []
+        for a, c in enumerate(p + [None]):
+            if c is None or any(a + d in bad for d in range(-grow, grow + 1)):
+                if len(run) > 1: out.append(((kw, kn, kv), run))
+                run = []
+            else: run.append(c)
+    b.hide(net, 1)
+    if at: put(b, net, out)
+    return at
+
+
+def once(paths):
+    """every step of the tracks of a net only once: a route that ran along its own old track leaves double pieces"""
+    seen, out = set(), []
+    for k, p in sorted(paths, key=lambda q: -KEYS[q[0][0]][0] if q[1][0][0] == q[1][-1][0] else -9):
+        if p[0][0] != p[-1][0]:
+            if p[0] not in seen: seen.add(p[0]); out.append((k, p))
+            continue
+        run = []
+        for a, c in zip(p, p[1:]):
+            e = frozenset((a[:3], c[:3]))
+            if e in seen:
+                if run: out.append((k, run))
+                run = []
+            else: seen.add(e); run = (run or [a]) + [c]
+        if run: out.append((k, run))
+    return out
+
+
+def loose(b, net):
+    """cut off track ends that touch nothing and vias that join fewer than two layers; returns the length in mm"""
+    pads = {c for i in b.byp[net] for c in b.cells3[i]}; labs = {zi: b.fill(zi, True) for zi in b.byz[net]}; total = 0
+    fix = {(l, int(round(v['y'] / G)) + a, int(round(v['x'] / G)) + c) for i in b.byv[net] for v in (b.fixed[i],) for l in (0, 2, 3) for a in (-1, 0, 1) for c in (-1, 0, 1)}
+    pour = lambda c: any(b.zones[z]['l'] == c[0] and lab[c[1], c[2]] for z, lab in labs.items())
+    paths = [(k, list(p)) for k, p in once(b.paths[net])]
+    while True:
+        use = collections.Counter(); cut = 0
+        for _, p in paths:
+            if p[0][0] != p[-1][0]: use.update((l, p[0][1], p[0][2]) for l in (0, 2, 3))
+            else: use.update(c[:3] for c in p)
+        keep = []
+        for k, p in paths:
+            if p[0][0] != p[-1][0]:
+                at = [(l, p[0][1], p[0][2]) for l in (0, 2, 3)]
+                if sum(use[c] > 1 or c in pads or pour(c) for c in at) + (net == 'GND') >= 2: keep.append((k, p))
+                else: cut += 1
+                continue
+            held = lambda c: use[c[:3]] > 1 or c[:3] in pads or c[:3] in fix or pour(c); n = len(p)
+            while p and not held(p[0]): p = p[1:]
+            while p and not held(p[-1]): p = p[:-1]
+            cut += n - len(p)
+            if len(p) > 1: keep.append((k, p))
+        paths = keep; total += cut
+        if not cut: break
+    if total or sum(len(p) for _, p in paths) != sum(len(p) for _, p in b.paths[net]): put(b, net, paths)
+    return total * G
+
+
+def twin(b, net, rip_ok):
+    """second via beside every single one of a net; returns the vias without room and the nets that must give way"""
+    left, give = [], []; b.dyn(net, -1); b.hide(net, -1); vias = [t for t in b.items[net] if t[0] == 'v']
+    for t in vias: b.own(t, 1)
+    done = []; b.hide(net, 1); b.dyn(net, 1); alone = single(b, net); b.dyn(net, -1); b.hide(net, -1)
+    for t in vias:
+        if t[1:3] not in alone: continue
+        j, i = int(round(t[2] / G)), int(round(t[1] / G)); kv = VKEYS.index((t[3], t[4], b.clr(net)))
+        used = {q[1] for q in b.items[net] if q[0] == 't' and seg_d2(t[1], t[2], *q[2:6]) < 1e-6} | {l for a in b.byp[net] if any(c[1:] == (j, i) for c in b.cells3[a]) for l in b.pads[a]['layers']} - {1}
+        best = None
+        for dj in range(-13, 14):
+            for di in range(-13, 14):
+                J, I = j + dj, i + di; d = G * math.hypot(di, dj)
+                if not .74 < d < 1.31 or b.SV[kv][J, I] or b.HV[kv][J, I]: continue
+                m = max(abs(di), abs(dj)); step = lambda v, a: (1 if v > 0 else -1) * min(a, abs(v))      # diagonal first, then straight
+                for k in (4, 3, 2):
+                    c = [(l, j + step(dj, a), i + step(di, a), 0) for a in range(m + 1) for l in used]
+                    if any(b.S[k][q[:3]] for q in c): continue
+                    hit = sum(b.D[k][q[:3]] > 0 for q in c) + 4 * (b.DV[kv][J, I] > 0)
+                    if hit and not rip_ok: continue
+                    v = hit * 3 + (4 - k) * 1.5 + d + .3 * (min(abs(di), abs(dj)) not in (0, m)) + .2 * b.vp[J, I]
+                    if best is None or v < best[0]: best = (v, J, I, k, dj, di, m, hit)
+        if best is None: left.append((t[1], t[2])); continue
+        _, J, I, k, dj, di, m, hit = best; step = lambda v, a: (1 if v > 0 else -1) * min(a, abs(v))
+        new = [((k, k, kv), [(l, j + step(dj, a), i + step(di, a), 0) for a in range(m + 1)]) for l in sorted(used)] + [((k, k, kv), [(0, J, I, 0), (3, J, I, 0)])]
+        q = ('v', round(I * G, 3), round(J * G, 3), t[3], t[4]); done.append(q); b.own(q, 1); b.paths[net] += new
+        b.items[net] += [e for (kw, kn, k_), p in new for e in b.emit(net, p, kw, kn, k_)]
+        if hit: give.append((t[1], t[2]))
+        print(f'  {net}: second via at ({q[1]:.1f}, {q[2]:.1f}) beside ({t[1]:.1f}, {t[2]:.1f}), {KEYS[k][0] * 2:.2f} mm link on {[LN[l] for l in sorted(used)]}{", other nets give way" if hit else ""}')
+    for t in vias + done: b.own(t, -1)
+    b.hide(net, 1); b.dyn(net, 1); split(b, net)
+    return left, give
+
+
+def single(b, net):
+    """vias that carry the current of an output alone: without one of them the switch is cut off from the connector"""
+    out = []; whole = b.items[net], b.paths[net]
+    for t in [t for t in whole[0] if t[0] == 'v']:
+        put(b, net, [p for p in whole[1] if p[1][0][0] == p[1][-1][0] or (p[1][0][2], p[1][0][1]) != (int(round(t[1] / G)), int(round(t[2] / G)))])
+        if not any({b.pads[i]['ref'][0] for i in c['pads']} >= {'U', 'J'} for c in b.comps(net, True, routed=True)[0]): out.append(t[1:3])
+        b.dyn(net, -1); b.items[net], b.paths[net] = whole; b.dyn(net, 1)
+    return out
+
+
+def give_way(b, net):
+    """cut the pieces of a net out that lie on another one"""
+    b.dyn(net, -1); out = []; n = 0
+    for (kw, kn, kv), p in b.paths[net]:
+        if p[0][0] != p[-1][0]:
+            if b.DV[kv][p[0][1], p[0][2]] > 0: n += 1
+            else: out.append(((kw, kn, kv), p))
+            continue
+        run = []
+        for a, c in enumerate(p + [None]):
+            if c is None or any(0 <= a + d < len(p) and b.D[kw][p[a + d][:3]] > 0 for d in range(-2, 3)):
+                if len(run) > 1: out.append(((kw, kn, kv), run))
+                n += c is not None; run = []
+            else: run.append(c)
+    b.dyn(net, 1)
+    if n: put(b, net, out)
+    return n
+
+
+def close(b, todo, VC):
+    """route the open nets with all others fixed; where that fails, neighbours give way and are closed after it"""
+    key = lambda n: (not any(fnmatch.fnmatchcase(n, p) for p in TWIN), n == 'GND', sum(max(b.pads[i][k] for i in b.byp[n]) - min(b.pads[i][k] for i in b.byp[n]) for k in 'xy'))
+    todo = sorted(todo, key=key); tries = collections.Counter(); moved = set()
+    while todo and sum(tries.values()) < 400:
+        n = todo.pop(0); tries[n] += 1; b.fail = []; old = (b.items[n], b.paths[n])
+        if b.route_net(n, 50., hard=True, dyn=True, VC=VC, keep=True):
+            split(b, n); c = loose(b, n); print(f'  {n}: closed' + (f', {c:.1f} mm of loose track cut' if c > .15 else '')); continue
+        b.dyn(n, -1); b.items[n], b.paths[n] = old; b.dyn(n, 1); b.fail = []
+        if not b.route_net(n, 4., dyn=True, VC=VC, keep=True): print(f'  {n}: NO PATH {b.fail}'); continue
+        b.conflicts(n, 1. + .5 * tries[n]); split(b, n)
+        ns = [m for m in b.nets if m != n and give_way(b, m)]; moved |= set(ns); c = loose(b, n)
+        print(f'  {n}: closed, gives way: {ns}'); todo = [m for m in ns if m not in todo] + todo
+    if todo: print('  STILL OPEN:', todo)
+    return moved
+
+
+def clear(b, net, layer, x0, y0, x1, y1):
+    """take the tracks and vias of a net out of a box"""
+    out = []; inside = lambda c: x0 - .01 < c[2] * G < x1 + .01 and y0 - .01 < c[1] * G < y1 + .01
+    for k, p in b.paths[net]:
+        if p[0][0] != p[-1][0]:
+            if not inside(p[0]) or layer is not None: out.append((k, p))
+            continue
+        run = []
+        for c in p + [None]:
+            if c is None or (inside(c) and layer in (None, c[0])):
+                if len(run) > 1: out.append((k, run))
+                run = []
+            else: run.append(c)
+    put(b, net, out)
+
+
+def settle(b, T, VC, rnd):
+    """last conflicts of a revision: free a small window around one, put the nets back in another order, keep the result if it is not worse"""
+    t0 = time.time(); pairs = {n for n in b.nets if any(fnmatch.fnmatchcase(n, p) for p in TWIN)}; n_ = 0
+    ends = lambda t: (t[1], t[2], t[1], t[2]) if t[0] == 'v' else t[2:6]
+    near = lambda t, x, y, R: (lambda e: min(e[0], e[2]) < x + R and max(e[0], e[2]) > x - R and min(e[1], e[3]) < y + R and max(e[1], e[3]) > y - R)(ends(t))
+    free = lambda n, x, y, R: clear(b, n, None, x - R, y - R, x + R, y + R)
+    b.hist[:] = 0; b.vhist[:] = 0; cc = {n: ccells(b, n) for n in b.nets}
+    while any(cc.values()) and time.time() - t0 < T:
+        n_ += 1; n0 = rnd.choice([n for n in b.nets if cc[n]]); x, y = rnd.choice(cc[n0]); R = rnd.choice((1.5, 2.5, 4.0, 6.0, 9.0)); k = rnd.choice((0, 0, 1, 2, 4)); whole = rnd.random() < .35
+        x += rnd.uniform(-R / 2, R / 2); y += rnd.uniform(-R / 2, R / 2)
+        ns = [n for n in b.nets if n not in pairs and not (b.byz[n] and n != 'GND') and any(near(t, x, y, R) for t in b.items[n])]
+        core = [n for n in ns if any(abs(a - x) < R and abs(c - y) < R for a, c in cc[n])]; rest = [n for n in ns if n not in core and n != 'GND']; rnd.shuffle(rest); ns = core + rest[:k]
+        if not ns: continue
+        old = {n: (b.items[n], b.paths[n]) for n in ns}; was = sum(len(ccells(b, n)) for n in ns)
+        for n in ns: free(n, x, y, 200. if whole and n in core and len(b.byp[n]) < 7 else R)
+        rnd.shuffle(ns); ns.sort(key=lambda n: n == 'GND'); b.fail = []; ok = True; K = rnd.choice((4., 10., 25.))
+        for q in range(3):
+            for n in ns:
+                if not ok or (q and not b.conflicts(n)): continue
+                if q: free(n, x, y, R)
+                if not b.route_net(n, 50., hard=True, dyn=True, VC=VC, keep=True): b.fail = []; ok &= b.route_net(n, K, dyn=True, VC=VC, keep=True)
+                split(b, n)
+        if ok:
+            new = {n: ccells(b, n) for n in ns}; ok = sum(map(len, new.values())) <= was
+        if ok: cc = {n: ccells(b, n) for n in b.nets if cc[n] or new.get(n)}; cc = {n: cc.get(n, []) for n in b.nets}
+        else:
+            for n in ns: b.dyn(n, -1); b.items[n], b.paths[n] = old[n]; b.dyn(n, 1)
+        if n_ % 20 == 0: print(f'  settle {n_}: {sum(bool(v) for v in cc.values())} nets, {sum(map(len, cc.values()))} cells, {time.time() - t0:.0f} s', [n for n in cc if cc[n]][:9], flush=True)
+    return [n for n in b.nets if b.conflicts(n)]
+
+
+def revise(b, old, out, redo, VC, T, st=''):
+    items = load_session(old); b.pops = 0; b.fail = []; b.paths = {n: [] for n in set(b.nets) | set(items)}
+    gone = [n for n in items if n not in b.nets]
+    if gone: print('nets of the old session that are gone:', gone)
+    for n in b.nets: put(b, n, [as_path(b, n, t) for t in items.get(n, []) if n not in redo])
+    changed = set()
+    for n in b.nets:
+        at = cut_out(b, n)
+        if at: changed.add(n); print(f'{n}: cut at', sorted({(round(x, 1), round(y, 1)) for x, y in at})[:8])
+
+    opened = [n for n in b.nets if len(b.comps(n, True, routed=True)[0]) > 1]
+    print('open after the cut:', opened); close(b, opened, VC)
+    for n in changed - set(opened):
+        c = loose(b, n)
+        if c: print(f'  {n}: {c:.1f} mm of loose track cut')
+    if st: pickle.dump((dict(b.items), b.paths, b.hist, b.vhist), open(st, 'wb'))
+    second(b, VC, T, st, items); session(b, out)
+
+
+def shorter(b, old, T, VC, rnd):
+    """take one of the changed small signals out with some of its changed neighbours, route them again, keep the result if it is shorter in sum"""
+    size = lambda it: sum(math.hypot(t[4] - t[2], t[5] - t[3]) if t[0] == 't' else 1.5 for t in it)
+    nets = [n for n in b.nets if set(b.items[n]) != set(old.get(n, [])) and not b.byz[n] and not any(fnmatch.fnmatchcase(n, p) for p in TWIN)]
+    want = {n: size(old.get(n, [])) for n in nets}; t0 = time.time(); w0 = sum(size(b.items[n]) for n in nets); k = 0
+    mid = lambda t: (t[1], t[2], 0, 0) if t[0] == 'v' else ((t[2] + t[4]) / 2, (t[3] + t[5]) / 2, abs(t[2] - t[4]) / 2, abs(t[3] - t[5]) / 2)
+    while nets and time.time() - t0 < T:
+        n0 = rnd.choices(nets, [max(.2, size(b.items[n]) - 1.05 * want[n]) for n in nets])[0]; x, y, _, _ = mid(rnd.choice(b.items[n0])); r = rnd.choice((1.5, 3., 5., 8.))
+        near = [n for n in nets if n != n0 and any(abs(u - x) < r + p and abs(v - y) < r + q for u, v, p, q in map(mid, b.items[n]))]
+        rnd.shuffle(near); near = near[:rnd.choice((0, 1, 2, 4))]; keep = {n: (b.items[n], b.paths[n]) for n in [n0] + near}
+        for n in near: rip(b, n, x, y, r)
+        put(b, n0, []); b.fail = []; ok = b.route_net(n0, 50., hard=True, dyn=True, VC=9.); rnd.shuffle(near)
+        for n in near: ok = ok and b.route_net(n, 50., hard=True, dyn=True, VC=9., keep=True)
+        if ok:
+            for n in keep: split(b, n)
+        ok = ok and sum(size(b.items[n]) for n in keep) < sum(size(i) for i, _ in keep.values()) - .3 and not any(b.conflicts(n) for n in keep)
+        if ok and all(len(b.comps(n, True, routed=True)[0]) == 1 for n in b.nets if b.byz[n] or n in keep): k += 1
+        else:
+            for n in keep: b.dyn(n, -1); b.items[n], b.paths[n] = keep[n]; b.dyn(n, 1)
+    print(f'shorter: {len(nets)} changed signals, {k} steps kept, length plus 1.5 mm per via {w0:.0f} to {sum(size(b.items[n]) for n in nets):.0f} mm, {sum(want.values()):.0f} mm before the revision')
+
+
+def second(b, VC, T, st, old):
+    """few vias in the supply nets of the sensors, a second one beside each that is left, then the small signals make room"""
+    pairs = [n for n in b.nets if any(fnmatch.fnmatchcase(n, p) for p in TWIN)]
+    b.hist[:] = 0; b.vhist[:] = 0
+    for n, vc, K in AGAIN:
+        put(b, n, []); b.route_net(n, K, dyn=True, VC=vc); split(b, n); loose(b, n)
+        print(f'  {n} again: {sum(t[0] == "v" for t in b.items[n])} vias')
+    for n, l, box, new in HAND:
+        clear(b, n, l, *box); put(b, n, b.paths[n] + [as_path(b, n, t) for t in new]); loose(b, n)
+        if len(b.comps(n, True, routed=True)[0]) > 1: print('  hand route leaves a gap:', n)
+    for n in pairs:
+        left, _ = twin(b, n, False)
+        if left: left, _ = twin(b, n, True)
+        if left: print('  NO ROOM for a second via:', n, left)
+    rnd = random.Random(1)
+    for q in range(4):
+        for n in pairs: lock(b, n, 1)
+        print('settle:', settle(b, T / 4, VC, rnd) or 'no net touches another one')
+        for n in pairs: lock(b, n, -1)
+        op = [n for n in b.nets if len(b.comps(n, True, routed=True)[0]) > 1]
+        if st: pickle.dump((dict(b.items), b.paths, b.hist, b.vhist), open(st, 'wb'))
+        if not op: shorter(b, old, T / 2, VC, rnd); break
+        print('open:', op); close(b, op, VC)
+    for n in b.nets:
+        if set(b.items[n]) != set(old.get(n, [])): split(b, n); loose(b, n)
+    for n in pairs:
+        q = single(b, n)
+        if q: print('SINGLE VIA:', n, q)
+    for n in b.nets:
+        c, _ = b.comps(n, True, routed=True)
+        if len(c) > 1: print('OPEN:', n, [sorted({f"{b.pads[i]['ref']}.{b.pads[i]['num']}" for i in q['pads']})[:4] for q in c])
+        if b.conflicts(n): print('CONFLICT:', n, ccells(b, n)[:3])
+
+
 def main():
     arg = lambda n, d: type(d)(sys.argv[sys.argv.index(n) + 1]) if n in sys.argv else d
-    t0 = time.time(); b = Board(sys.argv[1]); T = 60 * arg('--minutes', 60.0); b.pops = 0; b.fail = []
+    t0 = time.time(); b = Board(sys.argv[1]); T = 60 * arg('--minutes', 8.0 if '--revise' in sys.argv else 60.0); b.pops = 0; b.fail = []
     print(f'{len(b.nets)} nets, {len(b.pads)} pads, {len(b.fixed)} fixed vias, read in {time.time() - t0:.1f} s', flush=True)
+    if '--revise' in sys.argv: return revise(b, arg('--revise', ''), sys.argv[2], arg('--redo', '').split(','), arg('--via', 13.0), T, arg('--state', ''))
     span = lambda n: sum(max(b.pads[i][k] for i in b.byp[n]) - min(b.pads[i][k] for i in b.byp[n]) for k in 'xy')
     order = sorted(b.nets, key=lambda n: (n == 'GND', span(n)))
     st = arg('--state', '')

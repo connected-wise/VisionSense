@@ -84,6 +84,7 @@ class Board(emulate.Chip):
         r[TIM2 + 0x38] = lambda c, v: self._captured(0x04, v)
         w[TIM2 + 0x3C] = lambda c, v: self._w_compare(0, v)
         w[TIM2 + 0x40] = lambda c, v: self._w_compare(1, v)
+        w[TIM2 + 0x1C] = self._w_modes
         w[GPIOA + 0x18] = lambda c, v: self._w_pins('A', v)
         r[GPIOA + 0x10] = lambda c, v: self.pps_level | self.level[1] << 3
         r[GPIOB + 0x10] = lambda c, v: 2 if self.rail() else 0
@@ -136,6 +137,20 @@ class Board(emulate.Chip):
         assert ahead < 1 << 31, f'compare channel {channel} set {(1 << 32) - ahead} ticks too late'
         self.wrote[channel] = self.base + self.sub + ahead
 
+    def _set_level(self, channel, tick, level):
+        if level != self.level[channel]:
+            self.level[channel] = level
+            self.edges[channel].append((tick, level))
+            if level and self.rcv:
+                self.rcv.lib_event(channel + 1, ctypes.c_double(self.true(tick)))
+
+    def _w_modes(self, chip, value):
+        """The forced modes act at once. In the others the tick in the register makes an edge, also with the interrupt off."""
+        for channel in (0, 1):
+            mode = value >> (4 + 8 * channel) & 7
+            if mode in (4, 5):
+                self._set_level(channel, self.base + self.sub, mode & 1)
+
     def _capture(self, number, tick):
         if self.sr & 2 << number:
             self.sr |= 0x200 << number                                               # overcapture
@@ -150,12 +165,7 @@ class Board(emulate.Chip):
             if tick is not None and tick < end:
                 del self.wrote[channel]
                 mode = self.read(TIM2 + 0x1C) >> (4 + 8 * channel) & 7
-                level = {1: 1, 2: 0, 4: 0}.get(mode, self.level[channel])
-                if level != self.level[channel]:
-                    self.level[channel] = level
-                    self.edges[channel].append((tick, level))
-                    if level and self.rcv:
-                        self.rcv.lib_event(channel + 1, ctypes.c_double(self.true(tick)))
+                self._set_level(channel, tick, {1: 1, 2: 0, 4: 0}.get(mode, self.level[channel]))
                 self.sr |= 8 << channel
                 last = max(last, tick - self.base)
         if self.imu.running() and self.rail():

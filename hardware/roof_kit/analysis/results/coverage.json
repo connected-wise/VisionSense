@@ -54,6 +54,20 @@
    "over": 0.05
   },
   "van_forward_kit_x_m": 2.05,
+  "rail_front_short_mm": 420,
+  "clamp_mm": {
+   "half_length": 20,
+   "cap": [
+    26.3,
+    5,
+    46
+   ],
+   "flange": [
+    44,
+    5,
+    21
+   ]
+  },
   "px_detect": 40,
   "pts_detect": 10,
   "t_system_s": 1.0,
@@ -84,6 +98,10 @@
   "Hatchback": {
    "Pod as specified": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 70.08,
+      "pct": 50.381
+     },
      "front": {
       "ground_m": 3.74,
       "child_m": 0.26
@@ -95,13 +113,13 @@
      "side": {
       "ground_m": 2.2,
       "child_m": 1.5
-     },
-     "unseen_within_5m": {
-      "m2": 69.71,
-      "pct": 50.115
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 68.88,
+      "pct": 49.5183
+     },
      "front": {
       "ground_m": 2.08,
       "child_m": 0.0
@@ -113,16 +131,12 @@
      "side": {
       "ground_m": 3.58,
       "child_m": 1.16
-     },
-     "unseen_within_5m": {
-      "m2": 68.88,
-      "pct": 49.5183
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 54.95,
-      "pct": 39.504
+      "m2": 54.99,
+      "pct": 39.5327
      },
      "front": {
       "ground_m": 2.08
@@ -135,6 +149,10 @@
      }
     },
     "radar": {
+     "unseen_within_5m": {
+      "m2": 139.1,
+      "pct": 100.0
+     },
      "front": {
       "ground_m": 7.12,
       "child_m": 1.56
@@ -146,15 +164,15 @@
      "side": {
       "ground_m": 11.72,
       "child_m": 4.26
-     },
-     "unseen_within_5m": {
-      "m2": 139.1,
-      "pct": 100.0
      }
     }
    },
    "Crossbars 100 mm higher": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 48.93,
+      "pct": 35.1761
+     },
      "front": {
       "ground_m": 4.1,
       "child_m": 0.62
@@ -166,13 +184,13 @@
      "side": {
       "ground_m": 1.36,
       "child_m": 1.96
-     },
-     "unseen_within_5m": {
-      "m2": 48.23,
-      "pct": 34.6729
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 67.06,
+      "pct": 48.2099
+     },
      "front": {
       "ground_m": 2.32,
       "child_m": 0.0
@@ -184,16 +202,12 @@
      "side": {
       "ground_m": 3.82,
       "child_m": 1.4
-     },
-     "unseen_within_5m": {
-      "m2": 67.06,
-      "pct": 48.2099
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 35.3,
-      "pct": 25.3774
+      "m2": 35.47,
+      "pct": 25.4996
      },
      "front": {
       "ground_m": 2.32
@@ -208,6 +222,10 @@
    },
    "Pod and four cameras on the car body": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 5.61,
+      "pct": 4.03307
+     },
      "front": {
       "ground_m": 0.26,
       "child_m": 0.26
@@ -219,13 +237,13 @@
      "side": {
       "ground_m": 1.34,
       "child_m": 0.72
-     },
-     "unseen_within_5m": {
-      "m2": 5.61,
-      "pct": 4.03307
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 68.88,
+      "pct": 49.5183
+     },
      "front": {
       "ground_m": 2.08,
       "child_m": 0.0
@@ -237,10 +255,6 @@
      "side": {
       "ground_m": 3.58,
       "child_m": 1.16
-     },
-     "unseen_within_5m": {
-      "m2": 68.88,
-      "pct": 49.5183
      }
     },
     "either": {
@@ -261,6 +275,10 @@
    },
    "Same sensors at the roof edges": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 11.69,
+      "pct": 8.40403
+     },
      "front": {
       "ground_m": 1.4,
       "child_m": 0.0
@@ -272,13 +290,13 @@
      "side": {
       "ground_m": 0.66,
       "child_m": 0.7
-     },
-     "unseen_within_5m": {
-      "m2": 11.69,
-      "pct": 8.40403
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 67.4,
+      "pct": 48.4543
+     },
      "front": {
       "ground_m": 2.08,
       "child_m": 0.0
@@ -290,10 +308,6 @@
      "side": {
       "ground_m": 3.58,
       "child_m": 1.16
-     },
-     "unseen_within_5m": {
-      "m2": 67.4,
-      "pct": 48.4543
      }
     },
     "either": {
@@ -312,8 +326,12 @@
      }
     }
    },
-   "Rails cut to 840 mm": {
+   "Rails end at x 420 mm in front": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 68.42,
+      "pct": 49.1876
+     },
      "front": {
       "ground_m": 2.28,
       "child_m": 0.0
@@ -325,13 +343,13 @@
      "side": {
       "ground_m": 2.2,
       "child_m": 1.5
-     },
-     "unseen_within_5m": {
-      "m2": 68.05,
-      "pct": 48.9216
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 68.88,
+      "pct": 49.5183
+     },
      "front": {
       "ground_m": 2.08,
       "child_m": 0.0
@@ -343,16 +361,12 @@
      "side": {
       "ground_m": 3.58,
       "child_m": 1.16
-     },
-     "unseen_within_5m": {
-      "m2": 68.88,
-      "pct": 49.5183
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 54.95,
-      "pct": 39.504
+      "m2": 54.99,
+      "pct": 39.5327
      },
      "front": {
       "ground_m": 2.08
@@ -367,6 +381,10 @@
    },
    "Same sensors at the roof edges, with two near-field lidars": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 11.69,
+      "pct": 8.40403
+     },
      "front": {
       "ground_m": 1.4,
       "child_m": 0.0
@@ -378,13 +396,13 @@
      "side": {
       "ground_m": 0.66,
       "child_m": 0.7
-     },
-     "unseen_within_5m": {
-      "m2": 11.69,
-      "pct": 8.40403
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 20.06,
+      "pct": 14.4213
+     },
      "front": {
       "ground_m": 2.08,
       "child_m": 0.0
@@ -396,10 +414,6 @@
      "side": {
       "ground_m": 0.44,
       "child_m": 0.0
-     },
-     "unseen_within_5m": {
-      "m2": 20.06,
-      "pct": 14.4213
      }
     },
     "either": {
@@ -422,6 +436,10 @@
   "SUV": {
    "Pod as specified": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 91.57,
+      "pct": 63.3264
+     },
      "front": {
       "ground_m": 4.58,
       "child_m": 1.08
@@ -433,13 +451,13 @@
      "side": {
       "ground_m": 2.88,
       "child_m": 2.62
-     },
-     "unseen_within_5m": {
-      "m2": 91.45,
-      "pct": 63.2434
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 89.9,
+      "pct": 62.1715
+     },
      "front": {
       "ground_m": 2.66,
       "child_m": 0.24
@@ -451,16 +469,12 @@
      "side": {
       "ground_m": 4.06,
       "child_m": 1.64
-     },
-     "unseen_within_5m": {
-      "m2": 89.9,
-      "pct": 62.1715
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 76.7,
-      "pct": 53.0429
+      "m2": 76.75,
+      "pct": 53.0775
      },
      "front": {
       "ground_m": 2.66
@@ -473,6 +487,10 @@
      }
     },
     "radar": {
+     "unseen_within_5m": {
+      "m2": 144.6,
+      "pct": 100.0
+     },
      "front": {
       "ground_m": 8.4,
       "child_m": 2.86
@@ -484,15 +502,15 @@
      "side": {
       "ground_m": 13.34,
       "child_m": 5.88
-     },
-     "unseen_within_5m": {
-      "m2": 144.6,
-      "pct": 100.0
      }
     }
    },
    "Crossbars 100 mm higher": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 62.87,
+      "pct": 43.4786
+     },
      "front": {
       "ground_m": 4.94,
       "child_m": 1.44
@@ -504,13 +522,13 @@
      "side": {
       "ground_m": 1.82,
       "child_m": 2.98
-     },
-     "unseen_within_5m": {
-      "m2": 62.26,
-      "pct": 43.0567
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 85.53,
+      "pct": 59.1494
+     },
      "front": {
       "ground_m": 2.92,
       "child_m": 0.5
@@ -522,16 +540,12 @@
      "side": {
       "ground_m": 4.32,
       "child_m": 1.9
-     },
-     "unseen_within_5m": {
-      "m2": 85.53,
-      "pct": 59.1494
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 47.83,
-      "pct": 33.0775
+      "m2": 48.15,
+      "pct": 33.2988
      },
      "front": {
       "ground_m": 2.92
@@ -546,6 +560,10 @@
    },
    "Pod and four cameras on the car body": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 8.75,
+      "pct": 6.05118
+     },
      "front": {
       "ground_m": 0.26,
       "child_m": 0.68
@@ -557,13 +575,13 @@
      "side": {
       "ground_m": 1.68,
       "child_m": 1.34
-     },
-     "unseen_within_5m": {
-      "m2": 8.75,
-      "pct": 6.05118
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 89.9,
+      "pct": 62.1715
+     },
      "front": {
       "ground_m": 2.66,
       "child_m": 0.24
@@ -575,10 +593,6 @@
      "side": {
       "ground_m": 4.06,
       "child_m": 1.64
-     },
-     "unseen_within_5m": {
-      "m2": 89.9,
-      "pct": 62.1715
      }
     },
     "either": {
@@ -599,6 +613,10 @@
    },
    "Same sensors at the roof edges": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 16.44,
+      "pct": 11.3693
+     },
      "front": {
       "ground_m": 1.68,
       "child_m": 0.0
@@ -610,13 +628,13 @@
      "side": {
       "ground_m": 0.78,
       "child_m": 0.46
-     },
-     "unseen_within_5m": {
-      "m2": 16.44,
-      "pct": 11.3693
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 87.02,
+      "pct": 60.1798
+     },
      "front": {
       "ground_m": 2.66,
       "child_m": 0.24
@@ -628,10 +646,6 @@
      "side": {
       "ground_m": 4.06,
       "child_m": 1.64
-     },
-     "unseen_within_5m": {
-      "m2": 87.02,
-      "pct": 60.1798
      }
     },
     "either": {
@@ -650,8 +664,12 @@
      }
     }
    },
-   "Rails cut to 840 mm": {
+   "Rails end at x 420 mm in front": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 89.28,
+      "pct": 61.7427
+     },
      "front": {
       "ground_m": 2.94,
       "child_m": 0.3
@@ -663,13 +681,13 @@
      "side": {
       "ground_m": 2.88,
       "child_m": 2.62
-     },
-     "unseen_within_5m": {
-      "m2": 89.16,
-      "pct": 61.6598
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 89.9,
+      "pct": 62.1715
+     },
      "front": {
       "ground_m": 2.66,
       "child_m": 0.24
@@ -681,16 +699,12 @@
      "side": {
       "ground_m": 4.06,
       "child_m": 1.64
-     },
-     "unseen_within_5m": {
-      "m2": 89.9,
-      "pct": 62.1715
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 76.7,
-      "pct": 53.0429
+      "m2": 76.75,
+      "pct": 53.0775
      },
      "front": {
       "ground_m": 2.66
@@ -705,6 +719,10 @@
    },
    "Same sensors at the roof edges, with two near-field lidars": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 16.44,
+      "pct": 11.3693
+     },
      "front": {
       "ground_m": 1.68,
       "child_m": 0.0
@@ -716,13 +734,13 @@
      "side": {
       "ground_m": 0.78,
       "child_m": 0.46
-     },
-     "unseen_within_5m": {
-      "m2": 16.44,
-      "pct": 11.3693
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 22.44,
+      "pct": 15.5187
+     },
      "front": {
       "ground_m": 2.66,
       "child_m": 0.24
@@ -734,10 +752,6 @@
      "side": {
       "ground_m": 0.44,
       "child_m": 0.04
-     },
-     "unseen_within_5m": {
-      "m2": 22.44,
-      "pct": 15.5187
      }
     },
     "either": {
@@ -758,6 +772,10 @@
    },
    "Roof falls 40 mm to its front and rear edge": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 83.69,
+      "pct": 57.8769
+     },
      "front": {
       "ground_m": 4.58,
       "child_m": 1.08
@@ -769,13 +787,13 @@
      "side": {
       "ground_m": 2.84,
       "child_m": 2.62
-     },
-     "unseen_within_5m": {
-      "m2": 83.39,
-      "pct": 57.6694
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 83.71,
+      "pct": 57.8907
+     },
      "front": {
       "ground_m": 2.66,
       "child_m": 0.24
@@ -787,16 +805,12 @@
      "side": {
       "ground_m": 4.06,
       "child_m": 1.64
-     },
-     "unseen_within_5m": {
-      "m2": 83.71,
-      "pct": 57.8907
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 66.11,
-      "pct": 45.7192
+      "m2": 66.22,
+      "pct": 45.7953
      },
      "front": {
       "ground_m": 2.66
@@ -813,6 +827,10 @@
   "Van": {
    "Pod as specified": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 147.54,
+      "pct": 100.0
+     },
      "front": {
       "ground_m": 13.08,
       "child_m": 5.82
@@ -824,13 +842,13 @@
      "side": {
       "ground_m": 5.06,
       "child_m": 5.16
-     },
-     "unseen_within_5m": {
-      "m2": 147.54,
-      "pct": 100.0
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 139.34,
+      "pct": 94.4422
+     },
      "front": {
       "ground_m": 8.4,
       "child_m": 3.5
@@ -842,10 +860,6 @@
      "side": {
       "ground_m": 6.12,
       "child_m": 3.1
-     },
-     "unseen_within_5m": {
-      "m2": 139.34,
-      "pct": 94.4422
      }
     },
     "either": {
@@ -864,6 +878,10 @@
      }
     },
     "radar": {
+     "unseen_within_5m": {
+      "m2": 147.54,
+      "pct": 100.0
+     },
      "front": {
       "ground_m": 15.16,
       "child_m": 6.88
@@ -875,15 +893,15 @@
      "side": {
       "ground_m": 15.36,
       "child_m": 7.92
-     },
-     "unseen_within_5m": {
-      "m2": 147.54,
-      "pct": 100.0
      }
     }
    },
    "Crossbars 100 mm higher": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 117.88,
+      "pct": 79.897
+     },
      "front": {
       "ground_m": 8.34,
       "child_m": 3.48
@@ -895,13 +913,13 @@
      "side": {
       "ground_m": 3.34,
       "child_m": 5.66
-     },
-     "unseen_within_5m": {
-      "m2": 117.88,
-      "pct": 79.897
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 133.94,
+      "pct": 90.7822
+     },
      "front": {
       "ground_m": 6.22,
       "child_m": 2.42
@@ -913,10 +931,6 @@
      "side": {
       "ground_m": 6.26,
       "child_m": 3.4
-     },
-     "unseen_within_5m": {
-      "m2": 133.94,
-      "pct": 90.7822
      }
     },
     "either": {
@@ -937,6 +951,10 @@
    },
    "Van: pod on the front bars": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 138.71,
+      "pct": 93.9388
+     },
      "front": {
       "ground_m": 5.84,
       "child_m": 2.36
@@ -948,13 +966,13 @@
      "side": {
       "ground_m": 5.06,
       "child_m": 4.12
-     },
-     "unseen_within_5m": {
-      "m2": 138.55,
-      "pct": 93.8304
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 124.94,
+      "pct": 84.6133
+     },
      "front": {
       "ground_m": 3.64,
       "child_m": 1.22
@@ -966,16 +984,12 @@
      "side": {
       "ground_m": 5.92,
       "child_m": 3.1
-     },
-     "unseen_within_5m": {
-      "m2": 124.94,
-      "pct": 84.6133
      }
     },
     "either": {
      "unseen_within_5m": {
-      "m2": 124.65,
-      "pct": 84.4169
+      "m2": 124.69,
+      "pct": 84.444
      },
      "front": {
       "ground_m": 3.64
@@ -990,6 +1004,10 @@
    },
    "Pod and four cameras on the car body": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 13.92,
+      "pct": 9.43473
+     },
      "front": {
       "ground_m": 0.26,
       "child_m": 0.72
@@ -1001,13 +1019,13 @@
      "side": {
       "ground_m": 2.22,
       "child_m": 5.16
-     },
-     "unseen_within_5m": {
-      "m2": 13.92,
-      "pct": 9.43473
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 139.34,
+      "pct": 94.4422
+     },
      "front": {
       "ground_m": 8.4,
       "child_m": 3.5
@@ -1019,10 +1037,6 @@
      "side": {
       "ground_m": 6.12,
       "child_m": 3.1
-     },
-     "unseen_within_5m": {
-      "m2": 139.34,
-      "pct": 94.4422
      }
     },
     "either": {
@@ -1043,6 +1057,10 @@
    },
    "Same sensors at the roof edges": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 16.8,
+      "pct": 11.3867
+     },
      "front": {
       "ground_m": 1.18,
       "child_m": 0.04
@@ -1054,13 +1072,13 @@
      "side": {
       "ground_m": 1.08,
       "child_m": 0.68
-     },
-     "unseen_within_5m": {
-      "m2": 16.8,
-      "pct": 11.3867
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 135.74,
+      "pct": 92.0022
+     },
      "front": {
       "ground_m": 8.4,
       "child_m": 3.5
@@ -1072,10 +1090,6 @@
      "side": {
       "ground_m": 4.72,
       "child_m": 2.3
-     },
-     "unseen_within_5m": {
-      "m2": 135.74,
-      "pct": 92.0022
      }
     },
     "either": {
@@ -1094,8 +1108,12 @@
      }
     }
    },
-   "Rails cut to 840 mm": {
+   "Rails end at x 420 mm in front": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 147.54,
+      "pct": 100.0
+     },
      "front": {
       "ground_m": 13.08,
       "child_m": 5.82
@@ -1107,13 +1125,13 @@
      "side": {
       "ground_m": 5.06,
       "child_m": 5.16
-     },
-     "unseen_within_5m": {
-      "m2": 147.54,
-      "pct": 100.0
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 139.34,
+      "pct": 94.4422
+     },
      "front": {
       "ground_m": 8.4,
       "child_m": 3.5
@@ -1125,10 +1143,6 @@
      "side": {
       "ground_m": 6.12,
       "child_m": 3.1
-     },
-     "unseen_within_5m": {
-      "m2": 139.34,
-      "pct": 94.4422
      }
     },
     "either": {
@@ -1149,6 +1163,10 @@
    },
    "Same sensors at the roof edges, with two near-field lidars": {
     "camera": {
+     "unseen_within_5m": {
+      "m2": 16.8,
+      "pct": 11.3867
+     },
      "front": {
       "ground_m": 1.18,
       "child_m": 0.04
@@ -1160,13 +1178,13 @@
      "side": {
       "ground_m": 1.08,
       "child_m": 0.68
-     },
-     "unseen_within_5m": {
-      "m2": 16.8,
-      "pct": 11.3867
      }
     },
     "lidar": {
+     "unseen_within_5m": {
+      "m2": 26.34,
+      "pct": 17.8528
+     },
      "front": {
       "ground_m": 8.4,
       "child_m": 3.5
@@ -1178,10 +1196,6 @@
      "side": {
       "ground_m": 0.26,
       "child_m": 0.04
-     },
-     "unseen_within_5m": {
-      "m2": 26.34,
-      "pct": 17.8528
      }
     },
     "either": {
@@ -1200,6 +1214,208 @@
      }
     }
    }
+  }
+ },
+ "crossbar_distance_suv": {
+  "600": {
+   "camera": {
+    "unseen_within_5m": {
+     "m2": 94.27,
+     "pct": 65.1936
+    },
+    "front": {
+     "ground_m": 4.58,
+     "child_m": 1.08
+    },
+    "rear": {
+     "ground_m": 7.02,
+     "child_m": 2.26
+    },
+    "side": {
+     "ground_m": 5.44,
+     "child_m": 2.62
+    }
+   },
+   "lidar": {
+    "unseen_within_5m": {
+     "m2": 88.7,
+     "pct": 61.3416
+    },
+    "front": {
+     "ground_m": 2.66,
+     "child_m": 0.24
+    },
+    "rear": {
+     "ground_m": 4.72,
+     "child_m": 1.3
+    },
+    "side": {
+     "ground_m": 4.06,
+     "child_m": 1.64
+    }
+   },
+   "either": {
+    "unseen_within_5m": {
+     "m2": 77.89,
+     "pct": 53.8658
+    },
+    "front": {
+     "ground_m": 2.66
+    },
+    "rear": {
+     "ground_m": 4.72
+    },
+    "side": {
+     "ground_m": 4.06
+    }
+   }
+  },
+  "760": {
+   "camera": {
+    "unseen_within_5m": {
+     "m2": 91.57,
+     "pct": 63.3264
+    },
+    "front": {
+     "ground_m": 4.58,
+     "child_m": 1.08
+    },
+    "rear": {
+     "ground_m": 7.02,
+     "child_m": 2.26
+    },
+    "side": {
+     "ground_m": 2.88,
+     "child_m": 2.62
+    }
+   },
+   "lidar": {
+    "unseen_within_5m": {
+     "m2": 89.9,
+     "pct": 62.1715
+    },
+    "front": {
+     "ground_m": 2.66,
+     "child_m": 0.24
+    },
+    "rear": {
+     "ground_m": 4.72,
+     "child_m": 1.3
+    },
+    "side": {
+     "ground_m": 4.06,
+     "child_m": 1.64
+    }
+   },
+   "either": {
+    "unseen_within_5m": {
+     "m2": 76.75,
+     "pct": 53.0775
+    },
+    "front": {
+     "ground_m": 2.66
+    },
+    "rear": {
+     "ground_m": 4.72
+    },
+    "side": {
+     "ground_m": 2.88
+    }
+   }
+  },
+  "940": {
+   "camera": {
+    "unseen_within_5m": {
+     "m2": 91.4,
+     "pct": 63.2089
+    },
+    "front": {
+     "ground_m": 5.12,
+     "child_m": 1.36
+    },
+    "rear": {
+     "ground_m": 7.02,
+     "child_m": 2.26
+    },
+    "side": {
+     "ground_m": 2.88,
+     "child_m": 2.28
+    }
+   },
+   "lidar": {
+    "unseen_within_5m": {
+     "m2": 91.86,
+     "pct": 63.527
+    },
+    "front": {
+     "ground_m": 2.66,
+     "child_m": 0.24
+    },
+    "rear": {
+     "ground_m": 4.72,
+     "child_m": 1.3
+    },
+    "side": {
+     "ground_m": 4.06,
+     "child_m": 1.64
+    }
+   },
+   "either": {
+    "unseen_within_5m": {
+     "m2": 77.69,
+     "pct": 53.7275
+    },
+    "front": {
+     "ground_m": 2.66
+    },
+    "rear": {
+     "ground_m": 4.72
+    },
+    "side": {
+     "ground_m": 2.88
+    }
+   }
+  }
+ },
+ "behind_rails_pct": {
+  "600": {
+   "R0": 7.712,
+   "R1": 0.831069,
+   "R2": 0.831069,
+   "R3": 0.831069,
+   "R4": 0.831069,
+   "C0": 10.6168,
+   "C1": 0.0,
+   "C2": 0.0,
+   "C3": 0.0,
+   "C4": 10.6553,
+   "C5": 0.0
+  },
+  "760": {
+   "R0": 7.49931,
+   "R1": 1.00831,
+   "R2": 1.00831,
+   "R3": 1.00831,
+   "R4": 1.00831,
+   "C0": 9.66344,
+   "C1": 0.0,
+   "C2": 0.0,
+   "C3": 0.0,
+   "C4": 9.60085,
+   "C5": 0.0
+  },
+  "940": {
+   "R0": 8.37371,
+   "R1": 1.07921,
+   "R2": 1.07921,
+   "R3": 1.07921,
+   "R4": 1.07921,
+   "C0": 9.11455,
+   "C1": 0.0,
+   "C2": 0.0,
+   "C3": 0.0,
+   "C4": 9.07603,
+   "C5": 0.0
   }
  },
  "check_roof_edge": {
@@ -1503,7 +1719,7 @@
    },
    "radar, ultra-short range mode": {
     "front": {
-     "0.5": 1.19,
+     "0.5": 1.32,
      "1": 1.07,
      "1.5": 0.95,
      "2": 0.82,
@@ -1958,13 +2174,13 @@
     "pair": "C2 and C4",
     "kind": "camera",
     "overlap_deg": 28.0,
-    "overlap_starts_m_from_lidar": 0.70814
+    "overlap_starts_m_from_lidar": 0.710751
    },
    {
     "pair": "C4 and C3",
     "kind": "camera",
     "overlap_deg": 28.0,
-    "overlap_starts_m_from_lidar": 0.91941
+    "overlap_starts_m_from_lidar": 0.916746
    },
    {
     "pair": "C3 and C0",
@@ -2019,16 +2235,16 @@
     "C1": 0.226365,
     "C2": 0.218241,
     "C3": 0.218241,
-    "C4": 0.22809,
-    "C5": 0.22809
+    "C4": 0.227005,
+    "C5": 0.227005
    },
    "roof_edges": {
     "C0": 0.706552,
     "C1": 0.706552,
     "C2": 0.598084,
     "C3": 0.598084,
-    "C4": 1.20416,
-    "C5": 1.20416
+    "C4": 1.20395,
+    "C5": 1.20395
    }
   }
  },

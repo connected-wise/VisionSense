@@ -1,7 +1,7 @@
 RK-CAR rev A, notes for the board maker. Please confirm every point before production.
 
-1. Board: 10 layers, 1.69 mm with solder mask, tolerance 10 %, ENIG, black mask, white print. Layer order, dielectrics and copper weights
-   stand in rk-car-job.gbrjob. Outer copper 35 um finished. All eight inner layers 18 um, In6 as well.
+1. Board: 180 x 100 mm, 10 layers, 1.69 mm with solder mask, tolerance 10 %, ENIG, black mask, white print. Layer order, dielectrics and
+   copper weights stand in rk-car-job.gbrjob. Outer copper 35 um finished. All eight inner layers 18 um, In6 as well.
 2. 3285 holes of 0.20 mm (T1 and T2 in rk-car-PTH.drl): drill tool 0.20 mm, resin filled, copper capped and plated flat, IPC-4761 type VII.
    1059 of them open into solder pads (968 pads). An open or only tented hole there is not allowed. Pad 0.45 mm, ring in the data
    0.125 mm, aspect ratio 8.5 to 1.
@@ -17,3 +17,7 @@ RK-CAR rev A, notes for the board maker. Please confirm every point before produ
      90 ohm, In2 and In7         0.125 mm wide, 0.10 mm gap   reference: the planes above and below
    Send the stackup and the impedance report with the boards.
 7. Electrical test of every board against the netlist in the gerber attributes.
+8. Panel: a frame with 5 mm rails and tooling holes. The board has four fiducials on each side. Parts and connectors stand close to the
+   edges on both sides. Agree the frame with the assembler. Routed edges, no V-cut, no slot under a connector.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.

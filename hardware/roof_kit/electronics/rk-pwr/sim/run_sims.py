@@ -3,7 +3,8 @@
     python run_sims.py [work folder]      needs ngspice, numpy and matplotlib
 
 Netlists: load_dump.cir (front end), converter_step.cir (averaged two phase converter) and module_peak.cir (1 ms peak of the module
-with the current limits, the hiccup counter, the undervoltage lockout and the overvoltage cut). Each case replaces the first .param line.
+with the current limits, the hiccup counter, the undervoltage lockout and the overvoltage cut; the same netlist with other cable inductances
+gives the limit for the battery cable). Each case replaces the first .param line.
 The models are behavioural. They check the design equations and the interaction of the blocks, not the silicon.
 """
 import json
@@ -36,7 +37,7 @@ def run(cir, names, tag, **par):
     vals = dict(re.findall(r'(\w+)=(\S+)', first))
     vals.update({k: str(v) for k, v in par.items()})
     dat = WORK / f'{tag}.dat'
-    s = s.replace(first, '.param ' + ' '.join(f'{k}={v}' for k, v in vals.items()), 1).replace('OUTFILE', str(dat))
+    s = s.replace(first, '.param ' + ' '.join(f'{k}={v}' for k, v in vals.items()), 1).replace('OUTFILE', str(dat)).replace('TENDVAL', vals.get('TEND', ''))
     f = WORK / f'{tag}.cir'
     f.write_text(s)
     dat.unlink(missing_ok=True)
@@ -205,6 +206,53 @@ for a, vb in ((ax[0], 9.5), (ax[1], 12)):
     a.set_xlim(-1, 6), a.set_ylim(0, 27), a.set_xlabel('ms after the start of the peak'), a.set_title(f'23.5 V bus, T5000 peak, {vb} V battery')
 ax[0].set_ylabel('V'), ax[0].legend(loc='center right', bbox_to_anchor=(1, 0.62), fontsize=8)
 fig.savefig(HERE / 'module_peak.png', dpi=130, bbox_inches='tight')
+
+# ------------------------------------------------------------------------------------------------ inductance of the battery cable
+# A converter with a steady output power is a negative resistance at its input. With too much inductance in the cable, the input
+# filter starts to swing. Steady load, a push of 20 W for 1 ms at 60 ms, then the swing of VIN_PWR is measured
+def cable(job):
+    lb, rb, vb, p, tpk = job
+    par = dict(VB=vb, RB=f'{rb}m', LB=f'{lb}u', P0=round(p - 89.3, 1), P1=round(p - 89.3 + 20, 1), TEND='90m') if tpk is None else dict(VB=vb, RB=f'{rb}m', LB=f'{lb}u', **tpk)
+    t, d = run('module_peak.cir', K, f'cable_{lb}_{rb}_{vb}_{p}', **par)
+    if tpk is not None:
+        a = t > 59.9
+        return t, d, dict(cable_uh=lb, cable_mohm=rb, battery_v=vb, bus_min=float(d['bus'][a].min()), vin_min=float(d['vin'][a].min()), vin_max=float(d['vin'][a].max()),
+                          rides_through=bool(min(d['bus'][a].min(), d['car'][a].min()) > 17.8 and d['run'][a].min() > .5))
+    pp = lambda lo, hi: float(np.ptp(d['vin'][(t >= lo) & (t < hi)]))
+    first, last = pp(62, 66), pp(86, 90)
+    return t, d, dict(cable_uh=lb, cable_mohm=rb, battery_v=vb, load_w=p, swing_after_push_v=first, swing_at_end_v=last, vin_min=float(d['vin'][t > 60].min()),
+                      vin_max=float(d['vin'][t > 60].max()), stable=bool(last < .05))
+
+
+UH = (3, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8)
+SETS = [('300 W, 9.5 V, 20 mOhm', 20, 9.5, 300), ('263 W, 9.5 V, 20 mOhm', 20, 9.5, 263), ('300 W, 9.5 V, 35 mOhm', 35, 9.5, 300), ('300 W, 13.5 V, 20 mOhm', 20, 13.5, 300)]
+print('\nInductance of the battery cable loop, both ways together')
+with ThreadPoolExecutor(2) as ex:
+    res = list(ex.map(cable, [(u_, rb, vb, p, None) for _, rb, vb, p in SETS for u_ in UH]))
+    peak4 = list(ex.map(cable, [(4, 20, vb, 'peak_' + n, q) for n, q in (('t5', T5), ('t4', T4)) for vb in (9.5, 10.5, 12)]))
+keep = {}
+for i, (title, rb, vb, p) in enumerate(SETS):
+    part = res[i * len(UH):(i + 1) * len(UH)]
+    rows = [r for _, _, r in part]
+    good = [r['cable_uh'] for r in rows if r['stable']]
+    first_bad = next((r['cable_uh'] for r in rows if not r['stable']), None)
+    out[f'cable_{p}w_{vb}v_{rb}mohm'] = dict(title=title, stable_up_to_uh=max((u_ for u_ in good if first_bad is None or u_ < first_bad), default=None), swings_from_uh=first_bad, rows=rows)
+    keep[title] = {r['cable_uh']: q[:2] for r, q in zip(rows, part)}
+    print(f"  {title}: stable at " + ', '.join(f'{u_:g}' for u_ in good) + ' uH; ' + (f'swings from {first_bad:g} uH, input {rows[UH.index(first_bad)]["vin_min"]:.1f} to {rows[UH.index(first_bad)]["vin_max"]:.1f} V' if first_bad else 'no swing in this range'))
+    chk('cable', all(r['stable'] for r in rows if r['cable_uh'] <= 4), f'{title}: a loop of 4 uH is stable')
+out['cable_peak_4uh'] = dict(title='1 ms module peak with a cable loop of 4 uH and 20 mOhm', rows=[dict(module=m, **r) for m, (_, _, r) in zip(['T5000'] * 3 + ['T4000'] * 3, peak4)])
+for m, (_, _, r) in zip(['T5000'] * 3 + ['T4000'] * 3, peak4):
+    print(f"  {m} peak, {r['battery_v']} V, 4 uH: bus at least {r['bus_min']:.1f} V, converter input {r['vin_min']:.1f} to {r['vin_max']:.1f} V, {'rides through' if r['rides_through'] else 'FAILS'}")
+chk('cable peak', all(r['rides_through'] for _, _, r in peak4[3:]), 'T4000 peak rides through from 9.5 V with a loop of 4 uH')
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True, gridspec_kw=dict(wspace=0.08))
+for a, title in ((ax[0], SETS[0][0]), (ax[1], SETS[1][0])):
+    for u_, c in ((5.5, ORANGE), (4, BLUE)):
+        t, d = keep[title][u_]
+        a.plot(t - 60, d['vin'], color=c, label=f'{u_:g} uH', lw=1.0)
+    a.set_xlim(-2, 30), a.set_ylim(0, 18), a.set_xlabel('ms after a push of 20 W'), a.set_title(f'VIN_PWR, {title}')
+ax[0].set_ylabel('V'), ax[0].legend(loc='upper left', fontsize=8, ncol=2)
+fig.savefig(HERE / 'cable_inductance.png', dpi=130, bbox_inches='tight')
+plt.close(fig)
 json.dump(out, open(HERE / 'results.json', 'w'), indent=1)
 print()
 if bad:

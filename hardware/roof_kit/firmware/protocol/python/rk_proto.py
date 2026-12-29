@@ -6,7 +6,7 @@ import zlib
 from dataclasses import dataclass, field
 
 VERSION = 1
-SCHEMA = 0x8d60b4d9
+SCHEMA = 0x8015a760
 BAUD = 921600
 PAYLOAD_MAX = 240
 FLAG_TIME_LOCKED = 1
@@ -95,6 +95,13 @@ class FwError(enum.IntEnum):
     HASH = 5
     SIGNATURE = 6
     TIMEOUT = 7
+    OLDER = 8
+
+
+class HoldAction(enum.IntEnum):
+    """Action in SERVICE_HOLD."""
+    END = 0
+    START = 1
 
 
 class ResetMode(enum.IntEnum):
@@ -144,6 +151,7 @@ class PowerState(enum.IntEnum):
     RUNNING = 3
     STOPPING = 4
     FAULT = 5
+    SERVICE_HOLD = 6
 
 
 class PowerReason(enum.IntEnum):
@@ -163,6 +171,7 @@ class PowerReason(enum.IntEnum):
     CARRIER_FAULT = 12
     HOST_SILENT = 13
     SEQUENCE_TIMEOUT = 14
+    SERVICE_HOLD = 15
 
 
 class Channel(enum.IntEnum):
@@ -229,7 +238,7 @@ class ShutdownAction(enum.IntEnum):
 
 
 class Event(enum.IntEnum):
-    """Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends."""
+    """Codes in EVENT. A fault bit n of the board gives 0x0100 + n when it starts and 0x0200 + n when it ends. SERVICE_MODE has the value 1 when it opens and 0 when it closes. SERVICE_HOLD has 1 when it was asked for, 2 when it begins and 0 when it ends."""
     START = 1
     CRASH = 2
     WATCHDOG = 3
@@ -245,6 +254,7 @@ class Event(enum.IntEnum):
     STOP_PRESSED = 20
     STOP_RELEASED = 21
     SHUTDOWN_REQUEST = 22
+    SERVICE_HOLD = 23
     TIME_STATE = 32
     PPS_REJECTED = 33
     GNSS_RESET = 34
@@ -254,7 +264,7 @@ class Event(enum.IntEnum):
 
 
 class PowerInputs(enum.IntFlag):
-    """Bits of PWR_STATE.inputs."""
+    """Bits of PWR_STATE.inputs. MOTION_PERMITTED is the contact on J14: it is closed while SUP_OK is high and the stop loop is closed. LOOP_SEEN is 1 when the loop was closed at least once since the battery was connected. LOOP_SEEN 0 can mean that no stop switch is fitted, or that it has been pressed since then. Look at the switch."""
     PWR_EN = 1 << 0
     IGNITION = 1 << 1
     LOOP_CLOSED = 1 << 2
@@ -310,7 +320,7 @@ class PowerFaults(enum.IntFlag):
 
 
 class NavFaults(enum.IntFlag):
-    """Fault bits of RK-NAV."""
+    """Fault bits of RK-NAV. PPS_MISSING also comes when there are pulses but none that can be used. PPS_JITTER also comes when the crystal is more than 50 ppm off. PPS_NOISE comes when so many other edges are on the wire of the pulse that the board has stopped to listen for up to a second. It stays for 10 s."""
     INPUT_VOLTAGE = 1 << 0
     RAIL_3V3A = 1 << 1
     GNSS_SILENT = 1 << 2
@@ -330,6 +340,7 @@ class NavFaults(enum.IntFlag):
     SPOOFING = 1 << 16
     HOST_SILENT = 1 << 17
     TRIGGER_LATE = 1 << 18
+    PPS_NOISE = 1 << 19
     CLOCK = 1 << 24
     SETTINGS = 1 << 25
     EVENT_LOG = 1 << 26
@@ -602,7 +613,7 @@ class Get:
 
 @dataclass
 class ParamSet:
-    """0x07, down. See PROTOCOL.md."""
+    """0x07, down. To save the flash, the board stores 8 times at once and then once per minute. Else it answers BUSY to store 1 and leaves the value as it was. Try again later with a new seq."""
     param_id: int = 0  # table of parameters
     value_type: int = 0  # enum value_type
     store: int = 0  # 1 also writes the flash
@@ -664,7 +675,7 @@ class ParamValue:
 
 @dataclass
 class FwBegin:
-    """0x09, down. The board erases the download slot and reports with FW_STATUS."""
+    """0x09, down. The board erases the download slot and reports with FW_STATUS. An image with a lower version than the running one ends with the error OLDER, unless service mode is on for the same link when this message comes. An equal version is taken."""
     target: int = 0  # enum board. The board refuses an image for another board
     reserved: bytes = field(default=bytes(3), kw_only=True)
     image_size: int = 0  # byte
@@ -850,7 +861,7 @@ class FwStatus:
 
 @dataclass
 class Service:
-    """0x0f, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off."""
+    """0x0f, down. Service mode ends by itself. RK-PWR accepts it from the CAN bus only while the carrier is off and does not wait for its start. What the CAN bus has opened ends before the carrier gets power. While a service hold is on, RK-PWR also takes it with the carrier on. Every link has its own service mode: what the UART opens gives no right to the CAN bus, and the other way round."""
     mode: int = 0  # 0 off, 1 on
     reserved: int = field(default=0, kw_only=True)
     timeout_s: int = 0  # s, 1 to 3600
@@ -1245,13 +1256,13 @@ class GnssText:
 
 @dataclass
 class PwrState:
-    """0x30, up. STOPPING with a running timer is the request to the module to shut down."""
+    """0x30, up. STOPPING with a running timer is the request to the module to shut down. SERVICE_HOLD: a service hold was asked for. With step 0 the kit is still off and the next start is a held one, with a higher step the bus is on and the carrier is held. The timer then runs to the end of the request or of the hold."""
     state: int = 0  # enum power_state
     reason: int = 0  # enum power_reason
     inputs: int = 0  # bits power_inputs
     faults: int = 0  # bits power_faults, now
     faults_latched: int = 0  # since the start or the last FAULT_CLEAR
-    timer: int = 0  # s, until the power goes off, 0xffff if no stop is planned
+    timer: int = 0  # s, until the power goes off, 0xffff if no stop is planned. In SERVICE_HOLD until that ends
     step: int = 0  # step of the sequence, for service
     carrier_restarts: int = 0  # in a row
 
@@ -1433,7 +1444,7 @@ class PwrLimit:
 
 @dataclass
 class HostState:
-    """0x50, down. Heartbeat of the host, for both boards. RK-NAV uses only state and flags."""
+    """0x50, down. Heartbeat of the host, for both boards. RK-NAV uses only state."""
     state: int = 0  # enum host_state
     flags: int = 0  # bits host_flags
     module_type: int = 0  # enum module_type
@@ -1501,7 +1512,7 @@ class ChannelSet:
 
 @dataclass
 class Shutdown:
-    """0x52, down. The host sends it when it stops, also as the answer to STOPPING."""
+    """0x52, down. The host sends it when it stops, also as the answer to STOPPING. Sending it again does not move the end without limit: outputs go off at the latest 300 s after the first one, or SHUTDOWN_TIMEOUT after STOPPING if the board has asked."""
     action: int = 0  # enum shutdown_action
     reserved: int = field(default=0, kw_only=True)
     timeout: int = 0  # s, longest wait for the end of the operating system, 5 to 300
@@ -1550,12 +1561,37 @@ class FaultClear:
 
 
 @dataclass
+class ServiceHold:
+    """0x55, down. Keeps the carrier on without a running host, to flash the module in the pod. Motion stays forbidden and the sensors stay off. START needs service mode on the same link (else NOT_ALLOWED) and the kit off, or a console on J12 in the place of a module that has not spoken since its start (else NOT_NOW). It ends with END, with SERVICE_HOLD_LIMIT, with every stop and with the loss of the supply. See rk-pwr/README.md."""
+    action: int = 0  # enum hold_action
+    reserved: bytes = field(default=bytes(3), kw_only=True)
+
+    ID = 0x55
+    ACK = True
+
+    def pack(self):
+        return b''.join((
+            struct.pack('<B', self.action),
+            struct.pack('<3s', bytes(self.reserved)),
+        ))
+
+    @classmethod
+    def unpack(cls, data):
+        if len(data) < 4:
+            raise ProtocolError(f'SERVICE_HOLD: {len(data)} bytes')
+        return cls(
+            action=struct.unpack_from('<B', data, 0)[0],
+            reserved=bytes(data[1:4]),
+        )
+
+
+@dataclass
 class Event:
     """0x70, up. The header time is the time of the event, also in a replay."""
     index: int = 0  # counts all events of the board, survives a restart
     start: int = 0  # number of the start of the board
     code: int = 0  # enum event
-    source: int = 0  # channel or fan, 255 if none
+    source: int = 0  # channel or fan, 255 if none. SERVICE_MODE: the link, 1 UART, 2 CAN
     severity: int = 0  # enum level
     flags: int = 0  # bits event_flags
     reserved: int = field(default=0, kw_only=True)
@@ -1657,10 +1693,10 @@ class EventLogInfo:
         )
 
 
-MESSAGES = {c.ID: c for c in (Info, Ack, Log, TimeReq, TimeResp, Get, ParamSet, ParamValue, FwBegin, FwData, FwEnd, Reset, Heartbeat, FwStatus, Service, Imu, GnssPvt, GnssHeading, TimeStatus, CamTrig, NavHealth, GnssRaw, Rtcm, TrigSet, GnssText, PwrState, PwrRails, PwrChannels, PwrThermal, PwrLimit, HostState, ChannelSet, Shutdown, FaultClear, Event, EventLogReq, EventLogInfo)}
-DIRECTION = {0x01: 'up', 0x02: 'both', 0x03: 'up', 0x04: 'down', 0x05: 'up', 0x06: 'down', 0x07: 'down', 0x08: 'up', 0x09: 'down', 0x0a: 'down', 0x0b: 'down', 0x0c: 'down', 0x0d: 'up', 0x0e: 'up', 0x0f: 'down', 0x10: 'up', 0x11: 'up', 0x12: 'up', 0x13: 'up', 0x14: 'up', 0x15: 'up', 0x16: 'up', 0x20: 'down', 0x21: 'down', 0x22: 'down', 0x30: 'up', 0x31: 'up', 0x32: 'up', 0x33: 'up', 0x38: 'up', 0x50: 'down', 0x51: 'down', 0x52: 'down', 0x54: 'down', 0x70: 'up', 0x71: 'down', 0x72: 'up'}
+MESSAGES = {c.ID: c for c in (Info, Ack, Log, TimeReq, TimeResp, Get, ParamSet, ParamValue, FwBegin, FwData, FwEnd, Reset, Heartbeat, FwStatus, Service, Imu, GnssPvt, GnssHeading, TimeStatus, CamTrig, NavHealth, GnssRaw, Rtcm, TrigSet, GnssText, PwrState, PwrRails, PwrChannels, PwrThermal, PwrLimit, HostState, ChannelSet, Shutdown, FaultClear, ServiceHold, Event, EventLogReq, EventLogInfo)}
+DIRECTION = {0x01: 'up', 0x02: 'both', 0x03: 'up', 0x04: 'down', 0x05: 'up', 0x06: 'down', 0x07: 'down', 0x08: 'up', 0x09: 'down', 0x0a: 'down', 0x0b: 'down', 0x0c: 'down', 0x0d: 'up', 0x0e: 'up', 0x0f: 'down', 0x10: 'up', 0x11: 'up', 0x12: 'up', 0x13: 'up', 0x14: 'up', 0x15: 'up', 0x16: 'up', 0x20: 'down', 0x21: 'down', 0x22: 'down', 0x30: 'up', 0x31: 'up', 0x32: 'up', 0x33: 'up', 0x38: 'up', 0x50: 'down', 0x51: 'down', 0x52: 'down', 0x54: 'down', 0x55: 'down', 0x70: 'up', 0x71: 'down', 0x72: 'up'}
 BOARDS = {'NAV': 1, 'PWR': 2, 'CAB': 3}
-MESSAGE_BOARDS = {0x01: ('NAV', 'PWR'), 0x02: ('NAV', 'PWR'), 0x03: ('NAV', 'PWR'), 0x04: ('NAV', 'PWR'), 0x05: ('NAV', 'PWR'), 0x06: ('NAV', 'PWR'), 0x07: ('NAV', 'PWR'), 0x08: ('NAV', 'PWR'), 0x09: ('NAV', 'PWR'), 0x0a: ('NAV', 'PWR'), 0x0b: ('NAV', 'PWR'), 0x0c: ('NAV', 'PWR'), 0x0d: ('NAV', 'PWR'), 0x0e: ('NAV', 'PWR'), 0x0f: ('NAV', 'PWR'), 0x10: ('NAV',), 0x11: ('NAV',), 0x12: ('NAV',), 0x13: ('NAV',), 0x14: ('NAV',), 0x15: ('NAV',), 0x16: ('NAV',), 0x20: ('NAV',), 0x21: ('NAV',), 0x22: ('NAV',), 0x30: ('PWR',), 0x31: ('PWR',), 0x32: ('PWR',), 0x33: ('PWR',), 0x38: ('PWR',), 0x50: ('NAV', 'PWR'), 0x51: ('PWR',), 0x52: ('PWR',), 0x54: ('PWR',), 0x70: ('NAV', 'PWR'), 0x71: ('NAV', 'PWR'), 0x72: ('NAV', 'PWR')}
+MESSAGE_BOARDS = {0x01: ('NAV', 'PWR'), 0x02: ('NAV', 'PWR'), 0x03: ('NAV', 'PWR'), 0x04: ('NAV', 'PWR'), 0x05: ('NAV', 'PWR'), 0x06: ('NAV', 'PWR'), 0x07: ('NAV', 'PWR'), 0x08: ('NAV', 'PWR'), 0x09: ('NAV', 'PWR'), 0x0a: ('NAV', 'PWR'), 0x0b: ('NAV', 'PWR'), 0x0c: ('NAV', 'PWR'), 0x0d: ('NAV', 'PWR'), 0x0e: ('NAV', 'PWR'), 0x0f: ('NAV', 'PWR'), 0x10: ('NAV',), 0x11: ('NAV',), 0x12: ('NAV',), 0x13: ('NAV',), 0x14: ('NAV',), 0x15: ('NAV',), 0x16: ('NAV',), 0x20: ('NAV',), 0x21: ('NAV',), 0x22: ('NAV',), 0x30: ('PWR',), 0x31: ('PWR',), 0x32: ('PWR',), 0x33: ('PWR',), 0x38: ('PWR',), 0x50: ('NAV', 'PWR'), 0x51: ('PWR',), 0x52: ('PWR',), 0x54: ('PWR',), 0x55: ('PWR',), 0x70: ('NAV', 'PWR'), 0x71: ('NAV', 'PWR'), 0x72: ('NAV', 'PWR')}
 
 # name: (id, type, default, smallest, largest, unit, text)
 PARAMETERS = {
@@ -1691,8 +1727,9 @@ PARAMETERS = {
     'TEMPERATURE_REDUCE': (0x010c, 'i32', 9500, 5000, 11000, '0.01 C', 'Ask for less power above this'),
     'TEMPERATURE_OFF': (0x010d, 'i32', 11000, 6000, 12000, '0.01 C', 'Shut down above this'),
     'LIMIT_T4000': (0x010e, 'u32', 860, 100, 2000, '0.1 W', 'Module power with one fan'),
-    'LIMIT_T5000': (0x010f, 'u32', 1150, 100, 2000, '0.1 W', 'Module power with one fan'),
+    'LIMIT_T5000': (0x010f, 'u32', 1000, 100, 2000, '0.1 W', 'Module power with one fan. Above 100 W it has no effect, see rk-pwr/src/limits.h'),
     'STOP_LOOP_THRESHOLD': (0x0110, 'u32', 1500, 500, 4000, 'mV', 'Loop counts as closed above this at J11 pin 6'),
+    'SERVICE_HOLD_LIMIT': (0x0111, 'u32', 7200, 60, 14400, 's', 'Longest service hold'),
     'GAIN_LIDAR_A': (0x0120, 'f32', 1.0, 0.8, 1.25, '', 'Correction of the current monitor, set at the end of line test'),
     'GAIN_LIDAR_B': (0x0121, 'f32', 1.0, 0.8, 1.25, '', 'Correction of the current monitor, set at the end of line test'),
     'GAIN_LIDAR_C': (0x0122, 'f32', 1.0, 0.8, 1.25, '', 'Correction of the current monitor, set at the end of line test'),

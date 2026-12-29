@@ -1,0 +1,586 @@
+{
+ "m6_thread": {
+  "milled": {
+   "carries_mm": 5.1,
+   "strips_at_n": 10040.0,
+   "safety_at_8_nm": 1.505,
+   "safety_at_10_nm": 1.204
+  },
+  "poor": {
+   "carries_mm": 4.5,
+   "strips_at_n": 8856.0,
+   "safety_at_8_nm": 1.328,
+   "safety_at_10_nm": 1.063
+  }
+ },
+ "loads": {
+  "speed_kmh": 30.0,
+  "gust_m_s": 20.0,
+  "pod_kg": 18.0,
+  "pothole_up_g": 2.664,
+  "pothole_down_g": 2.86,
+  "cases": {
+   "braking 0.8 g": {
+    "hook_n": 0.0,
+    "lever_n": 0.0,
+    "one_open_hook_n": 0.0,
+    "one_open_lever_n": 0.0
+   },
+   "acceleration 0.5 g, head gust": {
+    "hook_n": 3.19,
+    "lever_n": 0.0,
+    "one_open_hook_n": 3.19,
+    "one_open_lever_n": 0.0
+   },
+   "lateral 0.5 g, side gust": {
+    "hook_n": 0.0,
+    "lever_n": 0.0,
+    "one_open_hook_n": 0.0,
+    "one_open_lever_n": 0.0
+   },
+   "pothole rebound 2.7 g": {
+    "hook_n": 94.2,
+    "lever_n": 101.3,
+    "one_open_hook_n": 265.4,
+    "one_open_lever_n": 200.1
+   },
+   "braking, lateral, pothole, side gust": {
+    "hook_n": 106.8,
+    "lever_n": 152.3,
+    "one_open_hook_n": 347.3,
+    "one_open_lever_n": 251.4
+   },
+   "acceleration, pothole, head gust": {
+    "hook_n": 149.3,
+    "lever_n": 119.9,
+    "one_open_hook_n": 340.1,
+    "one_open_lever_n": 237.2
+   }
+  },
+  "largest": {
+   "hook_n": 149.3,
+   "lever_n": 152.3,
+   "one_open_hook_n": 347.3,
+   "one_open_lever_n": 251.4
+  },
+  "in_the_real_pod": {
+   "hook_n": 388.3,
+   "lever_n": 295.0,
+   "one_open_hook_n": 811.0,
+   "one_open_lever_n": 589.4
+  },
+  "crash_per_side_n": 1721.0,
+  "sling_peak_n": 2811.0,
+  "sling_peak_with_10_mm_slack_n": 2029.0,
+  "sling_peak_in_the_real_pod_n": 6811.0,
+  "wind_on_walls_and_dome": {
+   "lift_n": 88.93,
+   "drag_n": 62.91,
+   "side_n": 30.86,
+   "dome_pothole_n": 13.7
+  }
+ },
+ "joints of the lugs": {
+  "front lug, preload": {
+   "force_n": [
+    -593,
+    0,
+    -1200
+   ],
+   "screws": "6 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 9.71,
+   "slip_safety": 13.08,
+   "shear_in_a_screw_if_it_slips_n": 98.89,
+   "shear_safety_if_it_slips": 53.05,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "front lug, preload and one lever open": {
+   "force_n": [
+    -765,
+    0,
+    -1547
+   ],
+   "screws": "6 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 7.53,
+   "slip_safety": 10.05,
+   "shear_in_a_screw_if_it_slips_n": 127.5,
+   "shear_safety_if_it_slips": 41.14,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "front lug, crash on the flat stop": {
+   "force_n": [
+    -2314,
+    0,
+    -1200
+   ],
+   "screws": "6 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 6.65,
+   "slip_safety": 3.35,
+   "shear_in_a_screw_if_it_slips_n": 385.7,
+   "shear_safety_if_it_slips": 13.6,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "toe, preload": {
+   "force_n": [
+    840,
+    0,
+    -1200
+   ],
+   "screws": "5 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 7.24,
+   "slip_safety": 7.65,
+   "shear_in_a_screw_if_it_slips_n": 168.0,
+   "shear_safety_if_it_slips": 31.22,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "toe, preload and one lever open": {
+   "force_n": [
+    1016,
+    0,
+    -1451
+   ],
+   "screws": "5 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 5.98,
+   "slip_safety": 6.27,
+   "shear_in_a_screw_if_it_slips_n": 203.3,
+   "shear_safety_if_it_slips": 25.81,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "rear stop, hit from behind": {
+   "force_n": [
+    1721,
+    0,
+    0
+   ],
+   "screws": "2 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 16.95,
+   "slip_safety": 1.55,
+   "shear_in_a_screw_if_it_slips_n": 860.5,
+   "shear_safety_if_it_slips": 6.1,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "striker, both levers open, one lever pull times 2 and 3": {
+   "force_n": [
+    0,
+    0,
+    -914
+   ],
+   "screws": "2 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 5.25,
+   "slip_safety": null,
+   "shear_in_a_screw_if_it_slips_n": 0.0,
+   "shear_safety_if_it_slips": null,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "sling lug, 2811 N along the car": {
+   "force_n": [
+    2811,
+    0,
+    0
+   ],
+   "screws": "4 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 14.6,
+   "slip_safety": 1.9,
+   "shear_in_a_screw_if_it_slips_n": 702.7,
+   "shear_safety_if_it_slips": 7.47,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "sling lug, 2811 N sideways": {
+   "force_n": [
+    0,
+    2811,
+    0
+   ],
+   "screws": "4 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 10.22,
+   "slip_safety": 0.53,
+   "shear_in_a_screw_if_it_slips_n": 2508.0,
+   "shear_safety_if_it_slips": 2.09,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  },
+  "sling lug, 2811 N down": {
+   "force_n": [
+    0,
+    0,
+    -2811
+   ],
+   "screws": "4 x M6",
+   "preload_each_n": 6667.0,
+   "lift_safety": 3.45,
+   "slip_safety": null,
+   "shear_in_a_screw_if_it_slips_n": 0.0,
+   "shear_safety_if_it_slips": null,
+   "screw_preload_share_of_yield": 0.7371,
+   "thread_strip_safety": 1.505
+  }
+ },
+ "posts and lid": {
+  "mass_kg": 6.929,
+  "height_mm": 124.3,
+  "middle_of_the_posts_mm": [
+   -16.7,
+   -15.4
+  ],
+  "crash 15 g forward": {
+   "pull_n": 162.8,
+   "shear_n": 147.2,
+   "slip_safety": 8.27,
+   "lift_safety": 10.49,
+   "bending_mpa": 4.192
+  },
+  "crash 15 g sideways": {
+   "pull_n": 85.07,
+   "shear_n": 147.2,
+   "slip_safety": 8.375,
+   "lift_safety": 10.62,
+   "bending_mpa": 4.192
+  },
+  "pothole up": {
+   "pull_n": 20.11,
+   "shear_n": 0.0,
+   "slip_safety": 999,
+   "lift_safety": 999,
+   "bending_mpa": 0.0
+  },
+  "braking and lateral": {
+   "pull_n": 4.623,
+   "shear_n": 9.259,
+   "slip_safety": 134.9,
+   "lift_safety": 171.1,
+   "bending_mpa": 0.2636
+  },
+  "preload of the screws of one post, N": 6250.0,
+  "screw stress from the preload, share of yield": 0.7909,
+  "thread in the plate, 4.8 mm, strip safety": 2.015
+ },
+ "holder of the connector": {
+  "pulled_away_mpa": 68.09,
+  "pulled_along_mpa": 110.6,
+  "safety": 1.898,
+  "pull_on_both_screws_n": 320.0,
+  "preload_of_both_screws_n": 6250.0,
+  "slip_safety": 5.93,
+  "thread_m3_in_the_sheet_strip_safety": 3.099
+ },
+ "camera post and radar feet": {
+  "camera post": {
+   "mass_kg": 0.12,
+   "first_mode_hz": {
+    "along": 1567.0,
+    "sideways": 840.3,
+    "up": 1477.0
+   },
+   "stress_at_15_g_mpa": {
+    "along": 0.8809,
+    "sideways": 1.531,
+    "up": 1.283
+   }
+  },
+  "foot of radar R0": {
+   "mass_kg": 0.455,
+   "first_mode_hz": {
+    "along": 54.66,
+    "sideways": 259.5,
+    "up": 156.3
+   },
+   "stress_at_15_g_mpa": {
+    "along": 60.09,
+    "sideways": 14.9,
+    "up": 19.97
+   },
+   "pitch_at_1g_deg": 0.03898
+  },
+  "foot of radar R1": {
+   "mass_kg": 0.186,
+   "first_mode_hz": {
+    "along": 129.5,
+    "sideways": 598.2,
+    "up": 375.2
+   },
+   "stress_at_15_g_mpa": {
+    "along": 18.97,
+    "sideways": 4.67,
+    "up": 6.686
+   },
+   "pitch_at_1g_deg": 0.009132
+  }
+ },
+ "sling lug": {
+  "along the car": {
+   "plate": {
+    "peak_mpa": 34.31,
+    "at_mm": [
+     -204.5,
+     -56.5,
+     42.5
+    ],
+    "upper_mpa": 25.84,
+    "safety": 9.287
+   },
+   "lug": {
+    "peak_mpa": 78.42,
+    "at_mm": [
+     -182.5,
+     -55.5,
+     28.5
+    ],
+    "upper_mpa": 54.2,
+    "safety": 4.428
+   }
+  },
+  "sideways": {
+   "plate": {
+    "peak_mpa": 46.96,
+    "at_mm": [
+     -201.5,
+     -56.5,
+     42.5
+    ],
+    "upper_mpa": 31.47,
+    "safety": 7.626
+   },
+   "lug": {
+    "peak_mpa": 131.1,
+    "at_mm": [
+     -182.5,
+     -44.5,
+     28.5
+    ],
+    "upper_mpa": 69.61,
+    "safety": 3.448
+   }
+  },
+  "down": {
+   "plate": {
+    "peak_mpa": 96.62,
+    "at_mm": [
+     -189.5,
+     -100.5,
+     49.5
+    ],
+    "upper_mpa": 77.24,
+    "safety": 3.107
+   },
+   "lug": {
+    "peak_mpa": 113.0,
+    "at_mm": [
+     -182.5,
+     -63.5,
+     41.5
+    ],
+    "upper_mpa": 63.17,
+    "safety": 3.799
+   }
+  }
+ },
+ "plate and lugs": {
+  "clamped on the rails, 1 g": {
+   "plate": {
+    "peak_mpa": 81.69,
+    "at_mm": [
+     115.0,
+     -91.0,
+     49.0
+    ],
+    "upper_mpa": 43.07,
+    "safety": 5.572
+   },
+   "lugs": {
+    "peak_mpa": 92.23,
+    "at_mm": [
+     -165.0,
+     143.0,
+     41.0
+    ],
+    "upper_mpa": 51.76,
+    "safety": 4.637
+   },
+   "lift_mm": [
+    -1.291,
+    0.8599
+   ],
+   "tilt_below_the_cameras_deg": {
+    "C0": {
+     "pitch": 0.7482,
+     "roll": 0.5641
+    },
+    "C1": {
+     "pitch": 0.7462,
+     "roll": -0.5518
+    },
+    "C2": {
+     "pitch": 0.2728,
+     "roll": 0.315
+    },
+    "C3": {
+     "pitch": 0.2654,
+     "roll": -0.3125
+    },
+    "C4": {
+     "pitch": -0.297,
+     "roll": -0.2699
+    },
+    "C5": {
+     "pitch": -0.273,
+     "roll": 0.2437
+    }
+   }
+  },
+  "one lever open, pothole, wind": {
+   "plate": {
+    "peak_mpa": 95.31,
+    "at_mm": [
+     115.0,
+     91.0,
+     49.0
+    ],
+    "upper_mpa": 50.41,
+    "safety": 4.761
+   },
+   "lugs": {
+    "peak_mpa": 102.8,
+    "at_mm": [
+     -165.0,
+     -145.0,
+     41.0
+    ],
+    "upper_mpa": 53.57,
+    "safety": 4.48
+   },
+   "lift_mm": [
+    -1.646,
+    1.445
+   ]
+  },
+  "crash forward": {
+   "plate": {
+    "peak_mpa": 147.0,
+    "at_mm": [
+     115.0,
+     91.0,
+     49.0
+    ],
+    "upper_mpa": 72.04,
+    "safety": 3.332
+   },
+   "lugs": {
+    "peak_mpa": 153.2,
+    "at_mm": [
+     117.0,
+     -95.0,
+     41.0
+    ],
+    "upper_mpa": 69.31,
+    "safety": 3.463
+   },
+   "lift_mm": [
+    -1.894,
+    1.605
+   ]
+  },
+  "1 g": {
+   "tilt_below_the_cameras_deg": {
+    "C0": {
+     "pitch": -0.03951,
+     "roll": 0.005589
+    },
+    "C1": {
+     "pitch": -0.03955,
+     "roll": -0.005606
+    },
+    "C2": {
+     "pitch": -0.03294,
+     "roll": -0.0007707
+    },
+    "C3": {
+     "pitch": -0.03289,
+     "roll": 0.0008876
+    },
+    "C4": {
+     "pitch": 0.03597,
+     "roll": 0.006337
+    },
+    "C5": {
+     "pitch": 0.0347,
+     "roll": -0.005666
+    }
+   },
+   "plate_mpa": 1.772
+  }
+ },
+ "whole frame": {
+  "along": {
+   "first_mode_hz": 156.1,
+   "lid_moves_at_1g_mm": 0.01059,
+   "lid_turns_at_1g_deg": 0.001239,
+   "largest_mpa": 0.2583
+  },
+  "sideways": {
+   "first_mode_hz": 132.7,
+   "lid_moves_at_1g_mm": 0.01315,
+   "lid_turns_at_1g_deg": 0.002974,
+   "largest_mpa": 0.3994
+  },
+  "up": {
+   "first_mode_hz": 104.3,
+   "lid_moves_at_1g_mm": 0.02259,
+   "lid_turns_at_1g_deg": 0.001179,
+   "largest_mpa": 1.187
+  },
+  "clamped on the rails, 1 g": {
+   "tilt_below_the_cameras_deg": {
+    "C0": {
+     "pitch": 0.1693,
+     "roll": 0.1912
+    },
+    "C1": {
+     "pitch": 0.214,
+     "roll": -0.2047
+    },
+    "C2": {
+     "pitch": -0.05714,
+     "roll": 0.06732
+    },
+    "C3": {
+     "pitch": -0.03069,
+     "roll": -0.05433
+    },
+    "C4": {
+     "pitch": 0.01952,
+     "roll": -0.07877
+    },
+    "C5": {
+     "pitch": 0.01171,
+     "roll": 0.08763
+    }
+   },
+   "tilt_of_the_lid_deg": {
+    "pitch": 0.02763,
+    "roll": -0.01116
+   },
+   "largest_mpa": 31.44,
+   "lift_mm": [
+    -0.5994,
+    -0.0585
+   ]
+  }
+ }
+}

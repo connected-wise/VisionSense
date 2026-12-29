@@ -47,7 +47,7 @@ C,10u 50V X5R,1206,,CL31B106KBHNNNE,Samsung Electro-Mechanics,10 %,50 V,X7R,125,
 C,10u 50V X7R,1206,,CL31B106KBHNNNE,Samsung Electro-Mechanics,10 %,50 V,X7R,125,TDK C3216X7R1H106K160AC,both,1.8 mm high at most
 C,22u 10V X7R,1206,,CL31B226KPHNNNE,Samsung Electro-Mechanics,10 %,10 V,X7R,125,Murata GRM31CR71A226KE15L,both,
 C,2.2u 100V X7R,1210,,C3225X7R2A225K230AB,TDK,10 %,100 V,X7R,125,Murata GRM32ER72A225KA35L,both,one shop marks the second source as not for new designs
-C,4.7u 100V X7R,1210,,CL32B475KCVZW6E,Samsung Electro-Mechanics,10 %,100 V,X7R,125,TDK C3225X7S2A475K200AB (X7S),both,2.8 mm high at most; one shop marks the second source as not for new designs
+C,4.7u 100V X7R,1210,,CL32B475KCVZW6E,Samsung Electro-Mechanics,10 %,100 V,X7R,125,Murata GRM32DC72A475KE01L (X7S),both,2.8 mm high at most; one shop lists the first code as obsolete and another one as in stock. Third source TDK C3225X7S2A475K200AB (X7S): one shop marks it as not for new designs
 C,10u 50V X7R,1210,,CL32B106KBJNNNE,Samsung Electro-Mechanics,10 %,50 V,X7R,125,Murata GRM32ER71H106KA12L,both,keeps about half its value at 23.5 V (memory)
 C,22u 16V X7R,1210,,CL32B226KAJNNNE,Samsung Electro-Mechanics,10 %,25 V,X7R,125,Murata GRM32ER71E226KE15L,both,same part as 22u 25V
 C,22u 25V X7R,1210,,CL32B226KAJNNNE,Samsung Electro-Mechanics,10 %,25 V,X7R,125,Murata GRM32ER71E226KE15L,both,

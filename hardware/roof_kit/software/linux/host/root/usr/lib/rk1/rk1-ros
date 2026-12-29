@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
+"""Starts the ROS 2 nodes of the kit as the user in the section [ros] of /etc/rk1/host.conf."""
+import configparser
+import os
+import pwd
+import shlex
+import sys
+
+CONFIG = '/etc/rk1/host.conf'
+
+
+def plan(path):
+    """(user, command), or None if nothing is set."""
+    conf = configparser.ConfigParser(interpolation=None)
+    conf.read(path)
+    get = conf['ros'].get if conf.has_section('ros') else {}.get
+    setup, user = get('workspace', ''), get('user', '')
+    if not setup:
+        return None
+    if not user:
+        raise ValueError('[ros] has a workspace but no user')
+    if not os.path.isfile(setup):
+        raise ValueError(f'{setup} does not exist')
+    words = shlex.split(get('launch', 'rk1_bringup kit.launch.py'))
+    # "source" must not see the words of ros2 launch as its own.
+    return user, ['bash', '-c', 'setup=$1; shift; launch=("$@"); set --; source "$setup" && exec ros2 launch "${launch[@]}"', 'rk1-ros', setup, *words]
+
+
+def main():
+    try:
+        found = plan(CONFIG)
+        if not found:
+            print(f'no workspace in {CONFIG}, so rk_nav does not start by itself and the clocks get no GNSS time', flush=True)
+            return 0
+        user, command = found
+        who = pwd.getpwnam(user)
+    except (KeyError, ValueError, configparser.Error) as e:
+        print(f'{CONFIG}: {e}', file=sys.stderr)
+        return 1
+    os.initgroups(who.pw_name, who.pw_gid)
+    os.setgid(who.pw_gid)
+    os.setuid(who.pw_uid)
+    os.chdir(who.pw_dir)
+    env = {**os.environ, 'HOME': who.pw_dir, 'USER': who.pw_name, 'LOGNAME': who.pw_name, 'SHELL': '/bin/bash'}
+    os.execvpe(command[0], command, env)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "health.h"
 
-#include <math.h>
 #include <string.h>
+
+#include "rk_chip_temp.h"
 
 uint16_t health_input_mv(uint32_t raw, uint32_t raw_ref, uint32_t ref_cal, float ratio)
 {
@@ -15,11 +16,8 @@ uint16_t health_input_mv(uint32_t raw, uint32_t raw_ref, uint32_t ref_cal, float
 
 int16_t health_chip_temperature(uint32_t raw, uint32_t raw_ref, uint32_t ref_cal, uint32_t cal30, uint32_t cal130)
 {
-    if (raw_ref == 0u || cal130 <= cal30)
-        return HEALTH_UNKNOWN;
-    const float at_3v0 = (float)raw * (float)ref_cal / (float)raw_ref;
-    const float t = 3000.0f + 10000.0f * (at_3v0 - (float)cal30) / (float)(cal130 - cal30);
-    return t < -8000.0f || t > 20000.0f ? HEALTH_UNKNOWN : (int16_t)lrintf(t);
+    const int32_t t = rk_chip_temperature(raw, raw_ref, ref_cal, cal30, cal130);
+    return t == RK_CHIP_TEMP_UNKNOWN ? HEALTH_UNKNOWN : (int16_t)t;
 }
 
 int16_t health_tmp102(const uint8_t reg[2])

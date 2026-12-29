@@ -1,6 +1,6 @@
 # RK-CAM4 rev A: changes against the Antmicro GMSL deserializer
 
-Base: `gmsl-deserializer` 1.0.4 (2025-10-09), copyright 2023 to 2025 Antmicro, Apache License 2.0. Date of the changes: 2026-12-23, items 14 to 17 on 2026-12-25.
+Base: `gmsl-deserializer` 1.0.4 (2025-10-09), copyright 2023 to 2025 Antmicro, Apache License 2.0. Date of the changes: 2026-12-23, items 14 to 18 on 2026-12-25.
 The scripts in `scripts/` make every change from the untouched upstream files. Nobody has built or tested this board.
 
 ## 1. Summary
@@ -13,7 +13,7 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | FAKRA jacks, FFC connector, power connector | | same place, same part, J1 with tin contacts instead of gold |
 | Mounting | Steel spacers soldered to the bottom, 6 mm high | Same holes, no spacers. M3 screws from the top into standoffs |
 | I2C between the module and U7 | 100 ohm in each series position, two mux channels tied together | 0 ohm, one mux channel |
-| Layers and stackup | 4 layers, 1.6 mm, finish "None" | same, finish ENIG |
+| Layers and stackup | 4 layers, 1.6 mm, finish "None", vias open | same, finish ENIG, vias filled and capped |
 | GMSL and CSI-2 copper | | same, checked by `scripts/verify_copper.py` |
 | Camera supply | 12 V from a boost converter or from J1, one shared feed | 12 V from J1, four switched and current-limited feeds |
 | Frame sync | From the carrier over the FFC | From J7 (MFP2, MFP3). The FFC line to MFP0 and MFP1 stays |
@@ -39,13 +39,14 @@ The scripts in `scripts/` make every change from the untouched upstream files. N
 | 15 | Full order codes of the inductors: MSS6132T-223MLC, 1210POC-682MRC, PFL1609-471MEW | L1 to L4, L5 to L8, L9 to L16 | The upstream codes lack tolerance and packing and cannot be ordered |
 | 16 | Capacitors for 105 or 125 °C, same value and size | C1, C17, C18, C61, C62 (06033W106MAT2A). C21, C22, C24, C25 (GRM158C80G226ME01D). C36, C37, C38, C44, C54, C55 (GRM155C80J106ME11D). 29 x 0.1 µF (GRM155R71H104KE14D) | X5R ends at 85 °C. The text of C21, C22, C24 and C25 said X6S, but the code was an X5R part. DESIGN.md section 4 |
 | 17 | Finish ENIG in the board file and the job file | | Upstream has "None" there |
+| 18 | All 376 vias of 0.35 mm marked as filled with resin and capped with copper. The gerber zip holds order notes that ask for it | 32 of them sit in the solder pads of U7 (14), J6 (8), U9 (5), J1 (4) and U4 (1) | Upstream leaves them open. An open hole can draw the solder out of the pad. DESIGN.md section 11 |
 
 ## 3. Layout changes
 
 - Tracks, vias and zones of the removed parts are gone, with 18 track and via ends that led nowhere afterwards.
 - U9 and its parts sit on the left side, where the boost converter was. The script adds 179 tracks and vias.
 - J7 sits on the right edge between H2 and J6.
-- Items 14 to 17 move no copper and no part.
+- Items 14 to 18 move no copper, no hole and no part.
 - No new copper comes closer than 0.5 mm to a GMSL or CSI-2 track. The reference planes under those tracks are the same.
 - The solder paste openings of H1 to H4 on the bottom are removed. Holes, copper and mask are the same.
 - Net classes, their assignments and the design rules are the same as upstream.

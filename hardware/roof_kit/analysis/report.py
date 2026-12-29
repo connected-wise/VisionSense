@@ -1,6 +1,7 @@
 """Build README.md from README.template.md and the result files, so that text and results cannot drift apart.
 
 {{ expression }} in the template is evaluated here. Helpers: n(value, digits) formats a number, the t_ functions return tables.
+Values of the CAD model come from ../mechanical: the JSON files, and M for numbers that stand only in the text of README.md and cooling.md there.
 """
 import json
 import re
@@ -12,11 +13,35 @@ spec = c.load_spec()
 cov, dat, pwr, ti, cal = (json.loads((c.RES / f'{k}.json').read_text()) for k in ('coverage', 'data', 'power', 'timing', 'calibration'))
 cool, strong = (json.loads((c.ROOT / 'mechanical' / 'pod' / f'{k}.json').read_text()) for k in ('cooling', 'strength'))
 E, FAN1 = cool['designs']['E'], cool['cases_E']['one fan stopped, standing']
-RAIL_HZ = strong['modes']['40 x 40 x 3 tube, 760 mm']['wing bars']['first_hz']
-CORNER_N = max(max(v['hook_n'], v['lever_n']) for v in strong['corner_forces'].values() if v['group'] == 'service')
+FAN1_SET = {v: q['module_w'] for v, q in cool['cases']['50']['one main fan stopped, module at 86 and 115 W'].items()}
+RAIL_HZ = [strong['modes'][f"{spec['crossbars'][k]} mm"]['wing bars']['first_hz'] for k in ('spread_min', 'spread_max')]
+HOOK_N, LEVER_N = (max(v[k] for v in strong['corner_forces'].values() if v['group'] == 'service') for k in ('hook_n', 'lever_n'))
+SLIP = {k: strong['rail_clamp'][f'8 bolts at {k}']['slip_safety']['crash'] for k in ('4 Nm', '6 Nm')}
+SHOCK = [min(q['safety'] for k, v in strong['blocks'].items() if w in k for t, r in v.items() if 'fixture shock' in t for q in ([r] if 'safety' in r else r.values())) for w in ('front lug', 'rear toe')]
+
+
+def cad(file, pattern):
+    """Numbers from a text of the CAD folder. Stops when the text no longer has them."""
+    m = re.search(pattern, (c.ROOT / 'mechanical' / file).read_text())
+    if not m:
+        sys.exit(f'report: mechanical/{file} has no text like: {pattern}')
+    return [float(x) for x in m.groups()]
+
+
+M = dict(lidar_beam_mm=cad('README.md', r'lowest beam at -22 degrees \| ([\d.]+) mm above the dome'),
+         body_pct=cad('README.md', r'the pod covers ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+) % of the image'),
+         rail_pct=cad('README.md', r'cameras C0 and C4 \((\d+) to (\d+) % of the image\) and of radar R0 \((\d+) %\)'),
+         sky=cad('README.md', r'hides ([\d.]+) % of the sky above 10 degrees from both GNSS antennas\*\*, up to (\d+) degrees'),
+         pod_kg=cad('README.md', r'\| Pod \| ([\d.]+) kg, plus about ([\d.]+) kg'),
+         ambient=cad('pod/cooling.md', r'T4000 holds full power up to about (\d+) °C\. T5000 at 100 W holds up to about (\d+) °C'))
+GRAD = max(q['floor_c'] - q['lid_mean_c'] for a in cool['cases'].values() for k, v in a.items() if 'both main fans' not in k for q in v.values())      # K
+LIM = spec['power']['switched_outputs']['carrier']['fault_limit_range_a']
+RR = [next(i for i, q in enumerate(cov['azimuth']['pairs']) if q['kind'] == 'radar' and ('R0' in str(q)) == w) for w in (True, False)]
+HID = cov['behind_rails_pct']
+hid = lambda ids: ' to '.join(dict.fromkeys(n(f(HID[d][i] for d in HID for i in ids)) for f in (min, max)))
 near, VAR, CARS = cov['near_field'], ('T4000', 'T5000'), ('Hatchback', 'SUV', 'Van')
 POD, HIGH, FRONT, BODY = 'Pod as specified', 'Crossbars 100 mm higher', 'Van: pod on the front bars', 'Pod and four cameras on the car body'
-EDGE, EDGE2, RAIL, DROP = 'Same sensors at the roof edges', 'Same sensors at the roof edges, with two near-field lidars', 'Rails cut to 840 mm', 'Roof falls 40 mm to its front and rear edge'
+EDGE, EDGE2, RAIL, DROP = 'Same sensors at the roof edges', 'Same sensors at the roof edges, with two near-field lidars', 'Rails end at x 420 mm in front', 'Roof falls 40 mm to its front and rear edge'
 MET, PART, NOT, OPEN = 'met', 'partly', '**not met**', 'open'
 w5, w4 = pwr['budget']['T5000']['worst'], pwr['budget']['T4000']['worst']
 cars, adv = cov['assumptions']['cars'], cov['stopping']['speed_advice']
@@ -129,28 +154,30 @@ def t_outage():
 
 
 def compliance():
-    e, b, lo = spec['envelope'], ti['budget'], spec['loads']
+    e, b, lo, us, fuse = spec['envelope']['limits'], ti['budget'], spec['loads'], spec['time_sync']['budget_us'], spec['power']['battery_fuse_a']
+    hold, ma, tj = spec['time_sync']['pps_holdover'], spec['mass'], [spec['compute'][v]['ttp_max_c'] for v in VAR]
     r5, th = pwr['rails_worst']['T5000'], E['standing in the sun']
     top = spec['sensors']['lidar']['units'][0]['pos'][2] + spec['sensors']['lidar']['units'][0]['body']['height'] - spec['sensors']['lidar']['units'][0]['body']['centre_above_base']
     ho = ti['holdover_s']['crystal on RK-NAV, 0.5 ppm/K']
     rows = [
         ('Height above the crossbar', f"{e['height_above_crossbar']} mm", MET if top <= e['height_above_crossbar'] else NOT, f'lidar top at {n(top, 1)} mm', 'spec.yaml'),
-        ('A camera, a radar and the lidar in every direction', '360°', MET if min(cov['azimuth']['min_count'].values()) >= 1 else NOT, f"overlap of neighbours 28° or more. Not close to the car, section 1", 'coverage.py'),
+        ('A camera, a radar and the lidar in every direction', '360°', MET if min(cov['azimuth']['min_count'].values()) >= 1 else NOT, f"overlap of neighbours {n(min(p['overlap_deg'] for p in cov['azimuth']['pairs']))}° or more. Not close to the car, section 1", 'coverage.py'),
+        ('Mass of the pod', f"{ma['pod_limit_kg']} kg, target", MET if sum(M['pod_kg']) <= ma['pod_limit_kg'] else NOT, f"{n(M['pod_kg'][0], 2)} kg in the CAD, about {n(M['pod_kg'][1], 2)} kg of wires, glue and coats on top", 'mechanical'),
         ('Blind zone near the car', 'no value in the spec', OPEN, f"{n(area('SUV', POD))} m² of road within 5 m of the SUV unseen", 'coverage.py'),
         ('Camera data', '6 x 30 fps', MET, f"{n(dat['camera']['csi_ports']['board A port 1']['load_pct_at_1p5'])} % of a CSI-2 port", 'data.py'),
         ('Radar data link', 'CAN FD', OPEN, 'the maker has to confirm the target list on CAN FD', 'data.py'),
         ('Uplink', '10GBASE-T', PART, f"raw YUV422 of all sensors takes {n(dat['uplink_10g']['raw_yuv422_load_pct'])} %", 'data.py'),
         ('Main bus', f"{r5['Main bus']['limit']} W", MET if r5['Main bus with window heaters']['share_pct'] <= 100 else NOT, f"T5000 {n(r5['Main bus']['value'])} W, {n(r5['Main bus with window heaters']['value'])} W with window heaters", 'power.py'),
         ('Module rail', f"{r5['Module rail, 15.9 V']['limit']} A", MET if r5['Module rail, 15.9 V']['share_pct'] <= 100 else NOT, f"T5000 {n(r5['Module rail, 15.9 V']['value'], 1)} A", 'power.py'),
-        ('Battery fuse', '40 A / 50 A', MET if all(q['below_80pct'] for q in pwr['fuse'].values()) else NOT, f"{n(pwr['fuse']['T4000']['share_of_rating_pct'])} and {n(pwr['fuse']['T5000']['share_of_rating_pct'])} % of the rating at 9.5 V", 'power.py'),
+        ('Battery fuse', ' / '.join(f'{fuse[v]} A' for v in VAR), MET if all(q['below_80pct'] for q in pwr['fuse'].values()) else NOT, f"{n(pwr['fuse']['T4000']['share_of_rating_pct'])} and {n(pwr['fuse']['T5000']['share_of_rating_pct'])} % of the rating at 9.5 V", 'power.py'),
         ('Full power from 9.5 V', 'at the pod', PART, f"the battery needs {n(min(min(q.values()) for q in pwr['battery_v_for_full_power'].values()), 1)} to {n(max(max(q.values()) for q in pwr['battery_v_for_full_power'].values()), 1)} V because of the cable", 'power.py'),
-        ('Lidar, camera and IMU to UTC', '10, 50, 100 µs', MET if all(b[k]['meets'] for k in ('lidar', 'camera', 'imu')) else NOT, f"{n(b['lidar']['sum_us'], 1)}, {n(b['camera']['sum_us'])} and {n(b['imu']['sum_us'])} µs", 'timing.py'),
+        ('Lidar, camera and IMU to UTC', f"{us['lidar_to_utc']}, {us['camera_to_utc']}, {us['imu_to_utc']} µs", MET if all(b[k]['meets'] for k in ('lidar', 'camera', 'imu')) else NOT, f"{n(b['lidar']['sum_us'], 1)}, {n(b['camera']['sum_us'])} and {n(b['imu']['sum_us'])} µs", 'timing.py'),
         ('Radar to UTC', f"{n(b['radar']['limit_us'])} µs", MET if b['radar']['meets'] else NOT, f"sum {n(b['radar']['sum_us'])} µs, root of squares {n(b['radar']['rss_us'])} µs, all estimates", 'timing.py'),
-        ('Hold-over without GNSS', '69 s lidar, 155 s camera', MET, f"{n(ho['lidar'])} and {n(ho['camera'])} s at 0.5 K per minute", 'timing.py'),
-        ('Heading', f"{spec['sensors']['gnss']['heading_rms_deg']}° rms", OPEN, 'scaled from a value for 1 m antenna distance, not measured', 'calibration.py'),
-        ('Module plate at 50 °C in the sun', '75 / 80 °C', MET if min(th[v]['margin_k'] for v in VAR) >= 0 else NOT, f"{n(th['T4000']['ttp_c'])} / {n(th['T5000']['ttp_c'])} °C. The margin of {n(th['T5000']['margin_k'])} K equals the error of the estimate", 'cooling.md'),
-        ('First mode on crossbars', f"{lo['assembly_mode_min_hz']} Hz", MET if RAIL_HZ >= lo['assembly_mode_min_hz'] else NOT, f'{n(RAIL_HZ)} Hz at 760 mm crossbar distance', 'strength.md'),
-        ('Shock 500 m/s²', 'safety 3', NOT, 'rails 1.5 to 2.1 on rigid bars', 'strength.md'),
+        ('Hold-over without GNSS', f"{hold['reaches_lidar_budget_s']} s lidar, {hold['reaches_camera_budget_s']} s camera", MET if ho['lidar'] >= hold['reaches_lidar_budget_s'] - .5 and ho['camera'] >= hold['reaches_camera_budget_s'] - .5 else NOT, f"{n(ho['lidar'])} and {n(ho['camera'])} s at 0.5 K per minute", 'timing.py'),
+        ('Heading', f"{spec['sensors']['gnss']['heading_rms_deg']}° rms", OPEN, f"scaled from a value for 1 m, for open sky. The lidar hides {n(M['sky'][0])} % of the sky from each antenna",  'calibration.py'),
+        ('Module plate at 50 °C in the sun', ' / '.join(map(str, tj)) + ' °C', MET if min(th[v]['margin_k'] for v in VAR) >= 0 else NOT, f"{n(th['T4000']['ttp_c'])} / {n(th['T5000']['ttp_c'])} °C. That leaves {n(th['T4000']['margin_k'], 1)} / {n(th['T5000']['margin_k'], 1)} K, with an error of about 4 K", 'cooling.md'),
+        ('First mode on crossbars', f"{lo['assembly_mode_min_hz']} Hz", MET if min(RAIL_HZ) >= lo['assembly_mode_min_hz'] else NOT, f"{n(RAIL_HZ[0])} to {n(RAIL_HZ[1])} Hz at {spec['crossbars']['spread_min']} to {spec['crossbars']['spread_max']} mm crossbar distance, bar stiffness assumed", 'strength.md'),
+        ('Shock 500 m/s², pod alone on a fixture', f"safety {lo['safety_factor_yield']}", NOT, f"front lugs {n(SHOCK[0], 1)}, rear toes {n(SHOCK[1], 1)}. The levers do not carry it. The fixture must hold the body and is not designed", 'strength.md'),
         ('IP67, storage at -40 and +85 °C, cable faults', 'as in the spec', OPEN, 'needs parts and tests', 'test plan'),
     ]
     return table(['Requirement', 'Value', 'Result', 'Detail', 'Source'], [list(r) for r in rows], ['---'] * 5)

@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "nav.h"
 
+#include "rk_log.h"
+#include "rk_nav_pins.h"
+
 #include <math.h>
 #include <string.h>
 
@@ -10,6 +13,7 @@
 #define EVENT_WAIT_MS 25u   /* the stamp of a trigger edge comes later than its message must go out */
 #define EVENT_NEAR_NS 1000000
 #define PPS_STORM 20u       /* edges in 0.1 s */
+#define ACQUIRE_LIMIT_MS 15000u /* pulses come, but never three in a row that fit */
 #define IMU_STORM 60u
 #define HOST_LIMIT_MS 5000u
 #define CONFIRM_MS 30000u /* a new image must work this long */
@@ -39,6 +43,7 @@ static const fault_rule_t rules[] = {
     {16, RKP_LEVEL_WARN, 20, 100},   /* SPOOFING */
     {17, RKP_LEVEL_WARN, 600, 0},    /* HOST_SILENT, the module needs time to start */
     {18, RKP_LEVEL_WARN, 0, 50},     /* TRIGGER_LATE */
+    {19, RKP_LEVEL_WARN, 0, 100},    /* PPS_NOISE */
     {24, RKP_LEVEL_WARN, 0, 0},      /* CLOCK */
     {25, RKP_LEVEL_WARN, 0, 0},      /* SETTINGS */
     {26, RKP_LEVEL_WARN, 0, 50},     /* EVENT_LOG */
@@ -138,8 +143,16 @@ static void poll_time(nav_t *n)
         const int64_t us = n->time.step_ns / 1000;
         event(n, RKP_EVENT_TIME_STEP, RKP_LEVEL_WARN, us > INT32_MAX ? INT32_MAX : us < INT32_MIN ? INT32_MIN : (int32_t)us);
     }
-    if ((ev & TB_EV_STATE) != 0u)
+    if ((ev & TB_EV_STATE) != 0u) {
         event(n, RKP_EVENT_TIME_STATE, n->line.state == TB_LOCKED ? RKP_LEVEL_INFO : RKP_LEVEL_WARN, n->line.state);
+        if (n->line.state == TB_LOCKED) {
+            char s[64];
+            const size_t len = rk_format(s, sizeof s, "xPPSOffset comes up to %u ms after the PPS", (unsigned)(n->time.block_delay / TB_MS));
+            (void)rk_node_log_sink(&n->node, RK_LOG_INFO, s, len);
+        }
+    }
+    if (n->time.tracking || n->line.state != TB_ACQUIRING)
+        n->acquire_since = n->now;
     if ((ev & TB_EV_SECOND) != 0u)
         send_time_status(n);
 
@@ -443,9 +456,9 @@ static uint32_t find_causes(nav_t *n)
         c |= BIT(GNSS_CONFIG);
     if (status && (g->rx_error & (UINT32_C(1) << 3 | UINT32_C(1) << 4 | UINT32_C(1) << 6 | UINT32_C(1) << 9 | UINT32_C(1) << 10)) != 0u) /* software, watchdog, congestion, load, configuration */
         c |= BIT(GNSS_ERROR);
-    if (run && g->fine_time && (n->time.tracking ? n->time.missed != 0u : n->line.state != TB_ACQUIRING))
+    if (run && g->fine_time && (n->time.tracking ? n->time.missed != 0u : n->line.state != TB_ACQUIRING || n->now - n->acquire_since > ACQUIRE_LIMIT_MS))
         c |= BIT(PPS_MISSING);
-    if (n->time.tracking && n->time.jitter > 17.0f * 17.0f) /* 100 ns, the normal value is 20 ns */
+    if (n->time.crystal_bad || (n->time.tracking && n->time.jitter > 17.0f * 17.0f)) /* 100 ns, the normal value is 20 ns */
         c |= BIT(PPS_JITTER);
     if (n->time.expired)
         c |= BIT(HOLDOVER_EXPIRED);
@@ -472,6 +485,8 @@ static uint32_t find_causes(nav_t *n)
         c |= BIT(HOST_SILENT);
     if (n->late_at != 0u && n->now - n->late_at < 1000u)
         c |= BIT(TRIGGER_LATE);
+    if (n->pps_noise)
+        c |= BIT(PPS_NOISE);
     if (n->events->lost != 0u)
         c |= BIT(EVENT_LOG);
     return c;
@@ -487,7 +502,7 @@ static uint16_t status_bits(const nav_t *n)
     return (uint16_t)((n->rail == RAIL_GOOD ? RKP_NAV_STATUS_RAIL_3V3A_GOOD : 0u) | (n->gnss.state == GNSS_RUN && !n->gnss.failed ? RKP_NAV_STATUS_GNSS_CONFIGURED : 0u) |
                       (imu_running(&n->imu) ? RKP_NAV_STATUS_IMU_RUNNING : 0u) | (n->pulse[NAV_TRIGGER].set.on ? RKP_NAV_STATUS_TRIGGER_ON : 0u) |
                       (n->corrections_at != 0u && n->now - n->corrections_at < 10000u ? RKP_NAV_STATUS_CORRECTIONS_FLOWING : 0u) |
-                      (n->gnss.raw_on ? RKP_NAV_STATUS_RAW_ON : 0u) | (n->node.service ? RKP_NAV_STATUS_SERVICE_MODE : 0u));
+                      (n->gnss.raw_on ? RKP_NAV_STATUS_RAW_ON : 0u) | (rk_node_service(&n->node, UART) ? RKP_NAV_STATUS_SERVICE_MODE : 0u));
 }
 
 static uint16_t u16_of(uint32_t v) { return v > 0xffffu ? 0xffffu : (uint16_t)v; }
@@ -518,7 +533,10 @@ static void poll_health(nav_t *n)
         n->next_fault = n->now + 100u;
         n->pps_edges = 0;
         n->imu_edges = 0;
-        if (n->pps_storm && n->now % 1000u < 100u) /* tries again once per second */
+        n->pps_noise = n->pps_storm;
+        /* Tries again once per second. The interrupt can come between poll_time and here: poll_time must see it first, else it would never
+           switch the capture on again. */
+        if (n->pps_storm && !n->pps_on && n->now % 1000u < 100u)
             n->pps_storm = false;
         n->cause = find_causes(n);
         faults_run(&n->faults, n->cause, fault_changed, n);
@@ -584,7 +602,6 @@ static uint8_t c_command(void *ctx, unsigned link, const rkp_frame_t *f)
 {
     nav_t *n = ctx;
 
-    (void)link;
     switch (f->type) {
     case RKP_ID_RTCM: {
         rkp_rtcm_t m;
@@ -612,7 +629,7 @@ static uint8_t c_command(void *ctx, unsigned link, const rkp_frame_t *f)
     }
     case RKP_ID_GNSS_TEXT: {
         rkp_gnss_text_t m;
-        if (!n->node.service)
+        if (!rk_node_service(&n->node, link))
             return RKP_RESULT_NOT_ALLOWED;
         if (rkp_gnss_text_decode(&m, f->payload, f->len) != RKP_OK || m.text_len == 0u)
             return RKP_RESULT_BAD_VALUE;
@@ -624,7 +641,7 @@ static uint8_t c_command(void *ctx, unsigned link, const rkp_frame_t *f)
         /* Not while a recording runs, and not before the running image is confirmed: the old one would be lost. */
         if (n->boot == NULL || (f->type == RKP_ID_FW_BEGIN && (n->unconfirmed || n->time.hold_step)))
             return RKP_RESULT_NOT_NOW;
-        return update_command(&n->update, f->type, f->payload, f->len, n->now);
+        return update_command(&n->update, f->type, f->payload, f->len, rk_node_service(&n->node, link), n->now);
     case RKP_ID_RESET: {
         rkp_reset_t m;
         if (rkp_reset_decode(&m, f->payload, f->len) != RKP_OK || m.mode < RKP_RESET_MODE_NORMAL || m.mode > RKP_RESET_MODE_FACTORY_PARAMETERS)
@@ -728,7 +745,7 @@ void nav_init(nav_t *n, const nav_hw_t *hw, const nav_start_t *start, rk_params_
     n->input_mv = 12000; /* until the first measurement */
     n->unconfirmed = start->slot == RKP_SLOT_SLOT_TRIAL;
 
-    n->node_config = (rk_node_config_t){.ctx = n, .board = 1, .hw_rev = 1, .fw_major = start->major, .fw_minor = start->minor, .fw_patch = start->patch,
+    n->node_config = (rk_node_config_t){.ctx = n, .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .fw_major = start->major, .fw_minor = start->minor, .fw_patch = start->patch,
                                         .build_id = start->build_id, .uart_send = c_send, .now_ns = c_now, .command = c_command, .get = c_get,
                                         .heartbeat = c_heartbeat, .service_allowed = c_service, .param_changed = c_param};
     n->gnss_hw = (gnss_hw_t){.ctx = n, .send = g_send, .baud = g_baud, .reset = g_reset, .pps = g_pps, .event = g_event, .pvt = g_pvt, .heading = g_heading, .text = g_text};

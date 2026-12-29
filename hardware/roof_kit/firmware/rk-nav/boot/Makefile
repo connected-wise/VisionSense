@@ -11,6 +11,7 @@ INC     := -I. -I../src
 APP_SRCS := main.c boot_flash.c boot.c ed25519.c ../src/bootlog.c ../src/update.c ../src/sha256.c
 DEVELOPMENT_KEY := 19cb66accad078fdd3acb94ad493e7e665f07035bd328049e74d9af4974eba85
 PUBKEY  ?= $(DEVELOPMENT_KEY)
+override PUBKEY := $(shell echo '$(PUBKEY)' | tr A-F a-f)
 RELEASE ?= 0
 ifeq ($(RELEASE),1)
 ifeq ($(PUBKEY),$(DEVELOPMENT_KEY))

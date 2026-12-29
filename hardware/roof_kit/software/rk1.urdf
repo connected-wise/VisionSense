@@ -115,12 +115,12 @@
     <child link="camera_right_cross_optical"/>
     <origin xyz="0 0 0" rpy="-1.57079633 0 -1.57079633"/>
   </joint>
-  <!-- C4: position [-205, 100, 120] mm, roll 0, elevation -4, yaw 180 deg -->
+  <!-- C4: position [-205, 97.5, 120] mm, roll 0, elevation -4, yaw 180 deg -->
   <link name="camera_rear_wide_link"/>
   <joint name="camera_rear_wide_joint" type="fixed">
     <parent link="rk1_kit_link"/>
     <child link="camera_rear_wide_link"/>
-    <origin xyz="-0.205 0.1 0.12" rpy="0 0.0698131701 3.14159265"/>
+    <origin xyz="-0.205 0.0975 0.12" rpy="0 0.0698131701 3.14159265"/>
   </joint>
   <link name="camera_rear_wide_optical"/>
   <joint name="camera_rear_wide_optical_joint" type="fixed">
@@ -128,12 +128,12 @@
     <child link="camera_rear_wide_optical"/>
     <origin xyz="0 0 0" rpy="-1.57079633 0 -1.57079633"/>
   </joint>
-  <!-- C5: position [-205, -100, 120] mm, roll 0, elevation 0, yaw 180 deg -->
+  <!-- C5: position [-205, -97.5, 120] mm, roll 0, elevation 0, yaw 180 deg -->
   <link name="camera_rear_tele_link"/>
   <joint name="camera_rear_tele_joint" type="fixed">
     <parent link="rk1_kit_link"/>
     <child link="camera_rear_tele_link"/>
-    <origin xyz="-0.205 -0.1 0.12" rpy="0 0 3.14159265"/>
+    <origin xyz="-0.205 -0.0975 0.12" rpy="0 0 3.14159265"/>
   </joint>
   <link name="camera_rear_tele_optical"/>
   <joint name="camera_rear_tele_optical_joint" type="fixed">

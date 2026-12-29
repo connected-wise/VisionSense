@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Ask a board for its stored events. They arrive on the event topic with replay = true.
+uint32 first
+uint16 count        # 0 is all
+---
+bool success
+string message

@@ -12,6 +12,7 @@
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/of.h>
+#include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
 #include <linux/sysfs.h>
 #include <linux/wait.h>
@@ -134,6 +135,7 @@ static const struct rk_gmsl_io rk_io = {
 
 static void rk_poc_poll(struct rk_gmsl *g)
 {
+	struct regmap *map;
 	int i, v;
 
 	if (!g->poc_chip || time_before(jiffies, g->poc_next))
@@ -141,13 +143,16 @@ static void rk_poc_poll(struct rk_gmsl *g)
 	g->poc_next = jiffies + POC_PERIOD;
 	g->poc_fresh = false;
 
-	/* The regulator driver keeps no copy of this register, so the bit stays. */
-	v = i2c_smbus_read_byte_data(g->poc_chip, POC_CONFIG);
-	if (v < 0)
-		return;
-	if (!(v & POC_CONVERT) &&
-	    i2c_smbus_write_byte_data(g->poc_chip, POC_CONFIG,
-				      (v & 0x0f) | POC_CONVERT))
+	/*
+	 * This register also has the switches of the four outputs. The
+	 * regulator core turns unused outputs off on its own, without our
+	 * lock. The regmap of the regulator driver has the lock that both
+	 * writers share. It writes only if the bit is not set, which is the
+	 * case after the chip has lost its supply.
+	 */
+	map = dev_get_regmap(&g->poc_chip->dev, NULL);
+	if (!map || regmap_update_bits(map, POC_CONFIG, POC_CONVERT,
+				       POC_CONVERT))
 		return;
 	for (i = 0; i < 3; i++) {
 		v = i2c_smbus_read_byte_data(g->poc_chip, POC_STAT + i);
@@ -168,10 +173,11 @@ static void rk_poc_poll(struct rk_gmsl *g)
 static void rk_work(struct work_struct *work)
 {
 	struct rk_gmsl *g = container_of(work, struct rk_gmsl, work.work);
-	bool ready = g->core.ready;
 	unsigned int next;
+	bool ready;
 
 	mutex_lock(&g->lock);
+	ready = g->core.ready;
 	next = rk_gmsl_poll(&g->core, jiffies_to_msecs(jiffies));
 	rk_poc_poll(g);
 	if (ready != g->core.ready)

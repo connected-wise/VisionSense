@@ -68,12 +68,11 @@ static uint8_t command(void *ctx, unsigned link, const rkp_frame_t *f)
     rkp_reset_t m;
 
     (void)ctx;
-    (void)link;
     if (f->type == RKP_ID_HOST_STATE)
         return RK_NO_ACK;
     last_command = rk_millis();
     if (f->type != RKP_ID_RESET)
-        return update_command(&update, f->type, f->payload, f->len, rk_millis());
+        return update_command(&update, f->type, f->payload, f->len, rk_node_service(&node, link), rk_millis());
     if (rkp_reset_decode(&m, f->payload, f->len) != RKP_OK || m.mode != RKP_RESET_MODE_NORMAL)
         return RKP_RESULT_BAD_VALUE;
     reset_at = rk_millis() + 100u; /* the ACK goes out first */
@@ -107,11 +106,11 @@ static bool service_allowed(void *ctx, unsigned link)
 {
     (void)ctx;
     (void)link;
-    return false;
+    return true; /* its only use here is an image with a lower version */
 }
 
 static const rk_node_config_t config = {
-    .board = RK_BOARD_ID, .hw_rev = 1, .fw_major = RK_VERSION_MAJOR, .fw_minor = RK_VERSION_MINOR, .fw_patch = RK_VERSION_PATCH, .build_id = RK_BUILD_ID,
+    .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .fw_major = RK_VERSION_MAJOR, .fw_minor = RK_VERSION_MINOR, .fw_patch = RK_VERSION_PATCH, .build_id = RK_BUILD_ID,
     .uart_send = uart_send, .now_ns = now_ns, .command = command, .get = get, .heartbeat = heartbeat, .service_allowed = service_allowed};
 
 __NO_RETURN static void recovery(bool asked)

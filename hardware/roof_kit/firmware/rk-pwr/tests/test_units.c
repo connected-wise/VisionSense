@@ -74,7 +74,7 @@ static void test_keep(void)
 /* ------------------------------------------------------------------ measurements */
 static void test_meas(void)
 {
-    const meas_factory_t f = {.vref = 1655, .temp30 = 1036, .temp110 = 1378};
+    const meas_factory_t f = {.vref = 1655, .temp30 = 1036, .temp130 = 1378};
     meas_raw_t r = {.vref = 1505};
     meas_t m;
 
@@ -122,6 +122,9 @@ static void test_meas(void)
     r.temp = (uint16_t)(1036.0 * 3000.0 / 3300.0);
     meas_update(&m, &r, 0, true);
     CHECK(abs(m.t_chip - 3000) < 60);
+    r.temp = (uint16_t)((1036.0 + 342.0 * 55.0 / 100.0) * 3000.0 / 3300.0); /* the second factory value belongs to 130 C */
+    meas_update(&m, &r, 0, true);
+    CHECK(abs(m.t_chip - 8500) < 60);
     const meas_factory_t none = {.vref = 1655};
     meas_init(&m, &none);
     meas_update(&m, &r, 0, true);

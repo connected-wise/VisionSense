@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* What the board asks of the module because of heat and fans: PWR_LIMIT, the reaction to its own thermistors and the orderly stop when
-   both fans stand still. Temperatures in 0.01 C, power in 0.1 W, speed in cm/s. Sources: mechanical/pod/cooling.md and AGENT_NOTES.md. */
+   both fans stand still. Temperatures in 0.01 C, power in 0.1 W, speed in cm/s. Source: mechanical/pod/cooling.md. */
 #ifndef LIMITS_H
 #define LIMITS_H
 #include "fans.h"
 
 #define POWER_NONE 0xffffu
 #define POWER_T4000 900u
-#define POWER_T5000 1000u       /* 100 W until the temperature of U11 on RK-CAR is measured. The cooling holds 130 W on paper */
+#define POWER_T5000 1000u       /* 100 W until the four tests in docs/system-design.md, section 13, have passed. The cooling holds 130 W on paper */
 #define POWER_NO_FANS 300u      /* both fans stopped */
 #define POWER_COLD 900u         /* fans kept off because of cold */
 #define SPEED_STANDING 100u     /* below 1 m/s the vehicle stands. Proposed */

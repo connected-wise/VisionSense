@@ -4,20 +4,25 @@ Component values are calculated in calc.py (same folder) and explained in DESIGN
 Pin tables come from the KiCad and Antmicro library symbols; no local symbols are used.
 Placement follows the current: battery on the right edge, surge stopper, input filter, two buck-boost
 phases in the middle, 23.5 V bus column, output switches and connectors on the left.
+Revision B keeps every part of revision A in its place: positions.json holds the places that the automatic
+placement of revision A had found. New parts have a fixed place and a fixed reference.
 """
+import json
+import os
+
 from kigen import Board
 from kigen.fpgeom import xform as xf
 
 TI, ADI, ST, MOLEX = 'Texas Instruments', 'Analog Devices', 'STMicroelectronics', 'Molex'
 SOD123F, SMA, SMC = 'Diode_SMD:D_SOD-123F', 'Diode_SMD:D_SMA', 'Diode_SMD:D_SMC'
 D2PAK = 'Package_TO_SOT_SMD:TO-263-3_TabPin2'
-NANO1, NANO2, NANO5 = ('Connector_Molex:Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal',
+NANO1, NANO2, NANO6 = ('Connector_Molex:Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal',
                        'Connector_Molex:Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal',
-                       'Connector_Molex:Molex_Nano-Fit_105314-xx10_2x05_P2.50mm_Horizontal')
+                       'Connector_Molex:Molex_Nano-Fit_105314-xx12_2x06_P2.50mm_Horizontal')
 
 
 def build():
-    b = Board('rk-pwr', 'RK-PWR vehicle power and supervisor', (160, 90), rev='A', layers=4,
+    b = Board('rk-pwr', 'RK-PWR vehicle power and supervisor', (160, 90), rev='B', date='2026-12-25', layers=4,
               stackup='4L-2oz',
               desc='Battery to 23.5 V 300 W, 12 V 5 A, 5 V standby, supervisor',
               notes=['Calculations: calc.py and DESIGN.md. Simulations: sim/.',
@@ -46,9 +51,9 @@ def build():
         """Kelvin tap: a bare-copper net tie that touches the shunt pad, so sense lines cannot join the pour elsewhere."""
         b.part('NT', 'Device:NetTie_2', 'Kelvin tap', 'NetTie:NetTie-2_SMD_Pad0.5mm', {'1': net, '2': kelvin}, at=at, rot=rot, silk=False)
 
-    def led(net, r, colour='green', k='LED_K', near=None):
+    def led(net, r, colour='green', k='LED_K', near=None, grade=''):
         n = 'LED_' + net.strip('+').replace('.', '')
-        b.R(r, net, n, near=near)
+        b.R(r, net, n, near=near, grade=grade)
         b.part('D', 'Device:LED', colour, 'LED_SMD:LED_0603_1608Metric', {'K': k, 'A': n}, near=near,
                mpn='LTST-C191KGKT' if colour == 'green' else 'LTST-C191KRKT', mfr='Lite-On')
 
@@ -113,6 +118,8 @@ def build():
     b.part('L1', 'Device:L', '0.45u 40A', 'Inductor_SMD:L_Coilcraft_XAL1010-XXX', {'1': 'VPROT', '2': 'VIN_PWR'},
            at=(95.8, 50), rot=180, mpn='XAL1010-451MED', mfr='Coilcraft')
     b.TP('VIN_PWR', near=(88, 50))
+    # 40 V stand-off: the surge stopper lets 37.7 V through. Catches the energy that a restart may pump back from the 23.5 V bus
+    tvs('D113', 'VIN_PWR', 'SMCJ40A', SMC, 'SMCJ40A', at=(92.25, 6.0), rot=180)
 
     b.block('Analogue grounds of the two converter controllers, one tie each')
     for s_, u in (('A', 'U3'), ('B', 'U4')):
@@ -169,7 +176,7 @@ def build():
         b.C('4.7u 16V X7R', f'VCC_{s}', size='0805', at=(x0 + 0.9, yu + 5.42), rot=270)    # VCC pad under the pin, HDRV and LDRV pass beside it
         b.C('1u 50V X7R', '+12V', size='0603', at=(x0 + 2.635, yu + 6.7), rot=270)
         b.R('10', 'VIN_PWR', f'VINF_{s}', size='0603', near=(u, 'VIN'))
-        b.C('1u 100V X7R', f'VINF_{s}', size='0805', at=(x0 + 5.3, yu - 5.4), rot=90)
+        b.C('1u 100V X7S', f'VINF_{s}', size='0805', at=(x0 + 5.3, yu - 5.4), rot=90)
         b.R('10', 'VIN_PWR', f'VISNS_{s}', near=(u, 'VISNS'))
         b.C('100n 100V X7R', f'VISNS_{s}', ag, size='0603', near=(u, 'VISNS'))
         b.R('200k 1%', f'MODE_{s}', ag, near=(u, 'MODE'))      # CCM without hiccup: the 1 ms module peak may sit in current limit for more than 128 cycles
@@ -243,6 +250,9 @@ def build():
            {'+': 'VREF_OV', '-': 'FE_DV', 'V+': '+3V3S', 'V-': 'GND', '4': 'EN_UVLO'}, near=(103, 61.5), mpn='LMV331IDBVR', mfr=TI)
     b.C('100n 16V X7R', '+3V3S', near=('U36', '5'))
     b.C('1n 50V X7R', 'FE_DV', near=('U36', '3'))
+    # EN_UVLO would reach 5.6 V while VIN_PWR sits at the 37.7 V clamp; the open outputs of U36 stand 5.5 V. Low leakage type:
+    # it is reverse biased at the 1.22 V threshold and must not move it (calc.py)
+    diode('D114', 'EN_UVLO', '+3V3S', 'BAS416', 'Diode_SMD:D_SOD-323', 'BAS416,115', 'Nexperia', sym='Device:D', at=(107.3, 65.0), rot=270)
 
     # ============================================================================================== standby
     b.sheet('Standby supply', '5 V 1 A always on. Fed from VPROT, or from the battery through a 200 V follower while VPROT is down.')
@@ -283,7 +293,7 @@ def build():
     # 1M and 2.2 uF keep +3V3S up after EN_HOLD has stopped the converters, for any pair of Q13 and Q17 thresholds (calc.py)
     b.R('1M', '+3V3', '3V3S_G', near=('Q16', 'G'))
     b.R('1k', '3V3S_G', '3V3S_ON', near=('Q16', 'G'))
-    b.C('2.2u 10V X5R', '+3V3', '3V3S_G', near=('Q16', 'G'))
+    b.C('2.2u 10V X7S', '+3V3', '3V3S_G', near=('Q16', 'G'))
     nfet('Q17', 'EN_HOLD', '3V3S_ON', near=('Q16', 'G'))
     b.C('4.7u 10V X7R', '+3V3S', size='0603', near=('Q16', 'D'))
     b.TP('+3V3S', near=('Q16', 'D'))
@@ -376,14 +386,16 @@ def build():
     for i, (x, xj) in enumerate(((11.7, 12.9), (19.0, 20.2), (26.3, 27.5))):
         opt = i > 0                                     # the pod has one lidar; fit both blocks for lidar B and C
         b.block(f'Lidar {"ABC"[i]}' + (', option, not fitted' if opt else ''))
-        nano1(f'J{5+i}', f'+V_LIDAR{i}', (xj, 78.9), 270, f'LIDAR {"ABC"[i]}', 'Nano-Fit 1x2 right angle', opt)
+        # same pin order as the fan connectors: a plug in the wrong place finds ground on ground and +23.5 V on +23.5 V
+        b.part(f'J{5+i}', 'Connector_Generic:Conn_02x02_Top_Bottom', f'LIDAR {"ABC"[i]}', NANO2, {'1': 'GND', '2': f'+V_LIDAR{i}'}, nc=['3', '4'],
+               at=(xj, 76.4), rot=270, mpn='105314-1104', mfr=MOLEX, desc='Nano-Fit 2x2 right angle, black', dnp=opt)
         efuse(f'U{16+i}', f'LID{i}', f'+V_LIDAR{i}', '5.62k 1%', '15k 1%', 'UV_SENS', (x, 70), 270, (xj, 76), dnp=opt, cin=dict(at=(x + 3.6, 66.9), rot=270))
 
     b.sheet('Radar outputs', '5 channels, 23.5 V, 1.09 A limit.')
     b.block('Radar connector')
-    b.part('J8', 'Connector_Generic:Conn_02x05_Top_Bottom', 'RADAR 0..4', NANO5,
-           {**{str(i + 1): f'+V_RADAR{i}' for i in range(5)}, ('6', '7', '8', '9', '10'): 'GND'}, at=(14.2, 63.2), rot=180,
-           mpn='105314-1110', mfr=MOLEX, desc='Nano-Fit 2x5 right angle')
+    b.part('J8', 'Connector_Generic:Conn_02x06_Top_Bottom', 'RADAR 0..4', NANO6,
+           {**{str(i + 1): f'+V_RADAR{i}' for i in range(5)}, tuple(str(i) for i in range(6, 13)): 'GND'}, at=(14.2, 63.2), rot=180,
+           mpn='105314-1112', mfr=MOLEX, desc='Nano-Fit 2x6 right angle, black')
     pos = [(22.6, 62.4), (22.6, 55.6), (22.6, 48.8), (33.4, 62.4), (33.4, 55.6)]
     for i, at in enumerate(pos):
         b.block(f'Radar {i}')
@@ -506,7 +518,7 @@ def build():
     nfet('Q23', '3V3S_LED', 'LED_K', near=(106, 14))
     b.R('1k', '+3V3S', '3V3S_LED', near=('Q23', 'G'))
     for net, r in (('VPROT', '10k'), ('+23V5', '15k'), ('+12V', '6.8k'), ('+5VSB', '2.2k'), ('+3V3', '1k')):
-        led(net, r, near=(106, 12))
+        led(net, r, near=(106, 12), grade='power' if net == 'VPROT' else '')     # R153 takes 58 mW at the 26 V jump start
     for net, col in (('LED_RUN', 'green'), ('LED_ERR', 'red')):
         b.R('1k', '+3V3S', net + '_A', near=(106, 17))
         b.part('D', 'Device:LED', col + ' ' + net[4:], 'LED_SMD:LED_0603_1608Metric', {'A': net + '_A', 'K': net}, near=(106, 17),
@@ -520,11 +532,11 @@ def build():
         at=(149.8, 13.2), rot=270, mpn='43045-0800', mfr=MOLEX, desc='Micro-Fit 3.0 2x4 right angle')
     tvs('D108', 'VSTBY', 'SMF18A', SOD123F, 'SMF18A', near=('J11', '1'), side='bottom')
     b.block('Power enable and ignition sense')
-    b.R('33k 1% HV', 'PWR_EN_J', 'PWR_EN', size='1206', near=('J11', '7'), side='bottom')
+    b.R('15k 1% HV', 'PWR_EN_J', 'PWR_EN', size='1206', near=('J11', '7'), side='bottom')
     b.R('1M 1%', 'PWR_EN', 'GND', near=('J11', '7'), side='bottom')
     b.part('JP4', 'Jumper:SolderJumper_2_Bridged', 'AUTO START', 'Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm',
            {'1': '+3V3', '2': 'PWR_AUTO'}, at=(150.2, 30.9), rot=180)
-    b.R('100k 1%', 'PWR_AUTO', 'PWR_EN', near=('JP4', '2'))     # open pin 7 reads 3.0 V (run), pin 7 to ground reads 0.8 V (off)
+    b.R('47k 1%', 'PWR_AUTO', 'PWR_EN', near=('JP4', '2'))      # open pin 7 reads 3.15 V (run), pin 7 to ground reads 0.79 V (off)
     b.C('100n 16V X7R', 'PWR_EN', near=('J11', '7'), side='bottom')
     b.part('D', 'Diode:BZT52Bxx', 'BZT52B5V1', pins={'K': 'PWR_EN', 'A': 'GND'}, mpn='BZT52B5V1', mfr='Diotec', near=('J11', '7'), side='bottom')
     b.R('150k 1% HV', 'IGN_J', 'IGN_M', size='1206', near=('J11', '8'), side='bottom')
@@ -591,8 +603,18 @@ def build():
     b.TP('+23V5', near=(43, 50))
     for _ in range(3):
         b.TP('GND', near=[(43, 53), (108, 46), (118, 9)][_])
+    b.part('C301', 'Device:C_Polarized', '470u 35V hybrid', 'Capacitor_SMD:CP_Elec_10x12.6', {'1': '+23V5', '2': 'GND'}, at=(59.95, 5.9),
+           mpn='EEHZU1V471UP', mfr='Panasonic', dnp=True)      # option: more storage on the 23.5 V bus, fitted only if a measurement asks for it
 
     layout(b)
+    places = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'positions.json')))
+    # the second pin row of J5, J6 and J7 needs the room of these seven parts on the bottom side
+    places.update(C105=(14.9, 75.75, 90, 'bottom'), D9=(15.3, 79.75, 90, 'bottom'), C108=(19.3, 74.85, 180, 'bottom'), C109=(19.7, 72.85, 0, 'bottom'),
+                  R89=(25.1, 74.4, 90, 'bottom'), Q21=(33.2, 81.8, 0, 'bottom'), R112=(32.8, 84.0, 0, 'bottom'))
+    for p in b.parts:                                        # after layout(): its via arrays look at the hand-placed parts only
+        if p.at is None:
+            x, y, p.rot, p.side = places[p.ref]
+            p.at = (x, y)
     return b
 
 
@@ -656,9 +678,11 @@ def layout(b):
     vias('VSRC', 122.6, 46.25, 126.6, 46.25, 1.0)            # both sides of the Q3 source pin
     vias('VSRC', 122.6, 48.73, 126.6, 48.73, 1.0)
     vias('VSRC', 129.4, 59.95, 133.6, 59.95, 1.05)
-    sns = [(107.8, 44.6), (120.2, 44.6), (120.2, 55.4), (107.8, 55.4)]
-    pour('VSNS_FE', F, sns)
-    pour('VPROT', F, [(98.5, 43.4), (103.2, 43.4), (103.2, 45.0), (104.0, 45.0), (104.0, 55.8), (112.0, 55.8), (112.0, 58.5), (98.5, 58.5)])
+    # both pours keep clear of the Kelvin taps. A short track takes each tap from the inner corner of the shunt pad, where no load current flows
+    pour('VSNS_FE', F, [(108.85, 44.6), (120.2, 44.6), (120.2, 55.4), (107.8, 55.4), (107.8, 48.1), (108.85, 48.1)])
+    pour('VPROT', F, [(98.5, 43.4), (102.95, 43.4), (102.95, 48.1), (104.0, 48.1), (104.0, 55.8), (112.0, 55.8), (112.0, 58.5), (98.5, 58.5)])
+    b.track('VSNS_FE', [(108.4, 47.4), (108.4, 48.6)], 0.25, F)
+    b.track('VPROT', [(103.4, 47.4), (103.4, 48.6)], 0.25, F)
 
     # ---- the two phases ----------------------------------------------------------------------------------------------
     for s, dy in (('A', 0.0), ('B', 44.0)):
@@ -697,12 +721,24 @@ def layout(b):
     for lay in (F, 'In1.Cu', I2, B):
         pour('GND', lay, [(147.6, 54.6), (159.4, 54.6), (159.4, 71.5), (147.6, 71.5)], 1)
     vias('GND', 148.4, 68.4, 158.6, 70.6, 1.1)
-    pour('VIN_PWR', I2, [(84.6, 14.0), (109.4, 14.0), (109.4, 77.0), (84.6, 77.0)])
+    # the part above y = 14 leads to the transient diode D113
+    pour('VIN_PWR', I2, [(84.6, 14.0), (97.5, 14.0), (97.5, 8.0), (94.2, 8.0), (94.2, 3.5), (98.9, 3.5), (98.9, 8.0), (100.7, 8.0), (100.7, 14.0),
+                         (109.4, 14.0), (109.4, 77.0), (84.6, 77.0)])
+    pour('VIN_PWR', F, [(93.7, 3.5), (98.6, 3.5), (98.6, 7.6), (93.7, 7.6)], 5)
+    vias('VIN_PWR', 94.6, 3.95, 97.6, 3.95, 1.0)
+    for y in (4.95, 5.95, 6.95):
+        b.via('VIN_PWR', 98.05, y, 0.6, 0.3)
+    pour('GND', F, [(86.9, 4.4), (91.9, 4.4), (91.9, 7.6), (86.9, 7.6)], 5)
+    vias('GND', 91.1, 4.9, 91.1, 7.1, 1.1)
     pour('VIN_PWR', F, [(85.9, 42.8), (90.4, 42.8), (90.4, 45.0), (93.0, 45.0), (93.0, 55.0), (85.9, 55.0)])
     vias('VIN_PWR', 86.5, 43.4, 89.8, 54.4, 1.1)
 
     # ---- 23.5 V bus and carrier output ----------------------------------------------------------------------------------
-    pour('+23V5', I2, [(1.0, 9.0), (67.6, 9.0), (67.6, 80.0), (1.0, 80.0)], 2)
+    pour('+23V5', I2, [(1.0, 9.0), (53.2, 9.0), (53.2, 4.8), (58.6, 4.8), (58.6, 9.0), (67.6, 9.0), (67.6, 80.0), (1.0, 80.0)], 2)    # the tab leads to C301
+    pour('+23V5', F, [(53.3, 4.7), (58.5, 4.7), (58.5, 8.2), (53.3, 8.2)], 5)
+    vias('+23V5', 53.8, 7.6, 58.0, 7.6, 1.05)
+    pour('GND', F, [(59.9, 4.7), (66.7, 4.7), (66.7, 7.1), (59.9, 7.1)], 5)
+    vias('GND', 60.5, 5.35, 61.5, 6.45, 1.0)
     pour('+23V5', F, [(38.6, 32.0), (44.2, 32.0), (44.2, 37.2), (38.6, 37.2)])
     vias('+23V5', 39.2, 34.8, 43.6, 36.6, 0.88)
     pour('VCAR_S', F, [(28.3, 23.4), (43.9, 23.4), (43.9, 29.0), (38.1, 29.0), (38.1, 34.6), (28.3, 34.6)])
@@ -752,24 +788,29 @@ def layout(b):
         b.keepout([(xj - 0.8, 12.5), (xj + 0.8, 12.5), (xj + 0.8, 13.5), (x + 1.4, 14.1), (x - 0.1, 14.1), (x - 0.1, 13.4)], F, vias=False, pour=False)
     pour('+3V3', I2, [(110.6, 1.2), (145.0, 1.2), (145.0, 37.0), (110.6, 37.0)], 2)
     b.stitching('GND', 5.0, 0.5, 0.25)
+    for x in (11.2, 16.2, 21.2, 31.2, 41.2, 106.2):          # the grid leaves out the frame of the pours with a tab, so these stand here
+        b.via('GND', x, 6.2, 0.5, 0.25)
+    # Second via beside the one of +V_RADAR1 at U20. Only a 0.5/0.25 via fits between D15 and D14. The session file cannot hold it, because the
+    # import gives every via of this net class a 0.35 mm drill.
+    b.via('+V_RADAR1', 18.4, 57.7, 0.5, 0.25)
     b.no_parts([(48, 0), (112, 0), (112, 90), (48, 90)], 'bottom')      # contact area of the thermal gap pad
 
     # ---- silkscreen ----------------------------------------------------------------------------------------------------------
     T = b.text
     BS = 'B.SilkS'
-    T('RK-PWR REV A', 51.4, 50.2, 1.1, bold=True)
+    T('RK-PWR REV B', 51.4, 50.2, 1.1, bold=True)
     for s_, x, y, size, rot in (('CAM A', 11.6, 13.3, 0.8, 0), ('CAM B', 19.2, 13.3, 0.8, 0), ('CARRIER 23.5V', 40.9, 8.0, 0.9, 90),
-                                ('LIDAR A', 11.7, 75.3, 0.8, 0), ('LIDAR B', 19.0, 75.3, 0.8, 0), ('LIDAR C', 26.3, 75.3, 0.8, 0),
-                                ('FAN 1', 33.6, 74.6, 0.8, 0), ('FAN 2', 40.9, 74.6, 0.8, 0), ('RADAR 0-4', 5.4, 50.3, 0.9, 0),
+                                ('LIDAR A', 11.7, 74.6, 0.8, 0), ('LIDAR B', 19.0, 74.6, 0.8, 0), ('LIDAR C', 26.3, 74.6, 0.8, 0),
+                                ('FAN 1', 33.6, 74.6, 0.8, 0), ('FAN 2', 40.9, 74.6, 0.8, 0), ('RADAR 0-4', 5.4, 47.85, 0.9, 0),
                                 ('BAT +  9-16V', 151.4, 37.4, 1.0, 0), ('GND -', 152.8, 72.6, 1.2, 0), ('CABIN', 154.0, 8.3, 0.8, 0), ('LOOP LINK', 155.4, 28.2, 0.7, 0), ('AUTO START', 155.6, 30.9, 0.7, 0),
                                 ('FORCE ON', 114.4, 32.0, 0.7, 90),
                                 ('MOTION OK', 136.3, 6.0, 0.8, 90), ('RK-NET', 126.2, 3.6, 0.8, 90), ('SWD', 120.9, 12.1, 0.8, 0)):
         T(s_, x, y, size, rot=rot)
-    T('VisionSense RK-PWR  REV A', 76, 39, 2.0, BS, bold=True)
+    T('VisionSense RK-PWR  REV B', 76, 39, 2.0, BS, bold=True)
     T('Vehicle power, protection and supervisor', 76, 43.2, 1.2, BS)
     T('Battery side sees 101 V during a load dump', 68, 46.0, 1.0, BS)
     for s_, x, y in (('J1 BAT IN +', 152.0, 37.0), ('J101 GND', 152.0, 72.4), ('J2 1-3 +23V5 4-6 GND', 35.0, 10.6),
-                     ('J11 CABIN 1 VSTBY 2 GND', 146.5, 34.2), ('J8 RADAR 1-5 +V 6-10 GND', 12.6, 42.4)):
+                     ('J11 CABIN 1 VSTBY 2 GND', 146.5, 34.2), ('J8 RADAR 1-5 +V 6-12 GND', 12.6, 42.4)):
         T(s_, x, y, 0.8, BS)
     for i, s_ in enumerate(('JP1 FORCE ON, BENCH ONLY', 'JP2 CAN TERMINATION', 'JP3 STOP LOOP CUTS SENSORS',
                             'JP4 AUTO START, CLOSED AS BUILT', 'JP5 LOOP LINK, IF NO STOP SWITCH')):

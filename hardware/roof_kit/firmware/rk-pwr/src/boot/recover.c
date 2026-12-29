@@ -14,14 +14,13 @@ static uint8_t command(void *ctx, unsigned link, const rkp_frame_t *f)
     recover_t *r = ctx;
     const uint32_t now = hw_millis();
 
-    (void)link;
     switch (f->type) {
     case RKP_ID_HOST_STATE:
         return RK_NO_ACK;
     case RKP_ID_FW_BEGIN: {
         rkp_fw_begin_t m;
         r->last = now;
-        return rkp_fw_begin_decode(&m, f->payload, f->len) == RKP_OK ? update_begin(&r->update, &m, now) : RKP_RESULT_BAD_VALUE;
+        return rkp_fw_begin_decode(&m, f->payload, f->len) == RKP_OK ? update_begin(&r->update, &m, rk_node_service(&r->node, link), now) : RKP_RESULT_BAD_VALUE;
     }
     case RKP_ID_FW_DATA: {
         rkp_fw_data_t m;
@@ -112,7 +111,7 @@ void recover_init(recover_t *r, const recover_start_t *s, const keep_t *k)
     rk_store_init(&r->store, s->flash, BOOT_RECORD_A, BOOT_RECORD_B);
     (void)rk_params_init(&r->params, none, no_value, 0, &r->store);
     rk_evlog_init(&r->log, s->flash, s->log_base, s->log_pages);
-    r->config = (rk_node_config_t){.ctx = r, .board = RK_BOARD_ID, .hw_rev = 65, .has_can = true, .fw_major = s->fw_major, .fw_minor = s->fw_minor, .fw_patch = s->fw_patch,
+    r->config = (rk_node_config_t){.ctx = r, .board = RK_BOARD_ID, .hw_rev = RK_HW_REV, .has_can = true, .fw_major = s->fw_major, .fw_minor = s->fw_minor, .fw_patch = s->fw_patch,
                                    .build_id = s->build_id, .uart_send = uart_send, .can_send = can_send, .can_free = can_free, .now_ns = now_ns, .command = command, .get = get,
                                    .heartbeat = heartbeat, .service_allowed = service_allowed};
     rk_node_init(&r->node, &r->config, &r->params, &r->log, s->reset_cause, RKP_SLOT_NO_LOADER, s->uid, now);

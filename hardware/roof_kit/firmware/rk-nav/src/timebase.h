@@ -13,17 +13,19 @@
 #define TB_HZ 170000000u
 #define TB_MS (TB_HZ / 1000u)
 #define TB_US (TB_HZ / 1000000u)
-#define TB_GATE_PPM 50u          /* DESIGN.md 12.2: a PPS further away than this from the last one is wrong */
+#define TB_GATE_PPM 50u          /* DESIGN.md 12.2: a PPS further away than this from the last one is wrong. Also the limit for the crystal */
 #define TB_SLEW 1700.0f          /* ticks per second, 10 ppm: 50 us are gone after 5 s */
 #define TB_STEP_LIMIT 170000     /* 1 ms. A larger difference is not slewed but stepped */
-#define TB_WAIT (20u * TB_MS)    /* wait for the xPPSOffset block after the second */
+#define TB_MARGIN (20u * TB_MS)  /* wait this much longer for the xPPSOffset block than it took before */
+#define TB_BLOCK (500u * TB_MS)  /* a block that comes later after its PPS is not used */
 #define TB_LOST_BLOCKS 5u        /* xPPSOffset blocks that may be missing in a row */
 #define TB_MISSED 3u             /* seconds without a good pulse until the search starts again */
 #define TB_GOOD 10u              /* good pulses in a row for LOCKED */
 #define TB_MAX_SYNC_AGE 2u       /* s. An older PPS runs on the clock of the receiver alone */
 #define TB_LOCK_PHASE 8.5f       /* 50 ns, half of the limit in DESIGN.md 11, step 12 */
 #define TB_DRIFT_TAU 60.0f       /* s. In holdover the last drift fades out. See README.md */
-#define TB_CAPTURES 8u
+#define TB_CAPTURES 32u /* PPS_STORM in nav.c lets 20 edges through in 0.1 s */
+#define TB_TRAINS 32u
 
 typedef enum { TB_FREE_RUN = 0, TB_ACQUIRING = 1, TB_LOCKED = 2, TB_HOLDOVER = 3 } tb_state_t; /* same numbers as enum rkp_time_state */
 
@@ -48,6 +50,13 @@ typedef struct {
 
 enum { TB_EV_SECOND = 1u, TB_EV_STATE = 2u, TB_EV_REJECTED = 4u, TB_EV_STEP = 8u, TB_EV_JITTER = 16u }; /* result of tb_poll */
 
+/* Edges with the distance of one second. Which of them is the PPS shows the xPPSOffset block that follows every pulse. */
+typedef struct {
+    uint64_t first, last;
+    uint8_t n; /* pulses with a block, 0 also means that the place is free if open is false */
+    bool open; /* the last pulse has no block yet */
+} tb_train_t;
+
 typedef struct {
     tb_line_t line;
     /* model: edge of the second that line describes */
@@ -58,18 +67,19 @@ typedef struct {
     bool freq_known;
     bool labelled; /* line.second came from the receiver */
     uint8_t good, missed, outliers, wrong_label;
-    /* search for a PPS: pulses with the right distance */
-    uint64_t first, last;
-    uint8_t chain;
+    bool crystal_bad; /* the PPS shows a crystal further away than TB_GATE_PPM */
+    tb_train_t train[TB_TRAINS]; /* search for a PPS */
     /* capture ring, written by the interrupt */
     volatile uint64_t capture[TB_CAPTURES];
     volatile uint32_t head;
     uint32_t tail;
     volatile uint32_t overrun;
+    uint32_t overrun_seen;
     /* receiver information */
     tb_info_t info;
     uint64_t info_tick;
     bool info_new;
+    uint32_t block_delay; /* ticks from the PPS to its block, slowly forgotten maximum */
     uint8_t last_age;
     /* results */
     float pps_error_ns; /* last accepted PPS minus model, before the correction */
@@ -77,7 +87,7 @@ typedef struct {
     float jitter;       /* mean square of pps_error, ticks^2 */
     float bias;         /* mean of pps_error, ticks */
     uint32_t pps_count; /* accepted pulses */
-    uint32_t rejected;
+    uint32_t rejected;  /* pulses that were not used, and edges that found no place in the ring */
     uint32_t holdover_s;
     uint32_t limit_s; /* parameter HOLDOVER_LIMIT */
     int32_t delay_ns; /* parameter PPS_DELAY, taken off the capture */

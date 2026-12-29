@@ -2,18 +2,18 @@
 
 RK-PWR is the vehicle power board of the RK1 roof kit. It takes the 12 V battery, survives the vehicle supply faults, makes the 23.5 V main bus (300 W), the 12 V camera bus and the 5 V standby supply, switches every sensor output, and carries the supervisor microcontroller with the stop loop.
 
-The document describes the board for the compact pod (about 420 x 400 mm, one lidar, six cameras, no cabin unit). Where spec.yaml still describes the larger roof unit, this document follows the compact pod. Section 15 lists the differences.
+The document describes the board for the compact pod (about 420 x 400 mm, one lidar, six cameras, no cabin unit). It agrees with spec.yaml, see section 15.
 
 | Item | Value |
 |---|---|
-| Revision | A, 2026-12-23. **Never built, never tested.** Everything below is calculated, simulated with behavioural models, checked by design rules or read from documents |
+| Revision | B, 2026-12-25. Section 17 lists the changes against revision A. **Never built, never tested.** Everything below is calculated, simulated with behavioural models, checked by design rules or read from documents |
 | Size | 160 x 90 mm, 4 layers, 70 µm copper on every layer, 1.6 mm |
 | Mounting | Eight M3 holes: corners at 4 mm from each edge, plus (49.6, 4.4), (102.4, 4.4), (49.6, 85.9) and (102.4, 85.9) mm |
-| Parts | 507 part positions, 487 fitted (344 on top, 143 on the bottom). 20 belong to the lidar B and C option and are not fitted |
-| Position in the pod | Kit frame x -150 to -60 mm, y -115 to +45 mm. J1 at about (-104, -107). Board x runs along kit -y. Free height above the top copper 40 mm |
+| Parts | 510 part positions, 489 fitted (346 on top, 143 on the bottom). 21 are not fitted: 20 belong to the lidar B and C option, C301 is a spare place for a bus capacitor |
+| Position in the pod | Kit frame x -150 to -60 mm, y -123 to +37 mm. Carrier frame x 120 to 280 mm, y 157 to 247 mm. J1 at about (-104, -115) in the kit frame. Board x runs along kit -y. Free height above the top copper 40 mm |
 | Schematic | [rk-pwr-schematic.pdf](rk-pwr-schematic.pdf) |
-| Source | [rk_pwr.py](rk_pwr.py). Calculations: [calc.py](calc.py). Simulations: [sim/run_sims.py](sim/run_sims.py). Router: [route.py](route.py) with its result [rk-pwr.ses](rk-pwr.ses). Copper check: [check_copper.py](check_copper.py) |
-| Fabrication files | [gerbers](fab/rk-pwr-gerbers.zip), [BOM](fab/rk-pwr-bom.csv), [placement](fab/rk-pwr-placement.csv) |
+| Source | [rk_pwr.py](rk_pwr.py). Calculations: [calc.py](calc.py). Simulations: [sim/run_sims.py](sim/run_sims.py). Router: [route.py](route.py) with its result [rk-pwr.ses](rk-pwr.ses). Places of the parts that the toolkit had chosen: [positions.json](positions.json). Copper check: [check_copper.py](check_copper.py). Order codes and ratings: [check_parts.py](check_parts.py) |
+| Fabrication files | [gerbers](fab/rk-pwr-gerbers.zip), [BOM](fab/rk-pwr-bom.csv), [placement](fab/rk-pwr-placement.csv), [order notes](order-notes.txt) |
 
 ![Top side](rk-pwr-top.jpg)
 
@@ -27,7 +27,7 @@ Marks used for the origin of a value:
 | COPPER | Calculated by [check_copper.py](check_copper.py) from the routed board file |
 | SIM | Result of an ngspice run, in [sim/results.json](sim/results.json) |
 | LIB | Pin table of the KiCad or Antmicro library symbol |
-| EX | Read in a web search excerpt of a vendor datasheet. The full document was not opened |
+| EX | Read in a web search excerpt of a vendor datasheet or of a distributor page. The full document was not opened |
 | MEM | General device knowledge. Not looked up |
 
 The vendor sites could not be opened from the machine this was designed on. Check every EX and MEM value against the full datasheet before ordering. Section 14 lists the ones that matter most.
@@ -65,6 +65,7 @@ flowchart LR
   P2 --> BUS
   BUS --> HS["U14 LM5069<br/>Q19"] --> J2["J2 carrier"]
   BUS --> L["TPS26600, 1 fitted<br/>2 optional"] --> J5["J5 lidar A<br/>J6 J7 optional"]
+  LF --- D113["D113 40 V TVS"]
   BUS --> R["5 x TPS26600"] --> J8["J8 radar"]
   BUS --> FN["2 x TPS26600"] --> J9["J9 J10 fans"]
   BUS --> B12["U13 LMR51460-Q1<br/>+12V"] --> C["2 x TPS26631"] --> J3["J3 J4 cameras"]
@@ -84,9 +85,28 @@ Current flows from right to left across the board: battery studs on the right ed
 
 ### 3.1 Battery input and surge stopper (sheet 1)
 
-J1 (battery) and J101 (ground) are Wuerth 7466005R M5 press-on SMT studs, rated 70 A (EX). Each stud takes the ring lugs of two 10 AWG wires, one lug above and one below, with 2.2 Nm (EX). The wires come from the single pod connector at the rear right of the pod. Two 10 AWG wires per pole drop 0.11 V per metre of cable at 33.6 A (CALC).
+J1 (battery) and J101 (ground) are Wuerth 7466005R M5 press-on SMT studs, rated 70 A (EX). Each stud takes two ring lugs, one above and one below, with 2.2 Nm (EX).
 
-The fuse sits at the battery: 40 A for the T4000 kit, 50 A for the T5000 kit.
+**Battery cable.** The cable outside the pod has two 8 AWG wires per pole. All four wires run as one tight bundle from the pod to the battery posts. Two 8 AWG wires per pole drop 0.07 V per metre of cable at 33.6 A (CALC).
+
+- The loop of plus and minus together must stay at or below **4 µH**. Four wires in one bundle have about 0.36 µH per metre. The cable may be 6.0 m long at most, which gives 2.8 µH with both ends ([cable](../../mechanical/cable/README.md)). Two pole bundles 100 mm apart have about 1.5 µH per metre and reach 4 µH after 2.7 m (CALC with estimated values per metre).
+- The minus wires go to the battery post, never to a body point far from the plus wires.
+- The fuse sits within 0.2 m of the battery: **40 A for the T4000 kit, 50 A for the T5000 kit**.
+- Keep both minus contacts of the pod connector. J11 pin 2 is tied to the ground plane without a fuse. If both minus contacts open, the supply current looks for a way through that pin, the service cable and the screens. So use an isolated USB adapter on the service port, and measure the resistance of the minus path at every service.
+- The housing of the pod is supply ground. The eight mounting holes of this board tie the ground plane to it. So the housing must be insulated from the roof and from every other metal part of the car. Swapped battery wires would put the housing at battery plus. A second path from the housing to the car body would then be a short circuit. Two checks with a meter: the polarity at the pod plug, before the first plug on each car and after work on the cable or the battery. The resistance from the housing to the car, at each lift, with the cable unplugged ([installation guide](../../docs/installation-guide.md)).
+
+Why the loop matters: a converter with constant output power is a negative resistance at its input. With too much inductance in the cable the input filter starts to swing. `sim/run_sims.py` runs the converter model at constant load, pushes it by 20 W for 1 ms and looks at VIN_PWR.
+
+| Load on the bus, battery, cable resistance (SIM) | Stable up to | Swings from | Input while it swings |
+|---|---|---|---|
+| 300 W, 9.5 V, 20 mOhm | 4.5 µH | 5 µH | 5.0 to 13.1 V |
+| 263 W, 9.5 V, 20 mOhm | 5 µH | 5.5 µH | 5.4 to 13.5 V |
+| 300 W, 9.5 V, 35 mOhm | 6 µH | 6.5 µH | 5.1 to 13.5 V |
+| 300 W, 13.5 V, 20 mOhm | 6.5 µH | 7 µH | 13.0 to 13.7 V |
+
+With 4 µH and 20 mOhm the 1 ms module peak of a T4000 and of a T5000 also rides through from 9.5 V in this model. The step of the simulated inductance is 0.5 µH. The bench test is step 13 of section 11.
+
+![Battery cable simulation](sim/cable_inductance.png)
 
 | Kit | Load on the 23.5 V bus | Battery current at 9.5 V | at 13.5 V | Share of the fuse |
 |---|---|---|---|---|
@@ -94,7 +114,7 @@ The fuse sits at the battery: 40 A for the T4000 kit, 50 A for the T5000 kit.
 | T5000, 130 W module | 263 W | 29.5 A | 20.3 A | 59 % of 50 A |
 | Board limit | 300 W | 33.6 A | 23.1 A | 67 % of 50 A |
 
-The loads are the budget of spec.yaml (CALC). That budget still counts the equipment of the larger roof unit, so the pod draws less.
+The loads are the budget of the first, larger roof unit (CALC). The budget of the compact pod ([power analysis](../../analysis/README.md)) gives 214 W for the T4000 and 256 W for the T5000 with the inside fan at full speed, so the pod draws less.
 
 **Transients.** D101 (SMCJ120A) and D102 (SMCJ18A) sit back to back. The 120 V stand-off is above the 101 V load dump, so the TVS does not conduct in Test A and does not have to absorb its energy. The 18 V part gives the negative side its own limit, above -14 V reverse battery.
 
@@ -119,7 +139,7 @@ The loads are the budget of spec.yaml (CALC). That budget still counts the equip
 | Gate slew | C7 6.8 nF, R10 33 ohm | 0.9 A into the 292 µF of input capacitance at power up |
 | VCC supply | R3 2.2k 1210, D103 SMAJ58A | VCC never above 67 V, 0.53 W in R3 at 101 V |
 
-**Parts ahead of the cut-off FET.** All of them see 101 V. C1 and C2 are 250 V. R3 is a 1210. R4, R59, R146 and R147 are 1206. D104 is a 200 V diode and Q15 a 200 V FET. Do not replace them with parts of lower voltage rating. They are marked HV in the schematic.
+**Parts ahead of the cut-off FET.** All of them see 101 V. C1 and C2 are 250 V. R3 is a 1210. R4, R59, R146 and R147 are 1206. D104 is a 200 V diode and Q15 a 200 V FET. Do not replace them with parts of lower voltage rating. They are marked HV in the schematic. R160, R163 and R164 at J11 are 1206 parts marked HV too, because pins 7 and 8 see the same 101 V when they are wired to the ignition.
 
 **Load dump: shut-off, not ride-through.** The surge stopper could carry the load through a dump only by burning (101 - 36) V x 9 A = 580 W in two FETs for up to 400 ms. No D2PAK does that. So the board shuts the main bus off on purpose:
 
@@ -145,9 +165,20 @@ SOA basis: 10.8 A at 56 V for 10 ms at 25 °C case (EX, Infineon product brief).
 
 ![Test B and jump start](sim/ride_through.png)
 
-**Current measurement.** U2 (INA290A2, 50 V/V) reads R201 and gives 37.5 mV/A. NT1 and NT2 are bare copper net ties at the inner edges of R201. They force the sense lines to start at the resistor.
+**Current measurement.** U2 (INA290A2, 50 V/V) reads R201 and gives 37.5 mV/A. NT1 and NT2 are bare copper net ties at the inner edges of R201. They force the sense lines to start at the resistor. In revision B a notch in the pour and a 0.25 mm track take each tap from the inner corner of the pad. In revision A the taps sat in the pour 0.7 mm outside the pads, so the copper added 4 % and the shunt acted like 0.782 mOhm (grid calculation in the hardware audit). `check_copper.py` gives 0.752 mOhm for revision B and 0.778 mOhm for revision A, so 37.5 mV/A now holds within 0.5 % before the tolerance of the shunt.
 
 **Input filter.** L1 (XAL1010-451, 0.45 µH) with C9 to C11 on the battery side and the converter input capacitors on the other side. Its corner is about 38 kHz with the ceramics alone.
+
+**D113, TVS on VIN_PWR.** Both converters run in forced continuous conduction. If they restart while the bus capacitors are still charged, they may push that charge back into VIN_PWR. At a light load nothing takes it there. It is not known whether the LM5176 really does this. The excerpts contradict each other. D113 (SMCJ40A, SMC) is the insurance.
+
+| Check of D113 | Value |
+|---|---|
+| Stand-off 40 V (EX) | Above the highest clamp level of U1, 37.7 V (CALC). So D113 stays off in every load dump case |
+| Breakdown 44.4 to 49.1 V at 1 mA (EX) | Above the 38 V cut of U36 |
+| Voltage at 1 to 4 A | 50 to 52 V (CALC, straight line between 49.1 V and 64.5 V at 23.3 A). Below the 55 V operating limit of the LM5176 (MEM), the 60 V of the FETs, the 63 V of the hybrids and the 100 V of the ceramics on VIN_PWR. C9 to C11 on VPROT are 50 V parts and would then be up to 2 V above their rating for a short time |
+| Full pulse, 23.3 A | 64.5 V. That is above the rating of the FETs. D113 does not protect against a fault with more than about 10 A |
+
+The restart test in section 11, step 9, shows if D113 ever conducts.
 
 ### 3.2 Main converter (sheets 2 and 3)
 
@@ -221,6 +252,8 @@ EN_HOLD is charged by EN_MAIN (PB6) through D6 and holds for about 1 s (C71, R53
 
 **Order at switch-off.** U7, U9 and U36 run from +3V3S, so +3V3S must outlast the converters. EN_HOLD drives two separate FETs, Q13 for the converters and Q17 for +3V3S. In the worst threshold pair (0.8 and 1.5 V, MEM) Q13 switches 0.73 s after Q17. R62 (1M) and C86 (2.2 µF) hold Q16 on for 0.93 s at least and about 1.5 s typically, so the cuts always keep their supply. After that +3V3S fades out, at the latest 4.5 s after Q17. At switch-on R63 (1k) brings +3V3S up in 1.2 ms, while the bus is still below 2 V (CALC). C86 sits between +3V3 and the gate, so +3V3S stays off when the battery is connected.
 
+**EN_UVLO at the clamp level.** With VIN_PWR at 37.7 V the divider R49 and R50 would lift EN_UVLO to 5.45 V, or 5.59 V with 1 % resistors and the highest EN currents (CALC). The open outputs of U9 and U36 on this net stand 5.5 V (MEM), so the margin was gone. A change of the divider would move the undervoltage lockout. So D114 (BAS416, a low leakage diode) ties EN_UVLO to +3V3S and holds it below 4.3 V (CALC with 0.9 V forward voltage, MEM). It carries 0.23 mA then, and R55 alone draws 0.9 mA from +3V3S, so the rail does not rise. The diode does not conduct below about 3.7 V, far above the 1.22 V threshold. Its leakage of 5 nA (EX) moves the levels by less than 1 mV. When the converters are off, Q12 holds EN_UVLO low and D114 feeds nothing into +3V3S.
+
 U9 and U36 need no firmware. After a cut the converters soft start again when the fault is gone. The supervisor sees OVP on PC15 and must stop retrying after three events.
 
 ### 3.4 Standby supply (sheet 5)
@@ -290,7 +323,7 @@ Limits of this result:
 - In the two slope ramp rows the ramp is taken off the peak limit. If the real LM5176 does this, a low part can restart the bus below 12 V with a T5000.
 - When the bus does fail, the converters stop and soft start again. The compute reboots, nothing is overloaded.
 
-A T5000 kit needs the bench test of section 11, step 12. If it fails there, add bus capacitance. Four 470 µF capacitors are fitted now.
+A T5000 kit needs the bench test of section 11, step 14. **Until it has passed, limit the T5000 module to about 100 W.** It is one of four tests that must pass first, see section 13 of the [system design](../../docs/system-design.md). If it fails there, add bus capacitance. Four 470 µF capacitors are fitted now, C301 is the place for a fifth one.
 
 **No hiccup in a short.** A short on the 23.5 V bus itself is now held at the current limits (8.3 A average per phase) and not switched off. Every output has its own limit, so only a fault on the board can cause it. The firmware must drop EN_MAIN, see section 12.4.
 
@@ -336,17 +369,17 @@ This is one channel with no redundancy. It is an engineering stop, not a certifi
 
 ### 3.10 Operation without a cabin unit
 
-**Start.** The PWR_EN input has 33k in series (R160), 1M to ground (R161), a 5.1 V clamp (D28) and 100k to +3V3 through JP4 (R162). JP4 is a solder jumper, closed as built.
+**Start.** The PWR_EN input has 15k in series (R160), 1M to ground (R161), a 5.1 V clamp (D28) and 47k to +3V3 through JP4 (R162). JP4 is a solder jumper, closed as built.
 
 | JP4 | J11 pin 7 | PB9 sees | Meaning |
 |---|---|---|---|
-| closed | nothing connected | 3.0 V | run |
-| closed | switched to ground | 0.80 V | off |
+| closed | nothing connected | 3.15 V | run |
+| closed | switched to ground | 0.79 V | off |
 | closed or open | 12 V ignition wire | clamped at about 5.1 V | run |
 | open | nothing connected | 0 V | off |
 | open | 4.5 V from RK-CAB | 4.4 V | run |
 
-PB9 reads low below 0.99 V and high above 2.31 V (CALC from 0.3 and 0.7 of VDD, MEM). The pin must be a 5 V tolerant type, see section 14. At 101 V the input takes 2.9 mA, 0.28 W in R160 for 0.4 s.
+PB9 reads low below 0.99 V and high above 2.31 V (CALC from 0.3 and 0.7 of VDD, MEM). The pin must be a 5 V tolerant type, see section 14. With nothing on pin 7, up to 18 µA may leak out of this net before the level falls below 2.31 V (CALC, tolerances included). With the 100k of revision A it was 7.6 µA, and the leakage of the protection diode on pin 7 is only specified up to 2 V. At 101 V the input takes 6.4 mA, 0.61 W in R160 for 0.4 s. R160 is a 1206 pulse type for 0.75 W and 200 V. Even a plain 0.25 W resistor of this size takes 1.56 W for 5 s in its overload test (MEM).
 
 The converters still need EN_MAIN from the supervisor. So the board starts by itself only with firmware in U33. The firmware rule is in section 12.4. For bench work without firmware use JP1.
 
@@ -378,10 +411,8 @@ All pinouts follow `interfaces` in spec.yaml.
 
 | Terminal | Net | Note |
 |---|---|---|
-| J1 | BAT_IN | M5 stud terminal, two 10 AWG ring lugs. Fuse at the battery: 40 A (T4000) or 50 A (T5000) |
-| J101 | GND | M5 stud terminal, two 10 AWG ring lugs |
-
-spec.yaml lists J1 as one 4-pin connector with pins 1 and 2 positive, 3 and 4 negative. J1 here stands for pins 1 and 2, J101 for pins 3 and 4.
+| J1 | BAT_IN | M5 stud terminal, two ring lugs. Fuse at the battery: 40 A (T4000) or 50 A (T5000). Cable: section 3.1 |
+| J101 | GND | M5 stud terminal, two ring lugs |
 
 ### J2, carrier: Molex Mini-Fit Jr 2x3, 39-30-1060
 
@@ -389,6 +420,8 @@ spec.yaml lists J1 as one 4-pin connector with pins 1 and 2 positive, 3 and 4 ne
 |---|---|
 | 1, 2, 3 | +23V5 switched (VCAR), 11 A |
 | 4, 5, 6 | GND |
+
+**No carrier may be plugged into J2 while JP1 is used.** Only the electronic load of section 11, step 14, may be there. JP1 forces the converters on without firmware. The carrier rules of section 12.4 are then missing.
 
 ### J3 and J4, camera boards A and B: Molex Nano-Fit 1x2, 105313-1102
 
@@ -399,24 +432,45 @@ The pod has six cameras on two camera boards, so two camera ports stay free. Bot
 | 1 | +12V switched, 2.5 A |
 | 2 | GND |
 
-### J5, J6, J7, lidar A, B, C: Molex Nano-Fit 1x2, 105313-1102
+### J5, J6, J7, lidar A, B, C: Molex Nano-Fit 2x2, right angle, 105314-1104
 
 | Pin | Net |
 |---|---|
-| 1 | +V_LIDAR0, 1, 2 (23.5 V, 2 A) |
-| 2 | GND |
+| 1 | GND |
+| 2 | +V_LIDAR0, 1, 2 (23.5 V, 2 A) |
+| 3 | open |
+| 4 | open |
+
+The plug is a 2x2 plug (105308-1204) like the one of the fans. Pins 1 and 2 have the same use as on J9 and J10, so a swap of a lidar and a fan plug does no damage. The cameras use the 1x2 housing with +12 V on pin 1, so a lidar plug no longer fits on J3 or J4.
 
 J6 and J7 with U17 and U18 are not fitted in the compact pod. The pads are on the board.
 
-### J8, radar: Molex Nano-Fit 2x5, 105314-1110
+### J8, radar: Molex Nano-Fit 2x6, right angle, black, 105314-1112
 
 | Pin | Net | Pin | Net |
 |---|---|---|---|
-| 1 | +V_RADAR0 | 6 | GND |
-| 2 | +V_RADAR1 | 7 | GND |
-| 3 | +V_RADAR2 | 8 | GND |
-| 4 | +V_RADAR3 | 9 | GND |
-| 5 | +V_RADAR4 | 10 | GND |
+| 1 | +V_RADAR0 | 7 | GND |
+| 2 | +V_RADAR1 | 8 | GND |
+| 3 | +V_RADAR2 | 9 | GND |
+| 4 | +V_RADAR3 | 10 | GND |
+| 5 | +V_RADAR4 | 11 | GND |
+| 6 | GND | 12 | GND |
+
+In revision A this was a 2x5 header, the same as J6 and J7 on RK-NET and J1 on RK-NAV. A swapped plug would have put 23.5 V on their signal pins. No other board of the kit may use a black 2x6 Nano-Fit header. The order code 105314-1112 (right angle, two rows, 12 pins, black, tin) was read in distributor listings (EX).
+
+### Outline of J5 and J8
+
+J5 and J8 grew inward only. The mating faces at the board edge did not move. The body is the outline in the footprint. The clearance outline (courtyard) also holds the pins.
+
+| | J5, board | J5, carrier frame | J8, board | J8, carrier frame |
+|---|---|---|---|---|
+| Body x | 8.68 to 14.62 | 128.68 to 134.62 | 1.32 to 9.78 | 121.32 to 129.78 |
+| Body y | 80.82 to 89.28 | 237.82 to 246.28 | 48.98 to 64.92 | 205.98 to 221.92 |
+| Clearance outline x | 8.14 to 15.17 | 128.14 to 135.17 | 0.78 to 15.60 | 120.78 to 135.60 |
+| Clearance outline y | 75.01 to 89.83 | 232.01 to 246.83 | 48.44 to 65.47 | 205.44 to 222.47 |
+| Mating face | y 89.28, opens towards +y | y 246.28 | x 1.32, opens towards -x | x 121.32 |
+
+The carrier frame is the board frame plus 120 mm in x and 157 mm in y. In revision A the clearance outline of J5 began at y 77.26 and that of J8 at y 50.94 (board frame).
 
 ### J9 and J10, fans 1 and 2: Molex Nano-Fit 2x2, 105314-1104
 
@@ -437,7 +491,7 @@ J6 and J7 with U17 and U18 are not fitted in the compact pod. The pads are on th
 | 4 | SVC_CAN_L | CAN FD |
 | 5 | ESTOP_OUT | 5 V through 150 ohm |
 | 6 | ESTOP_RET | |
-| 7 | PWR_EN | Open or high: run. To ground: off (JP4 closed). 33k input, takes 3.3 to 16 V, 101 V in a load dump |
+| 7 | PWR_EN | Open or high: run. To ground: off (JP4 closed). 15k input, takes 3.3 to 16 V, 101 V in a load dump |
 | 8 | IGN_SENSE | Ignition directly (300k), or 0.2 V/V from RK-CAB |
 
 ### J12, service UART to RK-NET: JST SH 1x4
@@ -460,13 +514,11 @@ J6 and J7 with U17 and U18 are not fitted in the compact pod. The pads are on th
 | 1 | Contact A, floating, 60 V 0.1 A (MEM) |
 | 2 | Contact B |
 
-J14 is not in spec.yaml. The spec asks for the function but names no connector.
-
 ### Jumpers
 
 | Jumper | As built | Function |
 |---|---|---|
-| JP1 | open | Converters forced on for bench work. Never leave it fitted in a vehicle |
+| JP1 | open | Converters forced on for bench work. No carrier on J2 while it is closed. Never leave it fitted in a vehicle |
 | JP2 | closed | 120 ohm CAN termination |
 | JP3 | open | Stop loop also turns the sensors off |
 | JP4 | closed | Auto start: PWR_EN is high when J11 pin 7 is open. Cut it for a cabin unit that drives PWR_EN |
@@ -494,7 +546,31 @@ Three areas of In2 are closed to tracks, because the pours there carry the main 
 
 With signals on the outer layers only, the autorouter left 202 of 327 connections open after its first pass, so In2 was opened for signals. The ground plane that the converters need is In1, and it stays whole. The only holes in it are the clearances of vias and pins.
 
-There is no controlled impedance net. The service CAN pair is short and runs at 2 Mbit/s or less in the data phase. Tracks and gaps are 0.16 mm at least, which is close to the usual limit for 70 µm copper (MEM). Ask the board maker to confirm it.
+There is no controlled impedance net, and the job file does not ask for it. The service CAN pair is short and runs at 2 Mbit/s or less in the data phase. Tracks and gaps are 0.16 mm at least, which is close to the usual limit for 70 µm copper (MEM). The board maker must confirm it, see the order notes.
+
+**Order notes.** The gerber zip holds these notes for the board maker as plain text. They are the file [order-notes.txt](order-notes.txt). [order_notes.py](order_notes.py) compares them with the drill file, the job file and this section, and then puts them into the zip:
+
+```text
+RK-PWR rev B, notes for the board maker. Please confirm every point before production.
+
+1. Board: 160 x 90 mm, 4 layers, 1.6 mm, tolerance 10 %, ENIG, green mask, white print. Layer order and dielectrics stand in
+   rk-pwr-job.gbrjob. Finished copper 70 um on all four layers, inner layers too.
+2. Smallest track 0.16 mm, smallest gap 0.16 mm, both on 70 um copper and also on In2. Tell us if you need more. Do not change the
+   copper weight and do not move tracks without asking.
+3. Vias: 887 holes of 0.25 mm (T2 in rk-pwr-PTH.drl), 718 of 0.30 mm (T3) and 19 of 0.35 mm (T6). None of them opens into a solder pad.
+   They are covered with solder mask on both sides. 90 of the 0.30 mm holes have a pad of 0.50 mm, so the ring is 0.10 mm.
+4. Fill these holes: 138 holes of 0.20 mm (T1), 66 of 0.30 mm (T4) and 6 of 0.33 mm (T5). They sit in the large solder pads of
+   17 parts. Resin filled, copper capped and plated flat, IPC-4761 type VII. An open or only tented hole there is not allowed.
+5. Do not fill the holes of T7 to T13 (0.50, 1.00, 1.02, 1.20, 1.80, 3.20 and 6.20 mm) and the holes in rk-pwr-NPTH.drl.
+6. No controlled impedance.
+7. Panel: a frame with conveyor rails, tooling holes and three fiducials on both sides. The bottom side has parts but no fiducials of
+   its own. Agree the frame with the assembler. Connectors stand at the board edges, so cut no slot under them.
+8. Electrical test of every board against the netlist in the gerber attributes.
+9. For the assembler: solder the through-hole pins of J2 to J5, J8 to J11, J14 and JP1 by hand or with a selective machine. No wave and no
+   solder bath. Parts on the bottom side stand as close as 0.4 mm to these pins.
+
+If the drawing data or the job file say something else, these notes count. Ask before you change anything.
+```
 
 ## 6. Placement and layout rules used
 
@@ -502,9 +578,9 @@ There is no controlled impedance net. The service CAN pair is short and runs at 
 - The switch nodes are only as large as the FET pads and the inductor pads need.
 - Ground pours are solid (no thermal spokes) at the shunts, the ceramic capacitors and the J101 stud.
 - Every phase has its own analogue ground net (AGND_A, AGND_B) with a small pour on B.Cu under the controller. It meets GND at one net tie, NT3 and NT4.
-- The sense lines of R201 and R206 start at net ties. The filter resistors of R202 to R205 sit at the shunt pads.
+- The sense lines of R201 and R206 start at net ties. Those of R201 begin at the inner corners of its pads. The filter resistors of R202 to R205 sit at the shunt pads.
 - Nets that see the full battery voltage keep 0.5 mm clearance, the VBAT_RAW pours 0.6 mm.
-- Vias that share a pour with a part stay out of its solder pads. The thermal pads of the ICs have small vias in the footprint: ask for filled or tented vias there.
+- Vias that share a pour with a part stay out of its solder pads. The thermal pads of the ICs have small vias in the footprint: the order notes in section 5 ask for filled and capped holes there.
 
 ### Routing
 
@@ -523,7 +599,13 @@ Rules it follows:
 
 Branches of a power net that only feed a divider, a sense pin or a test point may be 0.16 or 0.2 mm wide. The high currents run in the pours, not in tracks.
 
-`rk-pwr.ses` is the result, a Specctra session file. The build toolkit reads it as `kigen/rk-pwr/b.ses` below the folder named in `KIGEN_SCRATCH`. Copy it there and run the build with `--to out --reuse-route`. The router is only needed after a change of parts, nets or positions: build with `--to place`, run `python route.py rk-pwr.kicad_pcb rk-pwr.ses`, copy the file, build again.
+`rk-pwr.ses` is the result, a Specctra session file. The build toolkit reads it as `kigen/rk-pwr/b.ses` below the folder named in `KIGEN_SCRATCH`. Copy it there and run the build with `--to out --reuse-route`.
+
+`positions.json` holds the place of every part that the placement program of the toolkit had chosen in revision A. The source reads it, so a small change of the circuit no longer moves the other parts.
+
+The router is only needed after a change of parts, nets or positions. For revision B it did not start from zero: `python route.py rk-pwr.kicad_pcb new.ses --revise old.ses` takes the stored session, cuts out what no longer fits, closes the gaps, puts a second via beside every via that carries a sensor or fan output alone, lets the small signals around them make room and shortens those again. All other copper stays. The search is random and stops by the clock, so a new run gives other tracks for the small signals. One run may leave an open net or a single via. It lists them at the end, and the next run starts from its result. `rk-pwr.ses` was made with the functions of this file in several runs, each starting from the result of the one before. A run from zero is `python route.py rk-pwr.kicad_pcb rk-pwr.ses`.
+
+**Two vias per output.** In revision A most lidar, radar and fan outputs passed through a single 0.35 mm via, some through several in a row. The current was never the problem, but one bad via would have cut off a sensor. In revision B every lidar, radar and fan output runs either on one layer or through at least two vias at each change of layer. `check_copper.py` checks it on the finished board: it takes away one via after the other, and the switch must still be joined to its connector. Vias that only lead to a capacitor are not doubled. +V_RADAR1 has its second via as a 0.5 / 0.25 mm via in [rk_pwr.py](rk_pwr.py), because only this size fits between D14 and D15.
 
 ### High-current paths
 
@@ -541,11 +623,11 @@ Calculated with IPC-2221, 70 µm copper, 20 °C rise, without help from the grou
 | Bus to the carrier switch | +23V5 | 12.8 A | 30 mm on In2 | 31.6 A | 3 °C |
 | Carrier output | VCAR | 11 A | 4.2 mm on F.Cu and B.Cu | 30.4 A | 2 °C |
 | Lidar output | +V_LIDAR | 2.1 A | 0.5 mm track on F.Cu or B.Cu | 3.2 A | 8 °C |
-| Radar output | +V_RADAR | 1.1 A | 0.5 mm track, in part on In2 | 1.6 A | 8 °C |
+| Radar output | +V_RADAR | 1.1 A | 0.5 mm track, in part on In2, short pieces 0.25 mm | 1.6 A | 8 °C |
 | Camera output | +V_CAM | 2.6 A | 1.7 mm on F.Cu | 7.9 A | 2 °C |
 | Camera bus | +12V | 5 A | 4.3 mm on F.Cu | 15.4 A | 2 °C |
 
-The switch nodes are the tightest spot. The 4.65 mm neck beside the shunt is 5 mm long between two large pads, so the real rise is lower.
+The width of the switch nodes in this table is the 4.65 mm neck beside the shunt. It is not the tightest copper on the board. The routed board has two tighter places, see below the next table.
 
 The table uses the width of the pour as drawn. Pads, vias and tracks cut into a pour, so the routed board is checked again by `check_copper.py`. It cuts the copper of one net into 0.2 mm squares (0.1 mm for the sensor outputs) on all four layers, joins the layers at every via and pad hole, and solves the direct current from the source pads to the load pads (copper at 75 °C, 25 µm in the vias).
 
@@ -553,38 +635,48 @@ The table uses the width of the pour as drawn. Pads, vias and tracks cut into a 
 |---|---|---|---|---|---|---|
 | Battery to Q1, Q2 | VBAT_RAW | 33.6 A | 1.7 mV | 0.05 W | 0.27 A | 2.7 A/mm |
 | Q1, Q2 to Q3 | VSRC | 33.6 A | 9.9 mV | 0.24 W | 1.46 A | 5.7 A/mm |
-| Q3 to R201 | VSNS_FE | 33.6 A | 1.5 mV | 0.05 W | - | 3.1 A/mm |
-| R201 to L1 | VPROT | 33.6 A | 3.2 mV | 0.11 W | 0.00 A | 5.6 A/mm |
+| Q3 to R201 | VSNS_FE | 33.6 A | 1.5 mV | 0.05 W | - | 3.2 A/mm |
+| R201 to L1 | VPROT | 33.6 A | 3.3 mV | 0.11 W | - | 5.7 A/mm |
 | L1 to both phases | VIN_PWR | 33.6 A | 14.8 mV | 0.46 W | 1.70 A | 4.2 A/mm |
-| Switch node 1, phase A | SW1_A | 16.3 A | 2.1 mV | 0.03 W | 0.00 A | 3.4 A/mm |
-| Switch node 2, phase A | SW2_A | 16.3 A | 2.2 mV | 0.04 W | 0.00 A | 3.6 A/mm |
-| Switch node 1, phase B | SW1_B | 16.3 A | 2.1 mV | 0.03 W | 0.00 A | 3.4 A/mm |
-| Switch node 2, phase B | SW2_B | 16.3 A | 2.2 mV | 0.04 W | 0.00 A | 3.5 A/mm |
-| Phase A output | VO_A | 6.4 A | 2.4 mV | 0.02 W | 0.00 A | 1.5 A/mm |
+| Q4 to L2, on all the time | SW1_A | 16.3 A | 5.3 mV | 0.09 W | - | 4.5 A/mm |
+| L2 to Q6, charge | SW2_A | 12.7 A | 1.8 mV | 0.02 W | - | 2.8 A/mm |
+| L2 to Q7, deliver | SW2_A | 10.2 A | 7.5 mV | 0.08 W | - | 7.0 A/mm |
+| Q6 to R202, charge | CS_A | 12.7 A | 4.6 mV | 0.06 W | - | 7.0 A/mm |
+| Q5 to L2, buck at 26 V | SW1_A | 2.0 A | 0.3 mV | 0.00 W | - | 0.4 A/mm |
+| Q5 to R202, buck at 26 V | CS_A | 2.0 A | 2.1 mV | 0.00 W | - | 2.2 A/mm |
+| Q8 to L3, on all the time | SW1_B | 16.3 A | 5.3 mV | 0.09 W | - | 4.5 A/mm |
+| L3 to Q10, charge | SW2_B | 12.7 A | 1.8 mV | 0.02 W | - | 2.8 A/mm |
+| L3 to Q11, deliver | SW2_B | 10.2 A | 7.4 mV | 0.08 W | - | 7.0 A/mm |
+| Q10 to R203, charge | CS_B | 12.7 A | 3.8 mV | 0.05 W | - | 5.3 A/mm |
+| Q9 to L3, buck at 26 V | SW1_B | 2.0 A | 0.3 mV | 0.00 W | - | 0.4 A/mm |
+| Q9 to R203, buck at 26 V | CS_B | 2.0 A | 2.0 mV | 0.00 W | - | 2.2 A/mm |
+| Phase A output | VO_A | 6.4 A | 2.4 mV | 0.02 W | - | 1.5 A/mm |
 | Phase B output | VO_B | 6.4 A | 2.4 mV | 0.02 W | - | 1.5 A/mm |
-| Bus, both phases at their limit | +23V5 | 16.6 A | 6.5 mV | 0.09 W | 1.01 A | 1.8 A/mm |
+| Bus, both phases at their limit | +23V5 | 16.6 A | 7.0 mV | 0.09 W | 1.01 A | 1.8 A/mm |
 | 12 V converter to its inductor | SW_12 | 5.0 A | 1.1 mV | 0.01 W | - | 2.6 A/mm |
 | R206 to Q19 | VCAR_S | 11.0 A | 1.5 mV | 0.02 W | - | 3.7 A/mm |
 | Q19 to J2 | VCAR | 11.0 A | 9.7 mV | 0.11 W | 1.06 A | 2.3 A/mm |
-| 12 V inductor to camera switches | +12V | 5.0 A | 10.2 mV | 0.04 W | 0.00 A | 4.1 A/mm |
+| 12 V inductor to camera switches | +12V | 5.0 A | 10.2 mV | 0.04 W | - | 4.1 A/mm |
 | Shunts back to J101 | GND | 33.6 A | 10.0 mV | 0.31 W | 1.95 A | 2.8 A/mm |
-| Bus to all output switches | +23V5 | 14.0 A | 15.2 mV | 0.12 W | 1.66 A | 2.6 A/mm |
-| Lidar A switch to J5 | +V_LIDAR0 | 2.1 A | 9.2 mV | 0.02 W | 1.83 A | 4.8 A/mm |
-| Lidar B switch to J6 | +V_LIDAR1 | 2.1 A | 9.8 mV | 0.02 W | 1.83 A | 3.3 A/mm |
-| Lidar C switch to J7 | +V_LIDAR2 | 2.1 A | 5.9 mV | 0.01 W | - | 4.5 A/mm |
-| Radar 0 switch to J8 | +V_RADAR0 | 1.1 A | 3.8 mV | 0.00 W | 0.93 A | 1.7 A/mm |
-| Radar 1 switch to J8 | +V_RADAR1 | 1.1 A | 5.6 mV | 0.01 W | 0.93 A | 2.4 A/mm |
-| Radar 2 switch to J8 | +V_RADAR2 | 1.1 A | 16.6 mV | 0.02 W | 0.93 A | 3.0 A/mm |
-| Radar 3 switch to J8 | +V_RADAR3 | 1.1 A | 59.5 mV | 0.06 W | 0.93 A | 3.2 A/mm |
-| Radar 4 switch to J8 | +V_RADAR4 | 1.1 A | 22.2 mV | 0.02 W | 0.93 A | 2.9 A/mm |
-| Fan 1 switch to J9 | +V_FAN0 | 1.1 A | 8.0 mV | 0.01 W | 0.00 A | 2.8 A/mm |
-| Fan 2 switch to J10 | +V_FAN1 | 1.1 A | 8.0 mV | 0.01 W | 0.93 A | 2.4 A/mm |
+| Bus to all output switches | +23V5 | 14.0 A | 13.1 mV | 0.12 W | 1.67 A | 1.9 A/mm |
+| Lidar A switch to J5 | +V_LIDAR0 | 2.1 A | 16.9 mV | 0.04 W | 1.02 A | 5.0 A/mm |
+| Lidar B switch to J6 | +V_LIDAR1 | 2.1 A | 9.8 mV | 0.02 W | - | 6.4 A/mm |
+| Lidar C switch to J7 | +V_LIDAR2 | 2.1 A | 8.8 mV | 0.02 W | - | 5.4 A/mm |
+| Radar 0 switch to J8 | +V_RADAR0 | 1.1 A | 2.9 mV | 0.00 W | 0.51 A | 1.6 A/mm |
+| Radar 1 switch to J8 | +V_RADAR1 | 1.1 A | 4.8 mV | 0.01 W | 0.57 A | 2.4 A/mm |
+| Radar 2 switch to J8 | +V_RADAR2 | 1.1 A | 18.1 mV | 0.02 W | 0.56 A | 3.0 A/mm |
+| Radar 3 switch to J8 | +V_RADAR3 | 1.1 A | 27.5 mV | 0.03 W | - | 3.2 A/mm |
+| Radar 4 switch to J8 | +V_RADAR4 | 1.1 A | 22.7 mV | 0.02 W | 0.56 A | 2.7 A/mm |
+| Fan 1 switch to J9 | +V_FAN0 | 1.1 A | 8.0 mV | 0.01 W | - | 2.8 A/mm |
+| Fan 2 switch to J10 | +V_FAN1 | 1.1 A | 7.1 mV | 0.01 W | 0.50 A | 2.4 A/mm |
 | Camera A switch to J3 | +V_CAM0 | 2.6 A | 1.5 mV | 0.00 W | 0.41 A | 2.0 A/mm |
 | Camera B switch to J4 | +V_CAM1 | 2.6 A | 0.9 mV | 0.00 W | - | 1.4 A/mm |
 
-The first 17 rows are the main path. They lose 1.7 W together. The other rows take every sensor, camera and fan switch at its current limit at the same time, with lidar B and C fitted. A real load is lower.
+The first 25 rows are the main path at 9.5 V and 300 W. In revision A the table counted both transistors of a switch node at once, which hid the tightest copper. Now every path has the one transistor that conducts in its state, with the rms current of that state (16.3 A in the inductor, 61 % duty). The four buck rows are the case of 26 V. Without them the main path loses 2.0 W. The rows after it take every sensor, camera and fan switch at its current limit at the same time, with lidar B and C fitted. A real load is lower.
 
-Limits set for this board: 2.0 A in a 0.3 mm via and 6.0 A per mm of width on one layer. IPC-2221 gives 1.3 A for one 0.3 mm via alone at 20 °C rise (CALC). The vias here sit in solid 70 µm copper on two or more layers, which takes the heat away. A thermal test must confirm it.
+**The tightest copper** is at two places in each phase: from the inductor to the output transistor (L2 to Q7 at x 67.0, y 27.6 and L3 to Q11 at x 67.0, y 71.6) and from the low-side transistor to its shunt (Q6 to R202 at x 72.4, y 19.0). There the current runs at 7.0 A per mm over 2 to 3 mm, because the tracks of a gate resistor and a sense line cut into the pour. The whole path loses less than 0.1 W, and the wide copper on both sides takes the heat. Moving R16 and R32 would have meant a new route for the gate lines, so they stayed.
+
+Limits set for this board: 2.0 A in a 0.3 mm via and 6.0 A per mm of width on one layer. A path that loses less than 0.1 W in total may have a short neck with up to 8.0 A per mm. IPC-2221 gives 1.3 A for one 0.3 mm via alone at 20 °C rise (CALC). The vias here sit in solid 70 µm copper on two or more layers, which takes the heat away. A thermal test must confirm it.
 
 ## 7. Power and thermal budget
 
@@ -603,9 +695,11 @@ Losses at full load (CALC unless marked):
 | Standby | 0.5 W | 0.5 W |
 | **Total** | **about 31 W** | **about 20 W** |
 
-The middle of the bottom side, x 48 to 112 mm over the full height, has no parts. The build enforces it. A gap pad of 60 x 80 mm, 2 mm thick, 3 W/mK must connect it to the box floor. That pad drops about 4 °C at 27 W. The hottest FET loses 4 W. With an estimated 8 °C/W from its pad through the board to the floor it sits about 32 °C above the floor. At a floor of 65 °C that is about 100 °C at the junction. The 8 °C/W is an estimate, not a simulation. The front end FETs Q1 to Q3 at x 110 to 146 mm, y 38 to 62 mm need the same pad.
+The middle of the bottom side, x 48 to 112 mm over the full height, has no parts. The build enforces it. A gap pad of 60 x 80 mm, 2 mm thick, 3 W/mK must connect it to the box floor. That pad drops about 4 °C at 27 W. The hottest FET loses 4 W. With an estimated 8 °C/W from its pad through the board to the floor it sits about 32 °C above the floor. At a floor of 65 °C that is about 100 °C at the junction. The 8 °C/W is an estimate, not a simulation. The front end FETs Q1 to Q3 at x 110 to 146 mm, y 38 to 62 mm need the same pad. A third pad of 24 x 15 mm sits under U13, L5, U28 and U29 at x 2 to 26 mm, y 28.5 to 43.5 mm. No part and no pin is on the bottom side in the three areas.
 
-In the pod the board sits 6 mm above the floor (underside of the board at z 28 mm, floor at z 22 mm). A 2 mm gap pad therefore needs a raised area of about 4 mm on the floor under both zones. The parts on the bottom side are up to about 1.3 mm high beside it. This is a request to the pod design.
+In the pod the board sits 6 mm above the floor (underside of the board at z 52 mm, floor at z 46 mm, kit frame). The floor is raised by 4 mm under the three areas, so a 2 mm gap pad fits. The highest part on the bottom side is C101 at (31.8, 32.8) with about 2.7 mm. C147 and C151 at (6.0, 15.2) and (15.5, 9.2) have up to 1.8 mm, the others up to about 1.4 mm (MEM). Beside the raised areas the floor must stay flat.
+
+The temperatures of the parts in the closed pod are calculated in [board-temperatures.md](../../mechanical/pod/board-temperatures.md). With the three pads this board holds up to 78 °C air in the pod with a T4000 and 77 °C with a T5000. The 85 °C types U8, U28, U29 and U30 set that limit.
 
 Firmware limits: reduce the load at 95 °C on any thermistor, shut the bus off at 110 °C.
 
@@ -652,8 +746,12 @@ All LEDs are off while the kit is off, because Q23 cuts their return with +3V3S.
 - J1 and J101 are SMT terminals on 15 mm pads. They need a full solder joint and 2.2 Nm on the screw. Support the lugs, the solder joint must not carry the cable.
 - Coat the battery side (x above 110 mm) after test. It has 0.5 mm gaps at up to 101 V.
 - R201 to R206 are 2512 metal strip shunts. Do not change their footprint size, the net ties and filter resistors depend on it.
+- D113 (SMCJ40A) is a one-way TVS. Its cathode mark points to the VIN_PWR side, to x 95.6 mm.
+- C301 is a place for one more 470 µF 35 V bus capacitor (same type as C24). It is not fitted. Fit it if the T5000 bench test in section 11 fails. It stands 26 mm from the nearest pin of J2, the nearest free place on the bus pour.
 - Assembly option "lidar B and C": U17, U18, J6, J7, D10, D11 and the resistors and capacitors of their blocks. Not fitted (DNP) in the compact pod. The BOM marks them.
-- The toolkit lists every part in the placement file, and the solder jumpers and net ties in the BOM. [placement.py](placement.py) removes the unfitted parts from the first and the copper features from the second. Run it after every build.
+- R153, the LED resistor on VPROT, is the 0.2 W type. It takes 58 mW during the 26 V jump start (CALC).
+- The BOM gives an order code for every fitted part. The codes of the resistors and capacitors come from [passives.csv](../tools/kigen/passives.csv), chosen by value, size and grade. Do not change them by value alone: [check_parts.py](check_parts.py) compares voltage, dielectric and loss with the place of each part.
+- The build lists every part in the placement file, also those that are not fitted. [placement.py](placement.py) writes the file again without them and compares it with the BOM. Run it after every build.
 - JP4 is a closed solder jumper in copper. JP5 is open. Change them only for the cases in section 3.10.
 
 ## 11. Bring-up
@@ -663,24 +761,26 @@ Use a laboratory supply with an adjustable current limit. The board has never be
 1. **No power.** Measure J1 to J101: more than 50 kohm after the capacitors have charged. Measure +23V5, +12V, +5VSB and +3V3 to GND: no short.
 2. **12 V, limit 0.1 A, JP1 open.** VPROT (TP4) 11.9 V. +5VSB (TP9) 4.9 to 5.1 V. +3V3 (TP10) 3.25 to 3.35 V. Battery current below 10 mA with a blank microcontroller (it runs from its internal oscillator).
 3. **Reverse.** Set the supply to -12 V, limit 0.1 A. The current must stay below 10 mA and VPROT at 0 V.
-4. **Program U33** through J13. Check that the supervisor reads 12 V on V_BAT. The thermistors need +3V3S, so check them in step 6.
-5. **Start input.** Measure PB9 (cathode of D28): 3.0 V with J11 open, 0.8 V with pin 7 to ground.
-6. **Main bus.** 12 V, limit 1.5 A, no load. Close JP1. +3V3S (TP11) 3.3 V. The bus (TP15) ramps in about 18 ms to 23.0 to 23.9 V. +12V (TP13) 11.8 to 12.2 V. SHARE (TP6) settles between 0.5 and 2.9 V. No-load input current: expect 0.3 to 0.6 A (estimate).
-7. **UVLO.** Turn the supply down. The bus stops with VIN_PWR (TP5) at 7.1 to 8.8 V, typically 7.9 V, and starts again 0.3 to 0.6 V higher, typically at 8.3 V.
+4. **Program U33** through J13 with the bring-up program of [firmware/rk-pwr](../../firmware/rk-pwr/README.md). Its console is on J12. Check that the supervisor reads 12 V on V_BAT. The thermistors need +3V3S, so check them in step 6.
+5. **Start input.** Measure PB9 (cathode of D28, bottom side, x 140.7, y 21.5): 3.1 to 3.2 V with J11 open, 0.8 V with pin 7 to ground. Repeat it at 70 °C: with J11 open it must stay above 2.6 V. If it does not, the leakage of the protection diode on pin 7 is too high.
+6. **Main bus.** 12 V, limit 8 A, no load. The start charges the bus with up to 59 W for 18 ms (CALC). A small supply with a low limit breaks down there, and the converters then start again into a charged bus, the open case of step 9. So use a supply that can give 8 A at 12 V. Scope on VIN_PWR (TP5) and on the bus (TP15). **Unplug the carrier from J2 before JP1 is closed, and keep it off as long as JP1 is used.** Close JP1. The bus must start once. **More than one start, or VIN_PWR above 45 V: stop and see step 9.** +3V3S (TP11) 3.3 V. The bus (TP15) ramps in about 18 ms to 23.0 to 23.9 V. +12V (TP13) 11.8 to 12.2 V. SHARE (TP6) settles between 0.5 and 2.9 V. No-load input current: expect 0.3 to 0.6 A (estimate).
+7. **UVLO.** Limit 12 A, because a start near 8 V takes about 8.5 A for a moment (CALC). Keep the scope of step 6: the bus is still charged when the converters start again, so the limit of 45 V on VIN_PWR counts here too. Turn the supply down. The bus stops with VIN_PWR (TP5) at 7.1 to 8.8 V, typically 7.9 V, and starts again 0.3 to 0.6 V higher, typically at 8.3 V.
 8. **Load.** Raise the limit. Load the bus with 2, 5, 10 and 12.8 A at 12 V, then at 9.5 V. The two phase monitors must agree within 0.3 A above 2 A. Check the temperatures after 20 minutes on the gap pad.
-9. **Loop.** Step 4.7 to 11 A. Expect a dip below 0.25 V without ringing. Measure the loop gain across R22 if the equipment is there.
-10. **Overvoltage cut.** Turn the battery supply up to 12 V and then down to 7.0 V with JP1 closed. The converters are now off by UVLO and +3V3S is on. Feed +23V5 at TP15 from a second supply with a 0.5 A limit. Raise it slowly from 20 V. OVP (TP8) goes high between 24.1 and 25.3 V. Do not pass 26 V.
-11. **Battery cut.** Converters on, 100 W load. Raise the battery slowly. They must run at 35 V and stop between 36.5 and 39.6 V. VPROT must never pass 38 V. Do not stay above 36 V for more than a second.
-12. **Carrier output.** Release CAR_OFF. Load J2 with 11 A. For a T5000 kit: 7 A steady, then 16.3 A for 1 ms, with 4 A on the bus beside it. Repeat at 10.5 V and at 9.5 V, with the leads of the vehicle and a scope on TP15, TP5 and TP7. The bus must stay above 18 V and must not restart. Short J2 once through a 10 mohm lead: U14 must limit, then turn off within about 10 ms.
-13. **Other outputs.** Turn each on, load it to its limit, read the monitor and the fault flag.
-14. **Stop loop.** Loop open: the bus and all outputs must run, J14 is open. Bridge J11 pins 5 and 6 with a wire: STOP_STATE about 0.68 V, J14 closes when SUP_OK is high. Open the loop: J14 opens within 10 ms and the bus stays up.
-15. **Start without a control cable.** With firmware in U33 and nothing on J11, connect the battery. The kit must start by itself. Connect J11 pin 7 to ground: it must shut down.
-16. **Off-state current.** J11 pin 7 to ground, firmware in Stop mode: about 1.1 mA at 12 V.
-17. **Load dump and ISO 7637-2** on a pulse generator, with a scope on TP1, TP2, TP3 and TP4. This is the test that decides whether the front end is right.
+9. **Restart.** Do this before any computer module is connected. 13 V supply, 5 W load on the bus, scope on VIN_PWR (TP5) and on the bus (TP15). Pull EN_UVLO (TP7) to ground for 2 ms and release it. VIN_PWR must stay below 45 V. If it goes higher or stops flat near 50 V, the converters push the charge of the bus back into the input and D113 takes it. Then stop, and solve it before the next step. Repeat with 60 W.
+10. **Loop.** Step 4.7 to 11 A. Expect a dip below 0.25 V without ringing. Measure the loop gain across R22 if the equipment is there.
+11. **Overvoltage cut.** Turn the battery supply up to 12 V and then down to 7.0 V with JP1 closed. The converters are now off by UVLO and +3V3S is on. Feed +23V5 at TP15 from a second supply with a 0.5 A limit. Raise it slowly from 20 V. OVP (TP8) goes high between 24.1 and 25.3 V. Do not pass 26 V.
+12. **Battery cut.** Converters on, 100 W load. Raise the battery slowly. They must run at 34 V and stop between 34.9 and 37.7 V (CALC). This is U1: it clamps VPROT and its timer cuts after 2 to 3 ms. In a slow rise U36 is normally not reached, so this step does not test it. VPROT must never pass 38 V. Do not stay above 36 V for more than a second.
+13. **Battery cable.** Put 5 µH and 20 mOhm in series with the supply, 9.5 V behind them, 263 W on the bus. VIN_PWR (TP5) must not swing. The simulation puts the limit at 5 to 5.5 µH, so this test has no reserve. If it swings, find the inductance at which it stops and shorten the cable loop to less than that.
+14. **Carrier output.** Drive CAR_OFF low. It has a pull-up, so an open line keeps the carrier off. Without firmware: remove everything from J2 except the electronic load, close JP1 and tie CAR_OFF to ground with a wire at R81 (top side, the pad at x 26.5, y 36.0. The other pad is +3V3S). Load J2 with 11 A. For a T5000 kit: 7 A steady, then 16.3 A for 1 ms, with 4 A on the bus beside it. Repeat at 10.5 V and at 9.5 V, with the leads of the vehicle and a scope on TP15, TP5 and TP7. The bus must stay above 18 V and must not restart. **A T5000 stays limited to about 100 W until this test is passed on the bench, together with the three other tests in section 13 of the system design.** Short J2 once through a 10 mohm lead: U14 must limit, then turn off within about 10 ms.
+15. **Other outputs.** Turn each on, load it to its limit, read the monitor and the fault flag.
+16. **Stop loop.** Loop open: the bus and all outputs must run, J14 is open. Bridge J11 pins 5 and 6 with a wire: STOP_STATE about 0.68 V, J14 closes when SUP_OK is high. Open the loop: J14 opens within 10 ms and the bus stays up.
+17. **Start without a control cable.** With firmware in U33 and nothing on J11, connect the battery. The kit must start by itself. Connect J11 pin 7 to ground: it must shut down.
+18. **Off-state current.** J11 pin 7 to ground, firmware in Stop mode: about 1.1 mA at 12 V.
+19. **Load dump and ISO 7637-2** on a pulse generator, with a scope on TP1, TP2, TP3, TP4 and TP7 (EN_UVLO). TP7 must go low when the battery passes 36.5 to 39.6 V. That is U36, and only this step tests it. This is the test that decides whether the front end is right.
 
 ## 12. Firmware interface
 
-No firmware exists yet. This is the contract for it.
+This is the contract for the firmware. A first version is in [firmware/rk-pwr](../../firmware/rk-pwr/README.md). It was tested on a computer and in a processor emulator, with the scripts named there. It has never run on a chip.
 
 ### 12.1 Microcontroller pins
 
@@ -759,11 +859,13 @@ The measured V_BAT is lower than the voltage at the battery by the drop of the c
 
 1. Start condition true for 50 ms and V_BAT above 9.0 V: start SYNC_A and SYNC_B, then set EN_MAIN.
 2. Wait for V_23 above 23.0 V and PG_A, PG_B, PG_12V. Give up after 200 ms.
-3. CAR_OFF low. Wait for CAR_PG, up to 400 ms. Then allow 6 s for the module supply (it takes 3.1 s, at most 5.2 s).
-4. Lidar, radar and cameras one after the other, 50 ms apart. Fans follow the module temperature.
+3. EN_CAM0 and EN_CAM1 low. Then CAR_OFF low. Wait for CAR_PG, up to 400 ms. Then allow 6 s for the module supply (it takes 3.1 s, at most 5.2 s).
+4. Lidar and radar one after the other, 50 ms apart. Cameras only after the module has reported ready. Fans follow the module temperature.
 5. LOOP_DRV high, then SUP_OK high when the module reports ready over the UART.
 
-Power off: ask the module to shut down over the UART, wait for its answer or 60 s, then outputs, carrier, EN_MAIN. The 1 s hold time follows.
+Power off: ask the module to shut down over the UART, wait for its answer or 60 s, then the cameras, the other outputs, the carrier and EN_MAIN, in this order. The 1 s hold time follows.
+
+**Cameras never run without the carrier.** The camera boards sit on the flat cables of the carrier. With the cameras on and the carrier off, their signals feed current into unpowered inputs. So EN_CAM0 and EN_CAM1 go low before CAR_OFF goes high, they go high only after the module is ready, and they go low at once when CAR_PG is lost.
 
 If V_23 stays below 18 V for 20 ms while EN_MAIN is high, set EN_MAIN low and report a bus fault (proposed). The converters have no hiccup, so they do not stop by themselves. EN_HOLD delays the stop by about 1 s.
 
@@ -773,13 +875,22 @@ Carrier rules. They come from [rk-car/DESIGN.md](../rk-car/DESIGN.md), section 5
 |---|---|
 | Loss of the 23.5 V bus or of J2, and before every planned restart | Hold CAR_OFF high for at least 10 s |
 | Operating system has shut down | Leave the output on for 5 s, then turn it off for at least 10 s |
-| No UART heartbeat 180 s after the start (proposed) | Turn the output off for 10 s, then on. At most three restarts in a row |
+| No UART heartbeat 180 s after the start (proposed) | Turn the output off for 10 s, then on. At most three restarts in a row. Not during a service hold, which keeps the carrier on for [flashing](../../software/linux/README.md#flashing) |
 | Carrier current stays near zero while the output is on | Same as a missing heartbeat |
 | Carrier current above 12.5 A for 100 ms (proposed) | Turn the output off and report it. U14 itself only trips above 24 A |
 
 The load dump cut (section 3.1) is a loss of the bus. So the compute stays off for at least 10 s after it.
 
 Set SUP_OK low on any fault, on loss of the UART heartbeat and before every planned reset.
+
+**Boot loader, needed before the first pod is closed.** The boot loader in the ROM of U33 can be reached by UART, I2C, SPI and USB, but not by CAN (MEM), and BOOT0 is tied to ground through 10k. In a closed pod a broken program could therefore only be repaired by opening it. The own boot loader must have:
+
+- a write protected start area, loaded once through J13 while the pod is open,
+- an update over CAN (J11) and over the UART (J12),
+- two program images, and a return to the old one if the new one does not start or does not serve the watchdog,
+- EN_MAIN set high as its first action, in less than 0.6 s after a reset, so that the bus stays up. EN_HOLD bridges about 1 s.
+
+Test it with a broken image and with a power cut during the update. A first version is in `firmware/rk-pwr/loader`. It was tried only in the emulator.
 
 ### 12.5 Off state
 
@@ -795,7 +906,7 @@ The 5 mA target holds only if the firmware does this with the kit off: Stop mode
 | STM32 in Stop mode | 52 |
 | **Total** | **1098** |
 
-JP4 adds 25 µA on the 3.3 V rail while J11 pin 7 is held to ground, 13 µA from the battery (CALC, not in the table). The LTC4364 may draw up to 750 µA (EX), which gives 1.48 mA. A cabin unit would add its own standby current times 0.52. This is the state "off". A kit without an ignition wire and without a switch on pin 7 is not off, it runs.
+JP4 adds 53 µA on the 3.3 V rail while J11 pin 7 is held to ground, 28 µA from the battery (CALC, not in the table). The LTC4364 may draw up to 750 µA (EX), which gives 1.48 mA. A cabin unit would add its own standby current times 0.52. This is the state "off". A kit without an ignition wire and without a switch on pin 7 is not off, it runs.
 
 ## 13. Verification
 
@@ -809,20 +920,22 @@ From [build-report.json](build-report.json), written by the build:
 | Electrical rule check | 0 errors, 0 warnings, no overrides |
 | Design rule check with schematic parity | 0 errors, 0 warnings, no overrides |
 | Unrouted connections | 0 |
-| Parts on the board, with holes, fiducials, test points and net ties | 546 |
-| Track segments, vias | 4522, 1594 |
+| Parts on the board, with holes, fiducials, test points and net ties | 549 |
+| Track segments, vias | 4675, 1624 |
 | Build result | ok |
 
-The toolkit leaves some KiCad checks off for all boards of this kit. In the ERC these are pins off the grid and three library and footprint link checks. In the DRC they are the silkscreen, text size, missing courtyard and library comparison checks. Look at the silkscreen in the gerber viewer before ordering. The build also prints a warning that D12, D14 and D16 are close to other parts. Their courtyards do not overlap in the DRC.
+The toolkit leaves some KiCad checks off for all boards of this kit. In the ERC these are pins off the grid and three library and footprint link checks. In the DRC they are the silkscreen, text size, missing courtyard and library comparison checks. Look at the silkscreen in the gerber viewer before ordering. The build also prints a warning that bottom parts near J5 to J10 and J11 overlap earlier fixed parts. It counts the outline of a through-hole connector on both sides of the board. The DRC compares the courtyards of each side and finds no overlap. But the pads of some bottom parts are only 0.4 mm away from the pins of the connectors. Point 9 of the order notes tells the assembler how to solder them.
 
 Other scripts:
 
 | Script | Result |
 |---|---|
-| [calc.py](calc.py) | 55 checks pass |
-| [check_copper.py](check_copper.py) on the routed board | All 30 paths inside the limits. Highest: 5.7 A/mm in VSRC, 1.95 A in one via in GND |
-| [sim/run_sims.py](sim/run_sims.py) (ngspice, behavioural models) | All checks pass. 6 supply pulses in section 3.1, 4 load steps in section 3.2, 15 cases of the module peak at 6 battery voltages each in section 3.6 |
-| [placement.py](placement.py) | 487 fitted parts, 20 not fitted. The placement file holds the fitted parts only |
+| [calc.py](calc.py) | 62 checks pass |
+| [order_notes.py](order_notes.py) | All checks pass. DESIGN.md, order notes, drill file, job file and board file agree |
+| [check_parts.py](check_parts.py) | Every fitted BOM line has an order code. 178 capacitors, 182 resistors and 15 hybrid capacitors and shunts fit their footprint, their value text and the voltage and loss at their place |
+| [check_copper.py](check_copper.py) on the routed board | All 38 paths inside the limits. Highest: 7.0 A/mm in SW2 and CS_A, 5.7 A/mm in VSRC, 1.95 A in one via in GND. No lidar, radar or fan output hangs on a single via. R201 with its taps acts like 0.752 mOhm |
+| [sim/run_sims.py](sim/run_sims.py) (ngspice, behavioural models) | All checks pass. 6 supply pulses in section 3.1, 4 load steps in section 3.2, 15 cases of the module peak at 6 battery voltages each in section 3.6, 4 load cases with a rising cable inductance and 6 module peaks with 4 µH in section 3.1 |
+| [placement.py](placement.py) | 489 fitted parts, 21 not fitted. The placement file holds the fitted parts only |
 
 Repeat the build and the checks. The Python needs numpy, scipy, numba, matplotlib and Pillow. KiCad 10 and ngspice must be installed:
 
@@ -831,11 +944,13 @@ cd hardware/roof_kit/electronics/tools
 python -m kigen.build ../rk-pwr/rk_pwr.py --to out --reuse-route
 cd ../rk-pwr
 python placement.py
+python order_notes.py          # after every build, because the build writes a new zip
+python check_parts.py
 python check_copper.py
 python calc.py
 python sim/run_sims.py
-# only after a change of parts, nets or positions: place, route, then copy rk-pwr.ses to b.ses in the work folder
-python route.py rk-pwr.kicad_pcb rk-pwr.ses
+# only after a change of parts, nets or positions: build with --to place, route, then copy the new session to b.ses in the work folder
+python route.py rk-pwr.kicad_pcb new.ses --revise rk-pwr.ses
 ```
 
 ## 14. Open items and assumptions
@@ -857,32 +972,30 @@ No full vendor datasheet could be opened during the design. Check these before b
 | 11 | U35 CPC1017N | Contact on J14 | LED current at temperature, contact rating against the circuit that uses it |
 | 12 | Hybrid capacitors | Life at 85 °C inside the pod | Ripple derating and life for 3.9 A rms |
 | 13 | J1, J101 stud terminals | 34 A at 9.5 V, two lugs on one stud | Current rating with two lugs, torque, vibration |
-| 14 | Board maker limits | 0.16 mm tracks and gaps on 70 µm copper, 0.5 / 0.25 mm vias | Ask the board maker before ordering. Some want 0.2 mm for this copper weight (MEM) |
+| 14 | D113 SMCJ40A and the restart of U3 and U4 | It is not known if the converters push the charge of the bus back into VIN_PWR when they restart. D113 is the insurance | The start into a charged output in the LM5176 datasheet, the clamp curve of D113 at 1 to 5 A, and the restart test in section 11, step 9 |
+| 15 | D114 BAS416 | It keeps EN_UVLO below the 5.5 V of the LMV331 (MEM) and must not move the lockout | Leakage at 3.3 V and 85 °C, forward voltage at 0.2 to 0.4 mA |
+| 16 | J8 105314-1112 | The code comes from distributor listings (EX) | The drawing of the 12-pin type: black, tin, pin 1, pegs |
+| 17 | Board maker limits | 0.16 mm tracks and gaps on 70 µm copper, 0.5 / 0.25 mm vias | Ask the board maker before ordering. Some want 0.2 mm for this copper weight (MEM) |
+| 18 | C12 to C15 and C40 to C43, CL32B475KCVZW6E, 4.7 µF 100 V X7R 1210 | One shop lists the code as obsolete, others as in stock (EX). The eight parts carry the ripple current of the converter inputs | Stock before the order. Second source: Murata GRM32DC72A475KE01L, 4.7 µF 100 V 1210, X7S (EX). X7S loses up to 22 % over temperature, X7R 15 %. Third: TDK C3225X7S2A475K200AB, X7S. The part may be 2.8 mm high at most |
+| 19 | Order codes of the passives | Most resistor codes follow the coding rule of the maker and were not seen in a listing (column Origin of passives.csv) | Stock and exact code before ordering. First the parts for high voltage: C1, C2, C3, C7, R3, R4, R59, R146, R147, R160, R163, R164 |
+| 20 | U36, the cut at 36.5 to 39.6 V | There is no simple test of U36 for every board yet. In a slow rise U1 acts first (section 11, step 12), so only the load dump test of step 19 shows U36 | A test for every board, for example a fast step of the battery voltage with TP7 on the scope |
 
 Not done in this revision:
 
-- No thermal simulation. The FET temperatures in section 7 use an estimated 8 °C/W.
+- No detailed thermal simulation of the FETs. Their temperatures in section 7 use an estimated 8 °C/W. The model of the whole board in the pod is coarse, about 5 °C.
 - No EMC prediction. The input filter is sized by its corner frequency only. A common mode choke is not on the board.
-- No firmware.
-- No derating review of the resistors and capacitors against the pod temperature beyond the voltage ratings.
+- The firmware has not run on a chip.
+- No bulk capacitor with 50 to 100 mOhm in series on VIN_PWR. It would damp the input filter and allow a longer battery cable. The free area beside the converters is 11.0 x 12.4 mm. A 10 mm capacitor needs 11.0 x 13.3 mm, and D113 stands there now. So the 4 µH limit of the cable in section 3.1 is a hard rule.
+- No check of what is left of the ceramic capacitors at their voltage and temperature, beyond the values used in calc.py.
 - The stop loop has one channel. It is not a safety function.
 
 ## 15. Differences from spec.yaml
 
-| Item | spec.yaml | This board |
-|---|---|---|
-| Battery wiring | 8 AWG, 40 A fuse, DTP04-4P bulkhead | Two 10 AWG per pole from the pod connector, 40 A (T4000) or 50 A (T5000) fuse |
-| J1 | One connector, 4 pins | Two M5 studs, J1 (+) and J101 (-) |
-| Lidar outputs | 3 | 3 on the board, 1 fitted |
-| Carrier output limit | 11 A | 27.5 A fault limit in hardware, 11 A continuous by firmware. A T5000 peak needs 16.3 A for 1 ms (section 3.6) |
-| Cameras | 7 | 6. J3 and J4 unchanged |
-| RK-CAB | Drives PWR_EN, IGN_SENSE and the stop loop | Paused. JP4 starts the kit, JP5 can close the loop |
-| J14 "motion permitted" | Function without a connector | Micro-Fit 2-pin connector |
-| Load dump Test A | Survive | Survives by calculation and simulation. The main bus shuts off and restarts, the compute reboots |
+None known. spec.yaml was brought in line with revision B on 2026-12-25: lidar connector 2x2, radar connector 2x6, position x 120 to 280 mm in the carrier frame, and two 8 AWG wires per pole all the way to the battery.
 
 ## 16. Changes after the design review
 
-Only values changed. Placement, nets and routing are the same.
+Only values changed in this step. Placement, nets and routing stayed the same. It was still revision A.
 
 | Finding | Check | Change |
 |---|---|---|
@@ -893,3 +1006,31 @@ Only values changed. Placement, nets and routing are the same.
 | calc.py printed twice the carrier monitor scale | Confirmed | calc.py corrected to 0.10 V/A |
 
 The scale of the battery current monitor changed with R201, from 50 to 37.5 mV/A.
+
+## 17. Revision B
+
+Revision A was never ordered. Revision B follows the hardware audit. Every value below that is not marked comes from the board files.
+
+| Finding | Revision A | Revision B |
+|---|---|---|
+| SYS-1, plugs that fit in the wrong place | J8 2x5 (105314-1110), the same as on RK-NET and RK-NAV. J5 to J7 1x2, the same as the cameras | J8 2x6 black (105314-1112), pins 1 to 5 supplies, 6 to 12 ground. J5 to J7 2x2 (105314-1104), pin 1 ground, pin 2 supply, 3 and 4 open. J6 and J7 stay unfitted |
+| PWR-2, restart into a charged bus | nothing on VIN_PWR | D113 SMCJ40A at (92.25, 6.0), top. Restart test in section 11, step 9 |
+| PWR-3, start input and leakage | R162 100k, R160 33k | R162 47k, R160 15k 1206 for high voltage. Levels in section 3.10 |
+| EN_UVLO at the 37.7 V clamp level | up to 5.59 V on outputs rated 5.5 V | D114 BAS416 from EN_UVLO to +3V3S at (107.3, 65.0), top. The lockout levels stay |
+| PI-3, single vias | 8 of 10 lidar, radar and fan outputs hung on one via | none. +V_LIDAR1 and 2 have no via in the way, +V_RADAR3 runs on F.Cu only (34 instead of 64 mm) |
+| PI-1, sense taps of R201 | in the pour, 0.7 mm outside the pads, 0.782 mOhm (audit), 0.778 mOhm (check_copper.py) | at the inner pad corners, 0.752 mOhm (check_copper.py) |
+| PI-4, tightest copper | hidden in the check | shown in section 6. The copper itself is unchanged |
+| PWR-1, cable inductance | not looked at | limit of 4 µH, simulation in section 3.1, test in section 11, step 13. C301 is an unfitted place for one more bus capacitor at (59.95, 5.9) |
+| PWR-4, PWR-5, PWR-7, SYS-3, SYS-4, SYS-10 | - | text only, sections 3.1, 4, 11 and 12.4 |
+
+Compared with revision A, part by part and track by track:
+
+- Added parts: C301 (not fitted), D113, D114. Removed parts: none.
+- New type or value: J5, J6, J7, J8, R160, R162.
+- Moved by the larger J5 to J7: C105, C108, C109, D9, Q21, R89 and R112, all on the bottom side. Every other part and all holes keep their place. Pin 1 of J5 to J7 is 2.5 mm further from the board edge. The mating faces are the same.
+- Nets: none added, none removed, except the open pins 3 and 4 of J5 to J7. No other pin has changed its net.
+- Copper: 59 of the 294 routed nets have a changed track or via. 85 % of the old track length and 1469 of 1594 vias are the same. Most changes are small signals around U16 to U25 that made room for the second vias.
+- Pours: VIN_PWR (F.Cu and In2.Cu) has a new tab for D113, +23V5 (F.Cu and In2.Cu) a new tab for C301, with two small GND pours on their other pins. VPROT and VSNS_FE have a notch at the taps of R201. All other pours have the same outline.
+- VBAT_RAW, VSRC, VCAR, SW, CS, VO, the feedback, compensation, gate drive and crystal nets are unchanged.
+- Silkscreen: revision, the J8 text, and four labels moved to make room for the larger connectors.
+- After the last check of revision B: the job file no longer asks for controlled impedance, and the order notes have point 9 for the assembler. Parts, nets, tracks, vias, holes and areas are the same as before, compared with a script.

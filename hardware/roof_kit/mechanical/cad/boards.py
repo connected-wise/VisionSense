@@ -43,7 +43,7 @@ def rk_car():
     ox, oy = P.LAYOUT['RK-CAR']['x'][0], P.LAYOUT['RK-CAR']['y'][0]
     a = Acc(P.CAR_T)
     q = lambda x, y: (x - ox, y - oy)
-    a.s('pcb', pcb(*P.SPEC['boards']['RK-CAR']['size'], [q(*h) for h in P.HOLES['RK-CAR']] + [q(x, y) for x in (76.93, 155.93) for y in (57.71, 149.71)], r=2, d=3.4, t=P.CAR_T))
+    a.s('pcb', pcb(*P.SPEC['boards']['RK-CAR']['size'], [q(*h) for h in P.HOLES['RK-CAR']] + [q(x, y) for x in (76.93, 155.93) for y in (57.71, 149.71)] + [q(75.8, 135.21)], r=2, d=3.4, t=P.CAR_T))
     X, Y = q(*P.MODULE_C)
     a.b('black', X - 48, X + 48, Y - 5 - 26, Y - 5 - 14, 4.0)                                     # module connector
     x, y = q(228.03, 59.49); a.b('grey', x - 8.5, x + 8.5, y - 5.0, y + 8.0, 13.0)
@@ -52,11 +52,15 @@ def rk_car():
     x0, y0 = q(263.0, 138.0); a.b('black', x0, x0 + 11.5, y0 + 1, y0 + 10.6, 10.6, z0=1.0, r=1)      # angled RJ45 plug
     for yy in (76, 89, 102, 115, 128):
         x, y = q(234.8, yy); a.b('steel', x - 3.7, x + 5.8, y - 4.5, y + 4.5, 3.3, r=1.2)
-    x0, y0 = q(77.68 - 23, 103.71 - 6); a.b('black', x0, x0 + 46, y0, y0 + 12, 4.5, bottom=True)
-    x0, y0 = q(126, 72); a.b('black', x0, x0 + 80, y0, y0 + 22, 3.2, bottom=True, z0=1.5)            # NVMe drive
-    chips(a, [(*q(178, 66), 7, 7, 1), (*q(186, 80), 5, 5, 1), (*q(186, 100), 9, 9, 1.2), (*q(178, 118), 6, 6, 1), (*q(200, 70), 6, 6, 1), (*q(206, 92), 5, 5, 1), (*q(182, 136), 4, 6, 1.5)])
-    chips(a, [(*q(196, 84), 11, 10, 4.8), (*q(212, 70), 11, 10, 4.8), (*q(208, 108), 7, 7, 3), (*q(208, 120), 7, 7, 3)], 'grey')
-    chips(a, [(*q(66, 80), 5, 24, 1.8), (*q(206, 57), 24, 5, 1.8)], 'black', bottom=True)
+    x0, y0 = q(68.2, 74.7); a.b('black', x0, x0 + 18.9, y0, y0 + 57.6, 4.5, bottom=True)               # FMC connector to RK-NET
+    x0, y0 = q(113.7, 93.5); a.b('black', x0, x0 + 8.7, y0, y0 + 22, 4.2, bottom=True)
+    x0, y0 = q(122.5, 93.5); a.b('black', x0, x0 + 78.5, y0, y0 + 22, 3.2, bottom=True, z0=1.5)      # NVMe drive, 2280
+    for x, y in ((168.15, 125.5), (180.65, 133.4), (180.5, 121.7)):
+        x, y = q(x, y); a.s('steel', cyl((x, -y, -P.CAR_T), (0, 0, -1), 5.0, 16.8))                  # C405, C407, C406
+    for x0, x1, y0, y1 in ((61.5, 66.3, 88.7, 118.7), (190.9, 220.9, 55.0, 59.8)):                  # J11, J10 for the flat cables
+        x0, y0 = q(x0, y0); x1, y1 = q(x1, y1); a.b('black', x0, x1, y0, y1, 2.0, bottom=True)
+    chips(a, [(*q(178, 66), 7, 7, 1), (*q(189, 87), 5, 5, 1), (*q(190, 104), 9, 9, 1.2), (*q(178, 118), 6, 6, 1), (*q(200, 70), 6, 6, 1), (*q(206, 92), 5, 5, 1), (*q(182, 136), 4, 6, 1.5), (*q(164.2, 144.9), 6, 13, 3.6)])
+    chips(a, [(*q(180, 77.5), 7.7, 7.7, 7.0), (*q(180, 97.5), 7.7, 7.7, 7.0), (*q(208, 108), 7, 7, 3), (*q(208, 120), 7, 7, 3)], 'grey')
     for x, y in (q(76.93, 57.71), q(76.93, 149.71), q(155.93, 57.71), q(155.93, 149.71)):
         a.s('steel', cyl((x, -y, 0), (0, 0, 1), 3.0, 4.0))
     return a
@@ -165,5 +169,9 @@ def build():
             add('jetson_module', 'boards', s, 'black', mass=P.SPEC['compute']['module_mass_kg'] - .150, note='Jetson T4000 or T5000 module')
             add('jetson_transfer_plate', 'boards', t, 'alu', mass=.150)
     reg('RK-NAV', place(step_board('RK-NAV') or generic('RK-NAV'), *P.nav2k(0, 0), P.NAV_TOP))
-    sma = [cyl((*P.nav2k(xb, 5.7), P.NAV_TOP - P.PCB_T - 9.7), (0, 0, -1), 4.6, 20) for xb in (33.1, 44.9)]      # on the two jacks on the underside
-    add('nav_sma_plugs', 'boards', comp(sma), 'gold', mass=.010, note='straight SMA plugs, 20 mm assumed')
+    zs = P.NAV_TOP - P.PCB_T - 9.7
+    sma = []
+    for xb in (33.1, 44.9):                                  # on the two jacks on the underside
+        x, y = P.nav2k(xb, 5.7)
+        sma.append(cyl((x, y, zs), (0, 0, -1), 4.6, 6).union(bx(x - 3.5, x + 3.5, y - 3.5, y + 3.5, zs - 13, zs - 6)).union(cyl((x - 3.5, y, zs - 9.5), (-1, 0, 0), 2.6, 9)))
+    add('nav_sma_plugs', 'boards', comp(sma), 'gold', mass=.010, note='angled SMA plugs, 13 mm high, assumed')

@@ -3,3 +3,5 @@ __pycache__/
 fp-info-cache
 *-backups/
 ~*.lck
+# Private keys for signing firmware. They belong outside of the repository.
+*.pem

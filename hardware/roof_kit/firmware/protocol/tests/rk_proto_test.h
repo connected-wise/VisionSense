@@ -743,6 +743,19 @@ static inline void make_fault_clear(rkp_fault_clear_t *m)
     memset(m, 0, sizeof *m);
     m->mask = make_u32();
 }
+static inline void show_service_hold(const rkp_service_hold_t *m)
+{
+    show_u8("action", m->action);
+    for (size_t i = 0; i < 3; i++)
+        show_u8("reserved", m->reserved[i]);
+}
+static inline void make_service_hold(rkp_service_hold_t *m)
+{
+    memset(m, 0, sizeof *m);
+    m->action = make_u8();
+    for (size_t i = 0; i < 3; i++)
+        m->reserved[i] = make_u8();
+}
 static inline void show_event(const rkp_event_t *m)
 {
     show_u32("index", m->index);
@@ -1110,6 +1123,15 @@ static inline int test_decode(uint8_t id, const uint8_t *p, size_t n, uint8_t *o
             show_fault_clear(&m);
         return rkp_fault_clear_encode(&m, out, cap);
     }
+    case RKP_ID_SERVICE_HOLD: {
+        rkp_service_hold_t m;
+        r = rkp_service_hold_decode(&m, p, n);
+        if (r < 0)
+            return r;
+        if (print)
+            show_service_hold(&m);
+        return rkp_service_hold_encode(&m, out, cap);
+    }
     case RKP_ID_EVENT: {
         rkp_event_t m;
         r = rkp_event_decode(&m, p, n);
@@ -1351,6 +1373,12 @@ static inline int test_make(uint8_t id, uint8_t *out, size_t cap)
         show_fault_clear(&m);
         return rkp_fault_clear_encode(&m, out, cap);
     }
+    case RKP_ID_SERVICE_HOLD: {
+        rkp_service_hold_t m;
+        make_service_hold(&m);
+        show_service_hold(&m);
+        return rkp_service_hold_encode(&m, out, cap);
+    }
     case RKP_ID_EVENT: {
         rkp_event_t m;
         make_event(&m);
@@ -1374,5 +1402,5 @@ static inline int test_make(uint8_t id, uint8_t *out, size_t cap)
     }
 }
 
-static const uint8_t test_ids[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 32, 33, 34, 48, 49, 50, 51, 56, 80, 81, 82, 84, 112, 113, 114};
+static const uint8_t test_ids[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 32, 33, 34, 48, 49, 50, 51, 56, 80, 81, 82, 84, 85, 112, 113, 114};
 #endif

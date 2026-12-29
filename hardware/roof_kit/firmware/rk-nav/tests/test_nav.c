@@ -28,6 +28,7 @@ static struct {
     char log[8192];
     size_t log_len;
     double worst_second; /* most bytes on the link in one second */
+    double imu_stamp_last; /* with its sign */
 } got;
 
 static void clear(void) { memset(&got, 0, sizeof got); }
@@ -46,6 +47,7 @@ static void on_frame(const rkp_frame_t *f, double t)
         got.next_sample = got.last_imu.sample + 1u;
         got.imu_lost_flag += (got.last_imu.status & RKP_IMU_STATUS_SAMPLE_LOST) != 0u;
         const double edge = w.sample_time[(uint32_t)lrintf(got.last_imu.gyro[0] / GYRO_STEP) % SAMPLES];
+        got.imu_stamp_last = since_true(f->time_ns, edge);
         if (locked && !w.imu_stuck)
             got.imu_stamp_max = fmax(got.imu_stamp_max, fabs(since_true(f->time_ns, edge)));
         got.imu_delay_max = fmax(got.imu_delay_max, t - edge);
@@ -369,6 +371,35 @@ static void test_receiver_faults(void)
     printf("receiver restarts by itself: %u wrong edges handled, IMU gaps %lu, trigger gaps %lu\n", (unsigned)(w.nav.time.rejected - before), got.imu_gaps, got.trig_gaps);
     CHECK(w.nav.line.state == TB_LOCKED && got.imu_gaps == 0u && got.trig_gaps == 0u && w.nav.time.rejected - before < 200u);
 
+    /* The pulses jump by 120 ms. The switch to the own PPS waits until this wrong pulse is over, see w_pps_select. */
+    clear();
+    w.pps_shift = 120e6;
+    run(5);
+    CHECK(w.pps_sel && w.nav.line.state == TB_HOLDOVER);
+    w.pps_shift = 0;
+    run(25);
+    CHECK(!w.pps_sel && w.nav.line.state == TB_LOCKED && got.trig_gaps == 0u && events(RKP_EVENT_TIME_STEP) == 0u);
+
+    /* The same number of edges at the worst moment. The capture must come back. */
+    clear();
+    w.storm_armed = true;
+    for (unsigned i = 0; i < 1000u && !w.storm_fired; i++)
+        run(0.1);
+    CHECK(w.storm_fired && !w.pps_capture);
+    run(3);
+    CHECK(w.pps_capture && !w.nav.pps_storm && SET(19) == 1u && (w.nav.faults.active & RKP_NAV_FAULTS_PPS_NOISE) != 0u);
+    run(20);
+    CHECK(w.nav.line.state == TB_LOCKED && CLEARED(19) == 1u && w.nav.faults.active == 0u);
+
+    /* Ten extra edges per second. The time does not notice, the health message does. */
+    clear();
+    const uint16_t rejected = w.nav.time.rejected > 0xffffu ? 0xffffu : (uint16_t)w.nav.time.rejected;
+    w.noise_per_s = 10;
+    run(60);
+    w.noise_per_s = 0;
+    CHECK(w.nav.line.state == TB_LOCKED && events(RKP_EVENT_TIME_STATE) == 0u && got.trig_gaps == 0u && got.trig_stamp_max < 100.0);
+    CHECK(got.last_health.pps_rejected > rejected + 500u && events(RKP_EVENT_PPS_REJECTED) >= 5u);
+
     /* Damaged blocks: 2 %. */
     clear();
     const uint32_t crc = w.nav.gnss.sbf.crc_errors;
@@ -418,6 +449,63 @@ static void test_receiver_faults(void)
         run(18);
         CHECK(CLEARED(bad[i].bit) == 1u);
     }
+}
+
+/* Edges at random moments on the PPS wire, for 10 minutes each. The guard that stops the capture is part of the program, so its limit counts
+   and not the one of the time filter alone. The stop must have a name on the link. */
+static void test_pps_noise(void)
+{
+    static const unsigned rate[] = {40, 60, 80, 100, 120, 150};
+
+    for (unsigned i = 0; i < sizeof rate / sizeof rate[0]; i++) {
+        power_on(-7.0, true, RKP_SLOT_NO_LOADER);
+        run_until_locked(60);
+        clear();
+        w.noise_per_s = rate[i];
+        unsigned open = 0, stops = 0, named = 0, off = 0;
+        bool was = false;
+        for (unsigned t = 0; t < 6000u; t++) {
+            run(0.1);
+            open += w.nav.line.state != TB_LOCKED;
+            stops += w.nav.pps_storm && !was;
+            was = w.nav.pps_storm;
+            off += was;
+            named += was && (w.nav.faults.active & RKP_NAV_FAULTS_PPS_NOISE) != 0u;
+        }
+        w.noise_per_s = 0;
+        printf("%3u random edges per second on the PPS wire, 600 s: capture stopped %u times, not locked for %.0f s, trigger stamps %.0f ns at most, gaps %lu, PPS_NOISE %u times, PPS_MISSING %u times\n",
+               rate[i], stops, open / 10.0, got.trig_stamp_max, got.trig_gaps, SET(19), SET(5));
+        CHECK(got.trig_gaps == 0u && got.trig_stamp_max < 100.0 && got.trig > 17900u);
+        CHECK(rate[i] > 60u || (stops == 0u && open == 0u && SET(19) == 0u));
+        CHECK(stops == 0u ? SET(19) == 0u : SET(19) >= 1u);
+        CHECK(off <= named + stops); /* never more than 0.1 s without the name */
+        run_until_locked(60);
+        run(11);
+        CHECK(w.nav.line.state == TB_LOCKED && (w.nav.faults.active & RKP_NAV_FAULTS_PPS_NOISE) == 0u);
+    }
+}
+
+static void test_bad_crystal(void)
+{
+    /* It leaves its 50 ppm: no lock any more, and a fault. */
+    power_on(3.0, true, RKP_SLOT_NO_LOADER);
+    clear();
+    run_until_locked(60);
+    CHECK(strstr(got.log, "xPPSOffset comes up to ") != NULL);
+    double locked = 0;
+    while (w.c.offset_ppm < 65.0) {
+        w.c.offset_ppm += 0.01;
+        run(0.1);
+        if (w.nav.line.state == TB_LOCKED)
+            locked = w.c.offset_ppm;
+    }
+    CHECK(locked > 49.0 && locked < 51.0 && SET(6) >= 1u && SET(5) >= 1u && w.nav.line.state != TB_LOCKED);
+
+    /* Too far away from the start: never locked, and that is a fault too. */
+    power_on(80.0, true, RKP_SLOT_NO_LOADER);
+    clear();
+    run(60);
+    CHECK(w.nav.line.state == TB_ACQUIRING && SET(5) == 1u && events(RKP_EVENT_TIME_STATE) <= 2u);
 }
 
 static void test_imu_faults(void)
@@ -557,7 +645,8 @@ static void test_commands(void)
     run(20);
     clear();
     run(5);
-    CHECK(got.imu_stamp_max > 4900.0 && got.imu_stamp_max < 5100.0); /* the cable delay shifts the time as told */
+    /* The pulse comes 5000 ns after the true second, so it is later than the pulse tells. */
+    CHECK(got.imu_stamp_max > 4900.0 && got.imu_stamp_max < 5100.0 && got.imu_stamp_last > 4900.0);
     HOST_SEND(RESET, reset, {.mode = RKP_RESET_MODE_BOOT_LOADER});
     run(0.3);
     CHECK(got.ack_result == RKP_RESULT_NOT_NOW && w.restarted == 0u);
@@ -575,6 +664,24 @@ static void test_commands(void)
     CHECK(w.nav.time.delay_ns == 0 && w.nav.imu.wanted == 200u);
 }
 
+/* FW_BEGIN to FW_END with an image of 4 KB. */
+static void send_image(const uint8_t *image, const rkp_fw_begin_t *b)
+{
+    uint8_t p[RKP_PAYLOAD_MAX];
+    host_send(RKP_ID_FW_BEGIN, p, (size_t)rkp_fw_begin_encode(b, p, sizeof p));
+    run(0.1);
+    CHECK(got.fw.state == RKP_FW_STATE_RECEIVING);
+    for (uint32_t at = 0; at < b->image_size; at += 232u) {
+        rkp_fw_data_t d = {.offset = at, .data_len = (uint8_t)(b->image_size - at < 232u ? b->image_size - at : 232u)};
+        memcpy(d.data, &image[at], d.data_len);
+        host_send(RKP_ID_FW_DATA, p, (size_t)rkp_fw_data_encode(&d, p, sizeof p));
+        run(0.01);
+        CHECK(got.ack_result == RKP_RESULT_OK);
+    }
+    HOST_SEND(FW_END, fw_end, {.action = RKP_FW_ACTION_VERIFY_AND_USE});
+    run(0.1);
+}
+
 static void test_update_over_link(void)
 {
     static uint8_t image[4096];
@@ -589,7 +696,7 @@ static void test_update_over_link(void)
     sha256_end(&s, b.sha256);
 
     /* The image on trial must confirm itself before it takes the next one. */
-    CHECK(bootlog_begin(&w.boot, 4096, b.sha256, b.signature) && bootlog_add(&w.boot, BL_SWAP, 1) && bootlog_add(&w.boot, BL_TRIAL, 1));
+    CHECK(bootlog_begin(&w.boot, 4096, b.sha256, b.signature, false) && bootlog_add(&w.boot, BL_SWAP, 1) && bootlog_add(&w.boot, BL_TRIAL, 1));
     power_on(3.0, true, RKP_SLOT_SLOT_TRIAL);
     clear();
     uint8_t p[RKP_PAYLOAD_MAX];
@@ -601,18 +708,15 @@ static void test_update_over_link(void)
     CHECK(!w.nav.unconfirmed && w.boot.phase == BL_CONFIRMED);
 
     clear();
-    host_send(RKP_ID_FW_BEGIN, p, (size_t)rkp_fw_begin_encode(&b, p, sizeof p));
-    run(0.1);
-    CHECK(got.fw.state == RKP_FW_STATE_RECEIVING);
-    for (uint32_t at = 0; at < sizeof image; at += 232u) {
-        rkp_fw_data_t d = {.offset = at, .data_len = (uint8_t)(sizeof image - at < 232u ? sizeof image - at : 232u)};
-        memcpy(d.data, &image[at], d.data_len);
-        host_send(RKP_ID_FW_DATA, p, (size_t)rkp_fw_data_encode(&d, p, sizeof p));
-        run(0.01);
-        CHECK(got.ack_result == RKP_RESULT_OK);
-    }
-    HOST_SEND(FW_END, fw_end, {.action = RKP_FW_ACTION_VERIFY_AND_USE});
-    run(0.1);
+    /* The running one has the version 0.0.1, so this one is older. Only service mode lets it in. */
+    const uint32_t running[3] = {0x57464b52u, 1, 1};
+    memcpy(&fl.data[0x8200], running, sizeof running);
+    send_image(image, &b);
+    CHECK(got.fw.state == RKP_FW_STATE_FAILED && got.fw.error == RKP_FW_ERROR_OLDER && w.boot.phase == BL_CONFIRMED);
+    HOST_SEND(SERVICE, service, {.mode = 1, .timeout_s = 60, .key = RK_SERVICE_KEY});
+    run(0.05);
+    clear();
+    send_image(image, &b);
     CHECK(got.fw.state == RKP_FW_STATE_READY && w.boot.phase == BL_NEW && memcmp(&fl.data[0x40000], image, sizeof image) == 0 && events(RKP_EVENT_UPDATE) == 1u);
     CHECK(got.imu_gaps == 0u);
     HOST_SEND(RESET, reset, {.mode = RKP_RESET_MODE_BOOT_LOADER});
@@ -764,6 +868,10 @@ int main(void)
     test_gnss_loss();
     test_wrong_second();
     test_receiver_faults();
+    test_pps_noise();
+    test_bad_crystal();
+    power_on(3.0, true, RKP_SLOT_NO_LOADER);
+    run(30);
     test_imu_faults();
     test_supply();
     test_commands();

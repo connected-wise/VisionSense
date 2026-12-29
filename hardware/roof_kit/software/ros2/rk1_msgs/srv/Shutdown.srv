@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Stop the kit in order. The answer comes when the stop has begun, not when it is done.
+uint8 POWER_OFF=1
+uint8 POWER_CYCLE=2
+uint8 CANCEL=3
+
+uint8 action
+string reason
+---
+bool success
+string message

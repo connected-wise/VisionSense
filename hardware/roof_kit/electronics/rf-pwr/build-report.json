@@ -1,0 +1,22 @@
+{
+ "board": "rf-pwr",
+ "title": "RF-PWR battery switch and ignition control",
+ "rev": "A",
+ "layers": 4,
+ "stackup": "4 layer, 1.6 mm, 2 oz on all layers, ENIG",
+ "size_mm": [
+  119.0,
+  67.0
+ ],
+ "parts": 125,
+ "erc_overrides": {},
+ "drc_overrides": {},
+ "nets": 63,
+ "erc": {},
+ "pairs": [],
+ "unrouted": 0,
+ "segments": 762,
+ "vias": 446,
+ "drc": {},
+ "ok": true
+}

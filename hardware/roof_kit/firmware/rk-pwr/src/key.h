@@ -7,5 +7,5 @@
 #include "update_key.h"
 
 static const uint8_t update_public_key[] = {UPDATE_KEY};
-_Static_assert(sizeof update_public_key == 32u, "an Ed25519 key has 32 bytes");
+_Static_assert(sizeof update_public_key == 32u, "PUBKEY must have 64 hex digits");
 #endif

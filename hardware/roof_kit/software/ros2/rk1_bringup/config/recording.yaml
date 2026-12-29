@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+# What the recorder writes. {camera}, {radar} and {lidar} stand for every sensor in sensors.yaml.
+split_seconds: 60          # a power loss costs the last file at most
+disk_limit: 0.95           # stop when this share of the disk is used
+always:                    # in every profile
+- /tf
+- /tf_static
+- /robot_description
+- /diagnostics
+- /rk1/events
+- /rk1/faults
+- /rk1/health
+- /rk1/thermal
+- /rk1/time/status
+- /rk1/power/state
+- /rk1/power/rails
+- /rk1/power/channels
+- /rk1/power/limit
+- /rk1/power/board
+- /rk1/nav/board
+- /rk1/nav/imu/data_raw
+- /rk1/nav/fix
+- /rk1/nav/velocity
+- /rk1/nav/heading
+- /rk1/nav/status
+- /rk1/nav/health
+- /rk1/nav/gnss_raw
+- /rk1/nav/corrections
+- /rk1/camera/trigger
+- /rk1/camera/{camera}/frame
+- /rk1/camera/{camera}/camera_info
+- /rk1/radar/{radar}/targets
+- /rk1/lidar/{lidar}/lidar_packets       # os_cloud makes the points from them again
+- /rk1/lidar/{lidar}/metadata
+- /rk1/lidar/{lidar}/telemetry
+# The profiles with H.265 in the system design need an encoder in rk1_camera. That is not written, so they are not here.
+profiles:
+  sensors:                 # no images
+    topics: []
+  front:                   # half size images of the two front cameras, 133 MB/s
+    topics: [/rk1/camera/front_wide/image_half, /rk1/camera/front_tele/image_half, '/rk1/camera/{camera}/camera_info_half']
+  half:                    # half size images of all cameras, 398 MB/s
+    topics: ['/rk1/camera/{camera}/image_half', '/rk1/camera/{camera}/camera_info_half']
+  raw10:                   # full size at 10 Hz, 354 MB/s. kit.launch.py sets raw_every of the cameras to 3
+    topics: ['/rk1/camera/{camera}/image_raw']
+    raw_every: 3
+    cache_mb: 500
+  raw:                     # full size at 30 Hz, 1062 MB/s. Speed of ROS and of the drive not measured
+    topics: ['/rk1/camera/{camera}/image_raw']
+    cache_mb: 1500

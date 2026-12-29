@@ -551,7 +551,9 @@ def main():
     pcbnew.SaveBoard(dst, b)
     t = open(dst, encoding='utf-8').read()                      # surface finish, upstream leaves it open
     assert t.count('(copper_finish "None")') == 1
-    open(dst, 'w', encoding='utf-8').write(t.replace('(copper_finish "None")', f'(copper_finish "{FINISH}")'))
+    t = t.replace('(copper_finish "None")', f'(copper_finish "{FINISH}")')
+    t = t.replace('(capping no)', '(capping yes)').replace('(filling no)', '(filling yes)')         # 32 vias sit in solder pads
+    open(dst, 'w', encoding='utf-8').write(t)
     print(f'added {e.made} tracks and vias; {len(list(b.GetFootprints()))} footprints; {os.path.getsize(dst) / 1e6:.2f} MB')
 
 

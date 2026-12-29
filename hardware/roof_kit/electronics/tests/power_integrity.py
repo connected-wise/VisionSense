@@ -745,13 +745,13 @@ def do_sense():
 def do_sweep():
     """the module supply of RK-CAR with other contacts, other plating and a missing via"""
     title, out = 'Module supply, R65 to J1, T5000 at 130 W', []
-    for what, rc, wall, tool, cut in (('as in the table: contact 30 mOhm, hole 0.10 mm, 20 um copper', .030, .020, .1, 0), ('contact 15 mOhm', .015, .020, .1, 0), ('contact 5 mOhm', .005, .020, .1, 0),
-                                      ('hole 0.10 mm, 10 um copper', .030, .010, .1, 0), ('hole 0.20 mm, 20 um copper', .030, .020, .2, 0), ('the two busiest vias open', .030, .020, .1, 2)):
+    for what, rc, wall, tool, cut in (('as in the table: contact 30 mOhm, hole 0.20 mm, 20 um copper', .030, .020, .2, 0), ('contact 15 mOhm', .015, .020, .2, 0), ('contact 5 mOhm', .005, .020, .2, 0),
+                                      ('hole 0.20 mm, 10 um copper', .030, .010, .2, 0), ('hole 0.10 mm as in the board before the audit', .030, .020, .1, 0), ('the two busiest vias open', .030, .020, .2, 2)):
         b = Board('rk-car'); b.wall = wall
         c = dict(next(c for c in cases('rk-car') if c['title'] == title))
         c['terms'] = [t[:3] + (rc if t[0] == 'J1' else t[3],) for t in c['terms']]
         for v in b.vias:
-            v[4] = max(v[4], tool)
+            v[4] = tool if v[4] <= .2 else v[4]
         if cut:
             seen = []
             for v in run_case(b, c).vias:
@@ -822,8 +822,9 @@ def do_check():
         json.dump(dict(stamp=stamp, rows=json.load(open(f))), open(f, 'w'))
     old = {x['path']: x for x in json.load(open(f))['rows']}
     b = Board('rk-pwr'); I = 33.6
-    # check_copper.py ties both FETs of a half bridge to one node. The paths below repeat that, the results further up do not
-    for path, net, terms, tol in (('Switch node 1, phase A', 'SW1_A', (('L2', None), (('Q4', 'Q5'), 16.3)), .15), ('Switch node 2, phase A', 'SW2_A', (('L2', None), (('Q6', 'Q7'), -16.3)), .15), ('Q1, Q2 to Q3', 'VSRC', (('Q3', None), ('Q1', I / 2), ('Q2', I / 2)), .1), ('R201 to L1', 'VPROT', (('R201', None), ('L1', -I)), .15),
+    # the same terms as in PATHS of check_copper.py
+    for path, net, terms, tol in (('Q4 to L2, on all the time', 'SW1_A', (('L2', None), ('Q4', 16.3)), .15), ('L2 to Q6, charge', 'SW2_A', (('L2', None), ('Q6', -16.3 * .61 ** .5)), .15), ('L2 to Q7, deliver', 'SW2_A', (('L2', None), ('Q7', -16.3 * .39 ** .5)), .15),
+                                  ('Q6 to R202, charge', 'CS_A', (('R202', None), ('Q6', 16.3 * .61 ** .5)), .15), ('Q1, Q2 to Q3', 'VSRC', (('Q3', None), ('Q1', I / 2), ('Q2', I / 2)), .1), ('R201 to L1', 'VPROT', (('R201', None), ('L1', -I)), .15),
                                   ('L1 to both phases', 'VIN_PWR', (('L1', None), ('Q4', -I / 2), ('Q8', -I / 2)), .1), ('Q19 to J2', 'VCAR', (('Q19', None), ('J2', -11.)), .1),
                                   ('Shunts back to J101', 'GND', (('J101', None), ('R202', I / 2), ('R203', I / 2)), .1)):
         F = dc(b, net, [(str(p), [i for q in ((p,) if isinstance(p, str) else p) for i in b.pins(net, q, None)], a, 0) for p, a in terms], g=.25 if net == 'GND' else .1, temp=75)
@@ -906,18 +907,18 @@ def do_spice(name):
 
 
 def do_spice_copper():
-    """module_peak.cir of rk-pwr with the copper of the board: R201 reads 0.782 instead of 0.75 mOhm (--sense), 1.3 mOhm more between battery and converters"""
+    """module_peak.cir of rk-pwr with the copper of the board: R201 reads 0.752 instead of 0.75 mOhm (--sense), 1.3 mOhm more between battery and converters"""
     sim, work, out = os.path.join(ELEC, 'rk-pwr', 'sim'), os.path.join(CACHE, 'spice', 'copper'), []
     os.makedirs(work, exist_ok=True)
     text = open(os.path.join(sim, 'module_peak.cir')).read(); first = re.search(r'^\.param .*$', text, re.M).group(0)
-    t5, copper, low, lim = dict(P0=172, P1=383), dict(R1S='0.782m', RB='16.3m'), dict(VCSA='100m', VCSB='100m'), dict(U1L='45m', VCSA='140m', VCSB='140m')      # cases of run_sims.py
+    t5, copper, low, lim = dict(P0=172, P1=383), dict(R1S='0.752m', RB='16.3m'), dict(VCSA='100m', VCSB='100m'), dict(U1L='45m', VCSA='140m', VCSB='140m')      # cases of run_sims.py
     names = 'bus car vin raw ila ilb ss run cnt comp en limb vprot'.split()
 
     def one(j):
         i, title, par, what, extra, vb = j
         v = dict(re.findall(r'(\w+)=(\S+)', first)); v.update({k: str(x) for k, x in {**t5, **par, **extra, 'VB': vb}.items()})
         dat, cir = os.path.join(work, f'{i}.dat'), os.path.join(work, f'{i}.cir')
-        open(cir, 'w').write(text.replace(first, '.param ' + ' '.join(f'{k}={x}' for k, x in v.items()), 1).replace('OUTFILE', dat))
+        open(cir, 'w').write(text.replace(first, '.param ' + ' '.join(f'{k}={x}' for k, x in v.items()), 1).replace('OUTFILE', dat).replace('TENDVAL', v.get('TEND', '72m')))
         subprocess.run(['ngspice', '-b', cir], capture_output=True, timeout=300)
         d = np.loadtxt(dat); os.remove(dat); a = d[:, 0] > 59.9e-3; q = {n: d[a, i + 1] for i, n in enumerate(names)}
         return dict(case=title, model=what, battery_v=vb, bus_min=float(q['bus'].min()), bus_max=float(q['bus'].max()), rides_through=bool(min(q['bus'].min(), q['car'].min()) > 17.8 and q['run'].min() > .5))      # test of run_sims.py
@@ -971,7 +972,7 @@ def do_figures():
                 seen.add(p); a.plot(*p, 'o', ms=7, mfc='none', mec=SERIES[1], mew=1.4)
     p = lambda ref: next((q[3] - b.box[0], q[4] - b.box[1]) for q in b.pads if q[0] == ref and q[2] == 'SYS_VIN_HV')
     left = sum(abs(v[2]) for k, v in F.pads.items() if k[0] == 'J1' and int(k[1][1:]) < 10); right = sum(abs(v[2]) for k, v in F.pads.items() if k[0] == 'J1') - left
-    for t, xy, d in ((f'J1, 19 pins, {left:.1f} A', (27, 18), (1, -2)), (f'J1, 20 pins, {right:.1f} A', (86, 19), (3.5, 1)), ('R65, 8.2 A in', p('R65'), (3, -3)), ('two vias of 0.1 mm\ncarry 2.4 A', (87.1, 27.4), (4, 1))):
+    for t, xy, d in ((f'J1, 19 pins, {left:.1f} A', (27, 18), (1, -2)), (f'J1, 20 pins, {right:.1f} A', (86, 19), (3.5, 1)), ('R65, 8.2 A in', p('R65'), (3, -3)), (f'two vias of {F.vias[0][3]:.1f} mm\ncarry {F.vias[0][0] + next(v[0] for v in F.vias if v[1:3] != F.vias[0][1:3]):.1f} A', (87.1, 27.4), (4, 1))):
         ax[0].text(xy[0] + d[0], xy[1] + d[1], t, fontsize=8.5, color=INK, va='center')
     ax[1].set_xlabel('mm'); fig.suptitle('RK-CAR, SYS_VIN_HV with 8.2 A to the module (T5000 at 130 W). Circles: vias above 0.4 A', x=.02, ha='left', fontsize=10.5)
     fig.colorbar(im, ax=ax, shrink=.6, label='A per mm² of copper', pad=.02, extend='max').outline.set_visible(False)
@@ -1058,7 +1059,9 @@ def do_report():
             t.append(f"| {c['title']} | VPROT {c['vprot_max']:.1f} V, Q1 and Q2 {c['fet_vds_max']:.0f} V and {c['fet_peak_w']:.0f} W for {c['fet_linear_ms']:.1f} ms | below 40 V, 120 V and {c['fet_soa_w']:.0f} W | {'bus rides through' if c['main_bus_rides_through'] else format(c['converters_off_ms'], '.0f') + ' ms without the bus, as designed'} |")
         elif 'dip' in c:
             t.append(f"| Step 4.7 to 11 A, {c['title']} | bus {c['before']:.2f} V, dip {1e3 * c['dip']:.0f} mV, highest {max(c['peak_after_release'], c['startup_max']):.2f} V, phases {1e3 * c['share_error_step_a']:.0f} mA apart | dip below 4 %, below 24.08 V, below 300 mA | holds |")
-        elif 'before the review' not in c['title']:
+        elif 'stable_up_to_uh' in c:
+            t.append(f"| Loop of the battery cable, {c['title']} | stable up to {c['stable_up_to_uh']} µH, swings from {c['swings_from_uh']} µH | 4 µH at 300 W | see PWR-1 in the audit |")
+        elif 'rides_from_v' in c and 'before the review' not in c['title']:
             g = next(x for x in c['rows'] if x['battery_v'] == c['rides_from_v'])
             t.append(f"| 1 ms peak, {c['title']} | bus {g['bus_min']:.1f} to {g['bus_max']:.2f} V, converter input {g['vin_min']:.1f} V | from 12 V or lower | rides through from {c['rides_from_v']} V battery |")
     blocks['spice-pwr'] = '\n'.join(['| Case | Result | Limit in the script | Outcome |', '|---|---|---|---|'] + t)

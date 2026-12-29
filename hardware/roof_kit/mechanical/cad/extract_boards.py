@@ -54,7 +54,8 @@ def read(path):
         if r[0] in 'JLK' or w * h > 60 or r[:2] in ('SW', 'BT', 'PS'):
             parts.append(dict(ref=r, fp=n, side=side, x0=mm(bb.GetLeft() * F - x0), y0=mm(bb.GetTop() * F - y0),
                               x1=mm(bb.GetRight() * F - x0), y1=mm(bb.GetBottom() * F - y0)))
-    return dict(size=[round(x1 - x0, 2), round(y1 - y0, 2)], holes=holes, parts=parts)
+    parts.sort(key=lambda q: (q['ref'].rstrip('0123456789'), int('0' + q['ref'].lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))))      # the board file keeps no fixed order
+    return dict(size=[round(x1 - x0, 2), round(y1 - y0, 2)], holes=sorted(holes), parts=parts)
 
 
 if __name__ == '__main__':

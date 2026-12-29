@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "rk_proto.h"
+
 #define CAMERAS (RK_OUTEXP_EN_CAM0 | RK_OUTEXP_EN_CAM1)
 
 static void say(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -27,7 +29,11 @@ static void say(const char *fmt, ...)
 
 static const char *cause_name(uint8_t c)
 {
-    static const char *const names[] = {"unknown", "power", "pin", "software", "watchdog", "crash", "brown-out", "low power", "option bytes", "update"};
+    static const char *const names[] = {
+        [RKP_RESET_CAUSE_UNKNOWN] = "unknown",     [RKP_RESET_CAUSE_POWER] = "power",         [RKP_RESET_CAUSE_PIN] = "pin",
+        [RKP_RESET_CAUSE_SOFTWARE] = "software",   [RKP_RESET_CAUSE_WATCHDOG] = "watchdog",   [RKP_RESET_CAUSE_BROWN_OUT] = "brown-out",
+        [RKP_RESET_CAUSE_LOW_POWER] = "low power", [RKP_RESET_CAUSE_OPTION_BYTES] = "option bytes", [RKP_RESET_CAUSE_CRASH] = "crash",
+        [RKP_RESET_CAUSE_UPDATE] = "update"};
     return c < sizeof names / sizeof names[0] ? names[c] : "?";
 }
 
