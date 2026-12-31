@@ -4,7 +4,7 @@ State, 29 December 2026: the whole unit is modelled, inside and outside. View, h
 
 [![Stills from the film of the unit](film.jpg)](film.mp4)
 
-**[Film, 32 seconds](film.mp4)**: the unit, its parts, how it goes on the car and what it sees. All of it is computed from the model. The view angles of cameras and radars are true and checked against the street scene with rays, only the range is drawn shorter. The map at the end is a simulation: points in sight of the seven cameras while driving, with exact depth, small gaps in the road filled. The software that makes such a map from real pictures still has to be written.
+**[Film, 34 seconds, no sound](film.mp4)**: the unit, its parts, how it goes on the car and what it sees. In the film the unit has its product name, VisionSense 360. RK1 is the working name in these documents. All of it is computed from the model. The view angles of cameras and radars are true and checked against the street scene with rays, only the range is drawn shorter. The map at the end is a simulation: points in sight of the seven cameras while driving, with exact depth, small gaps in the road filled. The software that makes such a map from real pictures still has to be written.
 
 ![Front](front.jpg)
 
