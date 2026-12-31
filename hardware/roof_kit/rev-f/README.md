@@ -2,9 +2,9 @@
 
 State, 29 December 2026: the whole unit is modelled, inside and outside. View, heat and strength are calculated, every part is checked against every other. Wiring plan, our two boards, drawings, print files, order list and build guide are ready. **Nothing has been built or tested.**
 
-![Stills from the film of the unit](film.jpg)
+[![Stills from the film of the unit](film.jpg)](film.mp4)
 
-**Stills from a film of the unit**, the film itself is still rendering: the parts, how it goes on the car and what it sees. All of it is computed from the model. The view angles of cameras and radars are true and checked against the street scene with rays, only the range is drawn shorter. The map at the end is a simulation: points in sight of the seven cameras while driving, with exact depth, small gaps in the road filled. The software that makes such a map from real pictures still has to be written.
+**[Film, 32 seconds](film.mp4)**: the unit, its parts, how it goes on the car and what it sees. All of it is computed from the model. The view angles of cameras and radars are true and checked against the street scene with rays, only the range is drawn shorter. The map at the end is a simulation: points in sight of the seven cameras while driving, with exact depth, small gaps in the road filled. The software that makes such a map from real pictures still has to be written.
 
 ![Front](front.jpg)
 
